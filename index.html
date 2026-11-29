@@ -7898,6 +7898,9 @@ function findVercelStudent(query) {
                     const bb = { 'ℝ': 'R', 'ℤ': 'Z', 'ℕ': 'N', 'ℚ': 'Q', 'ℂ': 'C' };
                     o = o.replace(/[ℝℤℕℚℂ]/g, ch => '\\mathbb{' + bb[ch] + '}');
                     o = o.replace(/\^\{('+)\}/g, '$1');
+                    // [CODE37] Chuẩn hóa ký hiệu góc: chuyển \hat thành \widehat để KaTeX vẽ mũ góc trải rộng, rõ ràng trên tên góc (VD \widehat{BAC}, \widehat{A})
+                    o = o.replace(/\\hat\s*\{([^{}]+)\}/g, '\\widehat{$1}');
+                    o = o.replace(/\\hat\s+([A-Za-z0-9]+)/g, '\\widehat{$1}');
                     return o;
                 })(cleanLatex);
                 // [CODE30] Số thập phân kiểu Việt Nam (0,1 ; 46,5): bọc {,} để không chèn khoảng trắng sau dấu phẩy
@@ -15070,7 +15073,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                         else if (embType === 5) res = `${res}'`;
                         else if (embType === 6) res = `${res}''`;
                         else if (embType === 8) res = `\\tilde{${res}}`;
-                        else if (embType === 9) res = `\\hat{${res}}`;
+                        else if (embType === 9) res = `\\widehat{${res}}`;
                         else if (embType === 11 || embType === 12 || embType === 13) res = `\\vec{${res}}`;
                         else if (embType === 17) res = `\\bar{${res}}`;
                     } else {
@@ -16241,7 +16244,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 const chr = chrEl ? getXmlAttrVal(chrEl) : '';
                 const base = convertOmmlNodeToLatex(findDirectChildByLocalName(node, 'e'), styleTracker);
                 if (chr === '^' || chr === '\u0302' || chr === '\u02C6') {
-                    return `\\hat{${base}}`;
+                    return `\\widehat{${base}}`;
                 }
                 if (chr === '¯' || chr === '\u0304' || chr === '\u0305') {
                     return `\\overline{${base}}`;
