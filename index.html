@@ -2888,6 +2888,23 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 </div>
             </div>
 
+            <!-- Dải Bảng Câu Hỏi Mini (Sticky Mini Answer Bar) - Siêu Gọn ~34px, Luôn Hiển Thị, Tự Nhảy Đáp Án -->
+            <div id="exam-mini-answer-bar" class="no-print hidden my-1 px-2.5 py-1 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-xl border border-indigo-400/30 shadow-sm flex items-center justify-between gap-2 shrink-0 overflow-hidden">
+                <div class="flex items-center gap-1.5 shrink-0 text-amber-300 font-black text-xs">
+                    <span>📋</span>
+                    <span class="hidden sm:inline">BẢNG ĐÁP ÁN:</span>
+                </div>
+                <div id="mini-bar-scroll-box" class="flex-1 min-w-0 overflow-x-auto custom-scrollbar flex items-center gap-1.5 py-0.5">
+                    <!-- Tự nhảy đáp án vào đây khi học sinh làm -->
+                </div>
+                <div class="shrink-0 flex items-center gap-1.5">
+                    <span id="mini-bar-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black text-[11px] whitespace-nowrap">0/18</span>
+                    <button type="button" onclick="openExamPaletteModal()" title="Mở bảng chi tiết" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] active:scale-90 transition flex items-center gap-1 cursor-pointer">
+                        <span>Chi tiết</span> <span>🔍</span>
+                    </button>
+                </div>
+            </div>
+
             <div id="questions-container" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar my-2 pr-1.5"></div>
 
         </div>
@@ -9169,25 +9186,24 @@ function findVercelStudent(query) {
         }
 
         function refreshExamPaletteUI() {
+            const miniBar = document.getElementById('exam-mini-answer-bar');
+            const miniBox = document.getElementById('mini-bar-scroll-box');
+            const headerBtn = document.getElementById('btn-header-palette');
+            const fab = document.getElementById('floating-palette-fab');
+
             if (!questionsData || !questionsData.length) {
-                const topPal = document.getElementById('exam-top-palette');
-                if (topPal) topPal.remove();
-                const headerBtn = document.getElementById('btn-header-palette');
+                if (miniBar) miniBar.classList.add('hidden');
                 if (headerBtn) headerBtn.classList.add('hidden');
-                const fab = document.getElementById('floating-palette-fab');
                 if (fab) fab.classList.add('hidden');
                 return;
             }
 
             const isTakingQuiz = !isPrintingMode && !isQuizSubmitted && (!isStudentMode || hasStartedQuiz);
-            const headerBtn = document.getElementById('btn-header-palette');
-            const fab = document.getElementById('floating-palette-fab');
-            const topPal = document.getElementById('exam-top-palette');
 
             if (!isTakingQuiz) {
+                if (miniBar) miniBar.classList.add('hidden');
                 if (headerBtn) headerBtn.classList.add('hidden');
                 if (fab) fab.classList.add('hidden');
-                if (topPal) topPal.remove();
                 return;
             }
 
@@ -9201,7 +9217,53 @@ function findVercelStudent(query) {
             const totalCount = questionsData.length;
             const remainCount = totalCount - doneCount;
 
-            // 1. Update Header Button
+            // 1. Update Dải Bảng Câu Hỏi Mini (Tự nhảy đáp án vào ô)
+            if (miniBar && miniBox) {
+                miniBar.classList.remove('hidden');
+                miniBar.classList.add('flex');
+
+                const numbering = getNumbering();
+                let miniHtml = '';
+
+                questionsData.forEach((q, idx) => {
+                    const st = getQuestionStatus(q);
+                    const num = (numbering && numbering[q.id]) ? numbering[q.id].num : (idx + 1);
+                    let cls = '';
+                    let text = `${num}`;
+
+                    if (st.status === 'done') {
+                        // Đã làm: Xanh lá, hiện đáp án nhảy vào (1:A, 2:C, 15:✓)
+                        cls = 'bg-emerald-600 text-white font-black shadow-sm ring-1 ring-emerald-300 scale-100';
+                        if (st.text && st.text !== '✓' && !st.text.includes('ý')) {
+                            text = `${num}:${st.text}`;
+                        } else {
+                            text = `${num}✓`;
+                        }
+                    } else if (st.status === 'partial') {
+                        // Làm dở: Vàng cam (chưa đủ ý)
+                        cls = 'bg-amber-500 text-white font-black ring-1 ring-amber-300 animate-pulse';
+                        text = `${num}*`;
+                    } else {
+                        // Chưa làm: Trắng viền xám mờ
+                        cls = 'bg-white/15 text-slate-200 font-semibold border border-dashed border-white/30 hover:bg-white/25';
+                        text = `${num}`;
+                    }
+
+                    miniHtml += `<button type="button" onclick="jumpToQuestion('${q.id}')" class="shrink-0 h-6 px-2 rounded-lg text-[11px] flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${cls}" title="Câu ${num} (${st.status === 'done' ? 'Đã làm' : (st.status === 'partial' ? 'Chưa đủ ý' : 'Chưa làm')})">${text}</button>`;
+                });
+
+                miniBox.innerHTML = miniHtml;
+
+                const countBadge = document.getElementById('mini-bar-count-badge');
+                if (countBadge) {
+                    countBadge.textContent = `${doneCount}/${totalCount}`;
+                    countBadge.className = remainCount === 0
+                        ? 'px-2 py-0.5 rounded-full bg-emerald-500 text-white font-black text-[11px] whitespace-nowrap animate-bounce'
+                        : 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-black text-[11px] whitespace-nowrap';
+                }
+            }
+
+            // 2. Update Header Button
             if (headerBtn) {
                 headerBtn.classList.remove('hidden');
                 headerBtn.classList.add('flex');
@@ -9211,29 +9273,13 @@ function findVercelStudent(query) {
                 if (btnTxt) btnTxt.textContent = `BẢNG CÂU HỎI `;
             }
 
-            // 2. Update Mobile FAB Button
+            // 3. Update Mobile FAB Button
             if (fab) {
                 fab.classList.remove('hidden');
                 fab.classList.add('flex');
                 const fabTxt = document.getElementById('floating-fab-text');
                 if (fabTxt) {
                     fabTxt.textContent = `${doneCount}/${totalCount} câu`;
-                }
-            }
-
-            // 3. Update Top Embedded Palette
-            if (topPal) {
-                const sumEl = document.getElementById('top-palette-summary');
-                if (sumEl) {
-                    if (remainCount === 0) {
-                        sumEl.innerHTML = `<span class="text-emerald-400 font-bold">🎉 Đã làm xong ${doneCount}/${totalCount} câu (100% Hoàn thành)</span>`;
-                    } else {
-                        sumEl.textContent = `Đã làm: ${doneCount}/${totalCount} câu • Còn ${remainCount} câu chưa làm`;
-                    }
-                }
-                const bodyEl = document.getElementById('top-palette-body');
-                if (bodyEl) {
-                    bodyEl.innerHTML = buildPaletteGridHtml(true);
                 }
             }
 
