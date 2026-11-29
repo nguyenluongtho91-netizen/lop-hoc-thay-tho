@@ -2874,6 +2874,11 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"></path></svg>
                         <span>HOME</span>
                     </button>
+                    <!-- Nút Mở Bảng Câu Hỏi Trên Header -->
+                    <button id="btn-header-palette" type="button" onclick="toggleExamPaletteModal()" title="Xem bảng câu hỏi đã làm / chưa làm" class="no-print hidden items-center gap-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[13px] font-black px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
+                        <span class="text-[14px]">📋</span>
+                        <span id="palette-btn-text">BẢNG CÂU HỎI</span>
+                    </button>
                     <div id="timer-badge" class="no-print hidden items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[15px] font-black px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-all">
                         <span>⏱</span>
                         <span id="timer-display">05:00</span>
@@ -3763,6 +3768,42 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 <div class="grid grid-cols-2 gap-3 mt-5">
                     <button type="button" onclick="closeAssignModal()" class="py-3 rounded-2xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 uppercase text-base tracking-wider active:scale-95 transition-transform">HỦY</button>
                     <button type="button" onclick="submitAssign()" class="py-3 rounded-2xl font-black text-white bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 shadow-lg uppercase text-base tracking-wider active:scale-95 transition-transform">GIAO BÀI</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Bảng Ma Trận Câu Hỏi (Tránh sót câu khi làm bài) -->
+        <div id="exam-palette-modal" class="absolute inset-0 bg-black/70 z-[92] hidden flex justify-center items-center opacity-0 transition-opacity duration-200">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-2xl w-[94%] max-h-[90vh] flex flex-col shadow-2xl border-2 border-indigo-200">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-200 shrink-0">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl font-black">📋</div>
+                        <div>
+                            <h3 class="text-lg font-black text-slate-800 uppercase leading-tight">Bảng Tiến Độ Làm Bài</h3>
+                            <p id="modal-palette-subtitle" class="text-xs font-bold text-slate-500">Bấm vào câu hỏi để chuyển nhanh tới câu đó</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeExamPaletteModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-black flex items-center justify-center transition active:scale-90">✕</button>
+                </div>
+                
+                <div id="modal-palette-body" class="flex-1 overflow-y-auto custom-scrollbar py-4 space-y-4">
+                    <!-- Dynamic Content -->
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                    <div class="flex items-center gap-3 text-xs font-bold text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block"></span> Đã làm</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-500 inline-block"></span> Chưa đủ ý</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-white border-2 border-slate-300 inline-block"></span> Chưa làm</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="jumpToNextUnanswered()" class="px-4 py-2 rounded-xl font-black text-xs text-white bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 shadow active:scale-95 flex items-center gap-1.5 cursor-pointer">
+                            <span>🚀</span> <span>Nhảy tới câu chưa làm</span>
+                        </button>
+                        <button type="button" onclick="closeExamPaletteModal()" class="px-4 py-2 rounded-xl font-black text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95 cursor-pointer">
+                            Đóng
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -8959,11 +9000,314 @@ function findVercelStudent(query) {
             return { parts, earned, max, full, score10, percent };
         }
 
+        
+        /* ======================================================================
+           BẢNG ĐIỀU HƯỚNG & THEO DÕI TIẾN ĐỘ CÂU HỎI (QUESTION NAVIGATION PALETTE)
+           - Hiển thị trực quan: Đã làm (Xanh) • Làm dở (Vàng) • Chưa làm (Xám)
+           - Nhảy một chạm mượt mà tới từng câu hỏi
+           - Nút thông minh "🚀 Nhảy tới câu chưa làm" chống bỏ sót câu 100%
+           ====================================================================== */
+        function getQuestionStatus(q) {
+            const t = qType(q);
+            const ua = userAnswers[q.id];
+            if (!ua) return { status: 'unanswered', doneCount: 0, totalCount: 1, text: '' };
+            if (t === 'mc') {
+                const has = ua.selected !== undefined && ua.selected !== null && ua.selected !== '';
+                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, totalCount: 1, text: has ? String(ua.selected) : '' };
+            }
+            if (t === 'tf') {
+                const vals = Array.isArray(ua.values) ? ua.values : [];
+                let done = 0;
+                for (let i = 0; i < 4; i++) {
+                    if (vals[i] === true || vals[i] === false) done++;
+                }
+                if (done === 4) return { status: 'done', doneCount: 4, totalCount: 4, text: '4/4 ý' };
+                if (done > 0) return { status: 'partial', doneCount: done, totalCount: 4, text: `${done}/4 ý` };
+                return { status: 'unanswered', doneCount: 0, totalCount: 4, text: '0/4 ý' };
+            }
+            if (t === 'sa') {
+                const has = String(ua.value || '').trim() !== '';
+                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, text: has ? '✓' : '' };
+            }
+            if (t === 'tl') {
+                const has = Boolean((ua.text && ua.text.trim()) || (Array.isArray(ua.images) && ua.images.length > 0));
+                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, text: has ? '✓' : '' };
+            }
+            return { status: 'unanswered', doneCount: 0, totalCount: 1, text: '' };
+        }
+
+        function jumpToQuestion(qid) {
+            closeExamPaletteModal();
+            const card = document.querySelector(`[data-qid="${qid}"]`);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.add('ring-4', 'ring-indigo-500', 'bg-indigo-50/90', 'scale-[1.01]');
+                setTimeout(() => {
+                    card.classList.remove('ring-4', 'ring-indigo-500', 'bg-indigo-50/90', 'scale-[1.01]');
+                }, 1800);
+            }
+        }
+
+        function jumpToNextUnanswered() {
+            if (!questionsData || !questionsData.length) return;
+            const nextQ = questionsData.find(q => {
+                const st = getQuestionStatus(q);
+                return st.status !== 'done';
+            });
+            if (nextQ) {
+                jumpToQuestion(nextQ.id);
+                const numbering = getNumbering();
+                const num = (numbering && numbering[nextQ.id]) ? numbering[nextQ.id].num : '';
+                const pRoman = (numbering && numbering[nextQ.id] && PART_META[numbering[nextQ.id].t]) ? PART_META[numbering[nextQ.id].t].roman : '';
+                toast(`👉 Đã chuyển đến: Phần ${pRoman} - Câu ${num}`);
+            } else {
+                toast('🎉 Tuyệt vời! Em đã hoàn thành tất cả các câu hỏi trong đề.');
+            }
+        }
+
+        function openExamPaletteModal() {
+            refreshExamPaletteUI();
+            const modal = document.getElementById('exam-palette-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeExamPaletteModal() {
+            const modal = document.getElementById('exam-palette-modal');
+            if (!modal) return;
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        function toggleExamPaletteModal() {
+            const modal = document.getElementById('exam-palette-modal');
+            if (!modal) return;
+            if (modal.classList.contains('hidden')) openExamPaletteModal();
+            else closeExamPaletteModal();
+        }
+
+        function buildPaletteGridHtml(isCompact) {
+            if (!questionsData || !questionsData.length) return '';
+            const numbering = getNumbering();
+            
+            // Nhóm câu hỏi theo Phần
+            const groups = {};
+            questionsData.forEach((q, idx) => {
+                const t = qType(q);
+                if (!groups[t]) groups[t] = [];
+                groups[t].push({ q, idx, num: (numbering && numbering[q.id]) ? numbering[q.id].num : (idx + 1) });
+            });
+
+            const partOrder = ['mc', 'tf', 'sa', 'tl'];
+            let html = '';
+
+            partOrder.forEach(t => {
+                const list = groups[t];
+                if (!list || !list.length) return;
+                const meta = PART_META[t] || { roman: t.toUpperCase(), title: 'Câu hỏi' };
+                
+                html += `
+                    <div class="${isCompact ? 'bg-white/10 p-2.5 rounded-xl border border-white/10' : 'bg-slate-50 p-3 rounded-2xl border border-slate-200'}">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-black uppercase ${isCompact ? 'text-amber-300' : 'text-indigo-900'}">
+                                PHẦN ${meta.roman}. ${meta.title} (${list.length} câu)
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                `;
+
+                list.forEach(item => {
+                    const st = getQuestionStatus(item.q);
+                    let btnCls = '';
+                    let labelInner = '';
+
+                    if (t === 'tf') {
+                        if (st.status === 'done') {
+                            btnCls = 'bg-emerald-600 text-white font-black border-emerald-500 shadow-sm';
+                            labelInner = `Câu ${item.num} <span class="text-[10px] ml-0.5">✓ 4/4</span>`;
+                        } else if (st.status === 'partial') {
+                            btnCls = 'bg-amber-500 text-white font-black border-amber-600 shadow-sm animate-pulse';
+                            labelInner = `Câu ${item.num} <span class="text-[10px] ml-0.5">${st.text}</span>`;
+                        } else {
+                            btnCls = isCompact 
+                                ? 'bg-white/15 text-white font-bold border border-dashed border-white/30 hover:bg-white/25'
+                                : 'bg-white text-slate-700 font-bold border-2 border-dashed border-slate-300 hover:border-indigo-400';
+                            labelInner = `Câu ${item.num} <span class="text-[10px] ml-0.5 opacity-70">0/4</span>`;
+                        }
+                        html += `
+                            <button type="button" onclick="jumpToQuestion('${item.q.id}')" class="px-2.5 py-1.5 rounded-xl text-xs transition-transform active:scale-95 cursor-pointer flex items-center justify-center ${btnCls}" title="Phần ${meta.roman} - Câu ${item.num} (${st.text})">
+                                ${labelInner}
+                            </button>
+                        `;
+                    } else {
+                        if (st.status === 'done') {
+                            btnCls = 'bg-emerald-600 text-white font-black border-emerald-500 shadow-sm';
+                            const badgeChoice = (t === 'mc' && st.text) ? `:${st.text}` : '✓';
+                            labelInner = `${item.num}<span class="text-[10px] ml-0.5 opacity-90">${badgeChoice}</span>`;
+                        } else {
+                            btnCls = isCompact
+                                ? 'bg-white/15 text-white font-bold border border-dashed border-white/30 hover:bg-white/25'
+                                : 'bg-white text-slate-700 font-bold border-2 border-dashed border-slate-300 hover:border-indigo-400';
+                            labelInner = `${item.num}`;
+                        }
+                        html += `
+                            <button type="button" onclick="jumpToQuestion('${item.q.id}')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs transition-transform active:scale-95 cursor-pointer flex items-center justify-center ${btnCls}" title="Phần ${meta.roman} - Câu ${item.num}">
+                                ${labelInner}
+                            </button>
+                        `;
+                    }
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            return html;
+        }
+
+        function refreshExamPaletteUI() {
+            if (!questionsData || !questionsData.length) {
+                const topPal = document.getElementById('exam-top-palette');
+                if (topPal) topPal.remove();
+                const headerBtn = document.getElementById('btn-header-palette');
+                if (headerBtn) headerBtn.classList.add('hidden');
+                const fab = document.getElementById('floating-palette-fab');
+                if (fab) fab.classList.add('hidden');
+                return;
+            }
+
+            const isTakingQuiz = !isPrintingMode && !isQuizSubmitted && (!isStudentMode || hasStartedQuiz);
+            const headerBtn = document.getElementById('btn-header-palette');
+            const fab = document.getElementById('floating-palette-fab');
+            const topPal = document.getElementById('exam-top-palette');
+
+            if (!isTakingQuiz) {
+                if (headerBtn) headerBtn.classList.add('hidden');
+                if (fab) fab.classList.add('hidden');
+                if (topPal) topPal.remove();
+                return;
+            }
+
+            let doneCount = 0;
+            let partialCount = 0;
+            questionsData.forEach(q => {
+                const st = getQuestionStatus(q);
+                if (st.status === 'done') doneCount++;
+                else if (st.status === 'partial') partialCount++;
+            });
+            const totalCount = questionsData.length;
+            const remainCount = totalCount - doneCount;
+
+            // 1. Update Header Button
+            if (headerBtn) {
+                headerBtn.classList.remove('hidden');
+                headerBtn.classList.add('flex');
+                const btnTxt = document.getElementById('palette-btn-text');
+                if (btnTxt) {
+                    btnTxt.textContent = `BẢNG CÂU HỎI (${doneCount}/${totalCount})`;
+                }
+            }
+
+            // 2. Update Mobile FAB Button
+            if (fab) {
+                fab.classList.remove('hidden');
+                fab.classList.add('flex');
+                const fabTxt = document.getElementById('floating-fab-text');
+                if (fabTxt) {
+                    fabTxt.textContent = `${doneCount}/${totalCount} câu`;
+                }
+            }
+
+            // 3. Update Top Embedded Palette
+            if (topPal) {
+                const sumEl = document.getElementById('top-palette-summary');
+                if (sumEl) {
+                    if (remainCount === 0) {
+                        sumEl.innerHTML = `<span class="text-emerald-400 font-bold">🎉 Đã làm xong ${doneCount}/${totalCount} câu (100% Hoàn thành)</span>`;
+                    } else {
+                        sumEl.textContent = `Đã làm: ${doneCount}/${totalCount} câu • Còn ${remainCount} câu chưa làm`;
+                    }
+                }
+                const bodyEl = document.getElementById('top-palette-body');
+                if (bodyEl) {
+                    bodyEl.innerHTML = buildPaletteGridHtml(true);
+                }
+            }
+
+            // 4. Update Modal Palette (nếu đang mở)
+            const modalBody = document.getElementById('modal-palette-body');
+            if (modalBody) {
+                modalBody.innerHTML = buildPaletteGridHtml(false);
+            }
+            const modalSubtitle = document.getElementById('modal-palette-subtitle');
+            if (modalSubtitle) {
+                modalSubtitle.textContent = remainCount === 0
+                    ? `🎉 Đã hoàn thành tất cả ${doneCount}/${totalCount} câu hỏi!`
+                    : `Đã làm: ${doneCount}/${totalCount} câu • Còn ${remainCount} câu chưa hoàn thành`;
+            }
+        }
+
+        function buildExamTopPaletteElement() {
+            const el = document.createElement('div');
+            el.id = 'exam-top-palette';
+            el.className = 'no-print mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl border border-indigo-500/30 transition-all';
+            el.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">📋</span>
+                        <div>
+                            <h4 class="text-[14px] sm:text-[15px] font-black uppercase text-amber-300 tracking-wide">BẢNG TIẾN ĐỘ CÂU HỎI (TRÁNH SÓT CÂU)</h4>
+                            <p id="top-palette-summary" class="text-xs font-semibold text-slate-300">Đang tải tiến độ...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="jumpToNextUnanswered()" class="px-3.5 py-1.5 rounded-full font-black text-xs bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 text-white shadow-md active:scale-95 transition-transform flex items-center gap-1.5 cursor-pointer">
+                            <span>🚀</span> <span>Nhảy tới câu chưa làm</span>
+                        </button>
+                        <button type="button" onclick="toggleTopPaletteBody()" id="btn-toggle-top-palette" class="px-3 py-1.5 rounded-full font-black text-xs bg-white/15 hover:bg-white/25 text-white active:scale-95 transition-transform cursor-pointer">
+                            Thu gọn ▲
+                        </button>
+                    </div>
+                </div>
+                <div id="top-palette-body" class="pt-3 space-y-2.5 transition-all">
+                    <!-- Dynamic Content -->
+                </div>
+                <div class="pt-3 mt-1 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-3 text-[11px] font-bold text-slate-300">
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đã làm</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Chưa đủ ý</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-white/30 border border-white/40 inline-block"></span> Chưa làm</span>
+                    </div>
+                    <span class="text-[11px] text-sky-300 font-semibold italic">💡 Bấm vào số câu bất kỳ để di chuyển ngay tới câu đó</span>
+                </div>
+            `;
+            return el;
+        }
+
+        function toggleTopPaletteBody() {
+            const body = document.getElementById('top-palette-body');
+            const btn = document.getElementById('btn-toggle-top-palette');
+            if (!body || !btn) return;
+            if (body.classList.contains('hidden')) {
+                body.classList.remove('hidden');
+                btn.textContent = 'Thu gọn ▲';
+            } else {
+                body.classList.add('hidden');
+                btn.textContent = 'Mở rộng ▼';
+            }
+        }
+
         function updateAnsweredProgressUI() {
             const answered = questionsData.filter(q => isAnswered(q)).length;
             const el = document.getElementById('answered-progress-text');
             if (el) el.textContent = `Đã trả lời ${answered}/${questionsData.length} câu`;
             updateScoreBadge();
+            if (typeof refreshExamPaletteUI === 'function') {
+                refreshExamPaletteUI();
+            }
         }
 
         function selectTF(qId, stIdx, val) {
@@ -10259,6 +10603,11 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
 
             const numbering = getNumbering();
             const totalsByType = countByType(questionsData);
+
+            // Chèn Bảng Tiến Độ Câu Hỏi ngay trước câu hỏi đầu tiên
+            if (!isPrintingMode && !isQuizSubmitted && questionsData.length > 0) {
+                container.appendChild(buildExamTopPaletteElement());
+            }
             let lastPartType = null;
             questionsData.forEach((q, idx) => {
                 const t = qType(q);
@@ -10289,6 +10638,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
 
             updateScoreBadge();
             updateTimerUI();
+            refreshExamPaletteUI();
             scheduleAutoFitOptions();
             setTimeout(scheduleAutoFitOptions, 350); // chạy lại khi font KaTeX tải xong
         }
@@ -21691,7 +22041,12 @@ function parseExamRichLines(richLines) {
                 const cells = asg.map(a => { const b = cmBestResult(cls, s, a); return `<td>${b ? cmFmt(b.val) + (b.late ? ' (trễ)' : '') + (b.n > 1 ? ' (' + b.n + ' lần)' : '') : ''}</td>`; }).join('');
                 h += `<tr><td>${i + 1}</td><td>${esc(s.name)}</td>${cells}<td>${cmFmt(cmStudentStats(cls, s).avg).replace('—', '')}</td><td>${esc(s.note || '')}</td></tr>`;
             });
-            const doc = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><h3>Bảng điểm ${_escHtml(cmFormatClassName(cls.name))}</h3><table border="1">${h}</table></body></html>`;
+            const doc = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><h3>Bảng điểm ${_escHtml(cmFormatClassName(cls.name))}</h3><table border="1">${h}</table><!-- Floating Palette Button for Mobile (Nút nổi di động mở bảng câu hỏi) -->
+    <button id="floating-palette-fab" type="button" onclick="openExamPaletteModal()" class="no-print hidden fixed bottom-6 right-6 z-40 bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 text-white font-black text-xs px-4 py-3 rounded-full shadow-2xl border-2 border-white/90 active:scale-95 transition-all flex items-center gap-2 cursor-pointer sm:hidden">
+        <span class="text-base">📋</span>
+        <span id="floating-fab-text">0 câu</span>
+    </button>
+</body></html>`;
             const blob = new Blob(['\ufeff' + doc], { type: 'application/vnd.ms-excel;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
