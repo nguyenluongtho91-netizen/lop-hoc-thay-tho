@@ -8633,19 +8633,19 @@ function findVercelStudent(query) {
             mc: {
                 roman: 'I',
                 title: 'Câu trắc nghiệm nhiều phương án lựa chọn.',
-                desc: () => `Mỗi câu hỏi thí sinh chỉ chọn một phương án.`,
+                desc: (count) => `Thí sinh trả lời từ Câu 1 đến Câu ${count || 12}. Mỗi câu hỏi chỉ chọn một phương án đúng duy nhất.`,
                 badge: 'bg-blue-600', soft: 'from-blue-50 to-sky-50 border-blue-300 text-blue-900'
             },
             tf: {
                 roman: 'II',
                 title: 'Câu trắc nghiệm đúng sai.',
-                desc: () => `Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.`,
+                desc: () => `Thí sinh trả lời Đúng (Đ) hoặc Sai (S) cho từng ý a), b), c), d).`,
                 badge: 'bg-emerald-600', soft: 'from-emerald-50 to-green-50 border-emerald-300 text-emerald-900'
             },
             sa: {
                 roman: 'III',
                 title: 'Câu trắc nghiệm trả lời ngắn.',
-                desc: () => `Mỗi đáp án gồm tối đa 4 ký tự (số, dấu âm, dấu phẩy).`,
+                desc: () => `Thí sinh chỉ ghi đáp án vào ô trả lời, không cần trình bày lời giải chi tiết.`,
                 badge: 'bg-orange-600', soft: 'from-orange-50 to-amber-50 border-orange-300 text-orange-900'
             },
             tl: {
@@ -8991,9 +8991,14 @@ function findVercelStudent(query) {
             const m = PART_META[t];
             const el = document.createElement('div');
             if (window.CODE121EN && CODE121EN.noPartHeader()) { el.style.display = 'none'; el.className = 'q-part-header-off'; return el; }   // [CODE121]
-            el.className = `q-part-header bg-gradient-to-r ${m.soft} border-2 rounded-xl px-4 py-2 shadow-sm`;
-            // [CODE18] Tất cả thông tin nằm liền nhau, tự xuống 1 hoặc 2 hàng tùy độ rộng màn hình; không hiện số lượng câu
-            el.innerHTML = `<p class="q-part-line"><span class="q-part-badge ${m.badge} text-white font-black rounded-full px-3.5 py-0.5 text-[17px] tracking-wide">PHẦN ${m.roman}</span> <span class="q-part-title font-black text-[19px]">${_escHtml(m.title)}</span> <span class="q-part-desc text-[17px] font-bold italic opacity-90">${_escHtml(m.desc(count))}</span></p>`;
+            el.className = `q-part-header bg-gradient-to-r ${m.soft} border-2 rounded-xl p-3.5 shadow-sm mb-3`;
+            el.innerHTML = `
+                <div class="flex items-center gap-2.5 mb-1.5 flex-wrap">
+                    <span class="q-part-badge ${m.badge} text-white font-black rounded-full px-3.5 py-0.5 text-[15px] tracking-wide shadow-sm">PHẦN ${m.roman}</span>
+                    <span class="q-part-title font-black text-[17px] text-slate-900">${_escHtml(m.title)}</span>
+                </div>
+                <div class="q-part-desc text-[14px] font-semibold italic text-slate-700 pl-1 leading-relaxed">${_escHtml(m.desc(count))}</div>
+            `;
             return el;
         }
 
@@ -13451,11 +13456,14 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 const meta = PART_META[t];
                 if (t !== lastT) {
                     const head = document.createElement('div');
-                    head.className = `bg-gradient-to-r ${meta.soft} border-2 rounded-xl px-4 py-2 shadow-sm flex items-center gap-3 flex-wrap`;
+                    head.className = `bg-gradient-to-r ${meta.soft} border-2 rounded-xl p-3 shadow-sm my-3`;
                     head.innerHTML = `
-                        <span class="${meta.badge} text-white font-black rounded-full px-3 py-0.5 text-sm">PHẦN ${meta.roman}</span>
-                        <span class="font-black text-sm">${_escHtml(meta.title)}</span>
-                        <span class="text-xs font-black opacity-70">(${cnt[t]} câu)</span>`;
+                        <div class="flex items-center gap-2 mb-1 flex-wrap">
+                            <span class="${meta.badge} text-white font-black rounded-full px-3 py-0.5 text-xs uppercase tracking-wide">PHẦN ${meta.roman}</span>
+                            <span class="font-black text-sm text-slate-800">${_escHtml(meta.title)}</span>
+                            <span class="text-xs font-black opacity-70">(${cnt[t]} câu)</span>
+                        </div>
+                        <p class="text-xs font-semibold italic text-slate-600 pl-1">${_escHtml(meta.desc(cnt[t]))}</p>`;
                     container.appendChild(head);
                     lastT = t;
                 }
@@ -13686,10 +13694,27 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             }
 
             listEl.innerHTML = '';
+            let lastPart = null;
             draft.forEach((q, qIdx) => {
                 const t = qType(q);
                 counters[t]++;
                 const meta = PART_META[t];
+
+                if (t !== lastPart) {
+                    const partHeaderEl = document.createElement('div');
+                    partHeaderEl.className = `p-3.5 rounded-xl bg-gradient-to-r ${meta.soft} border-2 shadow-sm my-3`;
+                    partHeaderEl.innerHTML = `
+                        <div class="flex items-center gap-2.5 mb-1 flex-wrap">
+                            <span class="${meta.badge} text-white font-black rounded-full px-3 py-0.5 text-xs uppercase tracking-wide shadow-sm">PHẦN ${meta.roman}</span>
+                            <span class="font-black text-[15px] text-slate-900">${_escHtml(meta.title)}</span>
+                            <span class="text-xs font-black text-slate-500">(${cnt[t]} câu)</span>
+                        </div>
+                        <p class="text-xs font-semibold italic text-slate-700 pl-1 leading-relaxed">${_escHtml(meta.desc(cnt[t]))}</p>
+                    `;
+                    listEl.appendChild(partHeaderEl);
+                    lastPart = t;
+                }
+
                 const opts = q.options || [];
                 const emptyOpt = t !== 'sa' && opts.some(o => !o.text || !o.text.trim() || o.text.trim() === '...');
                 const needsReview = !q.detectedByStyle || emptyOpt;
