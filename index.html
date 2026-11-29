@@ -115,8 +115,39 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%232f6fed%27/%3E%3Cpath d=%27M18 14h20l10 10v26H18z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M24 32h18M24 40h18%27 stroke=%27%232f6fed%27 stroke-width=%273%27/%3E%3C/svg%3E">
-    <meta name="description" content="Lớp Học Thầy Thọ - Quản lý và giao đề thi tự học trực tuyến cho học sinh">
-    <title>LỚP HỌC THẦY THỌ - Quản Lý &amp; Giao Đề Thi</title>
+    <meta name="description" content="Lớp Học Thầy Thọ - Hệ thống ôn luyện &amp; thi thử môn Toán THCS chuẩn cấu trúc mới của Bộ GD&amp;ĐT. Tự động chấm điểm, chữa bài chi tiết và xếp hạng tức thì.">
+    <title>LỚP HỌC THẦY THỌ - Ôn Luyện &amp; Kiểm Tra Toán Trực Tuyến</title>
+
+    <!-- Cấu hình kho dữ liệu Đám Mây Mặc Định (Giúp đường link luôn ngắn gọn, không cần chèn mã dài) -->
+    <script>
+        window.__CLOUD_CONFIG__ = {
+            u: "https://apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app",
+            p: "363h6dgkbshim8ys"
+        };
+    </script>
+
+    <!-- Thẻ Open Graph chia sẻ Zalo, Facebook, iMessage chuyên nghiệp & hình ảnh bắt mắt -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/">
+    <meta property="og:title" content="LỚP HỌC THẦY THỌ - Ôn Luyện &amp; Kiểm Tra Toán Trực Tuyến">
+    <meta property="og:description" content="Hệ thống thi thử, làm bài trắc nghiệm Toán THCS chuẩn Bộ GD&amp;ĐT (3 phần: Nhiều lựa chọn, Đúng/Sai, Trả lời ngắn). Chấm điểm tức thì &amp; lời giải chi tiết.">
+    <meta property="og:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png">
+    <meta property="og:image:secure_url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Lớp Học Thầy Thọ - Luyện Thi &amp; Kiểm Tra Toán Trực Tuyến">
+    <meta property="og:site_name" content="Lớp Học Thầy Thọ">
+
+    <!-- Thẻ Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/">
+    <meta name="twitter:title" content="LỚP HỌC THẦY THỌ - Ôn Luyện &amp; Kiểm Tra Toán Trực Tuyến">
+    <meta name="twitter:description" content="Hệ thống thi thử, làm bài trắc nghiệm Toán THCS chuẩn Bộ GD&amp;ĐT. Chấm điểm tức thì &amp; lời giải chi tiết.">
+    <meta name="twitter:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png">
+
+    <!-- Ảnh đại diện link mặc định cho các ứng dụng chat -->
+    <link rel="image_src" href="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png">
     <!-- CODE92: Học sinh trên điện thoại - Lớp học của tôi: "Bắt đầu" và "Hạn nộp" tự nằm trên 1 hàng; nút "Làm lại"/"Xem kết quả" thấp hơn. -->
     <!-- CODE91: Học sinh trên điện thoại: (1) "Lớp học của tôi" - tiêu đề + nút Trang chủ + Đóng nằm trên 1 hàng, khung toàn màn hình; (2) Thư viện: bỏ nút "Quay lại" (dùng đường dẫn THƯ VIỆN › ... hoặc nút X); (3) Hoàn thiện cho GitHub Pages. -->
     <!-- CODE90: (1) Học sinh làm lại nhiều lần: giáo viên thấy ĐỦ mọi lần làm (số lần + chi tiết từng lần, chọn cách tính điểm Mới nhất / Cao nhất / Lần đầu); (2) Điện thoại: 5 nút lệnh của lớp xếp 2 hàng; (3) Hoàn thiện cho GitHub Pages. -->
@@ -5928,7 +5959,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 if (topic && teacherReady()) {
                     S.forcePub.add(topic.id); schedule(true);
                     var baseUrl = (typeof window.getEffectiveBaseUrl === 'function') ? window.getEffectiveBaseUrl() : (location.href.split('#')[0].split('?')[0]);
-                    return baseUrl + '?id=' + encodeURIComponent(topic.id) + '&mode=hs&cl=' + token();
+                    var suf = (window.CloudSync && CloudSync.linkSuffix) ? CloudSync.linkSuffix() : ''; return baseUrl + '?id=' + encodeURIComponent(topic.id) + '&mode=hs' + suf;
                 }
                 return bsu.apply(this, arguments);
             };
@@ -6005,7 +6036,16 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
         statusHtml: statusHtml, checkServer: checkServer, refreshResultsNow: refreshResultsNow,
         hintHtml: hintHtml, studentBannerHtml: studentBannerHtml, studentRefresh: studentRefresh, studentConnect: studentConnect, downloadConfigJson: downloadConfigJson, pullAllResults: pullAllResults, noteResultDeleted: noteResultDeleted,
         adoptOrphanResults: adoptOrphanResults, unifySameTitleResults: unifySameTitleResults,
-        linkSuffix: function () { var t = (S.cfg || effStu()) ? token() : ''; return t ? '&cl=' + t : ''; },
+        linkSuffix: function () {
+            var t = (S.cfg || effStu()) ? token() : '';
+            if (!t) return '';
+            var ec = window.__CLOUD_CONFIG__;
+            var cur = effStu();
+            if (ec && cur && normUrl(ec.u) === normUrl(cur.u) && String(ec.p) === String(cur.p)) {
+                return ''; // Đã có cấu hình mặc định: link luôn ngắn gọn, không cần chèn &cl=
+            }
+            return '&cl=' + t;
+        },
         embedSnippet: function () {
             var c = effStu();
             return c ? 'window.__CLOUD_CONFIG__ = ' + JSON.stringify(c).replace(/</g, '\\u003c') + '; ' : '';
@@ -19804,7 +19844,10 @@ function parseExamRichLines(richLines) {
             const base = getEffectiveBaseUrl();
             let suf = '';
             try { suf = (window.CloudSync && CloudSync.linkSuffix && CloudSync.linkSuffix()) || ''; } catch (e) {}
-            if (suf) return { url: base + '?id=' + encodeURIComponent(topic.id) + '&mode=hs' + suf, short: true, base: base };
+            const ready = window.CloudSync && CloudSync.api && CloudSync.api.teacherReady && CloudSync.api.teacherReady();
+            if (ready || suf || window.__CLOUD_CONFIG__) {
+                return { url: base + '?id=' + encodeURIComponent(topic.id) + '&mode=hs' + suf, short: true, base: base };
+            }
             return { url: buildStudentShareUrl(topic), short: false, base: base };
         }
         function _publinkRefreshUrl() {
@@ -21804,7 +21847,7 @@ function parseExamRichLines(richLines) {
         function classLink() {
             var base = (typeof getEffectiveBaseUrl === 'function') ? getEffectiveBaseUrl() : location.href.split('#')[0].split('?')[0];
             var suf = (window.CloudSync && CloudSync.linkSuffix && CloudSync.linkSuffix()) || '';
-            return suf ? base + '?mode=hs' + suf : '';
+            return base + '?mode=hs' + suf;
         }
         /* [CODE81] Môn học, khối lớp và đường dẫn thư mục của đề (theo Thư viện giáo viên) để học sinh biết mình đang học môn nào, khối mấy */
         function topicMeta(tid) {
