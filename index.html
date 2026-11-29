@@ -13874,18 +13874,27 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     const r1 = grid[ri].map(c => c.t).filter(Boolean);
                     const r2 = grid[ri + 1].map(c => c.t).filter(Boolean);
                     let colStart = 0;
-                    if (r1.length > 0 && isNaN(parseInt(r1[0], 10))) colStart = 1;
-                    let numCount = 0, mcCount = 0;
+                    const m0 = (r1[0] || '').match(/^(?:c|câu\s*)?(\d+)$/i);
+                    if (r1.length > 0 && !m0) colStart = 1;
+                    let numCount = 0, mcCount = 0, saCount = 0;
                     for (let j = colStart; j < Math.min(r1.length, r2.length); j++) {
-                        if (/^\d+$/.test(r1[j])) numCount++;
+                        if (/^(?:c|câu\s*)?\d+$/i.test(r1[j])) numCount++;
                         if (/^[A-D]$/i.test(r2[j])) mcCount++;
+                        else if (r2[j] && r2[j].length <= 20) saCount++;
                     }
                     if (numCount >= 3 && mcCount >= 3) {
                         for (let j = colStart; j < Math.min(r1.length, r2.length); j++) {
-                            const qn = parseInt(r1[j], 10);
+                            const mq = r1[j].match(/\d+/);
+                            const qn = mq ? parseInt(mq[0], 10) : NaN;
                             const letter = r2[j].toUpperCase();
                             const aIdx = ['A', 'B', 'C', 'D'].indexOf(letter);
                             if (!isNaN(qn) && aIdx !== -1) res.mc[qn] = aIdx;
+                        }
+                    } else if (numCount >= 3 && mcCount === 0 && saCount >= 3) {
+                        for (let j = colStart; j < Math.min(r1.length, r2.length); j++) {
+                            const mq = r1[j].match(/\d+/);
+                            const qn = mq ? parseInt(mq[0], 10) : NaN;
+                            if (!isNaN(qn) && r2[j]) res.sa[qn] = cleanCell(r2[j]);
                         }
                     }
                 }
@@ -17325,7 +17334,8 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 }
             }
             const keyCount = Object.keys(answerKeyMap).length;
-            if (keyCount > 0 && keyCount !== parsedQuestions.length) {
+            const isMultiPart = (typeof preKeys !== 'undefined' && preKeys && preKeys.totalFound > 0) || (typeof tail !== 'undefined' && tail && tail.some(l => /phần\s+(?:ii|iii)/i.test(richToPlain(l))));
+            if (keyCount > 0 && keyCount !== parsedQuestions.length && !isMultiPart) {
                 report.warnings.push(`Bảng đáp án có ${keyCount} mục nhưng nhận diện được ${parsedQuestions.length} câu hỏi — hãy đối chiếu lại.`);
             }
             if (report.skipped.length > 0) {
@@ -18204,7 +18214,8 @@ function parseExamRichLines(richLines) {
             areaLines.forEach(l => {
                 l.split(/[\s\|\u00A0]+/).forEach(t => { if (t) tokens.push(t); });
             });
-            const isNum = t => /^\d{1,3}$/.test(t);
+            const isNum = t => /^(?:c|câu\s*)?(\d{1,3})$/i.test(t);
+            const getNum = t => { const m = t.match(/\d+/); return m ? parseInt(m[0], 10) : NaN; };
             const isLet = t => /^[A-Da-d]$/.test(t);
             let t = 0;
             let tableHits = 0;
@@ -18220,8 +18231,11 @@ function parseExamRichLines(richLines) {
                     while (f < tokens.length && isLet(tokens[f]) && f - g < runLen) f++;
                     if (runLen >= 3 && f - g === runLen) {
                         for (let k = 0; k < runLen; k++) {
-                            tableMap[parseInt(tokens[t + k], 10)] = LETTERS_ABCD.indexOf(tokens[g + k].toUpperCase());
-                            tableHits++;
+                            const qn = getNum(tokens[t + k]);
+                            if (!isNaN(qn)) {
+                                tableMap[qn] = LETTERS_ABCD.indexOf(tokens[g + k].toUpperCase());
+                                tableHits++;
+                            }
                         }
                         t = f;
                         continue;
