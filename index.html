@@ -7999,6 +7999,9 @@ function findVercelStudent(query) {
                     // [CODE37] Chuẩn hóa ký hiệu góc: chuyển \hat thành \widehat để KaTeX vẽ mũ góc trải rộng, rõ ràng trên tên góc (VD \widehat{BAC}, \widehat{A})
                     o = o.replace(/\\hat\s*\{([^{}]+)\}/g, '\\widehat{$1}');
                     o = o.replace(/\\hat\s+([A-Za-z0-9]+)/g, '\\widehat{$1}');
+                    // Chuẩn hóa ký hiệu song song theo quy chuẩn SGK Việt Nam: // thay vì vạch đứng ∥ (\parallel)
+                    o = o.replace(/\\parallel\b/g, ' // ');
+                    o = o.replace(/∥/g, ' // ');
                     return o;
                 })(cleanLatex);
                 // [CODE30] Số thập phân kiểu Việt Nam (0,1 ; 46,5): bọc {,} để không chèn khoảng trắng sau dấu phẩy
@@ -15404,7 +15407,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 0x2200: '\\forall ', 0x2202: '\\partial ', 0x2203: '\\exists ',
                 0x2205: '\\emptyset ', 0x2207: '\\nabla ', 0x2208: '\\in ', 0x2209: '\\notin ',
                 0x220F: '\\prod ', 0x2211: '\\sum ', 0x221A: '\\sqrt{}', 0x221D: '\\propto ',
-                0x221E: '\\infty ', 0x2220: '\\angle ', 0x2225: '\\parallel ',
+                0x221E: '\\infty ', 0x2220: '\\angle ', 0x2225: ' // ',
                 0x2227: '\\wedge ', 0x2228: '\\vee ', 0x2229: '\\cap ', 0x222A: '\\cup ',
                 0x222B: '\\int ', 0x223C: '\\sim ', 0x2248: '\\approx ', 0x2260: '\\neq ',
                 0x2261: '\\equiv ', 0x2264: '\\leq ', 0x2265: '\\geq ',
