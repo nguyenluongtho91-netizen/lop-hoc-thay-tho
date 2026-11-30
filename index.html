@@ -14393,6 +14393,21 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     grid.forEach(r => {
                         const texts = r.map(c => c.t);
                         if (texts.some(t => /^(?:câu|lệnh\s*hỏi|đáp\s*án.*)$/i.test(t))) return;
+
+                        // [MỚI] Hỗ trợ bảng chuẩn Bộ GD: Hàng = Câu, các cột = ý a, b, c, d (VD: Row: Câu 13 | Đ | S | S | S | ...)
+                        const mqRow = (r[0] && r[0].t) ? r[0].t.match(/(\d+)/) : null;
+                        if (mqRow && r.length >= 5) {
+                            const valA = parseTfVal(r[1].t);
+                            const valB = parseTfVal(r[2].t);
+                            const valC = parseTfVal(r[3].t);
+                            const valD = parseTfVal(r[4].t);
+                            if (valA !== null && valB !== null && valC !== null && valD !== null) {
+                                const qn = parseInt(mqRow[1], 10);
+                                tfDict[qn] = { a: valA, b: valB, c: valC, d: valD };
+                                return;
+                            }
+                        }
+
                         if (r.length >= 6) {
                             const mql = r[0].t.match(/(\d+)/); if (mql) curLeft = parseInt(mql[1], 10);
                             const moptl = r[1].t.match(/([a-d])/i); const vall = parseTfVal(r[2].t);
@@ -14416,12 +14431,16 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                         }
                     });
                     for (const qNum in tfDict) {
-                        res.tf[parseInt(qNum, 10)] = [
-                            Boolean(tfDict[qNum].a),
-                            Boolean(tfDict[qNum].b),
-                            Boolean(tfDict[qNum].c),
-                            Boolean(tfDict[qNum].d)
-                        ];
+                        const qObj = tfDict[qNum];
+                        const count = ['a', 'b', 'c', 'd'].filter(k => qObj[k] !== undefined).length;
+                        if (count >= 3) {
+                            res.tf[parseInt(qNum, 10)] = [
+                                Boolean(qObj.a),
+                                Boolean(qObj.b),
+                                Boolean(qObj.c),
+                                Boolean(qObj.d)
+                            ];
+                        }
                     }
                 } else if (tableType === 'sa') {
                     grid.forEach(r => {
@@ -14503,6 +14522,20 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 }
                 if (cells.some(c => /^(?:câu|lệnh\s*hỏi|đáp\s*án.*)$/i.test(c))) return;
 
+                // [MỚI] Hỗ trợ bảng chuẩn Bộ GD: Hàng = Câu, các cột = ý a, b, c, d
+                const mqRowKey = (cells[0]) ? cells[0].match(/(\d+)/) : null;
+                if (mqRowKey && cells.length >= 5) {
+                    const valA = parseTfVal(cells[1]);
+                    const valB = parseTfVal(cells[2]);
+                    const valC = parseTfVal(cells[3]);
+                    const valD = parseTfVal(cells[4]);
+                    if (valA !== null && valB !== null && valC !== null && valD !== null) {
+                        const qn = parseInt(mqRowKey[1], 10);
+                        tfDict[qn] = { a: valA, b: valB, c: valC, d: valD };
+                        return;
+                    }
+                }
+
                 if (cells.length >= 6) {
                     const mql = cells[0].match(/(\d+)/); if (mql) curLeft = parseInt(mql[1], 10);
                     const moptl = cells[1].match(/([a-d])/i); const vall = parseTfVal(cells[2]);
@@ -14537,12 +14570,16 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             });
 
             for (const qNum in tfDict) {
-                res.tf[parseInt(qNum, 10)] = [
-                    Boolean(tfDict[qNum].a),
-                    Boolean(tfDict[qNum].b),
-                    Boolean(tfDict[qNum].c),
-                    Boolean(tfDict[qNum].d)
-                ];
+                const qObj = tfDict[qNum];
+                const count = ['a', 'b', 'c', 'd'].filter(k => qObj[k] !== undefined).length;
+                if (count >= 3) {
+                    res.tf[parseInt(qNum, 10)] = [
+                        Boolean(qObj.a),
+                        Boolean(qObj.b),
+                        Boolean(qObj.c),
+                        Boolean(qObj.d)
+                    ];
+                }
             }
 
             res.totalFound = Object.keys(res.mc).length + Object.keys(res.tf).length + Object.keys(res.sa).length;
@@ -18405,14 +18442,16 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                         let pastAns = false;
                         b.lines.forEach((l, li) => {
                             const p = b.plains[li];
-                            const am = p.match(/^\s*(?:đáp\s*án|trả\s*lời|đáp\s*số)\s*[:\.]\s*(.*)$/i);
+                            const am = p.match(/^\s*(?:(?:câu|cau)\s*\d+\s*[\.\:\-]?\s*)?(?:đáp\s*án|trả\s*lời|đáp\s*số)\s*[:\.]\s*(.*)$/i);
                             if (am) {
                                 pastAns = true;
                                 ans = am[1].trim().replace(/\.$/, '');
-                            } else if (pastAns) {
-                                solLines.push(toFormatted(l).trim());
                             } else if (/^\s*(?:lời\s*giải|hướng\s*dẫn\s*giải)\s*[:\.]?/i.test(p)) {
                                 pastAns = true;
+                                const afterLg = toFormatted(l).replace(/^\s*(?:lời\s*giải|hướng\s*dẫn\s*giải)\s*[:\.]?\s*/i, '').trim();
+                                if (afterLg) solLines.push(afterLg);
+                            } else if (pastAns) {
+                                solLines.push(toFormatted(l).trim());
                             }
                         });
                         if (ans && !q.shortAnswer) {
