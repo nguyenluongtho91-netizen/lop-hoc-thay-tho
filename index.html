@@ -8792,34 +8792,22 @@ function findVercelStudent(query) {
             return 'Lớp ' + clean;
         };
 
-        // [CHẾ ĐỘ LÀM BÀI THI TOÀN MÀN HÌNH]: Quản lý mở rộng 100% hết màn hình khi đang làm đề
+        // [CHẾ ĐỘ LÀM BÀI THI TOÀN MÀN HÌNH]: Quản lý mở rộng 100% hết màn hình khi đang mở đề (cả Giáo viên và Học sinh)
         function syncExamModeLayout() {
             const inExam = Boolean(questionsData && questionsData.length > 0);
             const body = document.body;
             if (inExam) {
                 body.classList.add('in-exam-mode');
-                // Học sinh làm bài: luôn luôn ẩn thanh bên hoàn toàn để bài thi rộng hết màn hình
-                if (isStudentMode) {
-                    body.classList.remove('teacher-sidebar-open');
-                }
+                // Cả Giáo viên và Học sinh khi mở đề thi đều mở rộng 100% toàn màn hình, ẩn hoàn toàn thanh bên
+                body.classList.remove('teacher-sidebar-open');
             } else {
                 body.classList.remove('in-exam-mode');
                 body.classList.remove('teacher-sidebar-open');
             }
             const toggleBtn = document.getElementById('btn-toggle-sidebar');
             if (toggleBtn) {
-                if (inExam && !isStudentMode) {
-                    toggleBtn.classList.remove('hidden');
-                    toggleBtn.classList.add('flex');
-                    const isOpen = body.classList.contains('teacher-sidebar-open');
-                    toggleBtn.innerHTML = isOpen
-                        ? '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg><span class="hidden sm:inline">THU GỌN</span>'
-                        : '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg><span class="hidden sm:inline">MENU</span>';
-                    toggleBtn.title = isOpen ? 'Thu gọn menu để bài thi rộng hết màn hình' : 'Mở menu thanh bên';
-                } else {
-                    toggleBtn.classList.add('hidden');
-                    toggleBtn.classList.remove('flex');
-                }
+                toggleBtn.classList.add('hidden');
+                toggleBtn.classList.remove('flex');
             }
             try { resizeApp(); } catch (e) {}
             try { if (typeof scheduleAutoFitOptions === 'function') scheduleAutoFitOptions(); } catch (e) {}
@@ -8858,18 +8846,23 @@ function findVercelStudent(query) {
                     classEl.classList.add('hidden');
                 }
             }
-            // Cập nhật thông tin học sinh trên thanh tiêu đề khi thanh bên ẩn
+            // Cập nhật thông tin Giáo viên / Học sinh trên thanh tiêu đề khi thanh bên ẩn
             const sBadge = document.getElementById('header-student-badge');
             const sName = document.getElementById('header-student-name');
             const sClass = document.getElementById('header-student-class');
             if (sBadge && sName) {
-                if (isStudentMode && id && id.name) {
+                if (questionsData.length > 0) {
                     sBadge.classList.remove('hidden');
                     sBadge.classList.add('inline-flex');
-                    sName.textContent = id.name;
-                    if (sClass) {
-                        var cln = window.cmCleanClassName ? window.cmCleanClassName(id.cls || '') : (id.cls || '').replace(/^(lớp|lop)\s*/i, '');
-                        sClass.textContent = cln ? ('(' + cln + ')') : '';
+                    if (isStudentMode) {
+                        sName.textContent = id.name || 'Học sinh';
+                        if (sClass) {
+                            var cln = window.cmCleanClassName ? window.cmCleanClassName(id.cls || '') : (id.cls || '').replace(/^(lớp|lop)\s*/i, '');
+                            sClass.textContent = cln ? ('(' + cln + ')') : '';
+                        }
+                    } else {
+                        sName.textContent = 'GV. ' + (id.name || 'Nguyễn Lương Thọ');
+                        if (sClass) sClass.textContent = '';
                     }
                 } else {
                     sBadge.classList.add('hidden');
@@ -21577,6 +21570,7 @@ function parseExamRichLines(richLines) {
         }
 
         function applyTopic(topic) {
+            document.body.classList.remove('teacher-sidebar-open');
             currentTopicId = topic.id;
             isPracticeMode = !!topic.practice;   // [CODE147]
             try {
