@@ -3701,12 +3701,17 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                     <button type="button" onclick="clearCurrentTopicResults()" class="px-4 py-2 rounded-xl font-black text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 text-[15px] uppercase">
                         🗑 Xóa toàn bộ kết quả chủ đề này
                     </button>
-                    <button type="button" onclick="window.CloudSync &amp;&amp; CloudSync.refreshResultsNow(currentViewingResultsTopicId)" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 shadow-sm text-[15px] uppercase">
-                        🔄 Cập nhật từ máy chủ
-                    </button>
-                    <button type="button" onclick="closeResultsModal()" class="px-6 py-2 rounded-xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 uppercase text-sm">
-                        Đóng
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exportResultsModalExcel()" class="px-4 py-2 rounded-xl font-black text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm text-[15px] uppercase flex items-center gap-1.5">
+                            <span>📊</span> <span>Xuất Excel kết quả</span>
+                        </button>
+                        <button type="button" onclick="window.CloudSync && CloudSync.refreshResultsNow(currentViewingResultsTopicId)" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 shadow-sm text-[15px] uppercase">
+                            🔄 Cập nhật từ máy chủ
+                        </button>
+                        <button type="button" onclick="closeResultsModal()" class="px-6 py-2 rounded-xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 uppercase text-sm">
+                            Đóng
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3824,6 +3829,12 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 </div>
             </div>
         </div>
+
+        <!-- Floating Palette Button for Mobile (Nút nổi di động mở bảng câu hỏi) -->
+        <button id="floating-palette-fab" type="button" onclick="openExamPaletteModal()" class="no-print hidden fixed bottom-6 right-6 z-40 bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 text-white font-black text-xs px-4 py-3 rounded-full shadow-2xl border-2 border-white/90 active:scale-95 transition-all flex items-center gap-2 cursor-pointer sm:hidden">
+            <span class="text-base">📋</span>
+            <span id="floating-fab-text">0 câu</span>
+        </button>
 
         <div id="submit-confirm-modal" class="absolute inset-0 bg-black/60 z-[91] hidden flex justify-center items-center opacity-0 transition-opacity duration-200">
             <div class="bg-white rounded-3xl p-6 max-w-md w-[90%] text-center shadow-2xl border-4 border-amber-200">
@@ -8421,11 +8432,18 @@ function findVercelStudent(query) {
             acExitFullscreen();
             acFullscreenOk = false;
         }
+        let quizStartedTs = 0;
+        let quizCheatReason = '';
+        let quizViolationList = [];
+
         function acViolation(reason) {
             if (!acActive || acHandling || isQuizSubmitted) return;
             if (Date.now() < acGraceUntil) return;
             acHandling = true;
-            finalizeSubmit(false, reason);
+            quizCheatReason = reason || 'Vi phạm quy chế làm bài';
+            if (!quizViolationList) quizViolationList = [];
+            quizViolationList.push({ time: new Date().toLocaleTimeString('vi-VN'), reason: quizCheatReason });
+            finalizeSubmit(false, quizCheatReason);
         }
 
         // [CODE77] SỬA LỖI "TỰ NỘP BÀI KHI NHẬP TRẢ LỜI NGẮN":
@@ -8539,6 +8557,9 @@ function findVercelStudent(query) {
             if (questionsData.length === 0) return;
             hasStartedQuiz = true;
             isTimeOut = false;
+            quizStartedTs = Date.now();
+            quizCheatReason = '';
+            quizViolationList = [];
             if (baseQuestionsData.length) { questionsData = buildAttemptQuestions(); userAnswers = {}; }
             remainingSeconds = (Number(currentTimeLimit) || 50) * 60;
             renderQuestionsUI();
@@ -10608,8 +10629,23 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             const total = questionsData.length;
             const res = computeResult();
             const score10 = fmtPoints(res.score10);
+
+            // Tính thời gian làm bài chính xác (giây & phút)
+            let durationSec = 0;
+            if (quizStartedTs) {
+                durationSec = Math.max(1, Math.round((Date.now() - quizStartedTs) / 1000));
+            } else if (currentTimeLimit && remainingSeconds != null) {
+                durationSec = Math.max(1, ((Number(currentTimeLimit) || 50) * 60) - remainingSeconds);
+            }
+            const mins = Math.floor(durationSec / 60);
+            const secs = durationSec % 60;
+            const timeSpentText = mins > 0 ? `${mins} phút ${secs} giây` : `${secs} giây`;
+            const finalCheatReason = cheatReason || quizCheatReason || '';
+            const violationsCount = (quizViolationList ? quizViolationList.length : 0) + (finalCheatReason && (!quizViolationList || quizViolationList.length === 0) ? 1 : 0);
+
             lastResult = {
-                correct: res.full, total, percent: res.percent, score10, timedOut, cheatReason,
+                correct: res.full, total, percent: res.percent, score10, timedOut, cheatReason: finalCheatReason,
+                duration: durationSec, timeSpent: timeSpentText, violations: violationsCount,
                 parts: res.parts, earned: res.earned, max: res.max
             };
             if (isPracticeMode) { try { lastResult.practice = practiceSummary(); } catch (e) { console.error(e); } }   // [CODE147]
@@ -10617,9 +10653,15 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             // Chỉ ghi kết quả khi người làm bài là Học sinh (không ghi khi Giáo viên làm thử)
             if (isStudentMode && !isPracticeMode && !hasSubmittedCurrentAttempt) {
                 hasSubmittedCurrentAttempt = true;
-                recordStudentResultForTopic(currentTopicId, res.percent, res.full, total, score10, buildAttemptDetail());
+                recordStudentResultForTopic(currentTopicId, res.percent, res.full, total, score10, buildAttemptDetail(), {
+                    duration: durationSec,
+                    timeSpent: timeSpentText,
+                    cheatReason: finalCheatReason,
+                    violations: violationsCount,
+                    timedOut: Boolean(timedOut)
+                });
                 // [CODE19] Mã nộp bài: học sinh gửi cho giáo viên (Zalo, tin nhắn...) để nhập vào "Quản lí lớp học"
-                try { lastResult.code = buildResultCode(res, cheatReason); } catch (e) {}
+                try { lastResult.code = buildResultCode(res, finalCheatReason); } catch (e) {}
                 saveAttemptSnapshot(currentTopicId);   // [CODE26] lưu bài làm để "Xem lại kết quả" trong Thư viện
             }
 
@@ -10731,6 +10773,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     <div class="result-screen flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-indigo-50/80 via-sky-50/80 to-emerald-50/80 rounded-2xl border-2 border-indigo-200 shadow-inner" style="min-height:100%;height:auto;box-sizing:border-box;overflow:visible">
                                                 <h3 class="text-2xl font-black text-indigo-950 uppercase mb-1">${r.cheatReason ? '⛔ Vi phạm quy chế • Hệ thống tự nộp bài' : (r.timedOut ? '⏰ Hết giờ • Kết quả' : 'Kết quả')}</h3>
                         ${r.cheatReason ? `<div class="mb-1 px-4 py-1.5 rounded-xl bg-red-100 border border-red-300 text-red-800 text-[14px] font-black max-w-xl">${_escHtml(r.cheatReason)}</div>` : ''}
+                        ${r.timeSpent ? `<div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-sm mb-2 shadow-sm"><span>⏱ Thời gian làm bài:</span> <b class="font-black text-indigo-700">${_escHtml(r.timeSpent)}</b></div>` : ''}
                         ${r.practice ? practiceResultHtml(r.practice) : `<div class="font-black text-blue-700 my-2" style="font-size:84px; line-height:1">${_escHtml(r.score10)}<span class="text-3xl text-slate-500">/10</span></div>
                         ${buildPartsSummaryHtml(r)}`}
                         ${(isStudentMode && window.CloudSync) ? CloudSync.statusHtml() : ''}
@@ -11171,7 +11214,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             }
         }
 
-        function recordStudentResultForTopic(topicId, scorePercent, firstTryCorrect, totalQuestions, score10 = null, detail = null) {
+        function recordStudentResultForTopic(topicId, scorePercent, firstTryCorrect, totalQuestions, score10 = null, detail = null, extra = {}) {
             const targetKey = topicId || 'default_topic';
             const studentName = (document.getElementById('main-fullname-input')?.value || '').trim() || 'Học sinh';
             const studentClass = (document.getElementById('main-class-input')?.value || '').trim() || '';
@@ -11191,6 +11234,11 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 totalQuestions: totalQuestions,
                 submittedAt: new Date().toLocaleString('vi-VN'),
                 submittedTs: Date.now(),
+                duration: (extra && extra.duration) || 0,
+                timeSpent: (extra && extra.timeSpent) || '',
+                cheatReason: (extra && extra.cheatReason) || '',
+                violations: (extra && extra.violations != null) ? extra.violations : ((extra && extra.cheatReason) ? 1 : 0),
+                timedOut: Boolean(extra && extra.timedOut),
                 detail: detail
             });
 
@@ -11263,7 +11311,11 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             const avgScore = Math.round(list.reduce((sum, item) => sum + (Number(item.scorePercent) || 0), 0) / list.length);
             if (avgBadge) avgBadge.textContent = `Điểm TB: ${avgScore}%`;
 
-            const rowsHtml = list.map((item, idx) => `
+            const rowsHtml = list.map((item, idx) => {
+                const timeStr = cmFormatResultDuration(item);
+                const cheatText = item.cheatReason ? `⛔ ${_escHtml(item.cheatReason)}` : (item.violations && item.violations > 0 ? `⛔ Vi phạm (${item.violations} lần)` : '✓ 0 lỗi (Hợp lệ)');
+                const cheatClass = (item.cheatReason || (item.violations && item.violations > 0)) ? 'text-red-600 bg-red-50 border-red-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200';
+                return `
                 <tr class="border-b border-slate-200 hover:bg-sky-50/50 transition-colors">
                     <td class="py-4 px-4 text-center text-[19px] font-black text-slate-600">${idx + 1}</td>
                     <td class="py-4 px-4 text-[22px] font-black text-blue-900 whitespace-nowrap">${item.studentName}</td>
@@ -11274,7 +11326,13 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                             ${(item.score10 !== null && item.score10 !== undefined && item.score10 !== '') ? item.score10 + '/10 • ' : ''}${item.scorePercent}%
                         </span>
                     </td>
-                    <td class="py-4 px-4 text-center text-[17px] font-bold text-slate-600 whitespace-nowrap">${item.submittedAt || ''}</td>
+                    <td class="py-4 px-4 text-center text-[18px] font-black text-indigo-700 whitespace-nowrap">${timeStr}</td>
+                    <td class="py-4 px-4 text-center whitespace-nowrap">
+                        <span class="inline-block px-3 py-1 rounded-full text-[14px] font-black border ${cheatClass}">
+                            ${cheatText}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-center text-[16px] font-bold text-slate-600 whitespace-nowrap">${item.submittedAt || ''}</td>
                     <td class="py-4 px-4 text-center whitespace-nowrap">
                         <button type="button" onclick="openResultDetail('${item.id}')" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[17px] font-black shadow-sm mr-2">
                             🔍 Xem chi tiết
@@ -11284,7 +11342,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                         </button>
                     </td>
                 </tr>
-            `).join('');
+            `;}).join('');
 
             container.innerHTML = `
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
@@ -11294,9 +11352,11 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                                 <th class="py-4 px-4 text-center whitespace-nowrap">STT</th>
                                 <th class="py-4 px-4 whitespace-nowrap">Họ và tên Học sinh</th>
                                 <th class="py-4 px-4 text-center whitespace-nowrap">Lớp</th>
-                                <th class="py-4 px-4 text-center whitespace-nowrap">Câu đúng hoàn toàn</th>
+                                <th class="py-4 px-4 text-center whitespace-nowrap">Câu đúng</th>
                                 <th class="py-4 px-4 text-center whitespace-nowrap">Điểm số</th>
-                                <th class="py-4 px-4 text-center whitespace-nowrap">Thời gian hoàn thành</th>
+                                <th class="py-4 px-4 text-center whitespace-nowrap">Thời gian làm</th>
+                                <th class="py-4 px-4 text-center whitespace-nowrap">Lỗi vi phạm</th>
+                                <th class="py-4 px-4 text-center whitespace-nowrap">Thời điểm nộp</th>
                                 <th class="py-4 px-4 text-center whitespace-nowrap">Thao tác</th>
                             </tr>
                         </thead>
@@ -22257,7 +22317,7 @@ function parseExamRichLines(richLines) {
                 </div>` : '';
             return `<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="text-xs font-bold text-slate-500"><label class="mr-1">Điểm tính theo:</label><select class="cm-inp cursor-pointer" onchange="cmSetScoreMode(this.value)"><option value="latest" ${cmScoreMode === 'latest' ? 'selected' : ''}>Lần làm mới nhất</option><option value="best" ${cmScoreMode === 'best' ? 'selected' : ''}>Điểm cao nhất</option><option value="first" ${cmScoreMode === 'first' ? 'selected' : ''}>Lần đầu tiên</option></select> • Bấm vào ô điểm để xem từng lần làm • ⏰ = nộp sau hạn • màu: <span class="cm-chip bg-green-100 text-green-800">≥ 8</span> <span class="cm-chip bg-sky-100 text-sky-800">6,5–8</span> <span class="cm-chip bg-amber-100 text-amber-800">5–6,5</span> <span class="cm-chip bg-red-100 text-red-700">&lt; 5</span></div>
-                    <button type="button" onclick="cmExportGrades()" class="cm-btn bg-emerald-600 text-white" style="font-size:14px;padding:8px 18px">⬇️ Xuất Excel</button>
+                    <button type="button" onclick="cmExportGrades()" class="cm-btn bg-emerald-600 text-white font-bold shadow-sm" style="font-size:14px;padding:8px 18px">⬇️ Xuất Excel bảng điểm</button>
                 </div>
                 <div class="cm-card overflow-x-auto"><table class="cm-table"><thead><tr><th class="text-center">STT</th><th>Họ và tên</th>${head}<th class="text-center">TB</th></tr></thead><tbody>${rows}${foot}</tbody></table></div>${unHtml}`;
         }
@@ -22266,28 +22326,361 @@ function parseExamRichLines(richLines) {
             if (!cls.students.some(s => cmNorm(s.name) === cmNorm(name))) cls.students.push({ id: cmUid('st'), addedAt: Date.now(), name: String(name).trim(), note: '' });
             cmSave(); cmRender();
         }
+        function cmCleanNote(note) {
+            if (!note) return '';
+            return String(note)
+                .replace(/Mã\s*HS\s*:\s*[^|]*\|\s*Mật\s*khẩu\s*:\s*[^\n]*/gi, '')
+                .replace(/Mật\s*khẩu\s*:\s*[^\n]*/gi, '')
+                .replace(/Mã\s*HS\s*:\s*[^\n]*/gi, '')
+                .replace(/^[\s|•-]+|[\s|•-]+$/g, '')
+                .trim();
+        }
+
+        function cmScoreRank(val) {
+            if (val === null || val === undefined || isNaN(val)) return 'Chưa nộp';
+            const num = Number(val);
+            if (num >= 8.0) return 'Giỏi';
+            if (num >= 6.5) return 'Khá';
+            if (num >= 5.0) return 'Trung bình';
+            return 'Chưa đạt';
+        }
+
+        function cmFormatResultDuration(r) {
+            if (!r) return '—';
+            if (r.timeSpent) return r.timeSpent;
+            if (r.duration && Number(r.duration) > 0) {
+                const s = Math.round(Number(r.duration));
+                const m = Math.floor(s / 60);
+                const rem = s % 60;
+                return m > 0 ? `${m} phút ${rem} giây` : `${rem} giây`;
+            }
+            return '—';
+        }
+
+        function cmFormatResultViolation(r) {
+            if (!r) return '—';
+            if (r.cheatReason) return `⛔ ${r.cheatReason}`;
+            if (r.violations && Number(r.violations) > 0) return `⛔ Vi phạm quy chế (${r.violations} lần)`;
+            return '✓ 0 lỗi (Hợp lệ)';
+        }
+
+        function cmBuildAssignmentSheetData(cls, a) {
+            const students = cmSortedStudents(cls);
+            const title = cmTopicTitle(a) || 'Đề thi';
+            const rows = [
+                ['LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ - HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN'],
+                [`BẢNG ĐIỂM CHI TIẾT ĐỀ THI: ${title.toUpperCase()}`],
+                [`Lớp: ${cmFormatClassName(cls.name)}`, `Sĩ số: ${students.length} học sinh`, `Thời gian thi quy định: ${a.duration || 50} phút`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                [`Hạn nộp: ${a.dueAt ? cmFmtDate(a.dueAt) : 'Không giới hạn'}`],
+                [],
+                ['STT', 'Họ và tên', 'Điểm số (/10)', 'Số câu đúng', 'Tỉ lệ đúng', 'Thời gian làm bài', 'Lỗi vi phạm quy chế', 'Số lần làm', 'Trạng thái nộp', 'Xếp loại', 'Đánh giá học lực']
+            ];
+
+            let doneCount = 0;
+            let totalScore = 0;
+            let maxScore = -1;
+            let minScore = 11;
+            let rankCounts = { 'Giỏi': 0, 'Khá': 0, 'Trung bình': 0, 'Chưa đạt': 0 };
+            let cheatCount = 0;
+
+            students.forEach((s, idx) => {
+                const b = cmBestResult(cls, s, a);
+                const r = b ? b.r : null;
+                const scoreVal = b && b.val !== null ? b.val : null;
+                let correctStr = '—';
+                let percentStr = '—';
+
+                if (r) {
+                    if (r.firstTryCorrect != null && r.totalQuestions) {
+                        correctStr = `${r.firstTryCorrect}/${r.totalQuestions} câu`;
+                    }
+                    if (r.scorePercent != null) {
+                        percentStr = `${r.scorePercent}%`;
+                    } else if (scoreVal !== null) {
+                        percentStr = `${Math.round(scoreVal * 10)}%`;
+                    }
+                }
+
+                const scoreStr = scoreVal !== null ? cmFmt(scoreVal) : '—';
+                const timeStr = b ? cmFormatResultDuration(r) : 'Chưa làm bài';
+                const cheatStr = b ? cmFormatResultViolation(r) : '—';
+                const attemptsStr = b ? `${b.n} lần` : '0 lần';
+                const statusStr = b ? (b.late ? '⏰ Nộp trễ' : 'Đúng hạn') : 'Chưa nộp';
+                const rankStr = cmScoreRank(scoreVal);
+
+                let comment = '';
+                const cleanTeacherNote = cmCleanNote(s.note);
+                if (cleanTeacherNote) {
+                    comment = cleanTeacherNote;
+                } else if (scoreVal !== null) {
+                    if (scoreVal >= 9.0) comment = 'Xuất sắc, nắm rất vững kiến thức';
+                    else if (scoreVal >= 8.0) comment = 'Giỏi, kỹ năng giải bài tốt';
+                    else if (scoreVal >= 6.5) comment = 'Khá, cần rèn luyện thêm tốc độ';
+                    else if (scoreVal >= 5.0) comment = 'Trung bình, cần ôn lại kiến thức cơ bản';
+                    else comment = 'Chưa đạt, cần được bồi dưỡng phụ đạo';
+                }
+
+                if (b) {
+                    doneCount++;
+                    if (scoreVal !== null) {
+                        totalScore += scoreVal;
+                        if (scoreVal > maxScore) maxScore = scoreVal;
+                        if (scoreVal < minScore) minScore = scoreVal;
+                        if (rankCounts[rankStr] !== undefined) rankCounts[rankStr]++;
+                    }
+                    if (r && (r.cheatReason || (r.violations && Number(r.violations) > 0))) {
+                        cheatCount++;
+                    }
+                }
+
+                rows.push([
+                    idx + 1,
+                    s.name,
+                    scoreStr,
+                    correctStr,
+                    percentStr,
+                    timeStr,
+                    cheatStr,
+                    attemptsStr,
+                    statusStr,
+                    rankStr,
+                    comment
+                ]);
+            });
+
+            // Tổng kết cuối bảng
+            rows.push([]);
+            rows.push(['--- BÁO CÁO THỐNG KÊ TỔNG HỢP ---']);
+            rows.push(['Sĩ số lớp:', `${students.length} học sinh`]);
+            rows.push(['Đã nộp bài:', `${doneCount}/${students.length} học sinh (${students.length ? Math.round(doneCount / students.length * 100) : 0}%)`]);
+            rows.push(['Chưa nộp:', `${students.length - doneCount} học sinh`]);
+            rows.push(['Điểm trung bình:', doneCount ? cmFmt(totalScore / doneCount) : '—']);
+            rows.push(['Điểm cao nhất:', maxScore >= 0 ? cmFmt(maxScore) : '—']);
+            rows.push(['Điểm thấp nhất:', minScore <= 10 ? cmFmt(minScore) : '—']);
+            rows.push(['Xếp loại Giỏi (≥ 8.0):', `${rankCounts['Giỏi']} học sinh (${doneCount ? Math.round(rankCounts['Giỏi'] / doneCount * 100) : 0}%)`]);
+            rows.push(['Xếp loại Khá (6.5 – 7.9):', `${rankCounts['Khá']} học sinh (${doneCount ? Math.round(rankCounts['Khá'] / doneCount * 100) : 0}%)`]);
+            rows.push(['Xếp loại Trung bình (5.0 – 6.4):', `${rankCounts['Trung bình']} học sinh (${doneCount ? Math.round(rankCounts['Trung bình'] / doneCount * 100) : 0}%)`]);
+            rows.push(['Xếp loại Chưa đạt (< 5.0):', `${rankCounts['Chưa đạt']} học sinh (${doneCount ? Math.round(rankCounts['Chưa đạt'] / doneCount * 100) : 0}%)`]);
+            rows.push(['Số học sinh vi phạm quy chế:', `${cheatCount} học sinh`]);
+
+            return rows;
+        }
+
+        function cmBuildOverviewSheetData(cls) {
+            const asg = cmSortedAssignments(cls).slice().reverse();
+            const students = cmSortedStudents(cls);
+            const headers = ['STT', 'Họ và tên', ...asg.map(a => cmTopicTitle(a)), 'Điểm TB', 'Xếp loại', 'Đánh giá học lực'];
+            const rows = [
+                ['LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ - HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN'],
+                [`BẢNG ĐIỂM TỔNG HỢP CÁC ĐỀ THI - LỚP ${cmFormatClassName(cls.name).toUpperCase()}`],
+                [`Sĩ số: ${students.length} học sinh`, `Số đề thi: ${asg.length}`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                [],
+                headers
+            ];
+
+            const colSums = asg.map(() => ({ sum: 0, n: 0 }));
+            students.forEach((s, idx) => {
+                const row = [idx + 1, s.name];
+                asg.forEach((a, j) => {
+                    const b = cmBestResult(cls, s, a);
+                    if (b && b.val !== null) {
+                        colSums[j].sum += b.val;
+                        colSums[j].n++;
+                        row.push(cmFmt(b.val) + (b.late ? ' (trễ)' : '') + (b.n > 1 ? ` (${b.n}l)` : ''));
+                    } else {
+                        row.push('—');
+                    }
+                });
+                const st = cmStudentStats(cls, s);
+                const avgVal = st.avg;
+                row.push(avgVal !== null ? cmFmt(avgVal) : '—');
+                row.push(cmScoreRank(avgVal));
+
+                const cleanNote = cmCleanNote(s.note);
+                let comment = cleanNote;
+                if (!comment && avgVal !== null) {
+                    if (avgVal >= 8.0) comment = 'Học lực Tốt';
+                    else if (avgVal >= 6.5) comment = 'Học lực Khá';
+                    else if (avgVal >= 5.0) comment = 'Học lực Đạt';
+                    else comment = 'Cần cố gắng nhiều hơn';
+                }
+                row.push(comment);
+                rows.push(row);
+            });
+
+            // Trung bình cả lớp
+            const footRow = ['', 'Trung bình đề'];
+            colSums.forEach(c => {
+                footRow.push(c.n ? cmFmt(c.sum / c.n) : '—');
+            });
+            const clsAvg = cmClassAvg(cls);
+            footRow.push(clsAvg !== null ? cmFmt(clsAvg) : '—');
+            footRow.push(cmScoreRank(clsAvg));
+            footRow.push('ĐTB chung toàn lớp');
+            rows.push(footRow);
+
+            return { rows, asg };
+        }
+
         function cmExportGrades() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
-            const asg = cmSortedAssignments(cls).reverse();
-            const esc = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            let h = `<tr><th>STT</th><th>Họ và tên</th>${asg.map(a => `<th>${esc(cmTopicTitle(a))}</th>`).join('')}<th>Điểm TB</th><th>Ghi chú</th></tr>`;
-            cmSortedStudents(cls).forEach((s, i) => {
-                const cells = asg.map(a => { const b = cmBestResult(cls, s, a); return `<td>${b ? cmFmt(b.val) + (b.late ? ' (trễ)' : '') + (b.n > 1 ? ' (' + b.n + ' lần)' : '') : ''}</td>`; }).join('');
-                h += `<tr><td>${i + 1}</td><td>${esc(s.name)}</td>${cells}<td>${cmFmt(cmStudentStats(cls, s).avg).replace('—', '')}</td><td>${esc(s.note || '')}</td></tr>`;
+            const asg = cmSortedAssignments(cls);
+            if (!cls.students || !cls.students.length) {
+                showModal('Chưa có học sinh', 'Lớp chưa có danh sách học sinh để xuất bảng điểm.', 'info');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showModal('Đang tải thư viện Excel', 'Vui lòng kiểm tra kết nối mạng và thử lại sau giây lát.', 'info');
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+
+            if (asg.length === 1) {
+                const a = asg[0];
+                const sheetData = cmBuildAssignmentSheetData(cls, a);
+                const ws = XLSX.utils.aoa_to_sheet(sheetData);
+                ws['!cols'] = [
+                    { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
+                    { wch: 22 }, { wch: 32 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 36 }
+                ];
+                const sName = (cmTopicTitle(a) || 'BangDiem').replace(/[\\/?*\[\]:]/g, '_').slice(0, 30);
+                XLSX.utils.book_append_sheet(wb, ws, sName);
+            } else if (asg.length > 1) {
+                const { rows } = cmBuildOverviewSheetData(cls);
+                const wsOverview = XLSX.utils.aoa_to_sheet(rows);
+                wsOverview['!cols'] = [{ wch: 6 }, { wch: 28 }].concat(asg.map(() => ({ wch: 18 }))).concat([{ wch: 14 }, { wch: 16 }, { wch: 30 }]);
+                XLSX.utils.book_append_sheet(wb, wsOverview, 'TongHop');
+
+                const usedNames = new Set(['TongHop']);
+                asg.forEach((a, idx) => {
+                    const sheetData = cmBuildAssignmentSheetData(cls, a);
+                    const ws = XLSX.utils.aoa_to_sheet(sheetData);
+                    ws['!cols'] = [
+                        { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
+                        { wch: 22 }, { wch: 32 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 36 }
+                    ];
+                    let baseName = (cmTopicTitle(a) || `De_${idx + 1}`).replace(/[\\/?*\[\]:]/g, '_').slice(0, 26);
+                    let sName = baseName;
+                    let counter = 1;
+                    while (usedNames.has(sName)) {
+                        sName = `${baseName}_${counter}`.slice(0, 30);
+                        counter++;
+                    }
+                    usedNames.add(sName);
+                    XLSX.utils.book_append_sheet(wb, ws, sName);
+                });
+            } else {
+                const rows = [
+                    ['LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ'],
+                    [`DANH SÁCH HỌC SINH - LỚP ${cmFormatClassName(cls.name).toUpperCase()}`],
+                    [`Sĩ số: ${cls.students.length}`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                    [],
+                    ['STT', 'Họ và tên', 'Ghi chú']
+                ];
+                cmSortedStudents(cls).forEach((s, i) => {
+                    rows.push([i + 1, s.name, cmCleanNote(s.note)]);
+                });
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                ws['!cols'] = [{ wch: 6 }, { wch: 28 }, { wch: 24 }];
+                XLSX.utils.book_append_sheet(wb, ws, 'DanhSach');
+            }
+
+            const cleanClassName = cls.name.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '');
+            const fileName = `Bang_diem_lop_${cleanClassName}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showModal('Xuất Excel thành công', `Đã xuất file bảng điểm: ${fileName}`, 'success');
+        }
+
+        function cmExportAssignmentGrades(aid) {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const a = cls.assignments.find(x => x.id === aid) || (cls.assignments.length ? cls.assignments[0] : null);
+            if (!a) {
+                showModal('Chưa chọn đề', 'Vui lòng chọn đề thi để xuất bảng điểm chi tiết.', 'info');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                showModal('Đang tải thư viện Excel', 'Vui lòng kiểm tra kết nối mạng và thử lại sau giây lát.', 'info');
+                return;
+            }
+            const wb = XLSX.utils.book_new();
+            const sheetData = cmBuildAssignmentSheetData(cls, a);
+            const ws = XLSX.utils.aoa_to_sheet(sheetData);
+            ws['!cols'] = [
+                { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
+                { wch: 22 }, { wch: 32 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 36 }
+            ];
+            const title = cmTopicTitle(a) || 'DeThi';
+            const sName = title.replace(/[\\/?*\[\]:]/g, '_').slice(0, 30);
+            XLSX.utils.book_append_sheet(wb, ws, sName);
+
+            const cleanClassName = cls.name.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '');
+            const cleanTitle = title.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '_').slice(0, 30);
+            const fileName = `Bang_diem_${cleanClassName}_${cleanTitle}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showModal('Xuất Excel thành công', `Đã xuất bảng điểm chi tiết đề "${title}" thành file: ${fileName}`, 'success');
+        }
+
+        function exportResultsModalExcel() {
+            if (!currentViewingResultsTopicId) return;
+            const topic = savedTopics.find(t => t.id === currentViewingResultsTopicId);
+            const list = Array.isArray(studentResultsByTopic[currentViewingResultsTopicId]) ? studentResultsByTopic[currentViewingResultsTopicId] : [];
+            if (!list.length) {
+                showModal('Chưa có kết quả', 'Chủ đề này chưa có lượt làm bài nào của học sinh để xuất Excel.', 'info');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                showModal('Đang tải thư viện Excel', 'Vui lòng kiểm tra kết nối mạng và thử lại sau giây lát.', 'info');
+                return;
+            }
+
+            const title = topic ? (topic.subtitle || topic.title || 'Chủ đề') : 'Kết quả làm bài';
+            const rows = [
+                ['LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ - BẢNG KẾT QUẢ HỌC SINH LÀM BÀI'],
+                [`CHỦ ĐỀ: ${title.toUpperCase()}`],
+                [`Môn: ${topic?.subject || ''} | Khối: ${topic?.grade || ''} | Tổng lượt nộp: ${list.length}`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                [],
+                ['STT', 'Họ và tên Học sinh', 'Lớp', 'Điểm số (/10)', 'Số câu đúng', 'Tỉ lệ đúng', 'Thời gian làm bài', 'Lỗi vi phạm quy chế', 'Thời điểm nộp bài', 'Xếp loại']
+            ];
+
+            list.forEach((item, idx) => {
+                const scoreVal = (item.score10 != null && item.score10 !== '') ? Number(item.score10) : (item.scorePercent != null ? item.scorePercent / 10 : null);
+                const scoreStr = scoreVal !== null ? cmFmt(scoreVal) : '—';
+                const correctStr = (item.firstTryCorrect != null && item.totalQuestions) ? `${item.firstTryCorrect}/${item.totalQuestions} câu` : '—';
+                const percentStr = item.scorePercent != null ? `${item.scorePercent}%` : (scoreVal !== null ? `${Math.round(scoreVal * 10)}%` : '—');
+                const timeStr = cmFormatResultDuration(item);
+                const cheatStr = cmFormatResultViolation(item);
+                const submittedStr = item.submittedAt || '';
+                const rankStr = cmScoreRank(scoreVal);
+
+                rows.push([
+                    idx + 1,
+                    item.studentName,
+                    item.studentClass || '—',
+                    scoreStr,
+                    correctStr,
+                    percentStr,
+                    timeStr,
+                    cheatStr,
+                    submittedStr,
+                    rankStr
+                ]);
             });
-            const doc = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><h3>Bảng điểm ${_escHtml(cmFormatClassName(cls.name))}</h3><table border="1">${h}</table><!-- Floating Palette Button for Mobile (Nút nổi di động mở bảng câu hỏi) -->
-    <button id="floating-palette-fab" type="button" onclick="openExamPaletteModal()" class="no-print hidden fixed bottom-6 right-6 z-40 bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 text-white font-black text-xs px-4 py-3 rounded-full shadow-2xl border-2 border-white/90 active:scale-95 transition-all flex items-center gap-2 cursor-pointer sm:hidden">
-        <span class="text-base">📋</span>
-        <span id="floating-fab-text">0 câu</span>
-    </button>
-</body></html>`;
-            const blob = new Blob(['\ufeff' + doc], { type: 'application/vnd.ms-excel;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Bang_diem_lop_${cls.name.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '')}_${new Date().toISOString().slice(0, 10)}.xls`;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws['!cols'] = [
+                { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
+                { wch: 22 }, { wch: 32 }, { wch: 24 }, { wch: 16 }
+            ];
+            const sName = title.replace(/[\\/?*\[\]:]/g, '_').slice(0, 30);
+            XLSX.utils.book_append_sheet(wb, ws, sName);
+
+            const cleanTitle = title.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '_').slice(0, 30);
+            const fileName = `Ket_qua_${cleanTitle}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showModal('Xuất Excel thành công', `Đã xuất bảng kết quả học sinh làm bài file: ${fileName}`, 'success');
         }
 
         // ---------- Tab: Thống kê ----------
@@ -22311,9 +22704,14 @@ function parseExamRichLines(richLines) {
             const missing = rows.filter(x => !x.b).map(x => x.s.name);
             const top = done.filter(x => x.b.val !== null).sort((p, q) => q.b.val - p.b.val).slice(0, 5);
             const selOpts = list.map(x => `<option value="${x.id}" ${x.id === a.id ? 'selected' : ''}>${_escHtml(cmTopicTitle(x))}</option>`).join('');
-            return `<div class="flex flex-wrap items-center gap-2 mb-4"><label class="text-xs font-black text-slate-600 uppercase">Chọn đề:</label>
-                    <select class="cm-inp cursor-pointer" onchange="cmStatsFor(this.value)">${selOpts}</select>
-                    ${a.dueAt ? `<span class="cm-chip ${Date.now() > a.dueAt ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-800'}">Hạn nộp: ${cmFmtDate(a.dueAt)}</span>` : ''}</div>
+            return `<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="text-xs font-black text-slate-600 uppercase">Chọn đề:</label>
+                        <select class="cm-inp cursor-pointer" onchange="cmStatsFor(this.value)">${selOpts}</select>
+                        ${a.dueAt ? `<span class="cm-chip ${Date.now() > a.dueAt ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-800'}">Hạn nộp: ${cmFmtDate(a.dueAt)}</span>` : ''}
+                    </div>
+                    <button type="button" onclick="cmExportAssignmentGrades('${a.id}')" class="cm-btn bg-emerald-600 text-white font-bold shadow-sm" style="font-size:13px;padding:6px 14px">📊 Xuất Excel chi tiết đề này</button>
+                </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                     <div class="cm-card p-3 text-center"><div class="text-[11px] font-black text-slate-500 uppercase">Đã nộp</div><div class="text-2xl font-black text-teal-700">${done.length}/${cls.students.length}</div></div>
                     <div class="cm-card p-3 text-center"><div class="text-[11px] font-black text-slate-500 uppercase">Điểm TB</div><div class="text-2xl font-black text-indigo-700">${cmFmt(avg)}</div></div>
