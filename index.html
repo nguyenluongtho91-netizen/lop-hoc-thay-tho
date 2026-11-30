@@ -22365,16 +22365,73 @@ function parseExamRichLines(richLines) {
             return '✓ 0 lỗi (Hợp lệ)';
         }
 
+        function cmGetAssignmentColWidths(maxAttempts) {
+            const cols = [
+                { wch: 6 },   // STT
+                { wch: 28 },  // Họ và tên
+                { wch: 16 }   // Điểm chính thức
+            ];
+            if (maxAttempts > 1) {
+                for (let k = 1; k <= maxAttempts; k++) {
+                    cols.push({ wch: 13 }); // Điểm Lần k
+                }
+            }
+            cols.push(
+                { wch: 13 },  // Số lần làm
+                { wch: 15 },  // Số câu đúng
+                { wch: 13 },  // Tỉ lệ đúng
+                { wch: 20 },  // Thời gian làm bài
+                { wch: 26 },  // Lỗi vi phạm quy chế
+                { wch: 15 },  // Trạng thái nộp
+                { wch: 15 },  // Xếp loại
+                { wch: 34 }   // Đánh giá học lực
+            );
+            return cols;
+        }
+
         function cmBuildAssignmentSheetData(cls, a) {
             const students = cmSortedStudents(cls);
             const title = cmTopicTitle(a) || 'Đề thi';
+            const rawClassName = String(cls.name || '').trim();
+            const displayClassName = /^Lớp\s+/i.test(rawClassName) ? rawClassName : ('Lớp ' + rawClassName);
+
+            // Tìm số lần làm bài tối đa của học sinh trong lớp cho đề này
+            let maxAttempts = 1;
+            students.forEach(s => {
+                const attempts = cmAttemptsOf(cls, s, a);
+                if (attempts.length > maxAttempts) maxAttempts = attempts.length;
+            });
+
+            // Tiêu đề các cột lần làm bài
+            const attemptHeaders = [];
+            if (maxAttempts > 1) {
+                for (let k = 1; k <= maxAttempts; k++) {
+                    attemptHeaders.push(`Điểm Lần ${k}`);
+                }
+            }
+
+            const headerRow = [
+                'STT',
+                'Họ và tên',
+                (maxAttempts > 1 ? 'Điểm chính thức' : 'Điểm số (/10)'),
+                ...attemptHeaders,
+                'Số lần làm',
+                'Số câu đúng',
+                'Tỉ lệ đúng',
+                'Thời gian làm bài',
+                'Lỗi vi phạm quy chế',
+                'Trạng thái nộp',
+                'Xếp loại',
+                'Đánh giá học lực'
+            ];
+
             const rows = [
-                ['LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ - HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN'],
+                ['HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN - THẦY NGUYỄN LƯƠNG THỌ'],
                 [`BẢNG ĐIỂM CHI TIẾT ĐỀ THI: ${title.toUpperCase()}`],
-                [`Lớp: ${cmFormatClassName(cls.name)}`, `Sĩ số: ${students.length} học sinh`, `Thời gian thi quy định: ${a.duration || 50} phút`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
-                [`Hạn nộp: ${a.dueAt ? cmFmtDate(a.dueAt) : 'Không giới hạn'}`],
+                ['', displayClassName, `Sĩ số: ${students.length} học sinh`, `Thời gian làm bài: ${a.duration || 50} phút`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                ['', `Hạn nộp: ${a.dueAt ? cmFmtDate(a.dueAt) : 'Không giới hạn'}`, `Tính điểm theo: ${cmScoreMode === 'best' ? 'Điểm cao nhất' : (cmScoreMode === 'first' ? 'Lần đầu tiên' : 'Lần làm mới nhất')}`],
                 [],
-                ['STT', 'Họ và tên', 'Điểm số (/10)', 'Số câu đúng', 'Tỉ lệ đúng', 'Thời gian làm bài', 'Lỗi vi phạm quy chế', 'Số lần làm', 'Trạng thái nộp', 'Xếp loại', 'Đánh giá học lực']
+                headerRow
             ];
 
             let doneCount = 0;
@@ -22386,6 +22443,7 @@ function parseExamRichLines(richLines) {
 
             students.forEach((s, idx) => {
                 const b = cmBestResult(cls, s, a);
+                const all = cmAttemptsOf(cls, s, a);
                 const r = b ? b.r : null;
                 const scoreVal = b && b.val !== null ? b.val : null;
                 let correctStr = '—';
@@ -22403,6 +22461,19 @@ function parseExamRichLines(richLines) {
                 }
 
                 const scoreStr = scoreVal !== null ? cmFmt(scoreVal) : '—';
+
+                // Mảng điểm từng lần làm bài
+                const attemptScores = [];
+                if (maxAttempts > 1) {
+                    for (let k = 0; k < maxAttempts; k++) {
+                        if (all[k] && all[k].val !== null) {
+                            attemptScores.push(cmFmt(all[k].val));
+                        } else {
+                            attemptScores.push('—');
+                        }
+                    }
+                }
+
                 const timeStr = b ? cmFormatResultDuration(r) : 'Chưa làm bài';
                 const cheatStr = b ? cmFormatResultViolation(r) : '—';
                 const attemptsStr = b ? `${b.n} lần` : '0 lần';
@@ -22438,31 +22509,100 @@ function parseExamRichLines(richLines) {
                     idx + 1,
                     s.name,
                     scoreStr,
+                    ...attemptScores,
+                    attemptsStr,
                     correctStr,
                     percentStr,
                     timeStr,
                     cheatStr,
-                    attemptsStr,
                     statusStr,
                     rankStr,
                     comment
                 ]);
             });
 
-            // Tổng kết cuối bảng
+            // Tổng kết cuối bảng - cột A để trống, cột B và C hiển thị đầy đủ không bị tràn
             rows.push([]);
-            rows.push(['--- BÁO CÁO THỐNG KÊ TỔNG HỢP ---']);
-            rows.push(['Sĩ số lớp:', `${students.length} học sinh`]);
-            rows.push(['Đã nộp bài:', `${doneCount}/${students.length} học sinh (${students.length ? Math.round(doneCount / students.length * 100) : 0}%)`]);
-            rows.push(['Chưa nộp:', `${students.length - doneCount} học sinh`]);
-            rows.push(['Điểm trung bình:', doneCount ? cmFmt(totalScore / doneCount) : '—']);
-            rows.push(['Điểm cao nhất:', maxScore >= 0 ? cmFmt(maxScore) : '—']);
-            rows.push(['Điểm thấp nhất:', minScore <= 10 ? cmFmt(minScore) : '—']);
-            rows.push(['Xếp loại Giỏi (≥ 8.0):', `${rankCounts['Giỏi']} học sinh (${doneCount ? Math.round(rankCounts['Giỏi'] / doneCount * 100) : 0}%)`]);
-            rows.push(['Xếp loại Khá (6.5 – 7.9):', `${rankCounts['Khá']} học sinh (${doneCount ? Math.round(rankCounts['Khá'] / doneCount * 100) : 0}%)`]);
-            rows.push(['Xếp loại Trung bình (5.0 – 6.4):', `${rankCounts['Trung bình']} học sinh (${doneCount ? Math.round(rankCounts['Trung bình'] / doneCount * 100) : 0}%)`]);
-            rows.push(['Xếp loại Chưa đạt (< 5.0):', `${rankCounts['Chưa đạt']} học sinh (${doneCount ? Math.round(rankCounts['Chưa đạt'] / doneCount * 100) : 0}%)`]);
-            rows.push(['Số học sinh vi phạm quy chế:', `${cheatCount} học sinh`]);
+            rows.push(['', '--- BÁO CÁO THỐNG KÊ TỔNG HỢP ---']);
+            rows.push(['', 'Sĩ số lớp:', `${students.length} học sinh`]);
+            rows.push(['', 'Đã nộp bài:', `${doneCount}/${students.length} học sinh (${students.length ? Math.round(doneCount / students.length * 100) : 0}%)`]);
+            rows.push(['', 'Chưa nộp bài:', `${students.length - doneCount} học sinh`]);
+            rows.push(['', 'Điểm trung bình cả lớp:', doneCount ? (cmFmt(totalScore / doneCount) + ' điểm') : '—']);
+            rows.push(['', 'Điểm cao nhất:', maxScore >= 0 ? (cmFmt(maxScore) + ' điểm') : '—']);
+            rows.push(['', 'Điểm thấp nhất:', minScore <= 10 ? (cmFmt(minScore) + ' điểm') : '—']);
+            rows.push(['', 'Xếp loại Giỏi (≥ 8.0):', `${rankCounts['Giỏi']} học sinh (${doneCount ? Math.round(rankCounts['Giỏi'] / doneCount * 100) : 0}%)`]);
+            rows.push(['', 'Xếp loại Khá (6.5 – 7.9):', `${rankCounts['Khá']} học sinh (${doneCount ? Math.round(rankCounts['Khá'] / doneCount * 100) : 0}%)`]);
+            rows.push(['', 'Xếp loại Trung bình (5.0 – 6.4):', `${rankCounts['Trung bình']} học sinh (${doneCount ? Math.round(rankCounts['Trung bình'] / doneCount * 100) : 0}%)`]);
+            rows.push(['', 'Xếp loại Chưa đạt (< 5.0):', `${rankCounts['Chưa đạt']} học sinh (${doneCount ? Math.round(rankCounts['Chưa đạt'] / doneCount * 100) : 0}%)`]);
+            rows.push(['', 'Học sinh vi phạm quy chế:', `${cheatCount} học sinh`]);
+
+            return { rows, maxAttempts, headerRow };
+        }
+
+        function cmBuildAttemptLogsSheetData(cls, a) {
+            const students = cmSortedStudents(cls);
+            const title = cmTopicTitle(a) || 'Đề thi';
+            const rawClassName = String(cls.name || '').trim();
+            const displayClassName = /^Lớp\s+/i.test(rawClassName) ? rawClassName : ('Lớp ' + rawClassName);
+
+            const rows = [
+                ['HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN - THẦY NGUYỄN LƯƠNG THỌ'],
+                [`NHẬT KÝ CHI TIẾT TẤT CẢ CÁC LẦN LÀM BÀI - ĐỀ THI: ${title.toUpperCase()}`],
+                ['', displayClassName, `Sĩ số: ${students.length} học sinh`, `Thời gian làm bài: ${a.duration || 50} phút`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                [],
+                ['STT', 'Họ và tên', 'Lần làm', 'Điểm số (/10)', 'Số câu đúng', 'Tỉ lệ đúng', 'Thời gian làm bài', 'Lỗi vi phạm quy chế', 'Thời điểm nộp bài', 'Trạng thái nộp', 'Ghi chú lần thi']
+            ];
+
+            let rowIdx = 1;
+            students.forEach(s => {
+                const all = cmAttemptsOf(cls, s, a);
+                const pickB = cmBestResult(cls, s, a);
+                if (!all.length) {
+                    rows.push([
+                        rowIdx++,
+                        s.name,
+                        'Chưa làm',
+                        '—',
+                        '—',
+                        '—',
+                        '—',
+                        '—',
+                        '—',
+                        'Chưa nộp',
+                        'Chưa tham gia làm bài'
+                    ]);
+                } else {
+                    all.forEach((att, attIdx) => {
+                        const r = att.r;
+                        const isChosen = pickB && pickB.r === r;
+                        const scoreVal = att.val;
+                        const scoreStr = scoreVal !== null ? cmFmt(scoreVal) : '—';
+                        const correctStr = (r && r.firstTryCorrect != null && r.totalQuestions) ? `${r.firstTryCorrect}/${r.totalQuestions} câu` : '—';
+                        const percentStr = (r && r.scorePercent != null) ? `${r.scorePercent}%` : (scoreVal !== null ? `${Math.round(scoreVal * 10)}%` : '—');
+                        const timeStr = cmFormatResultDuration(r);
+                        const cheatStr = cmFormatResultViolation(r);
+                        const submitTimeStr = (r && (r.submittedAt || (r.submittedTs ? cmFmtDate(r.submittedTs) : ''))) || '—';
+                        const statusStr = att.late ? '⏰ Nộp trễ' : 'Đúng hạn';
+                        const noteStr = isChosen 
+                            ? `✔ ĐIỂM CHÍNH THỨC (${cmScoreMode === 'best' ? 'Điểm cao nhất' : (cmScoreMode === 'first' ? 'Lần đầu' : 'Lần mới nhất')})` 
+                            : (attIdx === all.length - 1 ? 'Lần làm mới nhất' : `Lần thử thứ ${attIdx + 1}`);
+
+                        rows.push([
+                            rowIdx++,
+                            s.name,
+                            `Lần ${attIdx + 1}`,
+                            scoreStr,
+                            correctStr,
+                            percentStr,
+                            timeStr,
+                            cheatStr,
+                            submitTimeStr,
+                            statusStr,
+                            noteStr
+                        ]);
+                    });
+                }
+            });
 
             return rows;
         }
@@ -22470,11 +22610,13 @@ function parseExamRichLines(richLines) {
         function cmBuildOverviewSheetData(cls) {
             const asg = cmSortedAssignments(cls).slice().reverse();
             const students = cmSortedStudents(cls);
+            const rawClassName = String(cls.name || '').trim();
+            const displayClassName = /^Lớp\s+/i.test(rawClassName) ? rawClassName : ('Lớp ' + rawClassName);
             const headers = ['STT', 'Họ và tên', ...asg.map(a => cmTopicTitle(a)), 'Điểm TB', 'Xếp loại', 'Đánh giá học lực'];
             const rows = [
-                ['LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ - HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN'],
-                [`BẢNG ĐIỂM TỔNG HỢP CÁC ĐỀ THI - LỚP ${cmFormatClassName(cls.name).toUpperCase()}`],
-                [`Sĩ số: ${students.length} học sinh`, `Số đề thi: ${asg.length}`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                ['HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN - THẦY NGUYỄN LƯƠNG THỌ'],
+                [`BẢNG ĐIỂM TỔNG HỢP CÁC ĐỀ THI - ${displayClassName.toUpperCase()}`],
+                ['', displayClassName, `Sĩ số: ${students.length} học sinh`, `Số đề thi đã giao: ${asg.length}`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
                 [],
                 headers
             ];
@@ -22510,12 +22652,13 @@ function parseExamRichLines(richLines) {
             });
 
             // Trung bình cả lớp
+            rows.push([]);
             const footRow = ['', 'Trung bình đề'];
             colSums.forEach(c => {
-                footRow.push(c.n ? cmFmt(c.sum / c.n) : '—');
+                footRow.push(c.n ? (cmFmt(c.sum / c.n) + 'đ') : '—');
             });
             const clsAvg = cmClassAvg(cls);
-            footRow.push(clsAvg !== null ? cmFmt(clsAvg) : '—');
+            footRow.push(clsAvg !== null ? (cmFmt(clsAvg) + 'đ') : '—');
             footRow.push(cmScoreRank(clsAvg));
             footRow.push('ĐTB chung toàn lớp');
             rows.push(footRow);
@@ -22540,28 +22683,31 @@ function parseExamRichLines(richLines) {
 
             if (asg.length === 1) {
                 const a = asg[0];
-                const sheetData = cmBuildAssignmentSheetData(cls, a);
+                const { rows: sheetData, maxAttempts } = cmBuildAssignmentSheetData(cls, a);
                 const ws = XLSX.utils.aoa_to_sheet(sheetData);
-                ws['!cols'] = [
-                    { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
-                    { wch: 22 }, { wch: 32 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 36 }
-                ];
+                ws['!cols'] = cmGetAssignmentColWidths(maxAttempts);
                 const sName = (cmTopicTitle(a) || 'BangDiem').replace(/[\\/?*\[\]:]/g, '_').slice(0, 30);
                 XLSX.utils.book_append_sheet(wb, ws, sName);
+
+                // Thêm Sheet 2: Nhật ký chi tiết tất cả các lần làm bài
+                const logRows = cmBuildAttemptLogsSheetData(cls, a);
+                const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
+                wsLogs['!cols'] = [
+                    { wch: 6 }, { wch: 28 }, { wch: 12 }, { wch: 15 }, { wch: 15 },
+                    { wch: 14 }, { wch: 20 }, { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 28 }
+                ];
+                XLSX.utils.book_append_sheet(wb, wsLogs, 'NhatKy_CacLanLam');
             } else if (asg.length > 1) {
                 const { rows } = cmBuildOverviewSheetData(cls);
                 const wsOverview = XLSX.utils.aoa_to_sheet(rows);
                 wsOverview['!cols'] = [{ wch: 6 }, { wch: 28 }].concat(asg.map(() => ({ wch: 18 }))).concat([{ wch: 14 }, { wch: 16 }, { wch: 30 }]);
                 XLSX.utils.book_append_sheet(wb, wsOverview, 'TongHop');
 
-                const usedNames = new Set(['TongHop']);
+                const usedNames = new Set(['TongHop', 'NhatKy_CacLanLam']);
                 asg.forEach((a, idx) => {
-                    const sheetData = cmBuildAssignmentSheetData(cls, a);
+                    const { rows: sheetData, maxAttempts } = cmBuildAssignmentSheetData(cls, a);
                     const ws = XLSX.utils.aoa_to_sheet(sheetData);
-                    ws['!cols'] = [
-                        { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
-                        { wch: 22 }, { wch: 32 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 36 }
-                    ];
+                    ws['!cols'] = cmGetAssignmentColWidths(maxAttempts);
                     let baseName = (cmTopicTitle(a) || `De_${idx + 1}`).replace(/[\\/?*\[\]:]/g, '_').slice(0, 26);
                     let sName = baseName;
                     let counter = 1;
@@ -22572,11 +22718,21 @@ function parseExamRichLines(richLines) {
                     usedNames.add(sName);
                     XLSX.utils.book_append_sheet(wb, ws, sName);
                 });
+
+                // Sheet nhật ký tổng hợp các lần làm của đề mới nhất
+                const aLatest = asg[0];
+                const logRows = cmBuildAttemptLogsSheetData(cls, aLatest);
+                const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
+                wsLogs['!cols'] = [
+                    { wch: 6 }, { wch: 28 }, { wch: 12 }, { wch: 15 }, { wch: 15 },
+                    { wch: 14 }, { wch: 20 }, { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 28 }
+                ];
+                XLSX.utils.book_append_sheet(wb, wsLogs, 'NhatKy_CacLanLam');
             } else {
                 const rows = [
-                    ['LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ'],
-                    [`DANH SÁCH HỌC SINH - LỚP ${cmFormatClassName(cls.name).toUpperCase()}`],
-                    [`Sĩ số: ${cls.students.length}`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                    ['HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN - THẦY NGUYỄN LƯƠNG THỌ'],
+                    [`DANH SÁCH HỌC SINH - ${cmFormatClassName(cls.name).toUpperCase()}`],
+                    ['', `Sĩ số: ${cls.students.length} học sinh`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
                     [],
                     ['STT', 'Họ và tên', 'Ghi chú']
                 ];
@@ -22591,7 +22747,7 @@ function parseExamRichLines(richLines) {
             const cleanClassName = cls.name.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '');
             const fileName = `Bang_diem_lop_${cleanClassName}_${new Date().toISOString().slice(0, 10)}.xlsx`;
             XLSX.writeFile(wb, fileName);
-            showModal('Xuất Excel thành công', `Đã xuất file bảng điểm: ${fileName}`, 'success');
+            showModal('Xuất Excel thành công', `Đã xuất file bảng điểm: ${fileName}\n• Gồm Bảng điểm tổng quan (đầy đủ các lần làm) và Nhật ký chi tiết từng lần nộp.`, 'success');
         }
 
         function cmExportAssignmentGrades(aid) {
@@ -22606,21 +22762,29 @@ function parseExamRichLines(richLines) {
                 return;
             }
             const wb = XLSX.utils.book_new();
-            const sheetData = cmBuildAssignmentSheetData(cls, a);
+
+            // Sheet 1: Bảng điểm chi tiết có cột Lần 1, Lần 2... Lần N
+            const { rows: sheetData, maxAttempts } = cmBuildAssignmentSheetData(cls, a);
             const ws = XLSX.utils.aoa_to_sheet(sheetData);
-            ws['!cols'] = [
-                { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
-                { wch: 22 }, { wch: 32 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 36 }
-            ];
+            ws['!cols'] = cmGetAssignmentColWidths(maxAttempts);
             const title = cmTopicTitle(a) || 'DeThi';
             const sName = title.replace(/[\\/?*\[\]:]/g, '_').slice(0, 30);
             XLSX.utils.book_append_sheet(wb, ws, sName);
+
+            // Sheet 2: Nhật ký chi tiết tất cả các lần làm bài
+            const logRows = cmBuildAttemptLogsSheetData(cls, a);
+            const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
+            wsLogs['!cols'] = [
+                { wch: 6 }, { wch: 28 }, { wch: 12 }, { wch: 15 }, { wch: 15 },
+                { wch: 14 }, { wch: 20 }, { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 28 }
+            ];
+            XLSX.utils.book_append_sheet(wb, wsLogs, 'NhatKy_CacLanLam');
 
             const cleanClassName = cls.name.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '');
             const cleanTitle = title.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '_').slice(0, 30);
             const fileName = `Bang_diem_${cleanClassName}_${cleanTitle}_${new Date().toISOString().slice(0, 10)}.xlsx`;
             XLSX.writeFile(wb, fileName);
-            showModal('Xuất Excel thành công', `Đã xuất bảng điểm chi tiết đề "${title}" thành file: ${fileName}`, 'success');
+            showModal('Xuất Excel thành công', `Đã xuất bảng điểm chi tiết đề "${title}" thành file: ${fileName}\n• Gồm Bảng điểm tổng quan (đầy đủ các lần làm) và Sheet Nhật ký chi tiết từng lần nộp.`, 'success');
         }
 
         function exportResultsModalExcel() {
@@ -22638,12 +22802,18 @@ function parseExamRichLines(richLines) {
 
             const title = topic ? (topic.subtitle || topic.title || 'Chủ đề') : 'Kết quả làm bài';
             const rows = [
-                ['LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ - BẢNG KẾT QUẢ HỌC SINH LÀM BÀI'],
-                [`CHỦ ĐỀ: ${title.toUpperCase()}`],
-                [`Môn: ${topic?.subject || ''} | Khối: ${topic?.grade || ''} | Tổng lượt nộp: ${list.length}`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
+                ['HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN - THẦY NGUYỄN LƯƠNG THỌ'],
+                [`BẢNG KẾT QUẢ HỌC SINH LÀM BÀI - CHỦ ĐỀ: ${title.toUpperCase()}`],
+                ['', `Môn: ${topic?.subject || ''}`, `Khối: ${topic?.grade || ''}`, `Tổng số lượt nộp: ${list.length}`, `Ngày xuất: ${new Date().toLocaleDateString('vi-VN')}`],
                 [],
                 ['STT', 'Họ và tên Học sinh', 'Lớp', 'Điểm số (/10)', 'Số câu đúng', 'Tỉ lệ đúng', 'Thời gian làm bài', 'Lỗi vi phạm quy chế', 'Thời điểm nộp bài', 'Xếp loại']
             ];
+
+            let totalScore = 0;
+            let scoredCount = 0;
+            let maxScore = -1;
+            let minScore = 11;
+            let cheatCount = 0;
 
             list.forEach((item, idx) => {
                 const scoreVal = (item.score10 != null && item.score10 !== '') ? Number(item.score10) : (item.scorePercent != null ? item.scorePercent / 10 : null);
@@ -22654,6 +22824,16 @@ function parseExamRichLines(richLines) {
                 const cheatStr = cmFormatResultViolation(item);
                 const submittedStr = item.submittedAt || '';
                 const rankStr = cmScoreRank(scoreVal);
+
+                if (scoreVal !== null) {
+                    scoredCount++;
+                    totalScore += scoreVal;
+                    if (scoreVal > maxScore) maxScore = scoreVal;
+                    if (scoreVal < minScore) minScore = scoreVal;
+                }
+                if (item.cheatReason || (item.violations && Number(item.violations) > 0)) {
+                    cheatCount++;
+                }
 
                 rows.push([
                     idx + 1,
@@ -22669,11 +22849,20 @@ function parseExamRichLines(richLines) {
                 ]);
             });
 
+            // Tổng kết
+            rows.push([]);
+            rows.push(['', '--- BÁO CÁO THỐNG KÊ TỔNG HỢP ---']);
+            rows.push(['', 'Tổng lượt nộp bài:', `${list.length} lượt`]);
+            rows.push(['', 'Điểm trung bình:', scoredCount ? (cmFmt(totalScore / scoredCount) + ' điểm') : '—']);
+            rows.push(['', 'Điểm cao nhất:', maxScore >= 0 ? (cmFmt(maxScore) + ' điểm') : '—']);
+            rows.push(['', 'Điểm thấp nhất:', minScore <= 10 ? (cmFmt(minScore) + ' điểm') : '—']);
+            rows.push(['', 'Lượt có vi phạm quy chế:', `${cheatCount} lượt`]);
+
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(rows);
             ws['!cols'] = [
                 { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
-                { wch: 22 }, { wch: 32 }, { wch: 24 }, { wch: 16 }
+                { wch: 22 }, { wch: 32 }, { wch: 24 }, { wch: 16 }, { wch: 16 }
             ];
             const sName = title.replace(/[\\/?*\[\]:]/g, '_').slice(0, 30);
             XLSX.utils.book_append_sheet(wb, ws, sName);
