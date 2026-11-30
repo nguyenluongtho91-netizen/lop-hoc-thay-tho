@@ -9168,12 +9168,13 @@ function findVercelStudent(query) {
             if (!questionsData || !questionsData.length) return '';
             const numbering = getNumbering();
             
-            // Nhóm câu hỏi theo Phần
+            // Nhóm câu hỏi theo Phần (số câu đánh số theo từng Phần: 1..12, 1..2, 1..4)
             const groups = {};
             questionsData.forEach((q, idx) => {
                 const t = qType(q);
                 if (!groups[t]) groups[t] = [];
-                groups[t].push({ q, idx, num: (numbering && numbering[q.id]) ? numbering[q.id].num : (idx + 1) });
+                const pNum = (numbering && numbering[q.id] && numbering[q.id].partNum) ? numbering[q.id].partNum : (groups[t].length + 1);
+                groups[t].push({ q, idx, num: pNum, globalNum: idx + 1 });
             });
 
             const partOrder = ['mc', 'tf', 'sa', 'tl'];
@@ -9284,13 +9285,14 @@ function findVercelStudent(query) {
 
                 const numbering = getNumbering();
                 
-                // Nhóm câu hỏi theo từng Phần rõ ràng
+                // Nhóm câu hỏi theo từng Phần rõ ràng (đánh số 1..12, 1..2, 1..4 theo từng Phần)
                 const groups = {};
                 const partOrder = ['mc', 'tf', 'sa', 'tl'];
                 questionsData.forEach((q, idx) => {
                     const t = qType(q);
                     if (!groups[t]) groups[t] = [];
-                    groups[t].push({ q, idx, num: (numbering && numbering[q.id]) ? numbering[q.id].num : (idx + 1) });
+                    const pNum = (numbering && numbering[q.id] && numbering[q.id].partNum) ? numbering[q.id].partNum : (groups[t].length + 1);
+                    groups[t].push({ q, idx, num: pNum, globalNum: idx + 1 });
                 });
 
                 const partConfig = {
@@ -9307,7 +9309,7 @@ function findVercelStudent(query) {
                     if (!list || !list.length) return;
                     const cfg = partConfig[t] || { label: t.toUpperCase(), badge: 'bg-slate-700 text-white', title: 'Câu hỏi' };
 
-                    miniHtml += `<div class="flex items-center gap-1 shrink-0 bg-white/10 px-2 py-0.5 rounded-lg border border-white/15">`;
+                    miniHtml += `<div class="flex items-center gap-1.5 shrink-0 bg-white/10 px-2 py-0.5 rounded-xl border border-white/15">`;
                     miniHtml += `<span class="px-2 py-0.5 rounded text-[10px] font-black uppercase shrink-0 ${cfg.badge}" title="${cfg.title}">${cfg.label}</span>`;
 
                     list.forEach(item => {
@@ -9316,26 +9318,25 @@ function findVercelStudent(query) {
                         const st = getQuestionStatus(q);
                         let cls = '';
                         let text = `${num}`;
+                        let tip = '';
 
                         if (st.status === 'done') {
-                            // Đã làm: Xanh lá, hiện đáp án nhảy vào (1:A, 13:✓, 15:4)
+                            // Đã làm: Đổi màu XANH LÁ
                             cls = 'bg-emerald-500 hover:bg-emerald-400 text-white font-black shadow-md ring-2 ring-emerald-300 scale-100';
-                            if (st.text && st.text !== '✓' && !st.text.includes('ý')) {
-                                text = `${num}:${st.text}`;
-                            } else {
-                                text = `${num}✓`;
-                            }
+                            if (t === 'mc') tip = `Phần I - Câu ${num} (Đã chọn: ${st.text})`;
+                            else if (t === 'tf') tip = `Phần II - Câu ${num} (Đã làm đủ 4/4 ý)`;
+                            else tip = `Phần III - Câu ${num} (Đã trả lời: ${st.text})`;
                         } else if (st.status === 'partial') {
-                            // Làm dở: Vàng cam (chưa đủ ý)
+                            // Làm dở (ví dụ Phần II mới chọn 1 vài ý): Màu VÀNG CAM
                             cls = 'bg-amber-500 hover:bg-amber-400 text-white font-black ring-2 ring-amber-300 animate-pulse';
-                            text = `${num}*`;
+                            tip = `Phần II - Câu ${num} (Chưa đủ 4 ý: đã chọn ${st.text})`;
                         } else {
-                            // Chưa làm: Nền tối mờ, viền rõ
-                            cls = 'bg-white/10 text-slate-300 font-semibold border border-white/20 hover:bg-white/20 hover:text-white';
-                            text = `${num}`;
+                            // Chưa làm: Nền tối mờ
+                            cls = 'bg-white/10 text-slate-300 font-bold border border-white/20 hover:bg-white/25 hover:text-white';
+                            tip = `Câu ${num} (Chưa làm)`;
                         }
 
-                        miniHtml += `<button type="button" onclick="jumpToQuestion('${q.id}')" class="shrink-0 h-6 px-2 rounded-lg text-[11px] flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${cls}" title="Câu ${num} (${st.status === 'done' ? 'Đã làm' : (st.status === 'partial' ? 'Chưa đủ ý' : 'Chưa làm')})">${text}</button>`;
+                        miniHtml += `<button type="button" onclick="jumpToQuestion('${q.id}')" class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-black flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${cls}" title="${tip}">${text}</button>`;
                     });
 
                     miniHtml += `</div>`;
