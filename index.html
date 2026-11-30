@@ -22406,7 +22406,13 @@ function parseExamRichLines(richLines) {
             if (!cls.assignments.length) return '<div class="cm-card p-8 text-center text-sm font-bold text-slate-500">Chưa giao đề nào. Hãy sang thẻ <b>📤 Giao đề</b> để giao đề cho lớp.</div>';
             if (!cls.students.length) return '<div class="cm-card p-8 text-center text-sm font-bold text-slate-500">Lớp chưa có học sinh. Hãy thêm ở thẻ <b>👥 Học sinh</b>.</div>';
             const asg = cmSortedAssignments(cls).reverse();
-            const head = asg.map(a => `<th class="text-center" style="min-width:110px" title="${_escHtml(cmTopicTitle(a))}"><div class="truncate" style="max-width:150px">${_escHtml(cmTopicTitle(a))}</div><div class="normal-case font-bold text-slate-400" style="font-size:10px">${a.dueAt ? 'Hạn ' + cmFmtDate(a.dueAt) : ''}</div></th>`).join('');
+            const head = asg.map(a => `<th class="text-center" style="min-width:125px" title="${_escHtml(cmTopicTitle(a))}">
+                <div class="truncate" style="max-width:160px;font-weight:900">${_escHtml(cmTopicTitle(a))}</div>
+                <div class="normal-case font-bold text-slate-400" style="font-size:10px">${a.dueAt ? 'Hạn ' + cmFmtDate(a.dueAt) : ''}</div>
+                <button type="button" onclick="event.stopPropagation(); cmExportAssignmentGrades('${_escHtml(a.id)}')" title="Xuất file Excel chi tiết chỉ đề này (kẻ bảng có khung)" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] shadow-xs active:scale-95 transition cursor-pointer">
+                    <span>📊</span><span>Xuất đề này</span>
+                </button>
+            </th>`).join('');
             const sums = asg.map(() => ({ n: 0, sum: 0 }));
             const rows = cmSortedStudents(cls).map((s, i) => {
                 const cells = asg.map((a, k) => {
@@ -22427,9 +22433,36 @@ function parseExamRichLines(richLines) {
                     <div class="text-sm font-black text-amber-700 uppercase mb-2">⚠ Bài nộp chưa khớp danh sách lớp (${un.length})</div>
                     <div class="space-y-1.5">${un.slice(0, 30).map(({ a, r }) => `<div class="flex flex-wrap items-center gap-2 text-sm font-bold"><span>${_escHtml(r.studentName)}</span><span class="text-slate-400">•</span><span class="text-slate-600">${_escHtml(cmTopicTitle(a))}</span><span class="cm-chip ${cmScoreColor(cmScoreNum(r.score10))}">${_escHtml(String(r.score10 == null ? '' : r.score10))}</span><button type="button" class="cm-btn bg-teal-50 text-teal-700 border-teal-300" style="padding:2px 10px" onclick="cmAddUnmatched('${_escHtml(String(r.studentName).replace(/'/g, "\\'"))}')">+ Thêm vào lớp</button></div>`).join('')}</div>
                 </div>` : '';
-            return `<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div class="text-xs font-bold text-slate-500"><label class="mr-1">Điểm tính theo:</label><select class="cm-inp cursor-pointer" onchange="cmSetScoreMode(this.value)"><option value="latest" ${cmScoreMode === 'latest' ? 'selected' : ''}>Lần làm mới nhất</option><option value="best" ${cmScoreMode === 'best' ? 'selected' : ''}>Điểm cao nhất</option><option value="first" ${cmScoreMode === 'first' ? 'selected' : ''}>Lần đầu tiên</option></select> • Bấm vào ô điểm để xem từng lần làm • ⏰ = nộp sau hạn • màu: <span class="cm-chip bg-green-100 text-green-800">≥ 8</span> <span class="cm-chip bg-sky-100 text-sky-800">6,5–8</span> <span class="cm-chip bg-amber-100 text-amber-800">5–6,5</span> <span class="cm-chip bg-red-100 text-red-700">&lt; 5</span></div>
-                    <button type="button" onclick="cmExportGrades()" class="cm-btn bg-emerald-600 text-white font-bold shadow-sm" style="font-size:14px;padding:8px 18px">⬇️ Xuất Excel bảng điểm</button>
+            const exportSelectOptions = asg.map((a, idx) => `<option value="${_escHtml(a.id)}">📝 Đề ${idx + 1}: ${_escHtml(cmTopicTitle(a))}</option>`).join('');
+
+            return `<div class="flex flex-wrap items-center justify-between gap-2.5 mb-3 bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+                        <label class="font-extrabold text-slate-700">Điểm tính theo:</label>
+                        <select class="cm-inp cursor-pointer text-xs" onchange="cmSetScoreMode(this.value)">
+                            <option value="latest" ${cmScoreMode === 'latest' ? 'selected' : ''}>Lần làm mới nhất</option>
+                            <option value="best" ${cmScoreMode === 'best' ? 'selected' : ''}>Điểm cao nhất</option>
+                            <option value="first" ${cmScoreMode === 'first' ? 'selected' : ''}>Lần đầu tiên</option>
+                        </select>
+                        <span class="text-slate-300 hidden sm:inline">•</span>
+                        <span class="text-[11px] text-slate-500">Bấm ô điểm để xem các lần làm • ⏰ trễ hạn</span>
+                    </div>
+
+                    <!-- BỘ CHỌN ĐỀ CẦN XUẤT EXCEL -->
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <div class="flex items-center gap-1 bg-emerald-50 border border-emerald-300 rounded-lg p-1">
+                            <span class="text-xs font-black text-emerald-800 pl-1">📊 Xuất điểm:</span>
+                            <select id="cm-quick-export-select" class="cm-inp text-xs font-bold bg-white text-slate-800 cursor-pointer" style="padding:4px 8px;border-color:#10b981;max-width:210px">
+                                <option value="all">📋 Tất cả các đề (Tổng hợp)</option>
+                                ${exportSelectOptions}
+                            </select>
+                            <button type="button" onclick="cmExportSelectedFromDropdown()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3 py-1.5 rounded-md shadow-xs active:scale-95 transition cursor-pointer" title="Xuất file Excel của đề đã chọn">
+                                ⬇ Tải file
+                            </button>
+                        </div>
+                        <button type="button" onclick="cmOpenExportModal()" class="cm-btn bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-xs px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer" title="Mở danh sách các đề để chọn">
+                            <span>📑</span><span>Chọn đề...</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="cm-card overflow-x-auto"><table class="cm-table"><thead><tr><th class="text-center">STT</th><th>Họ và tên</th>${head}<th class="text-center">TB</th></tr></thead><tbody>${rows}${foot}</tbody></table></div>${unHtml}`;
         }
@@ -23068,7 +23101,100 @@ function parseExamRichLines(richLines) {
             return finalName;
         }
 
+        function cmExportSelectedFromDropdown() {
+            const sel = document.getElementById('cm-quick-export-select');
+            const val = sel ? sel.value : 'all';
+            if (val === 'all') {
+                cmExportGradesAll();
+            } else {
+                cmExportAssignmentGrades(val);
+            }
+        }
+
+        function cmOpenExportModal() {
+            const cls = cmGetClass(cmClassId);
+            if (!cls) return;
+            const asg = cmSortedAssignments(cls);
+            if (!cls.students || !cls.students.length) {
+                showModal('Chưa có học sinh', 'Lớp chưa có học sinh để xuất bảng điểm.', 'info');
+                return;
+            }
+            if (!asg.length) {
+                cmExportGradesAll();
+                return;
+            }
+            if (asg.length === 1) {
+                cmExportAssignmentGrades(asg[0].id);
+                return;
+            }
+
+            const old = document.getElementById('cm-export-modal-overlay');
+            if (old) old.remove();
+
+            const asgRows = asg.map((a, idx) => {
+                const title = cmTopicTitle(a) || ('Đề thi ' + (idx + 1));
+                const doneCount = cls.students.filter(s => cmBestResult(cls, s, a)).length;
+                const totalCount = cls.students.length;
+                const pct = Math.round(doneCount / totalCount * 100);
+                return '<div style="padding:10px 12px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px" class="hover:bg-blue-50/50 transition">' +
+                    '<div style="min-width:0">' +
+                        '<div style="font-weight:900;font-size:14px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + _escHtml(title) + '">' +
+                            '<span style="color:#2563eb;margin-right:4px">📝</span>' + _escHtml(title) +
+                        '</div>' +
+                        '<div style="font-size:12px;font-weight:700;color:#64748b;margin-top:2px">' +
+                            (a.dueAt ? ('Hạn nộp: ' + cmFmtDate(a.dueAt) + ' • ') : '') +
+                            'Đã nộp: <b style="color:#059669">' + doneCount + '/' + totalCount + ' HS (' + pct + '%)</b>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button type="button" onclick="document.getElementById(\'cm-export-modal-overlay\').remove(); cmExportAssignmentGrades(\'' + _escHtml(a.id) + '\')" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3 py-2 rounded-lg shadow-sm flex items-center gap-1 cursor-pointer shrink-0">' +
+                        '<span>📊</span> <span>Xuất đề này</span>' +
+                    '</button>' +
+                '</div>';
+            }).join('');
+
+            const ov = document.createElement('div');
+            ov.id = 'cm-export-modal-overlay';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px';
+            ov.onclick = e => { if (e.target === ov) ov.remove(); };
+            ov.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:540px;width:100%;max-height:85vh;overflow:auto;padding:20px;box-shadow:0 25px 60px rgba(0,0,0,.35);border:2px solid #93c5fd" onclick="event.stopPropagation()">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #e2e8f0">' +
+                    '<div style="font-weight:900;font-size:17px;color:#1e3a8a;display:flex;align-items:center;gap:8px">' +
+                        '<span>📊</span> <span>CHỌN ĐỀ CẦN XUẤT BẢNG ĐIỂM</span>' +
+                    '</div>' +
+                    '<button type="button" onclick="document.getElementById(\'cm-export-modal-overlay\').remove()" style="font-weight:900;font-size:16px;width:30px;height:30px;border-radius:8px;background:#f1f5f9;color:#64748b;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center" class="hover:bg-slate-200">✕</button>' +
+                '</div>' +
+                '<p style="font-size:13px;font-weight:700;color:#64748b;margin-bottom:14px">' +
+                    'Thầy muốn xuất bảng điểm của riêng đề nào, hoặc xuất bảng điểm tổng hợp tất cả các đề?' +
+                '</p>' +
+                '<div style="margin-bottom:12px;padding:12px;background:#eff6ff;border:2px dashed #3b82f6;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+                    '<div style="min-width:0">' +
+                        '<div style="font-weight:900;font-size:14px;color:#1e40af">📋 BẢNG ĐIỂM TỔNG HỢP TẤT CẢ CÁC ĐỀ</div>' +
+                        '<div style="font-size:12px;font-weight:700;color:#3b82f6">Bao gồm điểm của tất cả ' + asg.length + ' đề thi, điểm trung bình và xếp loại</div>' +
+                    '</div>' +
+                    '<button type="button" onclick="document.getElementById(\'cm-export-modal-overlay\').remove(); cmExportGradesAll()" class="cm-btn bg-blue-600 hover:bg-blue-700 text-white font-black text-xs px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1 cursor-pointer shrink-0">' +
+                        '<span>📑</span> <span>Xuất tổng hợp</span>' +
+                    '</button>' +
+                '</div>' +
+                '<div style="font-weight:900;font-size:13px;color:#334155;text-transform:uppercase;margin:16px 0 8px 2px">' +
+                    'Hoặc bấm xuất riêng từng đề thi:' +
+                '</div>' +
+                '<div style="display:flex;flex-direction:column;gap:8px">' +
+                    asgRows +
+                '</div>' +
+                '<div style="margin-top:16px;text-align:right">' +
+                    '<button type="button" onclick="document.getElementById(\'cm-export-modal-overlay\').remove()" class="cm-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-4 py-2 rounded-lg cursor-pointer">' +
+                        'Đóng' +
+                    '</button>' +
+                '</div>' +
+            '</div>';
+            document.body.appendChild(ov);
+        }
+
         function cmExportGrades() {
+            cmOpenExportModal();
+        }
+
+        function cmExportGradesAll() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const asg = cmSortedAssignments(cls);
             if (!cls.students || !cls.students.length) {
