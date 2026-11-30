@@ -7871,6 +7871,27 @@ function findVercelStudent(query) {
             // [CODE-BEAUTIFY] Tự động bóc tách cân chỉnh câu hỏi có (a), (b), (c)...
             str = beautifyQuestionStem(str);
 
+            // [CHUẨN HÓA KÝ HIỆU GÓC VÀ SONG SONG TIẾNG VIỆT NGOÀI MATH]
+            // 1. Nhận diện góc viết tắt kiểu tiếng Việt có phép toán: "Â = Ê", "Â = 60°", "B̂ = Ĉ"
+            str = str.replace(/(?:^|[\s\(\[\,\;\:])([ÂÊ]|B̂|Ĉ|D̂|M̂|N̂|P̂|[A-Z]\u0302)\s*([\=\+\-\<\>]\s*([ÂÊ]|B̂|Ĉ|D̂|M̂|N̂|P̂|[A-Z]\u0302|\d+(?:,\d+)?°?))/g, (m, g1, rest) => {
+                const mapGoc = g => {
+                    if (g === 'Â') return '\\widehat{A}';
+                    if (g === 'Ê') return '\\widehat{E}';
+                    return '\\widehat{' + g.replace(/[\u0302̂]/g, '') + '}';
+                };
+                let rClean = rest.replace(/([ÂÊ]|B̂|Ĉ|D̂|M̂|N̂|P̂|[A-Z]\u0302)/g, gg => mapGoc(gg));
+                rClean = rClean.replace(/°/g, '^\\circ');
+                return ' $' + mapGoc(g1) + ' ' + rClean + '$';
+            });
+            // 2. Ký hiệu song song dạng text: "Ab//BC", "AB//CD", "a//b"
+            str = str.replace(/(?:^|[\s\(\[])([A-Za-z]{1,3})\s*(?:\/{2}|∥|\\parallel)\s*([A-Za-z]{1,3})(?=[\s\.\,\;\)\]]|$)/g, (m, p1, p2) => {
+                return ' $' + p1 + ' \\text{ // } ' + p2 + '$';
+            });
+            // 3. Góc \hat{ABC} hoặc \hat ABC hoặc ABC^ nằm ngoài dấu $...$
+            str = str.replace(/\\hat\s*\{([A-Za-z0-9]+)\}/g, (_, g) => '$\\widehat{' + g + '}$');
+            str = str.replace(/\\hat\s+([A-Za-z0-9]+)/g, (_, g) => '$\\widehat{' + g + '}$');
+            str = str.replace(/(?:^|[\s\(\[])([A-Z]{3})\^(?=[\s\.\,\;\:\)\]]|$)/g, (_, g) => ' $\\widehat{' + g + '}$');
+
             // 0. [CODE31-BẢNG] Dựng lại bảng từ token @@TBL_..@@ (nuốt dấu xuống dòng sát bảng vì bảng là khối riêng)
             const tblPlaceholders = [];
             str = str.replace(new RegExp('[ \\t]*(?:\\r?\\n)?[ \\t]*' + TBL_TOKEN_RE_SRC + '[ \\t]*(?:\\r?\\n)?', 'g'), (_, b64) => {
@@ -7999,9 +8020,17 @@ function findVercelStudent(query) {
                     // [CODE37] Chuẩn hóa ký hiệu góc: chuyển \hat thành \widehat để KaTeX vẽ mũ góc trải rộng, rõ ràng trên tên góc (VD \widehat{BAC}, \widehat{A})
                     o = o.replace(/\\hat\s*\{([^{}]+)\}/g, '\\widehat{$1}');
                     o = o.replace(/\\hat\s+([A-Za-z0-9]+)/g, '\\widehat{$1}');
+                    o = o.replace(/([A-Z]{3})\^/g, '\\widehat{$1}');
+                    o = o.replace(/([A-Z])\^/g, '\\widehat{$1}');
+                    o = o.replace(/\bÂ\b/g, '\\widehat{A}');
+                    o = o.replace(/\bÊ\b/g, '\\widehat{E}');
+                    o = o.replace(/\bB̂\b/g, '\\widehat{B}');
+                    o = o.replace(/\bĈ\b/g, '\\widehat{C}');
+                    o = o.replace(/\bD̂\b/g, '\\widehat{D}');
                     // Chuẩn hóa ký hiệu song song theo quy chuẩn SGK Việt Nam: // thay vì vạch đứng ∥ (\parallel)
                     o = o.replace(/\\parallel\b/g, ' // ');
                     o = o.replace(/∥/g, ' // ');
+                    o = o.replace(/([A-Za-z0-9])\s*\/\/\s*([A-Za-z0-9])/g, '$1 \\text{ // } $2');
                     return o;
                 })(cleanLatex);
                 // [CODE30] Số thập phân kiểu Việt Nam (0,1 ; 46,5): bọc {,} để không chèn khoảng trắng sau dấu phẩy
@@ -8894,11 +8923,16 @@ function findVercelStudent(query) {
         function getNumbering() {
             const c = { mc: 0, tf: 0, sa: 0, tl: 0 };
             const map = {};
-            questionsData.forEach(q => {
+            const hasValidQNums = questionsData.length > 0 &&
+                questionsData.every(q => typeof q.num === 'number' && q.num > 0 && q.num <= 1000) &&
+                (new Set(questionsData.map(q => q.num))).size === questionsData.length;
+
+            questionsData.forEach((q, idx) => {
                 const t = qType(q);
                 if (c[t] === undefined) c[t] = 0;
                 c[t]++;
-                map[q.id] = { t, num: c[t] };
+                const num = hasValidQNums ? q.num : (idx + 1);
+                map[q.id] = { t, num, partNum: c[t], globalNum: idx + 1 };
             });
             return map;
         }
@@ -9032,8 +9066,9 @@ function findVercelStudent(query) {
             const ua = userAnswers[q.id];
             if (!ua) return { status: 'unanswered', doneCount: 0, totalCount: 1, text: '' };
             if (t === 'mc') {
-                const has = ua.selected !== undefined && ua.selected !== null && ua.selected !== '';
-                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, totalCount: 1, text: has ? String(ua.selected) : '' };
+                const sel = (ua.selectedLetter !== undefined && ua.selectedLetter !== null) ? ua.selectedLetter : ua.selected;
+                const has = sel !== undefined && sel !== null && sel !== '';
+                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, totalCount: 1, text: has ? String(sel) : '' };
             }
             if (t === 'tf') {
                 const vals = Array.isArray(ua.values) ? ua.values : [];
@@ -9041,17 +9076,18 @@ function findVercelStudent(query) {
                 for (let i = 0; i < 4; i++) {
                     if (vals[i] === true || vals[i] === false) done++;
                 }
-                if (done === 4) return { status: 'done', doneCount: 4, totalCount: 4, text: '4/4 ý' };
-                if (done > 0) return { status: 'partial', doneCount: done, totalCount: 4, text: `${done}/4 ý` };
-                return { status: 'unanswered', doneCount: 0, totalCount: 4, text: '0/4 ý' };
+                if (done === 4) return { status: 'done', doneCount: 4, totalCount: 4, text: '4/4' };
+                if (done > 0) return { status: 'partial', doneCount: done, totalCount: 4, text: `${done}/4` };
+                return { status: 'unanswered', doneCount: 0, totalCount: 4, text: '0/4' };
             }
             if (t === 'sa') {
-                const has = String(ua.value || '').trim() !== '';
-                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, text: has ? '✓' : '' };
+                const val = String(ua.value || '').trim();
+                const has = val !== '';
+                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, totalCount: 1, text: has ? val : '' };
             }
             if (t === 'tl') {
                 const has = Boolean((ua.text && ua.text.trim()) || (Array.isArray(ua.images) && ua.images.length > 0));
-                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, text: has ? '✓' : '' };
+                return { status: has ? 'done' : 'unanswered', doneCount: has ? 1 : 0, totalCount: 1, text: has ? '✓' : '' };
             }
             return { status: 'unanswered', doneCount: 0, totalCount: 1, text: '' };
         }
@@ -9220,39 +9256,68 @@ function findVercelStudent(query) {
             const totalCount = questionsData.length;
             const remainCount = totalCount - doneCount;
 
-            // 1. Update Dải Bảng Câu Hỏi Mini (Tự nhảy đáp án vào ô)
+            // 1. Update Dải Bảng Câu Hỏi Mini (Tự nhảy đáp án vào ô & Ghi rõ từng Phần)
             if (miniBar && miniBox) {
                 miniBar.classList.remove('hidden');
                 miniBar.classList.add('flex');
 
                 const numbering = getNumbering();
+                
+                // Nhóm câu hỏi theo từng Phần rõ ràng
+                const groups = {};
+                const partOrder = ['mc', 'tf', 'sa', 'tl'];
+                questionsData.forEach((q, idx) => {
+                    const t = qType(q);
+                    if (!groups[t]) groups[t] = [];
+                    groups[t].push({ q, idx, num: (numbering && numbering[q.id]) ? numbering[q.id].num : (idx + 1) });
+                });
+
+                const partConfig = {
+                    mc: { label: 'PHẦN I', badge: 'bg-blue-600 text-white shadow-xs', title: 'Trắc nghiệm nhiều lựa chọn' },
+                    tf: { label: 'PHẦN II', badge: 'bg-purple-600 text-white shadow-xs', title: 'Trắc nghiệm Đúng / Sai' },
+                    sa: { label: 'PHẦN III', badge: 'bg-amber-600 text-white shadow-xs', title: 'Trắc nghiệm Trả lời ngắn' },
+                    tl: { label: 'PHẦN IV', badge: 'bg-emerald-600 text-white shadow-xs', title: 'Tự luận' }
+                };
+
                 let miniHtml = '';
 
-                questionsData.forEach((q, idx) => {
-                    const st = getQuestionStatus(q);
-                    const num = (numbering && numbering[q.id]) ? numbering[q.id].num : (idx + 1);
-                    let cls = '';
-                    let text = `${num}`;
+                partOrder.forEach(t => {
+                    const list = groups[t];
+                    if (!list || !list.length) return;
+                    const cfg = partConfig[t] || { label: t.toUpperCase(), badge: 'bg-slate-700 text-white', title: 'Câu hỏi' };
 
-                    if (st.status === 'done') {
-                        // Đã làm: Xanh lá, hiện đáp án nhảy vào (1:A, 2:C, 15:✓)
-                        cls = 'bg-emerald-600 text-white font-black shadow-sm ring-1 ring-emerald-300 scale-100';
-                        if (st.text && st.text !== '✓' && !st.text.includes('ý')) {
-                            text = `${num}:${st.text}`;
+                    miniHtml += `<div class="flex items-center gap-1 shrink-0 bg-white/10 px-2 py-0.5 rounded-lg border border-white/15">`;
+                    miniHtml += `<span class="px-2 py-0.5 rounded text-[10px] font-black uppercase shrink-0 ${cfg.badge}" title="${cfg.title}">${cfg.label}</span>`;
+
+                    list.forEach(item => {
+                        const q = item.q;
+                        const num = item.num;
+                        const st = getQuestionStatus(q);
+                        let cls = '';
+                        let text = `${num}`;
+
+                        if (st.status === 'done') {
+                            // Đã làm: Xanh lá, hiện đáp án nhảy vào (1:A, 13:✓, 15:4)
+                            cls = 'bg-emerald-500 hover:bg-emerald-400 text-white font-black shadow-md ring-2 ring-emerald-300 scale-100';
+                            if (st.text && st.text !== '✓' && !st.text.includes('ý')) {
+                                text = `${num}:${st.text}`;
+                            } else {
+                                text = `${num}✓`;
+                            }
+                        } else if (st.status === 'partial') {
+                            // Làm dở: Vàng cam (chưa đủ ý)
+                            cls = 'bg-amber-500 hover:bg-amber-400 text-white font-black ring-2 ring-amber-300 animate-pulse';
+                            text = `${num}*`;
                         } else {
-                            text = `${num}✓`;
+                            // Chưa làm: Nền tối mờ, viền rõ
+                            cls = 'bg-white/10 text-slate-300 font-semibold border border-white/20 hover:bg-white/20 hover:text-white';
+                            text = `${num}`;
                         }
-                    } else if (st.status === 'partial') {
-                        // Làm dở: Vàng cam (chưa đủ ý)
-                        cls = 'bg-amber-500 text-white font-black ring-1 ring-amber-300 animate-pulse';
-                        text = `${num}*`;
-                    } else {
-                        // Chưa làm: Trắng viền xám mờ
-                        cls = 'bg-white/15 text-slate-200 font-semibold border border-dashed border-white/30 hover:bg-white/25';
-                        text = `${num}`;
-                    }
 
-                    miniHtml += `<button type="button" onclick="jumpToQuestion('${q.id}')" class="shrink-0 h-6 px-2 rounded-lg text-[11px] flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${cls}" title="Câu ${num} (${st.status === 'done' ? 'Đã làm' : (st.status === 'partial' ? 'Chưa đủ ý' : 'Chưa làm')})">${text}</button>`;
+                        miniHtml += `<button type="button" onclick="jumpToQuestion('${q.id}')" class="shrink-0 h-6 px-2 rounded-lg text-[11px] flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${cls}" title="Câu ${num} (${st.status === 'done' ? 'Đã làm' : (st.status === 'partial' ? 'Chưa đủ ý' : 'Chưa làm')})">${text}</button>`;
+                    });
+
+                    miniHtml += `</div>`;
                 });
 
                 miniBox.innerHTML = miniHtml;
@@ -9392,6 +9457,32 @@ function findVercelStudent(query) {
             const value = String(raw == null ? '' : raw);
             if (value.trim() === '') delete userAnswers[qId];
             else userAnswers[qId] = { type: 'sa', value, isCorrect: shortAnswerMatches(value, q.shortAnswer) };
+            
+            // Cập nhật ngay màu sắc viền và huy hiệu của thẻ câu hỏi
+            try {
+                const card = document.querySelector(`[data-qid="${qId}"]`);
+                if (card) {
+                    const isDone = value.trim() !== '';
+                    if (isDone) {
+                        card.classList.remove('border-slate-200', 'bg-white', 'border-amber-400', 'bg-amber-50/60');
+                        card.classList.add('border-emerald-500', 'bg-emerald-50/60', 'shadow-md');
+                        const b = card.querySelector('.q-card-badge');
+                        if (b) {
+                            b.className = 'q-card-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs shrink-0';
+                            b.textContent = `✓ Đã làm (${value.trim()})`;
+                        }
+                    } else {
+                        card.classList.remove('border-emerald-500', 'bg-emerald-50/60', 'shadow-md', 'border-amber-400', 'bg-amber-50/60');
+                        card.classList.add('border-slate-200', 'bg-white');
+                        const b = card.querySelector('.q-card-badge');
+                        if (b) {
+                            b.className = 'q-card-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0';
+                            b.textContent = 'Chưa làm';
+                        }
+                    }
+                }
+            } catch (e) {}
+
             updateAnsweredProgressUI();
             checkAllCompleted();
         }
@@ -10130,10 +10221,31 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             const t = qType(q);
             const userAns = isPrintingMode ? undefined : userAnswers[q.id];
             const isLocked = isTimeOut || isQuizSubmitted;
+            const qStatus = getQuestionStatus(q);
 
             const qCard = document.createElement('div');
-            qCard.className = 'bg-slate-50/80 rounded-xl p-2.5 border border-slate-200 shadow-sm transition-all';
             qCard.setAttribute('data-qid', q.id);
+
+            let cardStatusCls = '';
+            let statusBadgeHtml = '';
+
+            if (!reviewing && !isPrintingMode) {
+                if (qStatus.status === 'done') {
+                    cardStatusCls = 'border-2 border-emerald-500 bg-emerald-50/60 shadow-md';
+                    const ansDisplay = qStatus.text ? ` (${qStatus.text})` : '';
+                    statusBadgeHtml = `<span class="q-card-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs shrink-0">✓ Đã làm${ansDisplay}</span>`;
+                } else if (qStatus.status === 'partial') {
+                    cardStatusCls = 'border-2 border-amber-400 bg-amber-50/60 shadow-sm';
+                    statusBadgeHtml = `<span class="q-card-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 shrink-0">⏳ Chưa đủ ý (${qStatus.text})</span>`;
+                } else {
+                    cardStatusCls = 'border-2 border-slate-200 bg-white hover:border-slate-300 shadow-sm';
+                    statusBadgeHtml = `<span class="q-card-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0">Chưa làm</span>`;
+                }
+            } else {
+                cardStatusCls = 'border border-slate-200 bg-slate-50/80 shadow-sm';
+            }
+
+            qCard.className = `rounded-2xl p-3 sm:p-4 mb-3 transition-all duration-200 ${cardStatusCls}`;
 
             // [CODE33] Câu hỏi nhóm: câu đầu nhóm hiện dữ kiện chung + dòng "Sử dụng thông tin ... các câu số xx – xx:" (số tự điền theo thứ tự hiện tại)
             if (q.gid) {
@@ -10150,8 +10262,14 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             }
 
             const qTitle = document.createElement('div');
-            qTitle.className = 'q-title-text math-content text-[20px] font-normal text-slate-900 leading-snug mb-2';
-            qTitle.innerHTML = `<strong class="q-label-bold font-bold">${window.CODE121EN ? CODE121EN.label(q) : 'Câu'} ${num}. </strong><span class="q-stem-normal font-normal">${formatMathAndChemHTML(q.text, { center: true })}</span>`;
+            qTitle.className = 'q-title-text math-content text-[19px] sm:text-[20px] font-normal text-slate-900 leading-snug mb-2 flex items-start justify-between gap-2 flex-wrap';
+            qTitle.innerHTML = `
+                <div class="flex-1 min-w-0">
+                    <strong class="q-label-bold font-black text-indigo-950">${window.CODE121EN ? CODE121EN.label(q) : 'Câu'} ${num}. </strong>
+                    <span class="q-stem-normal font-normal">${formatMathAndChemHTML(q.text, { center: true })}</span>
+                </div>
+                ${statusBadgeHtml}
+            `;
             qCard.appendChild(qTitle);
 
             // ---------- PHẦN IV: CÂU HỎI TỰ LUẬN ----------
@@ -10790,7 +10908,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             if (qIndex === -1) return;
             const q = questionsData[qIndex];
 
-            userAnswers[qId] = { type: 'mc', selectedLetter, isCorrect: selectedLetter === q.correct };
+            userAnswers[qId] = { type: 'mc', selectedLetter, selected: selectedLetter, isCorrect: selectedLetter === q.correct };
 
             const statusEl = document.getElementById('status-message');
             if (statusEl) {
@@ -14297,7 +14415,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
 
             function parseTfVal(v) {
                 if (typeof v === 'boolean') return v;
-                const s = String(v == null ? '' : v).trim().toUpperCase();
+                const s = String(v == null ? '' : v).replace(/[\u2060\u200B\uFEFF]/g, '').trim().toUpperCase();
                 if (['Đ', 'D', 'ĐÚNG', 'DUNG', 'TRUE', 'T', '1'].includes(s)) return true;
                 if (['S', 'SAI', 'FALSE', 'F', '0'].includes(s)) return false;
                 return null;
@@ -14305,7 +14423,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
 
             function cleanCell(t) {
                 if (!t) return '';
-                return String(t).replace(/<[^>]*>/g, '').replace(/@@(?:IMG|TBL)_[A-Za-z0-9+/=_-]+(?:~\d+x\d+)?@@/g, '').trim();
+                return String(t).replace(/<[^>]*>/g, '').replace(/@@(?:IMG|TBL)_[A-Za-z0-9+/=_-]+(?:~\d+x\d+)?@@/g, '').replace(/[\u2060\u200B\uFEFF]/g, '').trim();
             }
 
             // 1. Phân tích trực tiếp từ các bảng Word (.docx) line.tableData nếu có
@@ -16759,6 +16877,23 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 return `\\vec{${base}}`;
             }
 
+            if (local === 'groupChr') {
+                const groupChrPr = findDirectChildByLocalName(node, 'groupChrPr');
+                const chrEl = groupChrPr ? findDirectChildByLocalName(groupChrPr, 'chr') : null;
+                const chr = chrEl ? getXmlAttrVal(chrEl) : '';
+                const base = convertOmmlNodeToLatex(findDirectChildByLocalName(node, 'e'), styleTracker);
+                if (chr === '^' || chr === '\u0302' || chr === '\u02C6' || chr === '⏜') {
+                    return `\\widehat{${base}}`;
+                }
+                if (chr === '→' || chr === '\u2192' || chr === '\u20D7') {
+                    return `\\vec{${base}}`;
+                }
+                if (chr === '¯' || chr === '\u0304' || chr === '\u0305') {
+                    return `\\overline{${base}}`;
+                }
+                return `\\widehat{${base}}`;
+            }
+
             if (local === 'bar') {
                 const base = convertOmmlNodeToLatex(findDirectChildByLocalName(node, 'e'), styleTracker);
                 return `\\overline{${base}}`;
@@ -17797,7 +17932,11 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 } else {
                     // Khối không tách được 4 phương án (VD: câu Đúng/Sai, trả lời ngắn, tự luận)
                     const snippet = richToPlain(combinedRich).replace(/\s+/g, ' ').trim().slice(0, 90);
-                    if (snippet) report.skipped.push(snippet);
+                    // CHỈ ghi nhận là skipped nếu khối đó THỰC SỰ là một câu hỏi trắc nghiệm (bắt đầu bằng "Câu X.")
+                    // Nếu chỉ là dòng ghi chú, hướng dẫn (VD: "1. Thí sinh...", lời dẫn) thì bỏ qua không cảnh báo gây hoang mang
+                    if (snippet && /^\s*[\•\-\*\u200B\uFEFF]*\s*(?:câu|cau|question)\s*\d+/i.test(snippet)) {
+                        report.skipped.push(snippet);
+                    }
                 }
             });
 
@@ -18433,7 +18572,17 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
 
                         if (tfSol.some(Boolean) || generalLines.length > 0) {
                             q.tfSol = tfSol;
-                            if (generalLines.length > 0 && !q.solution) q.solution = generalLines.join('\n').trim();
+                            const fullTfSol = [];
+                            ['a', 'b', 'c', 'd'].forEach((letter, idx) => {
+                                if (tfSol[idx]) fullTfSol.push(`${letter}) ${tfSol[idx]}`);
+                            });
+                            if (!q.solution) {
+                                if (generalLines.length > 0) {
+                                    q.solution = generalLines.concat(fullTfSol).join('\n').trim();
+                                } else if (fullTfSol.length > 0) {
+                                    q.solution = fullTfSol.join('\n').trim();
+                                }
+                            }
                             if (!q.detectedByStyle && tfAns.some(Boolean)) {
                                 q.tfAnswers = tfAns;
                                 q.detectedByStyle = true;
@@ -24297,6 +24446,9 @@ function parseExamRichLines(richLines) {
                     var baseTxt = txt(k[0]).replace(/\s+/g, '');
                     if (/^[\u2192\u2190\u2194\u20D7]$/.test(a) && baseTxt.length > 1 && !/^[\u2192\u2190\u2194]$/.test(baseTxt)) {
                         return '<m:groupChr><m:groupChrPr><m:chr m:val="' + X(a === '\u20D7' ? '\u2192' : a) + '"/><m:pos m:val="top"/><m:vertJc m:val="bot"/></m:groupChrPr>' + E(cv(k[0])) + '</m:groupChr>';
+                    }
+                    if ((/^[\^̂ˆ]$/.test(a) || ACC[a] === '\u0302') && baseTxt.length > 1) {
+                        return '<m:groupChr><m:groupChrPr><m:chr m:val="̂"/><m:pos m:val="top"/><m:vertJc m:val="bot"/></m:groupChrPr>' + E(cv(k[0])) + '</m:groupChr>';
                     }
                     if (ACC[a] && !/^[\u2192\u2190\u2194]$/.test(baseTxt)) return '<m:acc><m:accPr><m:chr m:val="' + X(ACC[a]) + '"/></m:accPr>' + E(cv(k[0])) + '</m:acc>';
                 }
