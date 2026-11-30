@@ -763,7 +763,7 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
 
         /* Khi làm bài trên điện thoại (màn hình dọc) */
         body.layout-portrait.in-exam-mode:not(.printing-a4) #app-wrapper {
-            padding: calc(env(safe-area-inset-top, 0px) + 2px) 4px calc(env(safe-area-inset-bottom, 0px) + 4px) 4px !important;
+            padding: max(calc(env(safe-area-inset-top, 0px) + 8px), 14px) 6px calc(env(safe-area-inset-bottom, 0px) + 6px) 6px !important;
             gap: 0 !important;
         }
         body.layout-portrait.in-exam-mode:not(.printing-a4) #right-pane {
@@ -2643,21 +2643,34 @@ body.layout-portrait:not(.printing-a4) #right-header-box {
     flex-shrink: 0 !important;
 }
 
-/* Hide duplicate back & install buttons in header on mobile */
-body.layout-portrait:not(.printing-a4) #right-header-box :is(#btn-header-back, #btn-header-install) {
+/* Đảm bảo nút QUAY LẠI luôn hiển thị khi làm bài thi hoặc khi thanh bên bị ẩn */
+body.in-exam-mode #right-header-box #btn-header-back,
+body.layout-portrait.in-exam-mode #right-header-box #btn-header-back {
+    display: inline-flex !important;
+}
+
+/* Ẩn nút cài app trên header khi làm bài thi để chống phân tâm và tiết kiệm diện tích */
+body.in-exam-mode #right-header-box #btn-header-install,
+body.layout-portrait:not(.printing-a4) #right-header-box #btn-header-install {
+    display: none !important;
+}
+
+/* Trên mobile khi ở trang chủ bình thường (có sidebar dưới đáy) thì ẩn nút back trên header, còn khi vào thi thì LUÔN HIỆN */
+body.layout-portrait:not(.in-exam-mode):not(.printing-a4) #right-header-box #btn-header-back {
     display: none !important;
 }
 
 body.layout-portrait:not(.printing-a4) #header-brand-box {
-    gap: 10px !important;
-    width: 100% !important;
+    gap: 8px !important;
+    width: auto !important;
+    max-width: 100% !important;
 }
 
 body.layout-portrait:not(.printing-a4) #brand-main-title {
-    font-size: 14.5px !important;
+    font-size: 13.5px !important;
     font-weight: 800 !important;
     color: #0c4a6e !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.01em !important;
     white-space: normal !important;
@@ -2665,26 +2678,27 @@ body.layout-portrait:not(.printing-a4) #brand-main-title {
 }
 
 body.layout-portrait:not(.printing-a4) #quiz-subtitle {
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
     color: #1d4ed8 !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
     white-space: normal !important;
     word-break: break-word !important;
 }
 
-body.layout-portrait:not(.printing-a4) #header-brand-desc {
-    font-size: 11px !important;
-    color: #0284c7 !important;
-    margin-top: 2px !important;
-    display: flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 4px !important;
+/* Ẩn dòng chữ quảng bá dài dòng trên màn hình điện thoại & khi làm bài thi để tránh che khuất/cắt chữ header */
+body.layout-portrait #header-brand-desc,
+body.in-exam-mode #header-brand-desc,
+body.is-student #header-brand-desc {
+    display: none !important;
 }
 
-body.layout-portrait:not(.printing-a4) #header-brand-desc span:first-child {
-    white-space: normal !important;
+/* Tối ưu header trên mobile: không cắt nội dung, không giới hạn cứng chiều cao */
+body.layout-portrait:not(.printing-a4) #right-header-box {
+    min-height: 48px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 6px 8px !important;
 }
 
 /* 4. Content Area on Mobile */
@@ -2914,9 +2928,9 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                         <span class="hidden sm:inline">MENU</span>
                     </button>
                     <!-- [AppNav Nút Trở Lại Header] -->
-                    <button id="btn-header-back" type="button" onclick="AppNav.back()" title="Quay lại màn hình trước" class="no-print flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-[14px] font-black px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase">
+                    <button id="btn-header-back" type="button" onclick="AppNav.back()" title="Quay lại màn hình trước" class="no-print flex items-center gap-1 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs sm:text-[14px] font-black px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                        <span>TRỞ LẠI</span>
+                        <span>QUAY LẠI</span>
                     </button>
                     <!-- [PWA Nút Cài App Header] -->
                     <button id="btn-header-install" type="button" onclick="installAppPwa()" title="Cài ứng dụng lên màn hình" class="no-print flex items-center gap-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-[13px] font-black px-3 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase">
@@ -10853,6 +10867,10 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                         </p>
                         <button type="button" onclick="startStudentQuiz()" class="px-7 py-2.5 rounded-full font-black text-white bg-gradient-to-r from-emerald-500 via-green-600 to-teal-600 hover:from-emerald-600 hover:to-green-700 shadow-lg text-base uppercase tracking-wide transition-all active:scale-95 flex items-center gap-2">
                             <span>▶ BẮT ĐẦU LÀM BÀI</span>
+                        </button>
+                        <button type="button" onclick="AppNav.back()" class="mt-3.5 text-slate-500 hover:text-indigo-700 text-sm font-extrabold flex items-center justify-center gap-1.5 py-1.5 px-5 rounded-full hover:bg-slate-100 transition active:scale-95 cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                            <span>Quay lại chọn đề khác</span>
                         </button>
                     </div>
                 `;
@@ -30674,14 +30692,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             const inStudentQuiz = window.isStudentMode && window.hasStartedQuiz && !window.isQuizSubmitted && window.questionsData && window.questionsData.length > 0;
             if (!isHomeVisible || (window.questionsData && window.questionsData.length > 0 && (!homeEl || homeEl.classList.contains('hidden')))) {
                 if (inStudentQuiz) {
-                    if (confirm('Bạn có chắc chắn muốn quay lại Trang chủ không? (Bài làm dở vẫn được bảo lưu)')) {
-                        if (typeof goHome === 'function') goHome();
-                        showAppToast('🏠 Đã quay về Trang chủ');
+                    if (confirm('Bạn có chắc chắn muốn quay lại Trang chủ không? (Bài làm dở sẽ không được tính)')) {
+                        if (typeof goHomeFromQuiz === 'function') goHomeFromQuiz();
+                        else if (typeof goHome === 'function') goHome();
+                        showAppToast('🏠 Đã quay lại Trang chủ');
                     }
                 } else {
-                    if (typeof goHome === 'function') goHome();
-                    else if (typeof goHomeFromQuiz === 'function') goHomeFromQuiz();
-                    showAppToast('🏠 Đã quay về Trang chủ');
+                    if (typeof goHomeFromQuiz === 'function') goHomeFromQuiz();
+                    else if (typeof goHome === 'function') goHome();
+                    showAppToast('🏠 Đã quay lại Trang chủ');
                 }
                 return true;
             }
