@@ -1450,13 +1450,44 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
         #class-modal .cm-tab.on { color: #fff; background: linear-gradient(90deg, #0d9488, #0891b2); box-shadow: 0 2px 6px rgba(8,145,178,.35); }
         /* [CODE91] ĐIỆN THOẠI (học sinh): "Lớp học của tôi" - tiêu đề + 🏠 + ✕ nằm trên 1 hàng, khung chiếm trọn màn hình; Thư viện bỏ nút "Quay lại" */
         @media screen and (max-width: 700px) {
-            #student-class-modal > div { width: 100% !important; max-width: 100% !important; height: 100% !important; max-height: 100% !important; border-radius: 0 !important; }
-            #student-class-modal .sc-head { flex-wrap: nowrap !important; gap: 8px; padding: 8px 10px !important; }
-            #student-class-modal #sc-title { margin: 0; flex: 1 1 auto; min-width: 0; font-size: clamp(15px, 5vw, 22px) !important; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            #student-class-modal > div {
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 100% !important;
+                max-height: 100% !important;
+                border-radius: 0 !important;
+                padding-top: max(calc(env(safe-area-inset-top, 0px) + 6px), 14px) !important;
+                box-sizing: border-box !important;
+                background: #059669 !important;
+            }
+            #student-class-modal .sc-head {
+                flex-wrap: nowrap !important;
+                gap: 8px;
+                padding: 6px 12px 10px 12px !important;
+                min-height: 48px !important;
+                align-items: center !important;
+            }
+            #student-class-modal #sc-title {
+                margin: 0;
+                flex: 1 1 auto;
+                min-width: 0;
+                font-size: 16px !important;
+                line-height: 1.2;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
             #student-class-modal .sc-head > div { flex: 0 0 auto; display: flex; flex-wrap: nowrap; gap: 6px; }
-            #student-class-modal .sc-head button { white-space: nowrap; padding: 6px 12px !important; font-size: 18px; line-height: 1.2; }
-            #student-class-modal .sc-lbl { display: none; }
-            #student-class-modal #sc-body { padding: 10px !important; }
+            #student-class-modal .sc-head button {
+                white-space: nowrap;
+                padding: 6px 14px !important;
+                font-size: 14px !important;
+                font-weight: 900 !important;
+                line-height: 1.2;
+                border-radius: 9999px !important;
+            }
+            #student-class-modal .sc-lbl { display: inline !important; }
+            #student-class-modal #sc-body { padding: 12px !important; }
             body.is-student.layout-portrait .lib-back-btn { display: none !important; }
         }
         /* [CODE92] Bài giao của học sinh: "Bắt đầu" + "Hạn nộp" cùng 1 hàng; nút "Làm lại" / "Xem kết quả" thấp hơn */
@@ -24408,8 +24439,12 @@ function parseExamRichLines(richLines) {
             openMyResults(tid);
         }
         function leave(cid) {
+            if (typeof isStudentMode !== 'undefined' && isStudentMode) {
+                alert('Học sinh không có quyền tự rời lớp. Chỉ có Thầy mới có thể thay đổi danh sách lớp học.');
+                return;
+            }
             var grp = state.classes.filter(function (c) { return c.id === cid; })[0], name = grp ? grp.name : '';
-            if (!confirm('Em muốn RỜI lớp "' + name + '"?\n\nEm sẽ không còn thấy các bài giao của lớp này. Kết quả đã làm vẫn được giữ trên máy.\nMuốn vào lại, em bấm "Tìm lớp học" và xin vào lớp.')) return;
+            if (!confirm('Em muốn RỜI lớp "' + name + '"?\n\nEm sẽ không còn thấy các bài giao của lớp này. Kết quả đã làm vẫn được giữ trên máy.')) return;
             var a = API(), k = sKey(), id = getStudentIdentity(), targets = (grp && grp.ids) || [cid];
             var lf = ls(LS_LEFT, {}); targets.forEach(function (t) { lf[t] = Date.now(); }); lf[cid] = Date.now(); lsSet(LS_LEFT, lf);
             var my = myMap(); targets.forEach(function (t) { delete my[t]; }); delete my[cid]; lsSet(LS_MY, my);
@@ -24445,14 +24480,14 @@ function parseExamRichLines(richLines) {
                 body.innerHTML = h; return;
             }
             var my = myMap(), mine = state.classes.filter(function (c) { return my[c.id] === 'approved'; });
-            h = '<div class="flex gap-2 mb-4 flex-wrap"><button type="button" class="cm-btn ' + (state.view === 'mine' ? 'bg-teal-600 text-white' : 'bg-white border') + '" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.setView(\'mine\')">Lớp của tôi</button><button type="button" class="cm-btn ' + (state.view === 'find' ? 'bg-teal-600 text-white' : 'bg-white border') + '" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.setView(\'find\')">🔍 Tìm lớp học</button></div>';
+            h = '';
             if (state.msg) h += '<div class="p-3 mb-3 rounded-lg bg-red-50 text-red-700 font-bold">⚠️ ' + E(state.msg) + '</div>';
             if (state.loading) h += '<div class="font-bold text-slate-500">Đang tải…</div>';
             else if (state.view === 'mine') {
-                if (!mine.length) h += '<div class="text-center p-10"><div class="text-5xl mb-2">🏫</div><div class="text-xl font-black text-slate-600 mb-3">Bạn chưa tham gia lớp học nào</div><div class="text-sm font-bold text-slate-400 mb-3">' + (state.classes.length ? 'Có ' + state.classes.length + ' lớp giáo viên đã công bố. Hãy bấm “Tìm lớp học” để tham gia.' : 'Giáo viên chưa công bố lớp nào (hoặc chưa bật ĐỒNG BỘ).') + '</div><button type="button" class="cm-btn bg-emerald-600 text-white" style="padding:10px 26px;font-size:16px;border-radius:10px;font-weight:900" onclick="ClassNet.setView(\'find\')">Tìm lớp học</button></div>';
+                if (!mine.length) h += '<div class="text-center p-8 bg-white rounded-2xl border border-slate-200 shadow-sm my-4"><div class="text-5xl mb-3">🏫</div><div class="text-xl font-black text-slate-700 mb-2">Em chưa tham gia lớp học nào</div><div class="text-sm font-bold text-slate-500 max-w-md mx-auto leading-relaxed">Em hãy quét mã QR hoặc bấm vào đường link vào lớp do Thầy gửi để tham gia lớp học nhé!</div></div>';
                 mine.forEach(function (cl) {
                     h += '<div class="bg-white rounded-xl border p-4 mb-4 shadow-sm"><div class="flex items-start justify-between gap-2 mb-2"><div class="min-w-0"><div class="sc-clname">' + E(window.cmFormatClassName ? window.cmFormatClassName(cl.name) : ('Lớp ' + cl.name)) + '</div><div class="text-sm font-bold text-slate-500">' + E(cl.teacher || '') + (cl.grade ? ' · Khối ' + E(cl.grade) : '') + '</div></div>' +
-                        '<button type="button" class="cm-btn bg-red-50 text-red-700 border-2 border-red-300" style="padding:7px 14px;border-radius:10px;font-weight:900;white-space:nowrap" onclick="ClassNet.leave(\'' + E(cl.id) + '\')">🚪 Rời lớp</button></div>';
+                        '</div>';
                     var as = (cl.as || []).slice().sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
                     h += as.length ? assignGroupsHtml(cl, as) : '<div class="text-slate-400 font-bold border-t pt-2">Chưa có đề nào được giao.</div>';
                     h += '</div>';
@@ -24493,7 +24528,13 @@ function parseExamRichLines(richLines) {
             bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, useCode: useCode,
             leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep,   /* [CODE78] */
             studentRemoved: studentRemoved, classDeleted: classDeleted,   /* [CODE79] */
-            setView: function (v) { state.view = v; state.q = ''; render(); },
+            setView: function (v) {
+                if (v === 'find' && (typeof isStudentMode !== 'undefined' && isStudentMode)) {
+                    if (typeof showAppToast === 'function') showAppToast('⚠️ Học sinh chỉ tham gia lớp qua link hoặc mã QR do Thầy gửi', 'warning');
+                    return;
+                }
+                state.view = v; state.q = ''; render();
+            },
             search: function (v) { state.q = v; render(); },
             refreshS: function () { return loadClasses(); }, refreshT: function () { publishClasses(true); pollJoins(); },
             publish: publishClasses, publishNow: publishNow, copyLink: copyLink, copyTeacherLink: copyTeacherLink, showQr: showQr, classLink: classLink,
