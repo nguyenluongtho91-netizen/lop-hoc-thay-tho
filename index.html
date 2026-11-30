@@ -748,17 +748,10 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
         body.in-exam-mode:not(.printing-a4) #left-sidebar {
             display: none !important;
         }
-        body.in-exam-mode.teacher-sidebar-open:not(.printing-a4) #left-sidebar {
-            display: flex !important;
-        }
 
         body.in-exam-mode:not(.printing-a4) #app-wrapper {
             gap: 0 !important;
             padding: 8px !important;
-        }
-        body.in-exam-mode.teacher-sidebar-open:not(.printing-a4) #app-wrapper {
-            gap: 14px !important;
-            padding: 12px !important;
         }
 
         body.in-exam-mode:not(.printing-a4) #right-pane {
@@ -22848,6 +22841,233 @@ function parseExamRichLines(richLines) {
             return { rows, asg, merges };
         }
 
+        // ============================================================
+        // [XUẤT EXCEL CHUYÊN NGHIỆP: KẺ BẢNG VÀ CÓ KHUNG]
+        // Định dạng tài liệu Excel chuẩn (.xls) với khung viền đậm nét (border 2px),
+        // kẻ viền tất cả các ô (border 1px solid), tiêu đề tô màu xanh nhạt (#dbeafe),
+        // ô điểm nổi bật (#eff6ff / chữ xanh đậm #1e40af), bảng báo cáo thống kê 4 cột
+        // đóng khung sắc nét và chữ ký học vụ. Mở trực tiếp bằng Microsoft Excel,
+        // WPS Office, LibreOffice hoặc Google Sheets mà KHÔNG BAO GIỜ bị mất viền hay cắt chữ.
+        // ============================================================
+        function cmExportToBorderedExcel(cfg) {
+            const esc = str => String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+
+            const fileName = cfg.fileName || 'Bang_diem.xls';
+            const sheetName = (cfg.sheetName || 'BangDiem').replace(/[\\/?*[\]:]/g, '_').slice(0, 30);
+
+            let html = '<!DOCTYPE html>\n' +
+'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">\n' +
+'<head>\n' +
+'<meta charset="utf-8">\n' +
+'<!--[if gte mso 9]>\n' +
+'<xml>\n' +
+' <x:ExcelWorkbook>\n' +
+'  <x:ExcelWorksheets>\n' +
+'   <x:ExcelWorksheet>\n' +
+'    <x:Name>' + esc(sheetName) + '</x:Name>\n' +
+'    <x:WorksheetOptions>\n' +
+'     <x:DisplayGridlines/>\n' +
+'     <x:Print><x:ValidPrinterInfo/><x:Orientation>Landscape</x:Orientation></x:Print>\n' +
+'    </x:WorksheetOptions>\n' +
+'   </x:ExcelWorksheet>\n' +
+'  </x:ExcelWorksheets>\n' +
+' </x:ExcelWorkbook>\n' +
+'</xml>\n' +
+'<![endif]-->\n' +
+'<style>\n' +
+'  body, table { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #000000; }\n' +
+'  .table-title { font-size: 14pt; font-weight: bold; text-align: center; color: #1e3a8a; padding: 6px 0; }\n' +
+'  .table-subtitle { font-size: 12.5pt; font-weight: bold; text-align: center; color: #0f172a; padding: 4px 0; }\n' +
+'  .meta-table { width: 100%; border: none; margin-bottom: 10px; border-collapse: collapse; }\n' +
+'  .meta-label { font-weight: bold; color: #334155; text-align: right; padding: 3px 6px; font-size: 10.5pt; }\n' +
+'  .meta-val { color: #0f172a; font-weight: normal; text-align: left; padding: 3px 6px; font-size: 10.5pt; }\n' +
+'  /* BẢNG CHÍNH CÓ KHUNG VIỀN ĐẬM VÀ KẺ BẢNG TỪNG Ô */\n' +
+'  .grid-table { border: 2px solid #000000 !important; border-collapse: collapse !important; width: 100%; margin-top: 8px; margin-bottom: 18px; }\n' +
+'  .grid-table th { border: 1px solid #000000 !important; background-color: #dbeafe !important; color: #000000 !important; font-weight: bold !important; text-align: center !important; padding: 8px 6px !important; font-size: 11pt !important; vertical-align: middle !important; }\n' +
+'  .grid-table td { border: 1px solid #000000 !important; padding: 6px 8px !important; font-size: 10.5pt !important; vertical-align: middle !important; }\n' +
+'  /* BẢNG THỐNG KÊ CÓ KHUNG ĐẶC TRƯNG */\n' +
+'  .box-frame { border: 2px solid #1e3a8a !important; border-collapse: collapse !important; width: 100%; margin-top: 14px; margin-bottom: 14px; }\n' +
+'  .box-header { border: 1px solid #000000 !important; background-color: #e0e7ff !important; color: #1e3a8a !important; font-weight: bold !important; font-size: 11.5pt !important; padding: 8px 12px !important; text-align: left !important; }\n' +
+'  .box-frame td { border: 1px solid #000000 !important; padding: 6px 12px !important; font-size: 10.5pt !important; vertical-align: middle !important; }\n' +
+'  .text-center { text-align: center !important; }\n' +
+'  .text-left { text-align: left !important; }\n' +
+'  .text-right { text-align: right !important; }\n' +
+'  .font-bold { font-weight: bold !important; }\n' +
+'  .score-cell { font-weight: bold !important; color: #1e40af !important; background-color: #eff6ff !important; text-align: center !important; }\n' +
+'  .bg-highlight { background-color: #fef08a !important; font-weight: bold !important; }\n' +
+'  .bg-subtotal { background-color: #f1f5f9 !important; font-weight: bold !important; }\n' +
+'</style>\n' +
+'</head>\n' +
+'<body>\n';
+
+            // 1. Tiêu đề
+            const totalCols = (cfg.headers && cfg.headers.length) || 12;
+            html += '<table style="width: 100%; margin-bottom: 6px; border: none; border-collapse: collapse;">' +
+                '<tr><td colspan="' + totalCols + '" class="table-title">' + esc(cfg.title || 'HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN — LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ') + '</td></tr>' +
+                '<tr><td colspan="' + totalCols + '" class="table-subtitle">' + esc(cfg.subtitle || 'BẢNG ĐIỂM HỌC SINH') + '</td></tr>' +
+            '</table>';
+
+            // 2. Thông tin chung (Meta)
+            if (cfg.meta && cfg.meta.length) {
+                html += '<table class="meta-table">';
+                cfg.meta.forEach(row => {
+                    html += '<tr>';
+                    row.forEach(cell => {
+                        const cls = cell.isLabel ? 'meta-label' : 'meta-val';
+                        const cs = cell.colspan ? ('colspan="' + cell.colspan + '"') : '';
+                        html += '<td class="' + cls + '" ' + cs + '>' + esc(cell.text) + '</td>';
+                    });
+                    html += '</tr>';
+                });
+                html += '</table>';
+            }
+
+            // 3. Bảng điểm chính
+            if (cfg.headers && cfg.headers.length) {
+                html += '<table border="1" class="grid-table"><thead><tr>';
+                cfg.headers.forEach(h => {
+                    html += '<th style="background-color: #dbeafe; font-weight: bold; border: 1px solid #000; text-align: center;">' + esc(h) + '</th>';
+                });
+                html += '</tr></thead><tbody>';
+
+                (cfg.rows || []).forEach(r => {
+                    html += '<tr>';
+                    r.forEach((c, idx) => {
+                        const val = (c && typeof c === 'object' && c.text !== undefined) ? c.text : c;
+                        const isScore = c && typeof c === 'object' && c.isScore;
+                        const isBold = c && typeof c === 'object' && c.bold;
+                        const isSubtotal = c && typeof c === 'object' && c.isSubtotal;
+                        const customBg = c && typeof c === 'object' && c.bg;
+                        let align = (c && typeof c === 'object' && c.align);
+                        if (!align) {
+                            align = (idx === 0 || (idx >= 2 && idx <= (r.length - 2))) ? 'text-center' : 'text-left';
+                        }
+                        let style = 'border: 1px solid #000;';
+                        if (isScore) style += ' background-color: #eff6ff; color: #1e40af; font-weight: bold;';
+                        else if (isSubtotal) style += ' background-color: #f1f5f9; font-weight: bold;';
+                        else if (customBg) style += ' background-color: ' + customBg + ';';
+                        if (isBold) style += ' font-weight: bold;';
+                        html += '<td class="' + align + '" style="' + style + '">' + esc(val) + '</td>';
+                    });
+                    html += '</tr>';
+                });
+                html += '</tbody></table>';
+            }
+
+            // 4. Báo cáo thống kê (Khung thống kê 4 cột)
+            if (cfg.stats && cfg.stats.length) {
+                html += '<table border="1" class="box-frame">' +
+                    '<tr><th colspan="4" class="box-header">📊 BÁO CÁO THỐNG KÊ KẾT QUẢ BÀI THI</th></tr>';
+                cfg.stats.forEach(r => {
+                    html += '<tr>' +
+                        '<td style="font-weight: bold; width: 28%; border: 1px solid #000; background-color: #f8fafc;">' + esc(r[0]) + '</td>' +
+                        '<td style="text-align: center; width: 22%; border: 1px solid #000; font-weight: bold; color: #1e40af;">' + esc(r[1]) + '</td>' +
+                        '<td style="font-weight: bold; width: 28%; border: 1px solid #000; background-color: #f8fafc;">' + esc(r[2]) + '</td>' +
+                        '<td style="text-align: center; width: 22%; border: 1px solid #000; font-weight: bold; color: #1e40af;">' + esc(r[3]) + '</td>' +
+                    '</tr>';
+                });
+
+                if (cfg.rankDist && cfg.rankDist.length) {
+                    html += '<tr><th colspan="4" class="box-header">📈 PHÂN BỐ XẾP LOẠI HỌC LỰC</th></tr>';
+                    cfg.rankDist.forEach(r => {
+                        html += '<tr>' +
+                            '<td style="font-weight: bold; width: 28%; border: 1px solid #000; background-color: #f8fafc;">' + esc(r[0]) + '</td>' +
+                            '<td style="text-align: center; width: 22%; border: 1px solid #000;">' + esc(r[1]) + '</td>' +
+                            '<td style="font-weight: bold; width: 28%; border: 1px solid #000; background-color: #f8fafc;">' + esc(r[2]) + '</td>' +
+                            '<td style="text-align: center; width: 22%; border: 1px solid #000;">' + esc(r[3]) + '</td>' +
+                        '</tr>';
+                    });
+                }
+                html += '</table>';
+            }
+
+            // 5. Bảng phụ bổ sung (extraSections, ví dụ từng đề trong bảng tổng hợp)
+            if (cfg.extraSections && cfg.extraSections.length) {
+                cfg.extraSections.forEach(sec => {
+                    if (sec.title) {
+                        html += '<div style="margin-top: 25px; margin-bottom: 8px; font-weight: bold; font-size: 12pt; color: #1e3a8a;">' + esc(sec.title) + '</div>';
+                    }
+                    if (sec.headers && sec.rows) {
+                        html += '<table border="1" class="grid-table"><thead><tr>';
+                        sec.headers.forEach(h => {
+                            html += '<th style="background-color: #e2e8f0; font-weight: bold; border: 1px solid #000; text-align: center;">' + esc(h) + '</th>';
+                        });
+                        html += '</tr></thead><tbody>';
+                        sec.rows.forEach(r => {
+                            html += '<tr>';
+                            r.forEach((c, idx) => {
+                                const align = (idx === 0 || idx >= 2) ? 'text-center' : 'text-left';
+                                html += '<td class="' + align + '" style="border: 1px solid #000;">' + esc(c) + '</td>';
+                            });
+                            html += '</tr>';
+                        });
+                        html += '</tbody></table>';
+                    }
+                });
+            }
+
+            // 6. Nhật ký chi tiết tất cả các lần làm bài
+            if (cfg.logs && cfg.logs.rows && cfg.logs.rows.length) {
+                html += '<div style="margin-top: 25px; margin-bottom: 8px; font-weight: bold; font-size: 12pt; color: #1e3a8a;">📑 NHẬT KÝ CHI TIẾT TẤT CẢ CÁC LẦN LÀM BÀI</div>' +
+                '<table border="1" class="grid-table"><thead><tr>';
+                cfg.logs.headers.forEach(h => {
+                    html += '<th style="background-color: #f1f5f9; font-weight: bold; border: 1px solid #000; text-align: center;">' + esc(h) + '</th>';
+                });
+                html += '</tr></thead><tbody>';
+                cfg.logs.rows.forEach(r => {
+                    html += '<tr>';
+                    r.forEach((c, idx) => {
+                        const align = (idx === 1 || idx === 10) ? 'text-left' : 'text-center';
+                        html += '<td class="' + align + '" style="border: 1px solid #000;">' + esc(c) + '</td>';
+                    });
+                    html += '</tr>';
+                });
+                html += '</tbody></table>';
+            }
+
+            // 7. Chữ ký xác nhận học vụ
+            const signYear = new Date().getFullYear();
+            const teacherName = (cfg.signatures && cfg.signatures.teacher) || 'NGUYỄN LƯƠNG THỌ';
+            const creatorName = (cfg.signatures && cfg.signatures.creator) || 'NGUYỄN LƯƠNG THỌ';
+            html += '<table style="width: 100%; margin-top: 30px; border: none; border-collapse: collapse;">' +
+                '<tr>' +
+                    '<td style="width: 50%;"></td>' +
+                    '<td style="width: 50%; text-align: center; font-style: italic; font-size: 11pt;">Ngày ..... tháng ..... năm ' + signYear + '</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td style="text-align: center; font-weight: bold; font-size: 11pt; padding-top: 10px;">GIÁO VIÊN BỘ MÔN</td>' +
+                    '<td style="text-align: center; font-weight: bold; font-size: 11pt; padding-top: 10px;">NGƯỜI LẬP BẢNG</td>' +
+                '</tr>' +
+                '<tr>' +
+                    '<td style="text-align: center; font-style: italic; font-size: 10pt;">(Ký và ghi rõ họ tên)</td>' +
+                    '<td style="text-align: center; font-style: italic; font-size: 10pt;">(Ký và ghi rõ họ tên)</td>' +
+                '</tr>' +
+                '<tr><td style="height: 60px;"></td><td></td></tr>' +
+                '<tr>' +
+                    '<td style="text-align: center; font-weight: bold; font-size: 11pt;">' + esc(teacherName) + '</td>' +
+                    '<td style="text-align: center; font-weight: bold; font-size: 11pt;">' + esc(creatorName) + '</td>' +
+                '</tr>' +
+            '</table>';
+
+            html += '</body></html>';
+
+            const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const finalName = fileName.endsWith('.xls') ? fileName : (fileName.replace(/\.xlsx$/i, '') + '.xls');
+            a.download = finalName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 2500);
+            return finalName;
+        }
+
         function cmExportGrades() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const asg = cmSortedAssignments(cls);
@@ -22856,105 +23076,162 @@ function parseExamRichLines(richLines) {
                 return;
             }
 
-            if (typeof XLSX === 'undefined') {
-                showModal('Đang tải thư viện Excel', 'Vui lòng kiểm tra kết nối mạng và thử lại sau giây lát.', 'info');
+            if (asg.length === 1) {
+                cmExportAssignmentGrades(asg[0].id);
                 return;
             }
 
-            const wb = XLSX.utils.book_new();
-
-            if (asg.length === 1) {
-                const a = asg[0];
-                const { rows: sheetData, maxAttempts, merges } = cmBuildAssignmentSheetData(cls, a);
-                const ws = XLSX.utils.aoa_to_sheet(sheetData);
-                ws['!cols'] = cmGetAssignmentColWidths(maxAttempts);
-                ws['!merges'] = merges;
-                ws['!rows'] = [
-                    { hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 19 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }
-                ];
-                const sName = (cmTopicTitle(a) || 'BangDiem').replace(/[\\/?*[\]:]/g, '_').slice(0, 30);
-                XLSX.utils.book_append_sheet(wb, ws, sName);
-
-                // Thêm Sheet 2: Nhật ký chi tiết tất cả các lần làm bài
-                const { rows: logRows, merges: logMerges } = cmBuildAttemptLogsSheetData(cls, a);
-                const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
-                wsLogs['!cols'] = [
-                    { wch: 6 }, { wch: 28 }, { wch: 13 }, { wch: 16 }, { wch: 16 },
-                    { wch: 14 }, { wch: 22 }, { wch: 28 }, { wch: 22 }, { wch: 16 }, { wch: 36 }
-                ];
-                wsLogs['!merges'] = logMerges;
-                wsLogs['!rows'] = [
-                    { hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }
-                ];
-                XLSX.utils.book_append_sheet(wb, wsLogs, 'NhatKy_CacLanLam');
-            } else if (asg.length > 1) {
-                const { rows, merges } = cmBuildOverviewSheetData(cls);
-                const wsOverview = XLSX.utils.aoa_to_sheet(rows);
-                wsOverview['!cols'] = [{ wch: 6 }, { wch: 28 }].concat(asg.map(() => ({ wch: 20 }))).concat([{ wch: 14 }, { wch: 16 }, { wch: 30 }]);
-                wsOverview['!merges'] = merges;
-                wsOverview['!rows'] = [
-                    { hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }
-                ];
-                XLSX.utils.book_append_sheet(wb, wsOverview, 'TongHop');
-
-                const usedNames = new Set(['TongHop', 'NhatKy_CacLanLam']);
-                asg.forEach((a, idx) => {
-                    const { rows: sheetData, maxAttempts, merges: asgMerges } = cmBuildAssignmentSheetData(cls, a);
-                    const ws = XLSX.utils.aoa_to_sheet(sheetData);
-                    ws['!cols'] = cmGetAssignmentColWidths(maxAttempts);
-                    ws['!merges'] = asgMerges;
-                    ws['!rows'] = [
-                        { hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 19 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }
-                    ];
-                    let baseName = (cmTopicTitle(a) || `De_${idx + 1}`).replace(/[\\/?*[\]:]/g, '_').slice(0, 26);
-                    let sName = baseName;
-                    let counter = 1;
-                    while (usedNames.has(sName)) {
-                        sName = `${baseName}_${counter}`.slice(0, 30);
-                        counter++;
-                    }
-                    usedNames.add(sName);
-                    XLSX.utils.book_append_sheet(wb, ws, sName);
-                });
-
-                // Sheet nhật ký tổng hợp các lần làm của đề mới nhất
-                const aLatest = asg[0];
-                const { rows: logRows, merges: logMerges } = cmBuildAttemptLogsSheetData(cls, aLatest);
-                const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
-                wsLogs['!cols'] = [
-                    { wch: 6 }, { wch: 28 }, { wch: 13 }, { wch: 16 }, { wch: 16 },
-                    { wch: 14 }, { wch: 22 }, { wch: 28 }, { wch: 22 }, { wch: 16 }, { wch: 36 }
-                ];
-                wsLogs['!merges'] = logMerges;
-                wsLogs['!rows'] = [
-                    { hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }
-                ];
-                XLSX.utils.book_append_sheet(wb, wsLogs, 'NhatKy_CacLanLam');
-            } else {
-                const rows = [
-                    ['HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN — LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ'],
-                    [`DANH SÁCH HỌC SINH — ${cmFormatClassName(cls.name).toUpperCase()}`],
-                    ['', 'Lớp học:', cmFormatClassName(cls.name), 'Sĩ số:', `${cls.students.length} học sinh`, 'Ngày xuất:', new Date().toLocaleDateString('vi-VN')],
-                    [],
-                    ['STT', 'Họ và tên', 'Ghi chú']
-                ];
-                cmSortedStudents(cls).forEach((s, i) => {
-                    rows.push([i + 1, s.name, cmCleanNote(s.note)]);
-                });
-                const ws = XLSX.utils.aoa_to_sheet(rows);
-                ws['!cols'] = [{ wch: 6 }, { wch: 28 }, { wch: 30 }];
-                ws['!merges'] = [
-                    { s: { r: 0, c: 0 }, e: { r: 0, c: 2 } },
-                    { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } }
-                ];
-                ws['!rows'] = [{ hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }];
-                XLSX.utils.book_append_sheet(wb, ws, 'DanhSach');
-            }
-
+            const rawClassName = String(cls.name || '').trim();
+            const displayClassName = /^Lớp\\s+/i.test(rawClassName) ? rawClassName : ('Lớp ' + rawClassName);
             const cleanClassName = cls.name.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '');
-            const fileName = `Bang_diem_lop_${cleanClassName}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-            XLSX.writeFile(wb, fileName);
-            showModal('Xuất Excel thành công', `Đã xuất file bảng điểm: ${fileName}\n• Bảng điểm được căn chỉnh chuyên nghiệp, đầy đủ từng lần thi và báo cáo thống kê.`, 'success');
+
+            if (asg.length > 1) {
+                const students = cmSortedStudents(cls);
+                const headers = ['STT', 'Họ và tên', ...asg.map(a => cmTopicTitle(a) || 'Đề thi'), 'Điểm TB', 'Xếp loại', 'Đánh giá học lực'];
+                const meta = [
+                    [
+                        { isLabel: true, text: 'Lớp học:' }, { isLabel: false, text: displayClassName },
+                        { isLabel: true, text: 'Sĩ số:' }, { isLabel: false, text: `${students.length} học sinh` },
+                        { isLabel: true, text: 'Số đề đã giao:' }, { isLabel: false, text: `${asg.length} đề thi` },
+                        { isLabel: true, text: 'Ngày xuất:' }, { isLabel: false, text: new Date().toLocaleDateString('vi-VN') }
+                    ]
+                ];
+
+                const colSums = asg.map(() => ({ sum: 0, n: 0 }));
+                const rows = [];
+
+                students.forEach((s, idx) => {
+                    const row = [
+                        { text: idx + 1, align: 'text-center' },
+                        { text: s.name, align: 'text-left', bold: true }
+                    ];
+                    asg.forEach((a, j) => {
+                        const b = cmBestResult(cls, s, a);
+                        if (b && b.val !== null) {
+                            colSums[j].sum += b.val;
+                            colSums[j].n++;
+                            row.push({ text: cmFmt(b.val) + (b.late ? ' (trễ)' : '') + (b.n > 1 ? ` (${b.n}l)` : ''), align: 'text-center' });
+                        } else {
+                            row.push({ text: '—', align: 'text-center' });
+                        }
+                    });
+
+                    const st = cmStudentStats(cls, s);
+                    const avgVal = st.avg;
+                    row.push({ text: avgVal !== null ? cmFmt(avgVal) : '—', isScore: avgVal !== null, align: 'text-center' });
+                    row.push({ text: avgVal !== null ? cmScoreRank(avgVal) : '—', align: 'text-center', bold: avgVal !== null });
+
+                    const cleanNote = cmCleanNote(s.note);
+                    let comment = cleanNote;
+                    if (!comment && avgVal !== null) {
+                        if (avgVal >= 8.0) comment = 'Học lực Tốt';
+                        else if (avgVal >= 6.5) comment = 'Học lực Khá';
+                        else if (avgVal >= 5.0) comment = 'Học lực Đạt';
+                        else comment = 'Cần cố gắng nhiều hơn';
+                    } else if (!comment) {
+                        comment = 'Chưa tham gia';
+                    }
+                    row.push({ text: comment, align: 'text-left' });
+                    rows.push(row);
+                });
+
+                // Dòng trung bình đề cả lớp
+                const footRow = [
+                    { text: '', align: 'text-center' },
+                    { text: 'Trung bình đề', align: 'text-left', bold: true, isSubtotal: true }
+                ];
+                colSums.forEach(c => {
+                    footRow.push({ text: c.n ? (cmFmt(c.sum / c.n) + ' điểm') : '—', align: 'text-center', isSubtotal: true });
+                });
+                const clsAvg = cmClassAvg(cls);
+                footRow.push({ text: clsAvg !== null ? (cmFmt(clsAvg) + ' điểm') : '—', align: 'text-center', isScore: true, isSubtotal: true });
+                footRow.push({ text: clsAvg !== null ? cmScoreRank(clsAvg) : '—', align: 'text-center', isSubtotal: true });
+                footRow.push({ text: 'ĐTB chung toàn lớp', align: 'text-left', isSubtotal: true });
+                rows.push(footRow);
+
+                // Thống kê tổng hợp chung
+                const clsAvgVal = cmClassAvg(cls);
+                const stats = [
+                    ['1. Sĩ số lớp:', `${students.length} học sinh`, '3. Điểm TB chung cả lớp:', clsAvgVal !== null ? (cmFmt(clsAvgVal) + ' điểm') : '—'],
+                    ['2. Tổng số đề đã giao:', `${asg.length} đề`, '4. Xếp loại chung toàn lớp:', clsAvgVal !== null ? cmScoreRank(clsAvgVal) : '—']
+                ];
+
+                // Chi tiết từng đề thi bổ sung
+                const extraSections = [];
+                asg.forEach((a, aIdx) => {
+                    const secTitle = `BẢNG ĐIỂM CHI TIẾT ĐỀ ${aIdx + 1}: ${(cmTopicTitle(a) || 'Đề thi').toUpperCase()}`;
+                    const secHeaders = ['STT', 'Họ và tên', 'Điểm số (/10)', 'Số câu đúng', 'Tỉ lệ đúng', 'Thời gian làm bài', 'Lỗi vi phạm', 'Số lần làm', 'Trạng thái', 'Xếp loại'];
+                    const secRows = [];
+                    students.forEach((s, sIdx) => {
+                        const b = cmBestResult(cls, s, a);
+                        const r = b ? b.r : null;
+                        const scoreVal = b && b.val !== null ? b.val : null;
+                        const scoreStr = scoreVal !== null ? cmFmt(scoreVal) : '—';
+                        const correctStr = (r && r.firstTryCorrect != null && r.totalQuestions) ? `${r.firstTryCorrect}/${r.totalQuestions} câu` : '—';
+                        const percentStr = (r && r.scorePercent != null) ? `${r.scorePercent}%` : (scoreVal !== null ? `${Math.round(scoreVal * 10)}%` : '—');
+                        const timeStr = b ? cmFormatResultDuration(r) : 'Chưa làm bài';
+                        const cheatStr = b ? cmFormatResultViolation(r) : '—';
+                        const attemptsStr = b ? `${b.n} lần` : '0 lần';
+                        const statusStr = b ? (b.late ? '⏰ Nộp trễ' : 'Đúng hạn') : 'Chưa nộp';
+                        const rankStr = scoreVal !== null ? cmScoreRank(scoreVal) : '—';
+                        secRows.push([
+                            sIdx + 1,
+                            s.name,
+                            scoreStr,
+                            correctStr,
+                            percentStr,
+                            timeStr,
+                            cheatStr,
+                            attemptsStr,
+                            statusStr,
+                            rankStr
+                        ]);
+                    });
+                    extraSections.push({ title: secTitle, headers: secHeaders, rows: secRows });
+                });
+
+                const fileName = `Bang_diem_tong_hop_${cleanClassName}_${new Date().toISOString().slice(0, 10)}.xls`;
+                cmExportToBorderedExcel({
+                    fileName,
+                    sheetName: 'TongHop',
+                    title: 'HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN — LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ',
+                    subtitle: `BẢNG ĐIỂM TỔNG HỢP CÁC ĐỀ THI — ${displayClassName.toUpperCase()}`,
+                    meta,
+                    headers,
+                    rows,
+                    stats,
+                    extraSections
+                });
+
+                showModal('Xuất Excel thành công', `Đã xuất bảng điểm tổng hợp lớp ${displayClassName} thành file: ${fileName}\n• Bảng điểm có đầy đủ khung viền sắc nét, từng đề thi và báo cáo thống kê chuyên nghiệp.`, 'success');
+            } else {
+                // Chưa giao đề nào: xuất danh sách học sinh
+                const students = cmSortedStudents(cls);
+                const headers = ['STT', 'Họ và tên', 'Ghi chú'];
+                const meta = [
+                    [
+                        { isLabel: true, text: 'Lớp học:' }, { isLabel: false, text: displayClassName },
+                        { isLabel: true, text: 'Sĩ số:' }, { isLabel: false, text: `${students.length} học sinh` },
+                        { isLabel: true, text: 'Ngày xuất:' }, { isLabel: false, text: new Date().toLocaleDateString('vi-VN') }
+                    ]
+                ];
+                const rows = students.map((s, idx) => [
+                    { text: idx + 1, align: 'text-center' },
+                    { text: s.name, align: 'text-left', bold: true },
+                    { text: cmCleanNote(s.note) || '—', align: 'text-left' }
+                ]);
+                const fileName = `Danh_sach_lop_${cleanClassName}_${new Date().toISOString().slice(0, 10)}.xls`;
+                cmExportToBorderedExcel({
+                    fileName,
+                    sheetName: 'DanhSach',
+                    title: 'HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN — LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ',
+                    subtitle: `DANH SÁCH HỌC SINH — ${displayClassName.toUpperCase()}`,
+                    meta,
+                    headers,
+                    rows
+                });
+                showModal('Xuất Excel thành công', `Đã xuất danh sách lớp thành file: ${fileName}`, 'success');
+            }
         }
 
         function cmExportAssignmentGrades(aid) {
@@ -22964,42 +23241,244 @@ function parseExamRichLines(richLines) {
                 showModal('Chưa chọn đề', 'Vui lòng chọn đề thi để xuất bảng điểm chi tiết.', 'info');
                 return;
             }
-            if (typeof XLSX === 'undefined') {
-                showModal('Đang tải thư viện Excel', 'Vui lòng kiểm tra kết nối mạng và thử lại sau giây lát.', 'info');
-                return;
+
+            const title = cmTopicTitle(a) || 'Đề thi';
+            const rawClassName = String(cls.name || '').trim();
+            const displayClassName = /^Lớp\\s+/i.test(rawClassName) ? rawClassName : ('Lớp ' + rawClassName);
+            const students = cmSortedStudents(cls);
+
+            // Tìm số lần làm bài tối đa của học sinh trong lớp cho đề này
+            let maxAttempts = 1;
+            students.forEach(s => {
+                const attempts = cmAttemptsOf(cls, s, a);
+                if (attempts.length > maxAttempts) maxAttempts = attempts.length;
+            });
+
+            // Tiêu đề các cột lần làm bài
+            const attemptHeaders = [];
+            if (maxAttempts > 1) {
+                for (let k = 1; k <= maxAttempts; k++) {
+                    attemptHeaders.push(`Điểm Lần ${k}`);
+                }
             }
-            const wb = XLSX.utils.book_new();
 
-            // Sheet 1: Bảng điểm chi tiết có cột Lần 1, Lần 2... Lần N
-            const { rows: sheetData, maxAttempts, merges } = cmBuildAssignmentSheetData(cls, a);
-            const ws = XLSX.utils.aoa_to_sheet(sheetData);
-            ws['!cols'] = cmGetAssignmentColWidths(maxAttempts);
-            ws['!merges'] = merges;
-            ws['!rows'] = [
-                { hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 19 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }
+            const headers = [
+                'STT',
+                'Họ và tên',
+                ...attemptHeaders,
+                (maxAttempts > 1 ? 'Điểm chốt (Chính thức)' : 'Điểm số (/10)'),
+                'Số lần làm',
+                'Số câu đúng',
+                'Tỉ lệ đúng',
+                'Thời gian làm bài',
+                'Lỗi vi phạm quy chế',
+                'Trạng thái nộp',
+                'Xếp loại',
+                'Đánh giá học lực'
             ];
-            const title = cmTopicTitle(a) || 'DeThi';
-            const sName = title.replace(/[\\/?*[\]:]/g, '_').slice(0, 30);
-            XLSX.utils.book_append_sheet(wb, ws, sName);
 
-            // Sheet 2: Nhật ký chi tiết tất cả các lần làm bài
-            const { rows: logRows, merges: logMerges } = cmBuildAttemptLogsSheetData(cls, a);
-            const wsLogs = XLSX.utils.aoa_to_sheet(logRows);
-            wsLogs['!cols'] = [
-                { wch: 6 }, { wch: 28 }, { wch: 13 }, { wch: 16 }, { wch: 16 },
-                { wch: 14 }, { wch: 22 }, { wch: 28 }, { wch: 22 }, { wch: 16 }, { wch: 36 }
+            const meta = [
+                [
+                    { isLabel: true, text: 'Lớp học:' }, { isLabel: false, text: displayClassName },
+                    { isLabel: true, text: 'Môn học:' }, { isLabel: false, text: currentSubject || 'Toán học' },
+                    { isLabel: true, text: 'Sĩ số:' }, { isLabel: false, text: `${students.length} học sinh` }
+                ],
+                [
+                    { isLabel: true, text: 'Thời gian thi quy định:' }, { isLabel: false, text: `${a.duration || 50} phút` },
+                    { isLabel: true, text: 'Hạn nộp bài:' }, { isLabel: false, text: a.dueAt ? cmFmtDate(a.dueAt) : 'Không giới hạn' },
+                    { isLabel: true, text: 'Ngày xuất bảng điểm:' }, { isLabel: false, text: new Date().toLocaleDateString('vi-VN') }
+                ],
+                [
+                    { isLabel: true, text: 'Quy tắc tính điểm chốt:' },
+                    { isLabel: false, colspan: 5, text: cmScoreMode === 'best' ? 'Lấy điểm cao nhất trong các lần làm' : (cmScoreMode === 'first' ? 'Lấy điểm lần làm đầu tiên' : 'Lấy điểm lần làm mới nhất') }
+                ]
             ];
-            wsLogs['!merges'] = logMerges;
-            wsLogs['!rows'] = [
-                { hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }
+
+            let doneCount = 0;
+            let totalScore = 0;
+            let maxScore = -1;
+            let minScore = 11;
+            let rankCounts = { 'Giỏi': 0, 'Khá': 0, 'Trung bình': 0, 'Chưa đạt': 0 };
+            let cheatCount = 0;
+            const rows = [];
+
+            students.forEach((s, idx) => {
+                const b = cmBestResult(cls, s, a);
+                const all = cmAttemptsOf(cls, s, a);
+                const r = b ? b.r : null;
+                const scoreVal = b && b.val !== null ? b.val : null;
+                let correctStr = '—';
+                let percentStr = '—';
+
+                if (r) {
+                    if (r.firstTryCorrect != null && r.totalQuestions) {
+                        correctStr = `${r.firstTryCorrect}/${r.totalQuestions} câu`;
+                    }
+                    if (r.scorePercent != null) {
+                        percentStr = `${r.scorePercent}%`;
+                    } else if (scoreVal !== null) {
+                        percentStr = `${Math.round(scoreVal * 10)}%`;
+                    }
+                }
+
+                const scoreText = scoreVal !== null ? cmFmt(scoreVal) : '—';
+
+                // Mảng điểm từng lần làm bài
+                const attemptScores = [];
+                if (maxAttempts > 1) {
+                    for (let k = 0; k < maxAttempts; k++) {
+                        if (all[k] && all[k].val !== null) {
+                            attemptScores.push({ text: cmFmt(all[k].val), align: 'text-center' });
+                        } else {
+                            attemptScores.push({ text: '—', align: 'text-center' });
+                        }
+                    }
+                }
+
+                const timeStr = b ? cmFormatResultDuration(r) : 'Chưa làm bài';
+                const cheatStr = b ? cmFormatResultViolation(r) : '—';
+                const attemptsStr = b ? `${b.n} lần` : '0 lần';
+                const statusStr = b ? (b.late ? '⏰ Nộp trễ' : 'Đúng hạn') : 'Chưa nộp';
+                const rankStr = scoreVal !== null ? cmScoreRank(scoreVal) : '—';
+
+                let comment = '';
+                const cleanTeacherNote = cmCleanNote(s.note);
+                if (cleanTeacherNote) {
+                    comment = cleanTeacherNote;
+                } else if (scoreVal !== null) {
+                    if (scoreVal >= 9.0) comment = 'Xuất sắc, nắm rất vững kiến thức';
+                    else if (scoreVal >= 8.0) comment = 'Học lực Giỏi, kỹ năng giải bài tốt';
+                    else if (scoreVal >= 6.5) comment = 'Học lực Khá, cần rèn thêm tốc độ';
+                    else if (scoreVal >= 5.0) comment = 'Học lực Trung bình, cần củng cố kiến thức';
+                    else comment = 'Chưa đạt, cần được bồi dưỡng phụ đạo';
+                } else {
+                    comment = 'Chưa tham gia làm bài';
+                }
+
+                if (b) {
+                    doneCount++;
+                    if (scoreVal !== null) {
+                        totalScore += scoreVal;
+                        if (scoreVal > maxScore) maxScore = scoreVal;
+                        if (scoreVal < minScore) minScore = scoreVal;
+                        if (rankCounts[rankStr] !== undefined) rankCounts[rankStr]++;
+                    }
+                    if (r && (r.cheatReason || (r.violations && Number(r.violations) > 0))) {
+                        cheatCount++;
+                    }
+                }
+
+                rows.push([
+                    { text: idx + 1, align: 'text-center' },
+                    { text: s.name, align: 'text-left', bold: true },
+                    ...attemptScores,
+                    { text: scoreText, isScore: scoreVal !== null, align: 'text-center' },
+                    { text: attemptsStr, align: 'text-center' },
+                    { text: correctStr, align: 'text-center' },
+                    { text: percentStr, align: 'text-center' },
+                    { text: timeStr, align: 'text-center' },
+                    { text: cheatStr, align: 'text-center' },
+                    { text: statusStr, align: 'text-center' },
+                    { text: rankStr, align: 'text-center', bold: scoreVal !== null },
+                    { text: comment, align: 'text-left' }
+                ]);
+            });
+
+            // Báo cáo thống kê
+            const donePct = students.length ? (Math.round(doneCount / students.length * 1000) / 10).toFixed(1) : '0';
+            const undoneCount = students.length - doneCount;
+            const undonePct = students.length ? (Math.round(undoneCount / students.length * 1000) / 10).toFixed(1) : '0';
+
+            const avgScoreStr = doneCount ? (cmFmt(totalScore / doneCount) + ' điểm') : '—';
+            const maxScoreStr = maxScore >= 0 ? (cmFmt(maxScore) + ' điểm') : '—';
+            const minScoreStr = minScore <= 10 ? (cmFmt(minScore) + ' điểm') : '—';
+
+            const gPct = doneCount ? (Math.round(rankCounts['Giỏi'] / doneCount * 1000) / 10).toFixed(1) : '0';
+            const kPct = doneCount ? (Math.round(rankCounts['Khá'] / doneCount * 1000) / 10).toFixed(1) : '0';
+            const tbPct = doneCount ? (Math.round(rankCounts['Trung bình'] / doneCount * 1000) / 10).toFixed(1) : '0';
+            const cdPct = doneCount ? (Math.round(rankCounts['Chưa đạt'] / doneCount * 1000) / 10).toFixed(1) : '0';
+
+            const stats = [
+                ['1. Sĩ số lớp:', `${students.length} học sinh`, '5. Điểm trung bình cả lớp (ĐTB):', avgScoreStr],
+                ['2. Số học sinh đã nộp bài:', `${doneCount} học sinh (${donePct}%)`, '6. Điểm cao nhất (Max):', maxScoreStr],
+                ['3. Số học sinh chưa nộp bài:', `${undoneCount} học sinh (${undonePct}%)`, '7. Điểm thấp nhất (Min):', minScoreStr],
+                ['4. Số học sinh vi phạm quy chế:', `${cheatCount} học sinh`, '8. Tỉ lệ hoàn thành bài thi:', `${donePct}%`]
             ];
-            XLSX.utils.book_append_sheet(wb, wsLogs, 'NhatKy_CacLanLam');
+
+            const rankDist = [
+                ['• Xếp loại Giỏi (≥ 8.0 điểm):', `${rankCounts['Giỏi']} học sinh (${gPct}%)`, '• Xếp loại Trung bình (5.0 – 6.4 điểm):', `${rankCounts['Trung bình']} học sinh (${tbPct}%)`],
+                ['• Xếp loại Khá (6.5 – 7.9 điểm):', `${rankCounts['Khá']} học sinh (${kPct}%)`, '• Xếp loại Chưa đạt (< 5.0 điểm):', `${rankCounts['Chưa đạt']} học sinh (${cdPct}%)`]
+            ];
+
+            // Nhật ký các lần làm bài
+            const logHeaders = ['STT', 'Họ và tên', 'Lần làm', 'Điểm số (/10)', 'Số câu đúng', 'Tỉ lệ đúng', 'Thời gian làm bài', 'Lỗi vi phạm quy chế', 'Thời điểm nộp bài', 'Trạng thái nộp', 'Ghi chú lần thi'];
+            const logRows = [];
+            let logRowIdx = 1;
+            students.forEach(s => {
+                const all = cmAttemptsOf(cls, s, a);
+                const pickB = cmBestResult(cls, s, a);
+                if (!all.length) {
+                    logRows.push([
+                        logRowIdx++,
+                        s.name,
+                        'Chưa làm',
+                        '—',
+                        '—',
+                        '—',
+                        '—',
+                        '—',
+                        '—',
+                        'Chưa nộp',
+                        'Chưa tham gia làm bài'
+                    ]);
+                } else {
+                    all.forEach((att, attIdx) => {
+                        const r = att.r;
+                        const isChosen = pickB && pickB.r === r;
+                        const scoreVal = att.val;
+                        const correctStr = (r && r.firstTryCorrect != null && r.totalQuestions) ? `${r.firstTryCorrect}/${r.totalQuestions} câu` : '—';
+                        const percentStr = (r && r.scorePercent != null) ? `${r.scorePercent}%` : (scoreVal !== null ? `${Math.round(scoreVal * 10)}%` : '—');
+                        const timeStr = r ? cmFormatResultDuration(r) : '—';
+                        const cheatStr = r ? cmFormatResultViolation(r) : '—';
+                        const submittedStr = r ? (r.submittedAt || (r.submittedTs ? cmFmtDate(r.submittedTs) : '—')) : '—';
+                        const statusStr = r ? (att.late ? '⏰ Nộp trễ' : 'Đúng hạn') : 'Chưa nộp';
+                        const noteStr = isChosen ? (all.length > 1 ? `★ Lần lấy điểm chốt (${cmScoreMode === 'best' ? 'cao nhất' : 'chính thức'})` : 'Đã nộp bài') : `Lần thi ${attIdx + 1}`;
+
+                        logRows.push([
+                            logRowIdx++,
+                            s.name,
+                            `Lần ${attIdx + 1}${isChosen ? ' (Chốt)' : ''}`,
+                            scoreVal !== null ? cmFmt(scoreVal) : '—',
+                            correctStr,
+                            percentStr,
+                            timeStr,
+                            cheatStr,
+                            submittedStr,
+                            statusStr,
+                            noteStr
+                        ]);
+                    });
+                }
+            });
 
             const cleanClassName = cls.name.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '');
             const cleanTitle = title.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '_').slice(0, 30);
-            const fileName = `Bang_diem_${cleanClassName}_${cleanTitle}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-            XLSX.writeFile(wb, fileName);
-            showModal('Xuất Excel thành công', `Đã xuất bảng điểm chi tiết đề "${title}" thành file: ${fileName}\n• Bảng điểm được căn chỉnh chuyên nghiệp, đầy đủ từng lần thi và báo cáo thống kê.`, 'success');
+            const fileName = `Bang_diem_${cleanClassName}_${cleanTitle}_${new Date().toISOString().slice(0, 10)}.xls`;
+
+            cmExportToBorderedExcel({
+                fileName,
+                sheetName: cleanTitle,
+                title: 'HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN — LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ',
+                subtitle: `BẢNG ĐIỂM CHI TIẾT BÀI THI: ${title.toUpperCase()} — ${displayClassName.toUpperCase()}`,
+                meta,
+                headers,
+                rows,
+                stats,
+                rankDist,
+                logs: { headers: logHeaders, rows: logRows }
+            });
+
+            showModal('Xuất Excel thành công', `Đã xuất bảng điểm chi tiết đề "${title}" thành file: ${fileName}\n• Bảng điểm có đầy đủ khung viền sắc nét, từng lần thi và báo cáo thống kê chuyên nghiệp.`, 'success');
         }
 
         function exportResultsModalExcel() {
@@ -23010,26 +23489,21 @@ function parseExamRichLines(richLines) {
                 showModal('Chưa có kết quả', 'Chủ đề này chưa có lượt làm bài nào của học sinh để xuất Excel.', 'info');
                 return;
             }
-            if (typeof XLSX === 'undefined') {
-                showModal('Đang tải thư viện Excel', 'Vui lòng kiểm tra kết nối mạng và thử lại sau giây lát.', 'info');
-                return;
-            }
 
             const title = topic ? (topic.subtitle || topic.title || 'Chủ đề') : 'Kết quả làm bài';
             const headers = ['STT', 'Họ và tên Học sinh', 'Lớp', 'Điểm số (/10)', 'Số câu đúng', 'Tỉ lệ đúng', 'Thời gian làm bài', 'Lỗi vi phạm quy chế', 'Thời điểm nộp bài', 'Xếp loại', 'Đánh giá học lực'];
-            const totalCols = headers.length;
 
-            const rows = [
-                ['HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN — LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ'],
-                [`BẢNG KẾT QUẢ HỌC SINH LÀM BÀI — ĐỀ THI: ${title.toUpperCase()}`],
-                ['', 'Môn học:', topic?.subject || 'Toán học', 'Khối lớp:', topic?.grade || 'Lớp 12', 'Tổng số lượt nộp:', `${list.length} lượt`, 'Ngày xuất:', new Date().toLocaleDateString('vi-VN')],
-                [],
-                headers
-            ];
-
-            const merges = [
-                { s: { r: 0, c: 0 }, e: { r: 0, c: totalCols - 1 } },
-                { s: { r: 1, c: 0 }, e: { r: 1, c: totalCols - 1 } }
+            const meta = [
+                [
+                    { isLabel: true, text: 'Đề thi:' }, { isLabel: false, text: title },
+                    { isLabel: true, text: 'Môn học:' }, { isLabel: false, text: topic?.subject || 'Toán học' },
+                    { isLabel: true, text: 'Khối lớp:' }, { isLabel: false, text: topic?.grade || 'Lớp 12' }
+                ],
+                [
+                    { isLabel: true, text: 'Tổng số lượt nộp bài:' }, { isLabel: false, text: `${list.length} lượt` },
+                    { isLabel: true, text: 'Thời gian thi quy định:' }, { isLabel: false, text: `${topic?.timeLimit || 50} phút` },
+                    { isLabel: true, text: 'Ngày xuất bảng điểm:' }, { isLabel: false, text: new Date().toLocaleDateString('vi-VN') }
+                ]
             ];
 
             let totalScore = 0;
@@ -23038,6 +23512,7 @@ function parseExamRichLines(richLines) {
             let minScore = 11;
             let cheatCount = 0;
             let rankCounts = { 'Giỏi': 0, 'Khá': 0, 'Trung bình': 0, 'Chưa đạt': 0 };
+            const rows = [];
 
             list.forEach((item, idx) => {
                 const scoreVal = (item.score10 != null && item.score10 !== '') ? Number(item.score10) : (item.scorePercent != null ? item.scorePercent / 10 : null);
@@ -23071,26 +23546,21 @@ function parseExamRichLines(richLines) {
                 }
 
                 rows.push([
-                    idx + 1,
-                    item.studentName,
-                    item.studentClass || '—',
-                    scoreStr,
-                    correctStr,
-                    percentStr,
-                    timeStr,
-                    cheatStr,
-                    submittedStr,
-                    rankStr,
-                    comment
+                    { text: idx + 1, align: 'text-center' },
+                    { text: item.studentName || 'Học sinh', align: 'text-left', bold: true },
+                    { text: item.studentClass || '—', align: 'text-center' },
+                    { text: scoreStr, isScore: scoreVal !== null, align: 'text-center' },
+                    { text: correctStr, align: 'text-center' },
+                    { text: percentStr, align: 'text-center' },
+                    { text: timeStr, align: 'text-center' },
+                    { text: cheatStr, align: 'text-center' },
+                    { text: submittedStr, align: 'text-center' },
+                    { text: rankStr, align: 'text-center', bold: scoreVal !== null },
+                    { text: comment, align: 'text-left' }
                 ]);
             });
 
             // Báo cáo thống kê
-            rows.push([]);
-            const statStartRow = rows.length;
-            rows.push(['', '📊 BÁO CÁO THỐNG KÊ KẾT QUẢ BÀI THI']);
-            merges.push({ s: { r: statStartRow, c: 1 }, e: { r: statStartRow, c: 4 } });
-
             const avgScoreStr = scoredCount ? (cmFmt(totalScore / scoredCount) + ' điểm') : '—';
             const maxScoreStr = maxScore >= 0 ? (cmFmt(maxScore) + ' điểm') : '—';
             const minScoreStr = minScore <= 10 ? (cmFmt(minScore) + ' điểm') : '—';
@@ -23100,53 +23570,35 @@ function parseExamRichLines(richLines) {
             const tbPct = scoredCount ? (Math.round(rankCounts['Trung bình'] / scoredCount * 1000) / 10).toFixed(1) : '0';
             const cdPct = scoredCount ? (Math.round(rankCounts['Chưa đạt'] / scoredCount * 1000) / 10).toFixed(1) : '0';
 
-            rows.push(['', '1. Tổng số lượt nộp bài:', `${list.length} lượt`, '4. Điểm trung bình (ĐTB):', avgScoreStr]);
-            rows.push(['', '2. Điểm cao nhất (Max):', maxScoreStr, '5. Điểm thấp nhất (Min):', minScoreStr]);
-            rows.push(['', '3. Lượt có vi phạm quy chế:', `${cheatCount} lượt`, '6. Tỉ lệ bài đạt (≥ 5.0):', scoredCount ? `${(100 - Number(cdPct)).toFixed(1)}%` : '0%']);
-
-            rows.push([]);
-            const statRankRow = rows.length;
-            rows.push(['', '📈 PHÂN BỐ XẾP LOẠI HỌC LỰC']);
-            merges.push({ s: { r: statRankRow, c: 1 }, e: { r: statRankRow, c: 4 } });
-
-            rows.push(['', '• Xếp loại Giỏi (≥ 8.0 điểm):', `${rankCounts['Giỏi']} lượt (${gPct}%)`, '• Xếp loại Trung bình (5.0 – 6.4 điểm):', `${rankCounts['Trung bình']} lượt (${tbPct}%)`]);
-            rows.push(['', '• Xếp loại Khá (6.5 – 7.9 điểm):', `${rankCounts['Khá']} lượt (${kPct}%)`, '• Xếp loại Chưa đạt (< 5.0 điểm):', `${rankCounts['Chưa đạt']} lượt (${cdPct}%)`]);
-
-            // Chữ ký
-            rows.push([]);
-            rows.push([]);
-            rows.push(['', '', '', '', 'Ngày ..... tháng ..... năm ' + new Date().getFullYear()]);
-            const signTitleRow = rows.length;
-            rows.push(['', 'GIÁO VIÊN BỘ MÔN', '', '', 'NGƯỜI LẬP BẢNG']);
-            merges.push({ s: { r: signTitleRow, c: 1 }, e: { r: signTitleRow, c: 2 } });
-            merges.push({ s: { r: signTitleRow, c: 4 }, e: { r: signTitleRow, c: 5 } });
-            rows.push(['', '(Ký và ghi rõ họ tên)', '', '', '(Ký và ghi rõ họ tên)']);
-            merges.push({ s: { r: signTitleRow + 1, c: 1 }, e: { r: signTitleRow + 1, c: 2 } });
-            merges.push({ s: { r: signTitleRow + 1, c: 4 }, e: { r: signTitleRow + 1, c: 5 } });
-            rows.push([]);
-            rows.push([]);
-            rows.push(['', 'NGUYỄN LƯƠNG THỌ', '', '', 'NGUYỄN LƯƠNG THỌ']);
-
-            const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.aoa_to_sheet(rows);
-            ws['!cols'] = [
-                { wch: 6 }, { wch: 28 }, { wch: 14 }, { wch: 16 }, { wch: 16 },
-                { wch: 14 }, { wch: 22 }, { wch: 28 }, { wch: 22 }, { wch: 16 }, { wch: 34 }
+            const stats = [
+                ['1. Tổng số lượt nộp bài:', `${list.length} lượt`, '4. Điểm trung bình (ĐTB):', avgScoreStr],
+                ['2. Điểm cao nhất (Max):', maxScoreStr, '5. Điểm thấp nhất (Min):', minScoreStr],
+                ['3. Lượt có vi phạm quy chế:', `${cheatCount} lượt`, '6. Tỉ lệ bài đạt (≥ 5.0):', scoredCount ? `${(100 - Number(cdPct)).toFixed(1)}%` : '0%']
             ];
-            ws['!merges'] = merges;
-            ws['!rows'] = [
-                { hpt: 26 }, { hpt: 24 }, { hpt: 19 }, { hpt: 10 }, { hpt: 24 }
+
+            const rankDist = [
+                ['• Xếp loại Giỏi (≥ 8.0 điểm):', `${rankCounts['Giỏi']} lượt (${gPct}%)`, '• Xếp loại Trung bình (5.0 – 6.4 điểm):', `${rankCounts['Trung bình']} lượt (${tbPct}%)`],
+                ['• Xếp loại Khá (6.5 – 7.9 điểm):', `${rankCounts['Khá']} lượt (${kPct}%)`, '• Xếp loại Chưa đạt (< 5.0 điểm):', `${rankCounts['Chưa đạt']} lượt (${cdPct}%)`]
             ];
-            const sName = title.replace(/[\\/?*[\]:]/g, '_').slice(0, 30);
-            XLSX.utils.book_append_sheet(wb, ws, sName);
 
             const cleanTitle = title.replace(/[^a-zA-Z0-9À-ỹ_-]/g, '_').slice(0, 30);
-            const fileName = `Ket_qua_${cleanTitle}_${new Date().toISOString().slice(0, 10)}.xlsx`;
-            XLSX.writeFile(wb, fileName);
-            showModal('Xuất Excel thành công', `Đã xuất bảng kết quả học sinh làm bài file: ${fileName}\n• Bảng điểm được căn chỉnh chuyên nghiệp, đầy đủ từng lần thi và báo cáo thống kê.`, 'success');
-        }
+            const fileName = `Ket_qua_${cleanTitle}_${new Date().toISOString().slice(0, 10)}.xls`;
 
-        // ---------- Tab: Thống kê ----------
+            cmExportToBorderedExcel({
+                fileName,
+                sheetName: cleanTitle,
+                title: 'HỆ THỐNG QUẢN LÝ DẠY HỌC & KHẢO THÍ TRỰC TUYẾN — LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ',
+                subtitle: `BẢNG KẾT QUẢ HỌC SINH LÀM BÀI — ĐỀ THI: ${title.toUpperCase()}`,
+                meta,
+                headers,
+                rows,
+                stats,
+                rankDist
+            });
+
+            showModal('Xuất Excel thành công', `Đã xuất bảng kết quả học sinh làm bài file: ${fileName}\n• Bảng điểm có đầy đủ khung viền sắc nét và báo cáo thống kê chuyên nghiệp.`, 'success');
+        }
+// ---------- Tab: Thống kê ----------
         function cmStatsHtml(cls) {
             if (!cls.assignments.length) return '<div class="cm-card p-8 text-center text-sm font-bold text-slate-500">Chưa giao đề nào để thống kê.</div>';
             const list = cmSortedAssignments(cls);
