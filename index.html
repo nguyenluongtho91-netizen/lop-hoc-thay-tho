@@ -28321,9 +28321,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         'Hóa học|12': '#Chương 1: Ester - Lipid|Bài 1: Ester - Lipid|Bài 2: Xà phòng và chất giặt rửa|#Chương 2: Carbohydrate|Bài 3: Glucose và Fructose|Bài 4: Saccharose và Maltose|Bài 5: Tinh bột và Cellulose|#Chương 3: Hợp chất chứa nitrogen|Bài 6: Amine|Bài 7: Amino acid và Peptide|Bài 8: Protein và Enzyme|#Chương 4: Polymer|Bài 9: Đại cương về polymer|Bài 10: Vật liệu polymer|#Chương 5: Pin điện và điện phân|Bài 11: Thế điện cực và nguồn điện hóa học|Bài 12: Điện phân|#Chương 6: Đại cương về kim loại|Bài 13: Cấu tạo và tính chất của kim loại|Bài 14: Hợp kim và sự ăn mòn kim loại|Bài 15: Tách kim loại và phương pháp điều chế|#Chương 7: Nguyên tố nhóm IA và IIA|Bài 16: Kim loại nhóm IA|Bài 17: Kim loại nhóm IIA|#Chương 8: Sơ lược về dãy kim loại chuyển tiếp thứ nhất và phức chất|Bài 18: Kim loại chuyển tiếp dãy thứ nhất|Bài 19: Phức chất'
     };
-    var st = { order: [], lessons: {}, q: {}, m: {}, perms: null }, path = [], modal, body, keepPath = false;
+    var st = { order: [], lessons: {}, q: {}, m: {}, perms: null, noAutoSub: {} }, path = [], modal, body, keepPath = false;
     function loadSt() {
-        st = { order: [], lessons: {}, q: {}, m: {}, perms: null };
+        st = { order: [], lessons: {}, q: {}, m: {}, perms: null, noAutoSub: {} };
         try {
             var s = JSON.parse(localStorage.getItem(lsk()) || '{}');
             st.order = s.order || [];
@@ -28331,6 +28331,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             st.q = s.q || {};
             st.m = s.m || {};
             st.perms = s.perms || null;
+            st.noAutoSub = (s.noAutoSub && typeof s.noAutoSub === 'object') ? s.noAutoSub : {};
         } catch (e) {}
     }
     loadSt();
@@ -28666,11 +28667,85 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         return o;
     }
     function info(n) { return SUBJ.filter(function (x) { return x[0] === n; })[0]; }
+    function defaultSubtopicsForLesson(sj, g, lessonName) {
+        if (sj === 'Toán') {
+            return ['Lý thuyết & Nhận biết', 'Bài tập cơ bản', 'Bài tập vận dụng & Nâng cao'];
+        }
+        if (sj !== 'Hóa học') return [];
+        if (+g <= 7) {
+            return ['Kiến thức trọng tâm', 'Câu hỏi nhận biết & Thông hiểu', 'Bài tập thực tiễn & Vận dụng'];
+        }
+        var t = String(lessonName || '').toLowerCase()
+            .replace(/hoá/g, 'hóa').replace(/lý/g, 'lí').replace(/thuỷ/g, 'thủy');
+        if (/alkane/.test(t)) return ['Đồng phân', 'Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Alkane'];
+        if (/hydrocarbon không no|alkene/.test(t)) return ['Đồng phân', 'Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Alkene - Alkyne'];
+        if (/arene/.test(t)) return ['Đồng phân & Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Arene'];
+        if (/dẫn xuất halogen/.test(t)) return ['Đồng phân & Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Dẫn xuất halogen'];
+        if (/alcohol/.test(t)) return ['Đồng phân', 'Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Alcohol'];
+        if (/phenol/.test(t)) return ['Cấu tạo & Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Phenol'];
+        if (/carbonyl/.test(t)) return ['Đồng phân & Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Aldehyde - Ketone'];
+        if (/carboxylic|acetic/.test(t)) return ['Đồng phân', 'Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Carboxylic acid'];
+        if (/ester/.test(t)) return ['Cấu tạo, Đồng phân & Danh pháp Ester', 'Tính chất vật lí & Tính chất hóa học Ester', 'Điều chế & Ứng dụng Ester', 'Chất béo (Lipid) & Bài tập xà phòng hóa'];
+        if (/xà phòng/.test(t)) return ['Cấu tạo & Cơ chế giặt rửa', 'Phương pháp điều chế & Ứng dụng', 'Bài tập xà phòng & Chất giặt rửa'];
+        if (/amino acid/.test(t)) return ['Cấu tạo, Đồng phân & Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Peptide & Phản ứng màu biuret', 'Bài tập Amino acid - Peptide'];
+        if (/amine/.test(t)) return ['Cấu tạo & Đồng phân', 'Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Amine'];
+        if (/protein/.test(t)) return ['Cấu tạo & Tính chất vật lí', 'Tính chất hóa học', 'Vai trò sinh học & Ứng dụng'];
+        if (/glucose|saccharose|tinh bột|lipid/.test(t)) return ['Cấu tạo phân tử & Trạng thái tự nhiên', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập vận dụng'];
+        if (/vật liệu polymer/.test(t)) return ['Chất dẻo & Vật liệu composite', 'Tơ, Cao su & Keo dán tổng hợp', 'Ứng dụng & Bảo vệ môi trường'];
+        if (/polymer/.test(t)) return ['Khái niệm, Danh pháp & Cấu tạo', 'Tính chất vật lí & Tính chất hóa học', 'Phương pháp điều chế & Ứng dụng', 'Bài tập Polymer'];
+        if (/tách biệt|tinh chế/.test(t)) return ['Phương pháp chưng cất & Chiết', 'Phương pháp kết tinh & Sắc kí cột', 'Bài tập tách biệt & Tinh chế'];
+        if (/công thức phân tử/.test(t)) return ['Thành phần nguyên tố & Công thức đơn giản nhất', 'Phổ khối lượng (MS) & Phân tử khối', 'Bài tập lập công thức phân tử'];
+        if (/hợp chất hữu cơ/.test(t) && /cấu tạo/.test(t)) return ['Thuyết cấu tạo hóa học', 'Đồng đẳng & Đồng phân', 'Bài tập viết đồng phân cấu tạo'];
+        if (/hợp chất hữu cơ/.test(t)) return ['Khái niệm & Đặc điểm hợp chất hữu cơ', 'Phân loại & Nhóm chức – Phổ hồng ngoại (IR)', 'Bài tập nhận biết nhóm chức'];
+        if (/nhiên liệu/.test(t)) return ['Dầu mỏ & Khí thiên nhiên', 'Khai thác, chế biến & Ứng dụng', 'Sử dụng nhiên liệu hiệu quả'];
+        if (/cân bằng/.test(t) && /dung dịch/.test(t)) return ['Sự điện li & Chất điện li', 'Thuyết Acid – Base (Brønsted–Lowry)', 'pH của dung dịch & Chất chỉ thị', 'Chuẩn độ & Bài tập dung dịch'];
+        if (/cân bằng/.test(t)) return ['Phản ứng thuận nghịch & Trạng thái cân bằng', 'Hằng số cân bằng Kc', 'Chuyển dịch cân bằng (Le Chatelier)', 'Bài tập cân bằng hóa học'];
+        if (/hợp chất của nitrogen/.test(t)) return ['Oxide của nitrogen & Mưa acid', 'Nitric acid (HNO3): Cấu tạo & Tính chất vật lí', 'Tính chất hóa học & Ứng dụng HNO3', 'Bài tập HNO3'];
+        if (/ammonia/.test(t)) return ['Cấu tạo & Tính chất vật lí', 'Tính chất hóa học NH3 & Muối ammonium', 'Điều chế & Ứng dụng', 'Bài tập NH3 & Muối ammonium'];
+        if (/nitrogen/.test(t)) return ['Trạng thái tự nhiên & Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập Nitrogen'];
+        if (/sulfuric/.test(t)) return ['Tính chất vật lí & Pha loãng H2SO4', 'Tính chất hóa học (H2SO4 loãng & đặc)', 'Muối sulfate & Nhận biết ion SO4²⁻', 'Điều chế & Bài tập H2SO4'];
+        if (/sulfur/.test(t)) return ['Trạng thái tự nhiên & Tính chất vật lí', 'Tính chất hóa học Sulfur & SO2', 'Điều chế & Ứng dụng', 'Bài tập Sulfur & SO2'];
+        if (/halogen|halide/.test(t)) return ['Cấu tạo & Tính chất vật lí', 'Tính chất hóa học', 'Điều chế, Nhận biết & Ứng dụng', 'Bài tập Halogen - Halide'];
+        if (/thế điện cực/.test(t)) return ['Cặp oxi hóa – khử & Thế điện cực chuẩn', 'Pin điện hóa (Pin Galvani)', 'Bài tập suất điện động của pin'];
+        if (/điện phân/.test(t)) return ['Nguyên tắc & Thứ tự điện phân', 'Điện phân dung dịch & Nóng chảy', 'Ứng dụng & Bài tập điện phân'];
+        if (/tinh thể kim loại/.test(t)) return ['Cấu tạo nguyên tử & Tinh thể kim loại', 'Liên kết kim loại & Tính chất vật lí chung'];
+        if (/tính chất.*kim loại/.test(t)) return ['Tính chất vật lí', 'Tính chất hóa học & Dãy hoạt động hóa học', 'Bài tập tính chất kim loại'];
+        if (/tách kim loại/.test(t)) return ['Nguyên tắc tách kim loại', 'Phương pháp nhiệt luyện, thủy luyện, điện phân', 'Bài tập tách kim loại'];
+        if (/hợp kim/.test(t)) return ['Khái niệm, Tính chất & Ứng dụng hợp kim', 'Một số hợp kim quan trọng'];
+        if (/ăn mòn/.test(t)) return ['Ăn mòn hóa học & Ăn mòn điện hóa', 'Điều kiện & Cách bảo vệ kim loại', 'Bài tập ăn mòn kim loại'];
+        if (/nhóm ia|nhóm iia/.test(t)) return ['Vị trí, Cấu tạo & Tính chất vật lí', 'Tính chất hóa học', 'Hợp chất quan trọng & Điều chế, Ứng dụng', 'Bài tập kim loại kiềm / kiềm thổ'];
+        if (/chuyển tiếp/.test(t)) return ['Cấu hình electron & Số oxi hóa', 'Tính chất vật lí & Hóa học đặc trưng', 'Ứng dụng & Nhận biết ion'];
+        if (/phức chất/.test(t)) return ['Khái niệm, Thành phần & Dạng hình học', 'Tính chất & Sự hình thành phức chất', 'Ứng dụng của phức chất'];
+        if (/\b(acid|base|oxide|muối)\b/.test(t)) return ['Khái niệm, Phân loại & Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập vận dụng'];
+        if (/phân bón/.test(t)) return ['Phân loại & Thành phần dinh dưỡng', 'Điều chế & Sử dụng phân bón', 'Bài tập phân bón hóa học'];
+        if (/mol|dung dịch|tính theo|bảo toàn/.test(t)) return ['Kiến thức & Công thức trọng tâm', 'Bài tập tính toán cơ bản', 'Bài tập tính toán nâng cao'];
+        return ['Lý thuyết trọng tâm', 'Câu hỏi nhận biết & Thông hiểu', 'Bài tập vận dụng'];
+    }
+    function autoEnrichSubtopics(sj, g, base) {
+        if (!base || !base.length) return base;
+        if (sj !== 'Hóa học' && sj !== 'Toán') return base;
+        if (st.noAutoSub && st.noAutoSub[sj + '|' + g]) return base;
+        if (base.some(function (x) { return !x.h && x.p; })) return base;
+        var out = [];
+        base.forEach(function (x) {
+            out.push(x);
+            if (!x.h && !x.p) {
+                defaultSubtopicsForLesson(sj, g, x.n).forEach(function (sn, idx) {
+                    out.push({ id: 'as_' + x.id + '_' + idx, p: x.id, n: sn });
+                });
+            }
+        });
+        return out;
+    }
     function lessons(sj, g) {
-        var k = sj + '|' + g;
-        if (st.lessons[k] && st.lessons[k].length) return st.lessons[k];
-        var raw = CUR[k]; if (!raw) return [];
-        return raw.split('|').map(function (t, i) { return t.charAt(0) === '#' ? { id: 'c' + i, h: 1, n: t.slice(1) } : { id: 'l' + i, n: t }; });
+        var k = sj + '|' + g, base;
+        if (st.lessons[k] && st.lessons[k].length) {
+            base = st.lessons[k];
+        } else {
+            var raw = CUR[k];
+            base = raw ? raw.split('|').map(function (t, i) { return t.charAt(0) === '#' ? { id: 'c' + i, h: 1, n: t.slice(1) } : { id: 'l' + i, n: t }; }) : [];
+        }
+        return autoEnrichSubtopics(sj, g, base);
     }
     var collapsedSub = {};
     function visibleLessonsForStudent(sj, g) {
@@ -28708,7 +28783,17 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         });
         return out;
     }
-    function setL(sj, g, arr) { st.lessons[sj + '|' + g] = arr; save(); }
+    function setL(sj, g, arr) {
+        var k = sj + '|' + g;
+        st.lessons[k] = arr;
+        st.noAutoSub = st.noAutoSub || {};
+        if ((sj === 'Hóa học' || sj === 'Toán') && !arr.some(function (x) { return !x.h && x.p; })) {
+            st.noAutoSub[k] = 1;
+        } else {
+            delete st.noAutoSub[k];
+        }
+        save();
+    }
     function moveSubj(n, d) {
         var l = subjects(), i = l.indexOf(n), j = i + d;
         if (i < 0 || j < 0 || j >= l.length) return;
@@ -29097,7 +29182,13 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     subTotalQ[x.p] = (subTotalQ[x.p] || 0) + (st.q[sj + '|' + g + '|' + x.id] || 0);
                 }
             });
-            h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + ' ' + g + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? '' : '<span class="bk-rootb">' + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
+            var hasAnySub = false, allSubCol = true;
+            Object.keys(kidsByParent).forEach(function (pid) {
+                hasAnySub = true;
+                if (!collapsedSub[pid]) allSubCol = false;
+            });
+            var togAllBtn = hasAnySub ? '<button class="bk-b" data-togallsub="' + (allSubCol ? '0' : '1') + '" style="background:#f0fdfa;color:#0f766e;border:1.5px solid #99f6e4">' + (allSubCol ? '⊞ Mở hết mục con' : '⊟ Thu gọn mục con') + '</button>' : '';
+            h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + ' ' + g + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
             if (!arr.length) h += '<div class="bk-empty"><b>Chưa có danh sách bài học</b><span>' + (stu ? 'Giáo viên sẽ cập nhật sớm.' : 'Bấm "➕ Thêm / dán danh sách bài" để nhập các bài học của lớp này.') + '</span></div>';
             h += arr.map(function (x, ai) {
                 if (x.h) {
@@ -30217,7 +30308,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (q('[data-qcancel]')) { cancelEdit(); return; }
         if ((b = q('[data-qdel]'))) { delQ(+b.getAttribute('data-qdel')); return; }
         if (q('[data-file]')) { pickFile(sj, g, arr); } else if (q('[data-add]')) { bulk(sj, g, arr);
-        } else if ((b = q('[data-togsub]'))) { id = b.getAttribute('data-togsub'); collapsedSub[id] = !collapsedSub[id]; render(true); }
+        } else if ((b = q('[data-togallsub]'))) { var colVal = b.getAttribute('data-togallsub') === '1'; arr.forEach(function (x) { if (!x.h && x.p) collapsedSub[x.p] = colVal; }); render(true); }
+        else if ((b = q('[data-togsub]'))) { id = b.getAttribute('data-togsub'); collapsedSub[id] = !collapsedSub[id]; render(true); }
         else if ((b = q('[data-addsub]'))) { id = b.getAttribute('data-addsub'); var pIt = arr.filter(function (x) { return x.id === id; })[0]; if (pIt) addSubtopicsModal(sj, g, arr, pIt); }
         else if ((b = q('[data-lsprac]'))) {
             id = b.getAttribute('data-lsprac');
@@ -30235,7 +30327,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 else if (window.startBankPractice) window.startBankPractice({ key: poolsL[0].key, subject: sj, grade: g, lessonId: id, lesson: pLs.n }, poolsL[0].qs);
             });
         }
-        else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài mặc định?')) { delete st.lessons[sj + '|' + g]; save(); render(); } }
+        else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài & mục con mặc định?')) { delete st.lessons[sj + '|' + g]; if (st.noAutoSub) delete st.noAutoSub[sj + '|' + g]; save(); render(); } }
         else if ((b = q('[data-ren]'))) { id = b.getAttribute('data-ren'); var it = arr.filter(function (x) { return x.id === id; })[0]; var v = prompt('Đổi tên:', it.n); if (v && v.trim()) { it.n = v.trim(); setL(sj, g, arr); render(true); } }
         else if ((b = q('[data-del]'))) {
             id = b.getAttribute('data-del');
@@ -30486,6 +30578,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     try {
                         writeQ(newQ);
                         st.order = rs.order || []; st.lessons = rs.lessons || {}; st.q = rs.q || {}; st.m = rs.m || {};
+                        st.noAutoSub = (rs.noAutoSub && typeof rs.noAutoSub === 'object') ? rs.noAutoSub : {};
                         if (rs.perms && typeof rs.perms === 'object') {
                             st.perms = rs.perms;
                             try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(rs.perms)); } catch (e) {}
