@@ -20633,6 +20633,36 @@ function parseExamRichLines(richLines) {
             box.append(h, m, b); d.appendChild(box); document.body.appendChild(d);
         }
         window.prNotice = prNotice;
+        function pickAllUnitsShuffled(all) {
+            const units = [], map = {};
+            all.forEach(q => {
+                if (q.gid) { if (!map[q.gid]) { map[q.gid] = []; units.push(map[q.gid]); } map[q.gid].push(q); }
+                else units.push([q]);
+            });
+            const out = [];
+            _shuffleArr(units).forEach(u => out.push(...u));
+            return out;
+        }
+        function pickTeacherPractice(poolQs, pc, struct) {
+            if (!poolQs || !poolQs.length || !pc) return [];
+            const mode = pc.mode || 'student_choice';
+            if (mode === 'all_questions') return pickAllUnitsShuffled(poolQs);
+            if (mode === 'auto_struct') {
+                const r = practicePickAuto(poolQs, struct);
+                if (r.qs.length) return r.qs;
+                const quota = (struct.q.mc || 0) + (struct.q.tf || 0) + (struct.q.sa || 0) || 20;
+                return pickAllUnitsShuffled(poolQs).slice(0, quota);
+            }
+            if (mode === 'fixed_counts') {
+                const c = pc.counts || {};
+                const w = { NB: Math.max(0, +c.NB || 0), TH: Math.max(0, +c.TH || 0), VD: Math.max(0, +c.VD || 0) };
+                const picked = practicePickByLevel(poolQs, w, true);
+                if (picked.length) return picked;
+                const tot = w.NB + w.TH + w.VD;
+                return tot > 0 ? pickAllUnitsShuffled(poolQs).slice(0, tot) : pickAllUnitsShuffled(poolQs);
+            }
+            return [];
+        }
         function openPracticeSetup(ctx) {
             ctx = ctx || {};
             // [CODE155] ctx.chapters = [{id, name, pools:[{key,lesson,qs}]}] -> học sinh TICK chương + TICK mức độ rồi mới chọn số câu / tự động
@@ -20646,9 +20676,21 @@ function parseExamRichLines(richLines) {
             const all = practiceCollect(flat), struct = practiceStructure(ctx.subject, ctx.grade);
             const quota = struct.q.mc + struct.q.tf + struct.q.sa;
             const LVK = ['NB', 'TH', 'VD'];
-            const chCnt = {};   // số câu (đã phân mức) của từng chương
-            all.forEach(q => { if (LVK.indexOf(q.level) >= 0) chCnt[q._ch] = (chCnt[q._ch] || 0) + 1; });
-            const noLv = all.filter(q => LVK.indexOf(q.level) < 0).length;
+            const effPm = (window.CODE129Bank && typeof CODE129Bank.getEffectivePerms === 'function') ? CODE129Bank.getEffectivePerms() : null;
+            const pc = effPm && effPm.practiceConfig ? effPm.practiceConfig : null;
+            const stuModeNow = (typeof isStudentMode !== 'undefined' && isStudentMode) || document.body.classList.contains('is-student');
+            const teacherLocked = Boolean(stuModeNow && pc && pc.mode && pc.mode !== 'student_choice');
+            if (teacherLocked && !hasCh) {
+                const picked = pickTeacherPractice(all, pc, struct);
+                if (!picked.length) { prNotice('Chưa có câu hỏi', 'Thầy đã cài đặt cấu hình bài làm nhưng phần này chưa có câu hỏi phù hợp.'); return; }
+                const mins = (pc.timeMinutes > 0) ? pc.timeMinutes : practiceTime(picked.length, struct);
+                startPracticeExam(Object.assign({}, ctx), picked, null, mins);
+                return;
+            }
+            const useAllCnt = teacherLocked && pc.mode === 'all_questions';
+            const chCnt = {};   // số câu của từng chương
+            all.forEach(q => { if (useAllCnt || LVK.indexOf(q.level) >= 0) chCnt[q._ch] = (chCnt[q._ch] || 0) + 1; });
+            const noLv = useAllCnt ? 0 : all.filter(q => LVK.indexOf(q.level) < 0).length;
             const selCh = new Set(hasCh ? (ctx.defaultChapters || []).filter(id => chCnt[id]) : ['_all']);
             const selLv = new Set(LVK);
             const cnt = { NB: 0, TH: 0, VD: 0 }, avail = { NB: 0, TH: 0, VD: 0 };
@@ -20667,6 +20709,18 @@ function parseExamRichLines(richLines) {
                 '<label class="pr-lvl"><input type="checkbox" class="pr-lvchk" data-lvchk="' + L[0] + '" checked><span style="flex:1;min-width:0"><b style="color:' + L[2] + ';font-size:17px">' + L[1] + '</b><div data-avail="' + L[0] + '" style="font-size:13px;color:#64748b;font-weight:700">Có sẵn 0 câu</div></span></label>' +
                 stepBtn(L[0], -1, L[2]) + '<input type="number" inputmode="numeric" data-lv="' + L[0] + '" min="0" max="0" value="0" style="width:64px;text-align:center;font-size:20px;font-weight:900;border:2px solid #cbd5e1;border-radius:10px;padding:4px 0;color:#0f172a">' + stepBtn(L[0], 1, L[2]) + '</div>'
             ).join('');
+            const lockDesc = (() => {
+                if (!teacherLocked) return '';
+                const tTxt = (pc.timeMinutes > 0) ? (pc.timeMinutes + ' phút') : 'tự động theo số câu';
+                if (pc.mode === 'fixed_counts') {
+                    const c = pc.counts || {}, tot = (+c.NB || 0) + (+c.TH || 0) + (+c.VD || 0);
+                    return '🔒 Thầy ấn định <b>' + tot + ' câu</b> (' + (+c.NB || 0) + ' Nhận biết, ' + (+c.TH || 0) + ' Thông hiểu, ' + (+c.VD || 0) + ' Vận dụng) • Thời gian: <b>' + tTxt + '</b>.';
+                }
+                if (pc.mode === 'auto_struct') {
+                    return '🔒 Thầy ấn định theo <b>Cấu trúc chuẩn Bộ GD-ĐT</b> (' + quota + ' câu, 40% NB – 30% TH – 30% VD) • Thời gian: <b>' + tTxt + '</b>.';
+                }
+                return '🔒 Thầy ấn định <b>Làm toàn bộ câu hỏi hiện có</b> trong phần em chọn • Thời gian: <b>' + tTxt + '</b>.';
+            })();
             const homeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>';
             const closeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
             let n0 = 0; const stepNo = () => '<span class="pr-n">' + (++n0) + '</span>';
@@ -20677,11 +20731,13 @@ function parseExamRichLines(richLines) {
                 '<div class="bk-body"><div class="pr-wrap">' +
                 '<div class="pr-crumb"><b>' + _escHtml(ctx.title || '') + '</b></div>' +
                 (hasCh ? '<div class="pr-step">' + stepNo() + 'Tick chọn chương muốn ôn <button type="button" class="pr-all" id="pr-allch">Chọn tất cả</button></div><div class="pr-chs">' + chHtml + '</div>' : '') +
-                '<div class="pr-step">' + stepNo() + 'Tick chọn mức độ muốn ôn</div>' +
-                '<div id="pr-lvwrap">' + rows + '</div>' +
-                (noLv ? '<div style="font-size:12px;color:#94a3b8;margin-top:2px">* ' + noLv + ' câu chưa được giáo viên phân mức độ nên không đưa vào ôn luyện.</div>' : '') +
-                '<div class="pr-step">' + stepNo() + 'Chọn số câu ở mỗi mức độ (ô bên trên) hoặc bấm tự động</div>' +
-                '<button type="button" class="pr-auto" id="pr-auto">🎯 TỰ ĐỘNG CHỌN THEO CẤU TRÚC BỘ GD-ĐT</button>' +
+                (teacherLocked
+                    ? '<div style="margin-top:12px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:12px 14px;font-size:13.5px;color:#1e3a8a;line-height:1.5">' + lockDesc + '</div>'
+                    : ('<div class="pr-step">' + stepNo() + 'Tick chọn mức độ muốn ôn</div>' +
+                       '<div id="pr-lvwrap">' + rows + '</div>' +
+                       (noLv ? '<div style="font-size:12px;color:#94a3b8;margin-top:2px">* ' + noLv + ' câu chưa được giáo viên phân mức độ nên không đưa vào ôn luyện.</div>' : '') +
+                       '<div class="pr-step">' + stepNo() + 'Chọn số câu ở mỗi mức độ (ô bên trên) hoặc bấm tự động</div>' +
+                       '<button type="button" class="pr-auto" id="pr-auto">🎯 TỰ ĐỘNG CHỌN THEO CẤU TRÚC BỘ GD-ĐT</button>')) +
                 (hasCh ? '<div style="margin-top:8px;font-size:12.5px;color:#64748b;font-weight:700;line-height:1.5">⚖ Số câu được chia đều cho các chương đã tick; trong mỗi chương lại chia đều cho các bài học.</div>' : '') +
                 '<div id="pr-plan" style="display:none;margin-top:10px;font-size:13px;font-weight:700"></div>' +
                 '</div></div>' +
@@ -20699,26 +20755,28 @@ function parseExamRichLines(richLines) {
             };
             // Cập nhật giao diện theo các ô tick
             function syncUI() {
-                const pool = chPool();
-                LVK.forEach(l => { avail[l] = 0; });
-                pool.forEach(q => { if (avail[q.level] != null) avail[q.level]++; });
                 if (hasCh) ov.querySelectorAll('[data-chk]').forEach(cb => {
                     const id = cb.getAttribute('data-chk'); cb.checked = selCh.has(id);
                     const row = cb.closest('.pr-ch'); if (row) row.classList.toggle('on', cb.checked);
                 });
-                const noChap = hasCh && !selCh.size;
-                LVK.forEach(l => {
-                    const on = selLv.has(l) && avail[l] > 0 && !noChap;
-                    cnt[l] = on ? avail[l] : 0;
-                    const row = ov.querySelector('[data-lvrow="' + l + '"]'), inp = inpOf(l);
-                    const chk = ov.querySelector('[data-lvchk="' + l + '"]'), av = ov.querySelector('[data-avail="' + l + '"]');
-                    chk.checked = selLv.has(l);
-                    av.textContent = noChap ? 'Hãy tick chọn chương ở trên' : (avail[l] ? 'Có sẵn ' + avail[l] + ' câu' : 'Chưa có câu ở mức này');
-                    row.style.opacity = on ? '1' : '.5'; row.style.background = on ? '#fff' : '#f8fafc';
-                    inp.disabled = !on; inp.max = cnt[l];
-                    inp.value = on ? Math.max(0, Math.min(cnt[l], parseInt(inp.value, 10) || 0)) : 0;
-                    row.querySelectorAll('[data-step]').forEach(sb => { sb.disabled = !on; });
-                });
+                if (!teacherLocked) {
+                    const pool = chPool();
+                    LVK.forEach(l => { avail[l] = 0; });
+                    pool.forEach(q => { if (avail[q.level] != null) avail[q.level]++; });
+                    const noChap = hasCh && !selCh.size;
+                    LVK.forEach(l => {
+                        const on = selLv.has(l) && avail[l] > 0 && !noChap;
+                        cnt[l] = on ? avail[l] : 0;
+                        const row = ov.querySelector('[data-lvrow="' + l + '"]'), inp = inpOf(l);
+                        const chk = ov.querySelector('[data-lvchk="' + l + '"]'), av = ov.querySelector('[data-avail="' + l + '"]');
+                        chk.checked = selLv.has(l);
+                        av.textContent = noChap ? 'Hãy tick chọn chương ở trên' : (avail[l] ? 'Có sẵn ' + avail[l] + ' câu' : 'Chưa có câu ở mức này');
+                        row.style.opacity = on ? '1' : '.5'; row.style.background = on ? '#fff' : '#f8fafc';
+                        inp.disabled = !on; inp.max = cnt[l];
+                        inp.value = on ? Math.max(0, Math.min(cnt[l], parseInt(inp.value, 10) || 0)) : 0;
+                        row.querySelectorAll('[data-step]').forEach(sb => { sb.disabled = !on; });
+                    });
+                }
                 if (hasCh) { const all2 = ov.querySelector('#pr-allch'); const ids = Object.keys(chCnt).filter(id => chCnt[id]); all2.textContent = (ids.length && ids.every(id => selCh.has(id))) ? 'Bỏ chọn hết' : 'Chọn tất cả'; }
                 refresh();
             }
@@ -20740,10 +20798,13 @@ function parseExamRichLines(richLines) {
             function refresh() {
                 const noChap = hasCh && !selCh.size;
                 let pk = [];
-                if (autoSel) pk = autoSel;
+                if (teacherLocked) {
+                    pk = noChap ? [] : pickTeacherPractice(chPool(), pc, struct);
+                } else if (autoSel) pk = autoSel;
                 else { const w = want(); if (w.NB + w.TH + w.VD) pk = practicePickByLevel(cur(), w, false); }
                 const n = pk.length;
                 if (noChap) { plan.innerHTML = '<div class="pr-hint">👆 Em hãy tick chọn ít nhất 1 chương để bắt đầu.</div>'; plan.style.display = 'block'; }
+                else if (teacherLocked) { const html = distHtml(pk); plan.innerHTML = html; plan.style.display = html ? 'block' : 'none'; }
                 else if (!selLv.size) { plan.innerHTML = '<div class="pr-hint">👆 Em hãy tick chọn ít nhất 1 mức độ.</div>'; plan.style.display = 'block'; }
                 else { const html = (autoSel ? autoInfo : '') + distHtml(pk); plan.innerHTML = html; plan.style.display = html ? 'block' : 'none'; }
                 btn.disabled = !n; btn.style.opacity = n ? '1' : '.45'; btn.style.cursor = n ? 'pointer' : 'not-allowed';
@@ -20774,7 +20835,7 @@ function parseExamRichLines(richLines) {
                 selCh.clear(); if (!allOn) ids.forEach(id => selCh.add(id));
                 resetCounts(); syncUI();
             };
-            autoBtn.onclick = () => {
+            if (autoBtn) autoBtn.onclick = () => {
                 if (hasCh && !selCh.size) { prNotice('Chưa chọn chương', 'Em hãy tick chọn ít nhất 1 chương trước khi chọn tự động.'); return; }
                 if (!selLv.size) { prNotice('Chưa chọn mức độ', 'Em hãy tick chọn ít nhất 1 mức độ trước khi chọn tự động.'); return; }
                 const r = practicePickAuto(cur(), struct);
@@ -20787,7 +20848,9 @@ function parseExamRichLines(richLines) {
             ov.querySelector('#pr-cancel').onclick = ov.querySelector('#pr-x').onclick = () => ov.remove();
             ov.querySelector('#pr-home').onclick = () => { ov.remove(); try { window.goHome && window.goHome(); } catch (e) {} };
             btn.onclick = () => {
-                const questions = autoSel ? autoSel.slice() : practicePickByLevel(cur(), want(), true);
+                const questions = teacherLocked
+                    ? pickTeacherPractice(chPool(), pc, struct)
+                    : (autoSel ? autoSel.slice() : practicePickByLevel(cur(), want(), true));
                 if (!questions.length) return;
                 let title = ctx.title;
                 if (hasCh) {
@@ -20795,7 +20858,8 @@ function parseExamRichLines(richLines) {
                     title = names.length <= 2 ? names.join(' + ') : names.length + ' chương: ' + (ctx.title || '');
                 }
                 ov.remove();
-                startPracticeExam(Object.assign({}, ctx, { title: title }), questions, null, practiceTime(questions.length, struct));
+                const mins = (teacherLocked && pc.timeMinutes > 0) ? pc.timeMinutes : practiceTime(questions.length, struct);
+                startPracticeExam(Object.assign({}, ctx, { title: title }), questions, null, mins);
             };
             syncUI();
         }
@@ -28496,13 +28560,29 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return str.replace(/^(lớp|lop)\s*/i, '').replace(/\s+/g, '');
     }
 
+    function normPracticeCfg(raw) {
+        var r = (raw && typeof raw === 'object') ? raw : {};
+        var mode = (r.mode === 'fixed_counts' || r.mode === 'auto_struct' || r.mode === 'all_questions') ? r.mode : 'student_choice';
+        var c = (r.counts && typeof r.counts === 'object') ? r.counts : {};
+        return {
+            mode: mode,
+            counts: {
+                NB: Math.max(0, parseInt(c.NB, 10) || 0),
+                TH: Math.max(0, parseInt(c.TH, 10) || 0),
+                VD: Math.max(0, parseInt(c.VD, 10) || 0)
+            },
+            timeMinutes: Math.max(0, parseInt(r.timeMinutes, 10) || 0)
+        };
+    }
+
     function defaultPermRule() {
         return {
             allowedSubjects: ['Hóa học'],
             gradeMode: 'my_grade_only', // 'my_grade_only' | 'all_grades' | 'custom_grades'
             customGrades: [10, 11, 12],
             lessonMode: 'all_lessons',  // 'all_lessons' | 'custom_lessons'
-            allowedLessons: {}          // { "Hóa học|11": ["l1", "l2", ...] }
+            allowedLessons: {},         // { "Hóa học|11": ["l1", "l2", ...] }
+            practiceConfig: normPracticeCfg(null)
         };
     }
 
@@ -28661,9 +28741,23 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return m ? parseInt(m[0], 10) : 0;
     }
 
+    function buildEffectiveRule(scope, targetName, src) {
+        var r = src || defaultPermRule();
+        return {
+            scope: scope,
+            targetName: targetName,
+            allowedSubjects: Array.isArray(r.allowedSubjects) ? r.allowedSubjects : ['Hóa học'],
+            gradeMode: r.gradeMode || 'my_grade_only',
+            customGrades: (Array.isArray(r.customGrades) && r.customGrades.length) ? r.customGrades : [10, 11, 12],
+            lessonMode: r.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
+            allowedLessons: (r.allowedLessons && typeof r.allowedLessons === 'object') ? r.allowedLessons : {},
+            practiceConfig: normPracticeCfg(r.practiceConfig)
+        };
+    }
+
     function getEffectivePerms(customIdent) {
         var pm = getPerms();
-        if (!isStu() && !customIdent) return pm.global || defaultPermRule();
+        if (!isStu() && !customIdent) return buildEffectiveRule('global', 'Giáo viên', pm.global || defaultPermRule());
         var sName = '';
         var sCls = '';
         if (customIdent) {
@@ -28687,17 +28781,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 }
             }
         }
-        if (sp) {
-            return {
-                scope: 'student',
-                targetName: sp.originalName || sName,
-                allowedSubjects: Array.isArray(sp.allowedSubjects) ? sp.allowedSubjects : ['Hóa học'],
-                gradeMode: sp.gradeMode || 'my_grade_only',
-                customGrades: (Array.isArray(sp.customGrades) && sp.customGrades.length) ? sp.customGrades : [10, 11, 12],
-                lessonMode: sp.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
-                allowedLessons: (sp.allowedLessons && typeof sp.allowedLessons === 'object') ? sp.allowedLessons : {}
-            };
-        }
+        if (sp) return buildEffectiveRule('student', sp.originalName || sName, sp);
 
         // 2. Cấp quyền riêng cho Cả Lớp
         var cp = null;
@@ -28710,29 +28794,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 }
             }
         }
-        if (cp) {
-            return {
-                scope: 'class',
-                targetName: cp.originalName || sCls,
-                allowedSubjects: Array.isArray(cp.allowedSubjects) ? cp.allowedSubjects : ['Hóa học'],
-                gradeMode: cp.gradeMode || 'my_grade_only',
-                customGrades: (Array.isArray(cp.customGrades) && cp.customGrades.length) ? cp.customGrades : [10, 11, 12],
-                lessonMode: cp.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
-                allowedLessons: (cp.allowedLessons && typeof cp.allowedLessons === 'object') ? cp.allowedLessons : {}
-            };
-        }
+        if (cp) return buildEffectiveRule('class', cp.originalName || sCls, cp);
 
         // 3. Quy tắc chung cho Toàn bộ học sinh (Global)
-        var gp = pm.global || defaultPermRule();
-        return {
-            scope: 'global',
-            targetName: 'Toàn bộ học sinh',
-            allowedSubjects: Array.isArray(gp.allowedSubjects) ? gp.allowedSubjects : ['Hóa học'],
-            gradeMode: gp.gradeMode || 'my_grade_only',
-            customGrades: (Array.isArray(gp.customGrades) && gp.customGrades.length) ? gp.customGrades : [10, 11, 12],
-            lessonMode: gp.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
-            allowedLessons: (gp.allowedLessons && typeof gp.allowedLessons === 'object') ? gp.allowedLessons : {}
-        };
+        return buildEffectiveRule('global', 'Toàn bộ học sinh', pm.global || defaultPermRule());
     }
 
     function gradesForSubject(subj) {
@@ -29845,6 +29910,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var allowedSubjs = Array.isArray(activeRule.allowedSubjects) ? activeRule.allowedSubjects : ['Hóa học'];
             var gradeMode = activeRule.gradeMode || 'my_grade_only';
             var customGrades = activeRule.customGrades || [10, 11, 12];
+            var pracCfg = normPracticeCfg(activeRule.practiceConfig);
             var rkNow = curScope + '|' + (curScope === 'class' ? normClassKey(curClass) : (curScope === 'student' ? normKey(curStudent) : ''));
             if (draftRuleKey !== rkNow) {
                 draftRuleKey = rkNow;
@@ -30115,8 +30181,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     var subjSummary = subjsCount ? r.allowedSubjects.join(', ') : 'Hóa học';
                     if (subjSummary.length > 25) subjSummary = subjSummary.slice(0, 25) + '...';
                     var grText = r.gradeMode === 'all_grades' ? 'Tất cả khối' : (r.gradeMode === 'custom_grades' ? 'Khối ' + (r.customGrades || []).join(',') : 'Khối của lớp');
+                    var pCfg = normPracticeCfg(r.practiceConfig);
+                    var pTxt = pCfg.mode === 'fixed_counts' ? (' • 🔒 ' + (pCfg.counts.NB + pCfg.counts.TH + pCfg.counts.VD) + ' câu') : (pCfg.mode === 'auto_struct' ? ' • 🎯 Đề chuẩn' : (pCfg.mode === 'all_questions' ? ' • 📋 Làm hết câu' : ''));
                     activeRulesHtml += '<div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #cbd5e1;padding:6px 10px;border-radius:8px;font-size:12px;">' +
-                        '<div><b>🏫 Lớp ' + esc(nm) + ':</b> <span style="color:#4f46e5;font-weight:600;">' + esc(subjSummary) + '</span> • <span style="color:#d97706;">' + esc(grText) + '</span></div>' +
+                        '<div><b>🏫 Lớp ' + esc(nm) + ':</b> <span style="color:#4f46e5;font-weight:600;">' + esc(subjSummary) + '</span> • <span style="color:#d97706;">' + esc(grText) + '</span><span style="color:#0369a1;font-weight:700;">' + esc(pTxt) + '</span></div>' +
                         '<div style="display:flex;gap:4px;">' +
                         '<button type="button" class="btn-edit-c-rule" data-ck="' + esc(ck) + '" data-name="' + esc(nm) + '" style="background:#e0e7ff;color:#4338ca;border:none;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;">✏️ Sửa</button>' +
                         '<button type="button" class="btn-del-c-rule" data-ck="' + esc(ck) + '" style="background:#fee2e2;color:#b91c1c;border:none;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;">🗑️</button>' +
@@ -30129,8 +30197,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     var subjSummary = subjsCount ? r.allowedSubjects.join(', ') : 'Hóa học';
                     if (subjSummary.length > 25) subjSummary = subjSummary.slice(0, 25) + '...';
                     var grText = r.gradeMode === 'all_grades' ? 'Tất cả khối' : (r.gradeMode === 'custom_grades' ? 'Khối ' + (r.customGrades || []).join(',') : 'Khối đang học');
+                    var pCfgS = normPracticeCfg(r.practiceConfig);
+                    var pTxtS = pCfgS.mode === 'fixed_counts' ? (' • 🔒 ' + (pCfgS.counts.NB + pCfgS.counts.TH + pCfgS.counts.VD) + ' câu') : (pCfgS.mode === 'auto_struct' ? ' • 🎯 Đề chuẩn' : (pCfgS.mode === 'all_questions' ? ' • 📋 Làm hết câu' : ''));
                     activeRulesHtml += '<div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #cbd5e1;padding:6px 10px;border-radius:8px;font-size:12px;">' +
-                        '<div><b>👤 Bạn ' + esc(nm) + ':</b> <span style="color:#4f46e5;font-weight:600;">' + esc(subjSummary) + '</span> • <span style="color:#d97706;">' + esc(grText) + '</span></div>' +
+                        '<div><b>👤 Bạn ' + esc(nm) + ':</b> <span style="color:#4f46e5;font-weight:600;">' + esc(subjSummary) + '</span> • <span style="color:#d97706;">' + esc(grText) + '</span><span style="color:#0369a1;font-weight:700;">' + esc(pTxtS) + '</span></div>' +
                         '<div style="display:flex;gap:4px;">' +
                         '<button type="button" class="btn-edit-s-rule" data-sk="' + esc(sk) + '" data-name="' + esc(nm) + '" style="background:#fef3c7;color:#92400e;border:none;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;">✏️ Sửa</button>' +
                         '<button type="button" class="btn-del-s-rule" data-sk="' + esc(sk) + '" style="background:#fee2e2;color:#b91c1c;border:none;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;">🗑️</button>' +
@@ -30195,6 +30265,39 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                                 '</label>' +
                                 '<div id="perm-custom-grades-box" style="display:' + (gradeMode === 'custom_grades' ? 'flex' : 'none') + ';flex-wrap:wrap;gap:6px;padding-left:24px;margin-top:4px;">' +
                                     gradesList +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        // Section: Điều chỉnh cấu hình Ôn luyện cho HS (số câu & thời gian)
+                        '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:14px;">' +
+                            '<b style="color:#1e3a8a;font-size:14px;display:block;margin-bottom:8px;">🎛️ Điều chỉnh cấu hình Ôn luyện (bên Tự luyện):</b>' +
+                            '<div style="display:flex;flex-direction:column;gap:7px;">' +
+                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                    '<input type="radio" name="perm-prac-mode" value="student_choice"' + (pracCfg.mode === 'student_choice' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
+                                    '<div><div>🎓 Học sinh tự điều chỉnh số câu &amp; mức độ</div>' +
+                                    '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">HS được tự tick mức độ và tự tăng/giảm số câu mỗi lần vào Tự luyện.</div></div>' +
+                                '</label>' +
+                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                    '<input type="radio" name="perm-prac-mode" value="fixed_counts"' + (pracCfg.mode === 'fixed_counts' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
+                                    '<div><div>🔒 Thầy cố định số câu theo từng mức (NB / TH / VD)</div></div>' +
+                                '</label>' +
+                                '<div id="perm-pc-counts-box" style="display:' + (pracCfg.mode === 'fixed_counts' ? 'flex' : 'none') + ';flex-wrap:wrap;gap:8px;padding-left:24px;align-items:center;">' +
+                                    '<label style="font-size:12px;font-weight:700;color:#059669;">Nhận biết: <input type="number" id="perm-pc-nb" min="0" max="100" value="' + pracCfg.counts.NB + '" style="width:58px;padding:4px 6px;border:1.5px solid #86efac;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
+                                    '<label style="font-size:12px;font-weight:700;color:#0284c7;">Thông hiểu: <input type="number" id="perm-pc-th" min="0" max="100" value="' + pracCfg.counts.TH + '" style="width:58px;padding:4px 6px;border:1.5px solid #7dd3fc;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
+                                    '<label style="font-size:12px;font-weight:700;color:#ea580c;">Vận dụng: <input type="number" id="perm-pc-vd" min="0" max="100" value="' + pracCfg.counts.VD + '" style="width:58px;padding:4px 6px;border:1.5px solid #fdba74;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
+                                '</div>' +
+                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                    '<input type="radio" name="perm-prac-mode" value="auto_struct"' + (pracCfg.mode === 'auto_struct' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
+                                    '<div><div>🎯 Khóa theo Cấu trúc chuẩn Bộ GD-ĐT (40% NB – 30% TH – 30% VD)</div></div>' +
+                                '</label>' +
+                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                    '<input type="radio" name="perm-prac-mode" value="all_questions"' + (pracCfg.mode === 'all_questions' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
+                                    '<div><div>📋 Làm TẤT CẢ câu hỏi hiện có trong bài / mục kiểm tra</div>' +
+                                    '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">Khuyên dùng nếu đưa nguyên bộ đề vào mục Kiểm tra Chương / Giữa kì / Cuối kì.</div></div>' +
+                                '</label>' +
+                                '<div id="perm-pc-time-box" style="display:' + (pracCfg.mode !== 'student_choice' ? 'flex' : 'none') + ';padding-left:24px;align-items:center;gap:8px;margin-top:2px;">' +
+                                    '<label style="font-size:12px;font-weight:700;color:#1e3a8a;">⏱ Thời gian làm bài (phút, để 0 = tự động): ' +
+                                    '<input type="number" id="perm-pc-time" min="0" max="240" value="' + pracCfg.timeMinutes + '" style="width:64px;padding:4px 6px;border:1.5px solid #93c5fd;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
                                 '</div>' +
                             '</div>' +
                         '</div>' +
@@ -30404,11 +30507,19 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 c.onchange = syncSubjUIAndSec4;
             });
 
-            // 8. Chế độ khối
+            // 8. Chế độ khối & cấu hình ôn luyện
             m.querySelectorAll('input[name="perm-grade-mode"]').forEach(function(r) {
                 r.onchange = function() {
                     var cg = m.querySelector('#perm-custom-grades-box');
                     if (cg) cg.style.display = (r.value === 'custom_grades') ? 'flex' : 'none';
+                };
+            });
+            m.querySelectorAll('input[name="perm-prac-mode"]').forEach(function(r) {
+                r.onchange = function() {
+                    var cb = m.querySelector('#perm-pc-counts-box');
+                    var tb = m.querySelector('#perm-pc-time-box');
+                    if (cb) cb.style.display = (r.value === 'fixed_counts') ? 'flex' : 'none';
+                    if (tb) tb.style.display = (r.value !== 'student_choice') ? 'flex' : 'none';
                 };
             });
 
@@ -30529,12 +30640,24 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     var lmRadio = m.querySelector('input[name="perm-lesson-mode"]:checked');
                     var lm = lmRadio ? lmRadio.value : draftLessonMode;
 
+                    var pmRadio = m.querySelector('input[name="perm-prac-mode"]:checked');
+                    var pcCfg = normPracticeCfg({
+                        mode: pmRadio ? pmRadio.value : 'student_choice',
+                        counts: {
+                            NB: (m.querySelector('#perm-pc-nb') || {}).value,
+                            TH: (m.querySelector('#perm-pc-th') || {}).value,
+                            VD: (m.querySelector('#perm-pc-vd') || {}).value
+                        },
+                        timeMinutes: (m.querySelector('#perm-pc-time') || {}).value
+                    });
+
                     var newRule = {
                         allowedSubjects: selSubjs,
                         gradeMode: gm,
                         customGrades: selGrades,
                         lessonMode: lm === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
-                        allowedLessons: lm === 'custom_lessons' ? cloneLessonMap(draftAllowedLessons) : {}
+                        allowedLessons: lm === 'custom_lessons' ? cloneLessonMap(draftAllowedLessons) : {},
+                        practiceConfig: pcCfg
                     };
                     var curP = getPerms();
 
