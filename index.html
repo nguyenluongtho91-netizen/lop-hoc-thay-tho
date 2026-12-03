@@ -67,6 +67,8 @@
         var isReload = nav ? nav.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
         if (!isReload) return;
         var u = new URL(location.href), changed = false;
+        var _bareM = /^\?([a-z0-9]{4,8})(?:&|$)/i.exec(u.search || '');
+        if (_bareM && !/^(?:hs|mode|id|live|cl|ct|d|v|r|tr|team|tn)$/i.test(_bareM[1])) { u.searchParams.delete(_bareM[1]); if (!u.searchParams.has('mode')) u.searchParams.set('mode', 'hs'); changed = true; }
         if (u.searchParams.has('d')) { u.searchParams.delete('d'); if (!u.searchParams.has('mode')) u.searchParams.set('mode', 'hs'); changed = true; }
         ['id', 'hs'].forEach(function (k) { if (u.searchParams.has(k) && (k !== 'hs' || u.searchParams.get('hs'))) { u.searchParams.delete(k); changed = true; } });
         if (/^#hs=/.test(u.hash)) { u.hash = ''; changed = true; }
@@ -6124,6 +6126,14 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
         ['openResultsModal', 'openClassManager'].forEach(wrapOpen);
         document.addEventListener('visibilitychange', function () { if (document.hidden) flushBeacon(); });
         window.addEventListener('pagehide', flushBeacon);
+        window.getBareShortCode = function (search) {
+            var s = String(search != null ? search : (location.search || ''));
+            var m = /^\?([a-z0-9]{4,8})(?:&|$)/i.exec(s);
+            if (!m) return '';
+            var k = m[1];
+            if (/^(?:hs|mode|id|live|cl|ct|d|v|r|tr|team|tn)$/i.test(k)) return '';
+            return k;
+        };
         window.encodeShortTopicId = function (id) {
             var s = String(id || '').trim();
             var m = /^topic_(\d{10,16})_([a-z0-9]+)$/i.exec(s);
@@ -6139,13 +6149,26 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
             }
             return s;
         };
+        window.buildShortTopicQuery = function (id, suf) {
+            var s = String(id || '').trim();
+            var m = /^topic_\d{10,16}_([a-z0-9]{4,8})$/i.exec(s);
+            if (m && !/^(?:hs|mode|id|live|cl|ct|d|v|r|tr|team|tn)$/i.test(m[1])) {
+                var code = m[1], clash = false;
+                try {
+                    var T = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics : [];
+                    clash = T.some(function (t) { return t && t.id && t.id !== s && t.id.endsWith('_' + code); });
+                } catch (e) {}
+                if (!clash) return '?' + encodeURIComponent(code) + (suf || '');
+            }
+            return '?d=' + encodeURIComponent(window.encodeShortTopicId(s)) + (suf || '');
+        };
         var bsu = window.buildStudentShareUrl;
         if (typeof bsu === 'function') {
             window.buildStudentShareUrl = function (topic) {
                 if (topic && teacherReady()) {
                     S.forcePub.add(topic.id); schedule(true);
                     var baseUrl = (typeof window.getEffectiveBaseUrl === 'function') ? window.getEffectiveBaseUrl() : (location.href.split('#')[0].split('?')[0]);
-                    var suf = (window.CloudSync && CloudSync.linkSuffix) ? CloudSync.linkSuffix() : ''; return baseUrl + '?d=' + encodeURIComponent(window.encodeShortTopicId(topic.id)) + suf;
+                    var suf = (window.CloudSync && CloudSync.linkSuffix) ? CloudSync.linkSuffix() : ''; return baseUrl + window.buildShortTopicQuery(topic.id, suf);
                 }
                 return bsu.apply(this, arguments);
             };
@@ -6174,27 +6197,56 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
         try {
             if (!S.installed) install();
             var p = new URLSearchParams(location.search);
+            var bareCode = window.getBareShortCode ? window.getBareShortCode(location.search) : '';
             var shortD = p.get('d');
             var id = shortD ? (window.decodeShortTopicId ? window.decodeShortTopicId(shortD) : shortD) : p.get('id');
-            if (!id || (!shortD && p.get('mode') !== 'hs')) return false;
+            if (!bareCode && (!id || (!shortD && p.get('mode') !== 'hs'))) return false;
             var c = effStu(); if (!c) return false;
             window.enableStudentModeUI(); window.checkSavedLoginSession(true);
             var st = $('status-message'); if (st) st.textContent = '⏳ Đang tải đề thi từ máy chủ...';
-            var cached = function () { var T = g('savedTopics'); return T.find(function (t) { return t && t.id === id; }) || null; };
-            req('GET', 's', 'pub/' + enc(id)).then(function (env) {
-                var o = env && typeof env.d === 'string' ? parseEnv(env) : null;
-                if (!o) {
-                    var c0 = cached(); if (c0) { window.applyTopic(c0); schedule(true); return; }
+            var cached = function (tid) {
+                var T = g('savedTopics');
+                if (tid) return T.find(function (t) { return t && t.id === tid; }) || null;
+                if (bareCode) return T.find(function (t) { return t && t.id && (t.id === bareCode || t.id.endsWith('_' + bareCode)); }) || null;
+                return null;
+            };
+            var loadById = function (tid) {
+                return req('GET', 's', 'pub/' + enc(tid)).then(function (env) {
+                    var o = env && typeof env.d === 'string' ? parseEnv(env) : null;
+                    if (!o) {
+                        var c0 = cached(tid); if (c0) { window.applyTopic(c0); schedule(true); return; }
+                        throw new Error('Đề thi này chưa được giáo viên xuất bản hoặc đã bị xóa.');
+                    }
+                    S.pubTopics[enc(o.id)] = o;
+                    var T = g('savedTopics'), i = T.findIndex(function (t) { return t && t.id === o.id; });
+                    if (i >= 0) T[i] = o; else T.push(o);
+                    S.applying = true; try { orig.saveToStorage ? orig.saveToStorage() : window.saveToStorage(); } catch (e) { } S.applying = false;
+                    window.applyTopic(o);
+                    schedule(true, true);
+                });
+            };
+            var job = id ? loadById(id) : req('GET', 's', 'pub?shallow=true').then(function (keysObj) {
+                var keys = Object.keys(keysObj || {});
+                var suf = '_' + bareCode.toLowerCase();
+                var matchedKey = keys.find(function (k) { var kl = k.toLowerCase(); return kl === bareCode.toLowerCase() || kl.endsWith(suf); });
+                if (!matchedKey) {
+                    var lc = cached('');
+                    if (lc) return loadById(lc.id);
                     throw new Error('Đề thi này chưa được giáo viên xuất bản hoặc đã bị xóa.');
                 }
-                S.pubTopics[enc(o.id)] = o;
-                var T = g('savedTopics'), i = T.findIndex(function (t) { return t && t.id === o.id; });
-                if (i >= 0) T[i] = o; else T.push(o);
-                S.applying = true; try { orig.saveToStorage ? orig.saveToStorage() : window.saveToStorage(); } catch (e) { } S.applying = false;
-                window.applyTopic(o);
-                schedule(true, true);
-            }).catch(function (e) {
-                var c1 = cached();
+                return req('GET', 's', 'pub/' + matchedKey).then(function (env) {
+                    var o = env && typeof env.d === 'string' ? parseEnv(env) : null;
+                    if (!o) throw new Error('Đề thi này chưa được giáo viên xuất bản hoặc đã bị xóa.');
+                    S.pubTopics[enc(o.id)] = o;
+                    var T = g('savedTopics'), i = T.findIndex(function (t) { return t && t.id === o.id; });
+                    if (i >= 0) T[i] = o; else T.push(o);
+                    S.applying = true; try { orig.saveToStorage ? orig.saveToStorage() : window.saveToStorage(); } catch (e) { } S.applying = false;
+                    window.applyTopic(o);
+                    schedule(true, true);
+                });
+            });
+            job.catch(function (e) {
+                var c1 = cached(id);
                 if (c1) { window.applyTopic(c1); return; }
                 window.showModal('Không tải được đề', (e && e.message ? e.message : 'Lỗi không xác định') + '\nHãy kiểm tra mạng rồi tải lại trang (hoặc nhờ giáo viên gửi lại link).', 'info');
             });
@@ -13014,8 +13066,8 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             let qrTargetUrl = shareUrl;
             const baseUrl = getEffectiveBaseUrl();
             if (Array.isArray(window.__PRELOADED_LIBRARY__) && window.__PRELOADED_LIBRARY__.some(t => t.id === currentShareTopic.id)) {
-                const _sid = window.encodeShortTopicId ? window.encodeShortTopicId(currentShareTopic.id) : currentShareTopic.id;
-                qrTargetUrl = `${baseUrl}?d=${encodeURIComponent(_sid)}${(window.CloudSync && CloudSync.linkSuffix()) || ''}`;
+                const _suf = (window.CloudSync && CloudSync.linkSuffix()) || '';
+                qrTargetUrl = `${baseUrl}${window.buildShortTopicQuery ? window.buildShortTopicQuery(currentShareTopic.id, _suf) : ('?d=' + encodeURIComponent(currentShareTopic.id) + _suf)}`;
             }
 
             renderQrImageToDOM(qrTargetUrl, 'Sẵn sàng');
@@ -13198,11 +13250,14 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             const search = window.location.search || '';
             const params = new URLSearchParams(search);
 
+            const bareCode = window.getBareShortCode ? window.getBareShortCode(search) : '';
             const shortD = params.get('d');
             const topicIdParam = shortD ? (window.decodeShortTopicId ? window.decodeShortTopicId(shortD) : shortD) : params.get('id');
-            const modeParam = shortD ? 'hs' : params.get('mode');
-            if (topicIdParam && savedTopics.length > 0) {
-                const foundTopic = savedTopics.find(t => t.id === topicIdParam);
+            const modeParam = (bareCode || shortD) ? 'hs' : params.get('mode');
+            if ((topicIdParam || bareCode) && savedTopics.length > 0) {
+                const foundTopic = topicIdParam
+                    ? savedTopics.find(t => t.id === topicIdParam)
+                    : savedTopics.find(t => t && t.id && (t.id === bareCode || t.id.endsWith('_' + bareCode)));
                 if (foundTopic) {
                     if (modeParam === 'hs') {
                         enableStudentModeUI();
@@ -20669,8 +20724,8 @@ function parseExamRichLines(richLines) {
             try { suf = (window.CloudSync && CloudSync.linkSuffix && CloudSync.linkSuffix()) || ''; } catch (e) {}
             const ready = window.CloudSync && CloudSync.api && CloudSync.api.teacherReady && CloudSync.api.teacherReady();
             if (ready || suf || window.__CLOUD_CONFIG__) {
-                const _sid = window.encodeShortTopicId ? window.encodeShortTopicId(topic.id) : topic.id;
-                return { url: base + '?d=' + encodeURIComponent(_sid) + suf, short: true, base: base };
+                const _q = window.buildShortTopicQuery ? window.buildShortTopicQuery(topic.id, suf) : ('?d=' + encodeURIComponent(topic.id) + suf);
+                return { url: base + _q, short: true, base: base };
             }
             return { url: buildStudentShareUrl(topic), short: false, base: base };
         }
@@ -23886,8 +23941,8 @@ function parseExamRichLines(richLines) {
         if (roleSelectInit && savedProfilesInit.lastRole) {
             roleSelectInit.value = savedProfilesInit.lastRole;
         }
-        /* [CODE111] Link dành cho học sinh (?mode=hs, ?d=..., ?hs) luôn mở sẵn cổng ĐĂNG NHẬP / ĐĂNG KÍ của học sinh */
-        try { const _sp = new URLSearchParams(location.search); if (roleSelectInit && (_sp.get('mode') === 'hs' || _sp.get('d') || (_sp.has('hs') && !_sp.get('hs')))) roleSelectInit.value = 'HS'; } catch (e) {}
+        /* [CODE111] Link dành cho học sinh (?mode=hs, ?d=..., ?<mã>, ?hs) luôn mở sẵn cổng ĐĂNG NHẬP / ĐĂNG KÍ của học sinh */
+        try { const _sp = new URLSearchParams(location.search); if (roleSelectInit && (_sp.get('mode') === 'hs' || _sp.get('d') || (window.getBareShortCode && window.getBareShortCode(location.search)) || (_sp.has('hs') && !_sp.get('hs')))) roleSelectInit.value = 'HS'; } catch (e) {}
         handleLoginRoleChange();
         loadPresetsFromStorage();
         loadStudentResultsFromStorage();
@@ -24588,7 +24643,7 @@ function parseExamRichLines(richLines) {
         /* Link vào lớp (?mode=hs&cl=...) tự chọn sẵn vai “Tôi là HS” */
         try {
             var P = new URLSearchParams(location.search);
-            if ((P.get('mode') === 'hs' || (P.has('hs') && !P.get('hs'))) && !P.get('id') && !P.get('d') && !P.get('hs')) {
+            if ((P.get('mode') === 'hs' || (P.has('hs') && !P.get('hs'))) && !P.get('id') && !P.get('d') && !P.get('hs') && !(window.getBareShortCode && window.getBareShortCode(location.search))) {
                 var rs = document.getElementById('login-role-select');
                 if (rs && rs.value !== 'HS') { rs.value = 'HS'; if (typeof handleLoginRoleChange === 'function') handleLoginRoleChange(); }
             }
