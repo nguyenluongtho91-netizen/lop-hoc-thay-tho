@@ -2559,8 +2559,8 @@ body.layout-portrait:not(.printing-a4) #bottom-controls-grid {
     backdrop-filter: blur(16px) !important;
     border-top: 1px solid #e2e8f0 !important;
     box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08) !important;
-    display: grid !important;
-    grid-template-columns: repeat(5, 1fr) !important;
+    display: flex !important;
+    flex-direction: row !important;
     gap: 2px !important;
     align-items: center !important;
     justify-content: space-around !important;
@@ -2571,7 +2571,9 @@ body.layout-portrait:not(.printing-a4) #bottom-controls-grid {
 }
 
 body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn {
-    width: 100% !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
     max-width: 100% !important;
     height: 48px !important;
     padding: 3px 2px !important;
@@ -2654,6 +2656,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager .sb-ico 
 
 body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back {
     order: 5 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     color: #ea580c !important;
 }
 body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back .sb-ico {
@@ -2668,9 +2673,14 @@ body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-
 /* Strictly enforce role visibility in mobile bottom bar (must override .side-btn display:flex) */
 body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn.hidden,
 body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn[hidden],
+body.is-student #left-sidebar .teacher-only-btn,
+body.is-student #left-sidebar #btn-class-manager,
+body.is-student #btn-class-manager,
 body.layout-portrait.is-student:not(.printing-a4) #left-sidebar .teacher-only-btn,
 body.layout-portrait.is-student:not(.printing-a4) #left-sidebar #btn-class-manager,
-body.layout-portrait:not(.is-student):not(.printing-a4) #left-sidebar #btn-student-class {
+body.layout-portrait:not(.is-student):not(.printing-a4) #left-sidebar #btn-student-class,
+body.is-student.lib-locked #left-sidebar #btn-open-library,
+body.layout-portrait.is-student.lib-locked:not(.printing-a4) #left-sidebar #btn-open-library {
     display: none !important;
 }
 
@@ -3706,6 +3716,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
 
                     <div id="library-teacher-toolbar" class="flex flex-wrap items-center gap-2">
                         <button type="button" id="lib-btn-create-topic" onclick="createTopicInFolder(libCurrentFolderId)" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 shadow-sm text-[15px] uppercase">+ Tạo đề thi / Tạo chủ đề mới</button>
+                        <button type="button" id="lib-btn-access" onclick="window.LibAccess &amp;&amp; LibAccess.openModal()" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 shadow-sm text-[15px] uppercase">🔐 Cấp quyền xem Thư viện</button>
                     </div>
                 </div>
 
@@ -12599,11 +12610,16 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     mainNameWrapper.classList.remove('col-span-12');
                     mainNameWrapper.classList.add('col-span-8');
                 }
-                if (createBtn) createBtn.classList.add('hidden');
+                if (createBtn) {
+                    createBtn.classList.add('hidden');
+                    createBtn.hidden = true;
+                    createBtn.style.setProperty('display', 'none', 'important');
+                }
                 if (pdfBtn) pdfBtn.classList.add('hidden');
                 if (libBtn) {
-                    libBtn.classList.remove('hidden', 'col-span-2');
+                    libBtn.classList.remove('col-span-2');
                 }
+                if (window.LibAccess) LibAccess.applyUI();
                 if (bottomGrid) {
                     bottomGrid.className = 'flex flex-col gap-3.5 mt-4';
                 }
@@ -12624,11 +12640,18 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     mainNameWrapper.classList.remove('col-span-8');
                     mainNameWrapper.classList.add('col-span-12');
                 }
-                if (createBtn) createBtn.classList.remove('hidden');
+                if (createBtn) {
+                    createBtn.classList.remove('hidden');
+                    createBtn.hidden = false;
+                    createBtn.style.removeProperty('display');
+                }
                 if (pdfBtn) pdfBtn.classList.remove('hidden');
                 if (libBtn) {
                     libBtn.classList.remove('hidden', 'col-span-2');
+                    libBtn.hidden = false;
+                    libBtn.style.removeProperty('display');
                 }
+                if (window.LibAccess) LibAccess.applyUI();
                 if (bottomGrid) {
                     bottomGrid.className = 'flex flex-col gap-3.5 mt-4';
                 }
@@ -20651,6 +20674,10 @@ function parseExamRichLines(richLines) {
         window.startBankPractice = startBankPractice;
 
         function openLibrary() {
+            if (isStudentMode && window.LibAccess && !LibAccess.canStudentAccess()) {
+                showModal('Thư viện đang khóa', 'Thầy chưa cấp quyền xem Thư viện cho lớp hoặc tài khoản của em. Em hãy vào mục LỚP HỌC để làm bài được giao nhé!', 'info');
+                return;
+            }
             if (libCurrentFolderId && !getFolderById(libCurrentFolderId)) libCurrentFolderId = null;
             renderLibraryList();
             const modal = document.getElementById('library-modal');
@@ -25017,13 +25044,15 @@ function parseExamRichLines(richLines) {
         }
         s += '<div class="c83-top">';
 
-        // 1. Thư viện đề thi
-        s += '<section class="c83-card" aria-label="Thư viện đề thi"><div class="c83-card-head"><h3>Thư Viện Đề Thi</h3>' +
-            '<button type="button" class="c83-ico" data-c83="lib" aria-label="Mở Thư viện" title="Mở Thư viện">' + IC.lib + '</button></div>' +
-            '<div class="c83-pair"><div><div class="c83-lbl">Tổng số đề thi:</div><div class="c83-num">' + N(d.topics.length) + '</div>' +
-            bars(d.subjList.length ? d.subjList.map(function (x) { return x[1]; }) : [0, 0, 0, 0, 0], false, d.subjList.map(function (x) { return x[0]; })) +
-            '<div class="c83-cap" title="Số đề theo môn học">' + (d.subjList.length ? d.subjList.slice(0, 3).map(function (x) { return H(x[0]) + ' ' + x[1]; }).join(' • ') + (d.subjList.length > 3 ? ' …' : '') : 'Chưa có môn học') + '</div></div>' +
-            '<div><div class="c83-lbl">Đề thi mới tạo:</div><div class="c83-num">' + N(d.newCount) + '</div>' + bars(d.newDaily, true, days) + '</div></div></section>';
+        // 1. Thư viện đề thi (chỉ hiển thị cho học sinh khi được Giáo viên cấp quyền xem Thư viện)
+        if (!d.stu || (window.LibAccess && window.LibAccess.canStudentAccess())) {
+            s += '<section class="c83-card" aria-label="Thư viện đề thi"><div class="c83-card-head"><h3>Thư Viện Đề Thi</h3>' +
+                '<button type="button" class="c83-ico" data-c83="lib" aria-label="Mở Thư viện" title="Mở Thư viện">' + IC.lib + '</button></div>' +
+                '<div class="c83-pair"><div><div class="c83-lbl">Tổng số đề thi:</div><div class="c83-num">' + N(d.topics.length) + '</div>' +
+                bars(d.subjList.length ? d.subjList.map(function (x) { return x[1]; }) : [0, 0, 0, 0, 0], false, d.subjList.map(function (x) { return x[0]; })) +
+                '<div class="c83-cap" title="Số đề theo môn học">' + (d.subjList.length ? d.subjList.slice(0, 3).map(function (x) { return H(x[0]) + ' ' + x[1]; }).join(' • ') + (d.subjList.length > 3 ? ' …' : '') : 'Chưa có môn học') + '</div></div>' +
+                '<div><div class="c83-lbl">Đề thi mới tạo:</div><div class="c83-num">' + N(d.newCount) + '</div>' + bars(d.newDaily, true, days) + '</div></div></section>';
+        }
 
         // 2. Lớp học của tôi
         s += '<section class="c83-card" aria-label="Lớp học của tôi"><div class="c83-card-head"><h3>Lớp Học Của Tôi</h3>' +
@@ -25098,7 +25127,8 @@ function parseExamRichLines(richLines) {
     }
 
     function signature(d) {
-        return (d.stu ? d.sigExtra : '') + '#' + [d.topics.length, d.newCount, d.classes.length, d.studentsTotal, d.week, d.totalResults, d.latestTs, Math.floor(Date.now() / 60000),
+        var libFlag = (!d.stu || (window.LibAccess && window.LibAccess.canStudentAccess())) ? 'L1' : 'L0';
+        return libFlag + ':' + (d.stu ? d.sigExtra : '') + '#' + [d.topics.length, d.newCount, d.classes.length, d.studentsTotal, d.week, d.totalResults, d.latestTs, Math.floor(Date.now() / 60000),
             d.topics.reduce(function (m, t) { return Math.max(m, t.updatedAt || 0); }, 0), d.topics.filter(function (t) { return t && t.isPublished; }).length, (window.CODE164Designer ? window.CODE164Designer.line() : '')].join('|');
     }
 
@@ -30961,6 +30991,437 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             });
         });
     }
+})();
+</script>
+
+<!-- [LIB-ACCESS] Phân quyền xem THƯ VIỆN cho học sinh theo LỚP hoặc CÁ NHÂN -->
+<script id="lib-access-module">
+(function () {
+    'use strict';
+    var LS_KEY = 'matrix_lib_perm_v1';
+    var perm = loadLocal();
+
+    function defaultPerm() {
+        return { mode: 'restricted', classes: [], students: [], updatedAt: 0 };
+    }
+    function sanitize(obj) {
+        if (!obj || typeof obj !== 'object') return defaultPerm();
+        return {
+            mode: obj.mode === 'all' ? 'all' : 'restricted',
+            classes: Array.isArray(obj.classes) ? obj.classes.map(function (c) { return String(c || '').trim(); }).filter(Boolean) : [],
+            students: Array.isArray(obj.students) ? obj.students.map(function (s) {
+                if (!s) return null;
+                if (typeof s === 'string') return { name: s.trim(), cls: '' };
+                return { name: String(s.name || '').trim(), cls: String(s.cls || '').trim() };
+            }).filter(function (s) { return s && s.name; }) : [],
+            updatedAt: Number(obj.updatedAt) || 0
+        };
+    }
+    function loadLocal() {
+        try {
+            var raw = localStorage.getItem(LS_KEY);
+            return raw ? sanitize(JSON.parse(raw)) : defaultPerm();
+        } catch (e) { return defaultPerm(); }
+    }
+    function saveLocal(p) {
+        perm = sanitize(p);
+        try { localStorage.setItem(LS_KEY, JSON.stringify(perm)); } catch (e) {}
+    }
+    function normName(s) {
+        try {
+            if (typeof cmNormLoose === 'function') return cmNormLoose(s);
+        } catch (e) {}
+        return String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ');
+    }
+    function normCls(s) {
+        try {
+            if (typeof cmNormClass === 'function') return cmNormClass(s);
+        } catch (e) {}
+        return String(s || '').trim().replace(/^(lớp|lop)\s*/i, '').replace(/\s+/g, '').toUpperCase();
+    }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
+    }
+    function getCloudBase() {
+        try {
+            if (window.CloudSync && CloudSync.api && CloudSync.api.effStu) {
+                var c = CloudSync.api.effStu();
+                if (c && c.u && c.p) return c.u.replace(/\/+$/, '') + '/s/' + c.p;
+            }
+        } catch (e) {}
+        if (window.__CLOUD_CONFIG__ && window.__CLOUD_CONFIG__.u && window.__CLOUD_CONFIG__.p) {
+            return String(window.__CLOUD_CONFIG__.u).replace(/\/+$/, '') + '/s/' + window.__CLOUD_CONFIG__.p;
+        }
+        return '';
+    }
+
+    function canStudentAccess() {
+        if (typeof isStudentMode === 'undefined' || !isStudentMode) return true;
+        if (perm.mode === 'all') return true;
+        var id = { name: '', cls: '' };
+        try { if (typeof getStudentIdentity === 'function') id = getStudentIdentity(); } catch (e) {}
+        var myName = normName(id.name);
+        var myCls = normCls(id.cls);
+
+        // Gom tất cả lớp học sinh đang thuộc (từ ô lớp đăng nhập + danh sách lớp đã tham gia)
+        var myClassSet = new Set();
+        if (myCls) myClassSet.add(myCls);
+        try {
+            var myMap = JSON.parse(localStorage.getItem('matrix_my_classes_v1') || '{}');
+            var cache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '{}');
+            var clsArr = Array.isArray(cache.classes) ? cache.classes : [];
+            Object.keys(myMap || {}).forEach(function (cid) {
+                myClassSet.add(normCls(cid));
+                var found = clsArr.find(function (x) { return x && x.id === cid; });
+                if (found && found.name) myClassSet.add(normCls(found.name));
+            });
+        } catch (e) {}
+
+        // 1. Kiểm tra quyền theo LỚP
+        for (var i = 0; i < perm.classes.length; i++) {
+            var ac = normCls(perm.classes[i]);
+            if (ac && myClassSet.has(ac)) return true;
+        }
+
+        // 2. Kiểm tra quyền theo CÁ NHÂN
+        if (myName) {
+            for (var j = 0; j < perm.students.length; j++) {
+                var st = perm.students[j];
+                if (normName(st.name) === myName) {
+                    var sc = normCls(st.cls);
+                    if (!sc || myClassSet.has(sc)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function applyUI() {
+        var stu = (typeof isStudentMode !== 'undefined' && isStudentMode) || document.body.classList.contains('is-student');
+        var allowed = !stu || canStudentAccess();
+        document.body.classList.toggle('lib-locked', !allowed);
+        var libBtn = document.getElementById('btn-open-library');
+        if (libBtn) {
+            if (!allowed) {
+                libBtn.classList.add('hidden');
+                libBtn.hidden = true;
+                libBtn.style.setProperty('display', 'none', 'important');
+            } else {
+                libBtn.classList.remove('hidden');
+                libBtn.hidden = false;
+                libBtn.style.removeProperty('display');
+            }
+        }
+        // Bảo đảm chắc chắn nút Quản lí lớp học luôn ẩn tuyệt đối bên Học sinh
+        var cmBtn = document.getElementById('btn-class-manager');
+        if (cmBtn && stu) {
+            cmBtn.classList.add('hidden');
+            cmBtn.hidden = true;
+            cmBtn.style.setProperty('display', 'none', 'important');
+        }
+        // Cập nhật lại trang chủ dashboard nếu đang hiển thị
+        try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) {}
+    }
+
+    function pullFromCloud() {
+        var reqPromise = null;
+        try {
+            if (window.CloudSync && CloudSync.api && CloudSync.api.req) {
+                reqPromise = CloudSync.api.req('GET', 's', 'libperm');
+            }
+        } catch (e) {}
+        if (!reqPromise) {
+            var base = getCloudBase();
+            if (!base) return Promise.resolve(false);
+            reqPromise = fetch(base + '/libperm.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
+        }
+        return reqPromise.then(function (data) {
+            if (data && typeof data === 'object') {
+                saveLocal(data);
+            }
+            applyUI();
+            return true;
+        }).catch(function () {
+            applyUI();
+            return false;
+        });
+    }
+
+    function pushToCloud() {
+        perm.updatedAt = Date.now();
+        saveLocal(perm);
+        if (window.CloudSync && CloudSync.api && CloudSync.api.req) {
+            return CloudSync.api.req('PUT', 's', 'libperm', perm).then(function () { return true; });
+        }
+        var base = getCloudBase();
+        if (!base) return Promise.reject(new Error('Chưa có cấu hình đồng bộ đám mây.'));
+        return fetch(base + '/libperm.json', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(perm)
+        }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return true;
+        });
+    }
+
+    /* ================= GIAO DIỆN CẤP QUYỀN CHO GIÁO VIÊN ================= */
+    var draft = null;
+
+    function getTeacherClasses() {
+        try { if (typeof cmLoad === 'function') cmLoad(); } catch (e) {}
+        return (typeof cmClasses !== 'undefined' && Array.isArray(cmClasses)) ? cmClasses : [];
+    }
+
+    function ensureModal() {
+        var m = document.getElementById('lib-access-modal');
+        if (m) return m;
+        m = document.createElement('div');
+        m.id = 'lib-access-modal';
+        m.className = 'fixed inset-0 bg-black/70 z-[95] hidden flex items-center justify-center p-3 no-print';
+        m.innerHTML =
+            '<div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">' +
+              '<div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between gap-2">' +
+                '<div class="font-black text-lg uppercase tracking-wide">🔐 Cấp quyền xem Thư viện</div>' +
+                '<button type="button" id="la-close-x" class="p-1.5 rounded-full hover:bg-white/20 text-white font-black text-xl leading-none">×</button>' +
+              '</div>' +
+              '<div id="la-body" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 text-slate-800"></div>' +
+              '<div class="px-5 py-3 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">' +
+                '<div id="la-status" class="text-xs font-bold text-slate-500"></div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<button type="button" id="la-cancel" class="px-4 py-2 rounded-xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 text-sm uppercase">Đóng</button>' +
+                  '<button type="button" id="la-save" class="px-5 py-2 rounded-xl font-black text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 shadow text-sm uppercase">💾 Lưu &amp; Áp dụng</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        document.body.appendChild(m);
+        m.querySelector('#la-close-x').onclick = closeModal;
+        m.querySelector('#la-cancel').onclick = closeModal;
+        m.querySelector('#la-save').onclick = saveFromModal;
+        m.addEventListener('click', function (e) { if (e.target === m) closeModal(); });
+        return m;
+    }
+
+    function renderModalBody() {
+        var body = document.getElementById('la-body');
+        if (!body || !draft) return;
+        var classes = getTeacherClasses();
+        var allowedClsNorm = new Set(draft.classes.map(normCls));
+
+        // Gom tất cả tên lớp từ cmClasses + lớp nhập tay thêm
+        var classEntries = [];
+        var seen = new Set();
+        classes.forEach(function (c) {
+            if (!c || !c.name) return;
+            var nc = normCls(c.name);
+            if (!seen.has(nc)) {
+                seen.add(nc);
+                classEntries.push({ name: c.name, count: Array.isArray(c.students) ? c.students.length : 0, checked: allowedClsNorm.has(nc) });
+            }
+        });
+        draft.classes.forEach(function (cname) {
+            var nc = normCls(cname);
+            if (nc && !seen.has(nc)) {
+                seen.add(nc);
+                classEntries.push({ name: cname, count: null, checked: true });
+            }
+        });
+
+        // Danh sách học sinh gợi ý từ các lớp
+        var allRoster = [];
+        classes.forEach(function (c) {
+            (c.students || []).forEach(function (st) {
+                var nm = typeof st === 'string' ? st : (st && st.name);
+                if (nm) allRoster.push({ name: nm.trim(), cls: c.name || '' });
+            });
+        });
+
+        var isRestricted = draft.mode !== 'all';
+        var h = '';
+        h += '<div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2">' +
+             '<div class="font-black text-sm text-indigo-900 uppercase">Chế độ xem Thư viện phía học sinh</div>' +
+             '<label class="flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer ' + (isRestricted ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200') + '">' +
+               '<input type="radio" name="la-mode" value="restricted" ' + (isRestricted ? 'checked' : '') + ' class="mt-1">' +
+               '<div><div class="font-black text-sm text-slate-900">🔒 Chỉ lớp hoặc cá nhân được cấp quyền mới xem được</div>' +
+               '<div class="text-xs text-slate-600">Học sinh khác sẽ bị ẩn nút Thư viện (vẫn vào Lớp học làm bài giao và mở link đề bình thường).</div></div>' +
+             '</label>' +
+             '<label class="flex items-start gap-2.5 p-2.5 rounded-lg border cursor-pointer ' + (!isRestricted ? 'border-emerald-500 bg-emerald-50/70' : 'border-slate-200') + '">' +
+               '<input type="radio" name="la-mode" value="all" ' + (!isRestricted ? 'checked' : '') + ' class="mt-1">' +
+               '<div><div class="font-black text-sm text-slate-900">🌐 Mở công khai cho tất cả học sinh</div>' +
+               '<div class="text-xs text-slate-600">Mọi học sinh đều xem được các đề đã xuất bản trong Thư viện.</div></div>' +
+             '</label></div>';
+
+        if (isRestricted) {
+            // 1. Theo LỚP
+            h += '<div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2.5">' +
+                 '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                   '<div class="font-black text-sm text-teal-800 uppercase">1. Cấp quyền theo LỚP (' + draft.classes.length + ' lớp)</div>' +
+                   '<div class="flex gap-1.5">' +
+                     '<button type="button" id="la-cls-all" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 text-xs font-black">Chọn tất cả</button>' +
+                     '<button type="button" id="la-cls-none" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 text-xs font-black">Bỏ chọn hết</button>' +
+                   '</div>' +
+                 '</div>';
+            if (classEntries.length) {
+                h += '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">';
+                classEntries.forEach(function (ce) {
+                    h += '<label class="flex items-center gap-2 p-2 rounded-lg border cursor-pointer text-sm font-bold ' + (ce.checked ? 'border-teal-500 bg-teal-50 text-teal-900' : 'border-slate-200 bg-slate-50 text-slate-700') + '">' +
+                         '<input type="checkbox" class="la-cls-chk" data-cls="' + esc(ce.name) + '" ' + (ce.checked ? 'checked' : '') + '>' +
+                         '<span class="truncate">' + esc(typeof cmFormatClassName === 'function' ? cmFormatClassName(ce.name) : ce.name) + (ce.count !== null ? ' <small class="text-slate-500">(' + ce.count + ')</small>' : '') + '</span></label>';
+                });
+                h += '</div>';
+            } else {
+                h += '<div class="text-xs text-slate-500 italic">Chưa có lớp trong Quản lí lớp học. Thầy có thể gõ tên lớp ở ô dưới để cấp quyền ngay.</div>';
+            }
+            h += '<div class="flex gap-2 pt-1">' +
+                 '<input type="text" id="la-add-cls-input" placeholder="Nhập thêm tên lớp (VD: 7A, 11A1)..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold outline-none focus:border-teal-500">' +
+                 '<button type="button" id="la-add-cls-btn" class="px-3.5 py-1.5 rounded-lg bg-teal-600 text-white font-black text-xs uppercase">+ Thêm lớp</button>' +
+                 '</div></div>';
+
+            // 2. Theo CÁ NHÂN
+            h += '<div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2.5">' +
+                 '<div class="font-black text-sm text-indigo-800 uppercase">2. Cấp quyền cho CÁ NHÂN học sinh (' + draft.students.length + ' em)</div>';
+            if (allRoster.length) {
+                h += '<div class="flex gap-2">' +
+                     '<select id="la-pick-stu" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold bg-white">' +
+                     '<option value="">-- Chọn nhanh học sinh từ danh sách lớp --</option>';
+                allRoster.forEach(function (st, idx) {
+                    h += '<option value="' + idx + '">' + esc(st.name) + (st.cls ? ' – ' + esc(typeof cmFormatClassName === 'function' ? cmFormatClassName(st.cls) : st.cls) : '') + '</option>';
+                });
+                h += '</select><button type="button" id="la-pick-btn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white font-black text-xs uppercase">+ Cấp quyền</button></div>';
+            }
+            h += '<div class="flex flex-wrap sm:flex-nowrap gap-2">' +
+                 '<input type="text" id="la-stu-name" placeholder="Họ và tên học sinh (VD: Nguyễn Hà Phương)" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold outline-none focus:border-indigo-500">' +
+                 '<input type="text" id="la-stu-cls" placeholder="Lớp (không bắt buộc)" class="w-36 px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold outline-none focus:border-indigo-500">' +
+                 '<button type="button" id="la-add-stu-btn" class="px-3.5 py-1.5 rounded-lg bg-purple-600 text-white font-black text-xs uppercase whitespace-nowrap">+ Thêm HS</button>' +
+                 '</div>';
+
+            if (draft.students.length) {
+                h += '<div class="flex flex-wrap gap-1.5 pt-1">';
+                draft.students.forEach(function (st, i) {
+                    h += '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold">' +
+                         '<span>👤 ' + esc(st.name) + (st.cls ? ' (' + esc(st.cls) + ')' : '') + '</span>' +
+                         '<button type="button" class="la-rm-stu text-red-600 font-black hover:text-red-800" data-idx="' + i + '">×</button></span>';
+                });
+                h += '</div>';
+            } else {
+                h += '<div class="text-xs text-slate-500 italic">Chưa cấp quyền riêng cho cá nhân nào.</div>';
+            }
+            h += '</div>';
+        }
+
+        body.innerHTML = h;
+
+        // Bind events
+        body.querySelectorAll('input[name="la-mode"]').forEach(function (r) {
+            r.onchange = function () { draft.mode = r.value; renderModalBody(); };
+        });
+        body.querySelectorAll('.la-cls-chk').forEach(function (chk) {
+            chk.onchange = function () {
+                var c = chk.getAttribute('data-cls');
+                var nc = normCls(c);
+                draft.classes = draft.classes.filter(function (x) { return normCls(x) !== nc; });
+                if (chk.checked) draft.classes.push(c);
+                renderModalBody();
+            };
+        });
+        var btnAll = body.querySelector('#la-cls-all');
+        if (btnAll) btnAll.onclick = function () {
+            draft.classes = classEntries.map(function (ce) { return ce.name; });
+            renderModalBody();
+        };
+        var btnNone = body.querySelector('#la-cls-none');
+        if (btnNone) btnNone.onclick = function () { draft.classes = []; renderModalBody(); };
+        var btnAddCls = body.querySelector('#la-add-cls-btn');
+        if (btnAddCls) btnAddCls.onclick = function () {
+            var inp = body.querySelector('#la-add-cls-input');
+            var v = (inp && inp.value || '').trim();
+            if (!v) return;
+            var nv = normCls(v);
+            if (!draft.classes.some(function (x) { return normCls(x) === nv; })) draft.classes.push(v);
+            renderModalBody();
+        };
+        var btnPick = body.querySelector('#la-pick-btn');
+        if (btnPick) btnPick.onclick = function () {
+            var sel = body.querySelector('#la-pick-stu');
+            var idx = sel ? parseInt(sel.value, 10) : NaN;
+            if (isNaN(idx) || !allRoster[idx]) return;
+            var st = allRoster[idx];
+            var exists = draft.students.some(function (x) { return normName(x.name) === normName(st.name) && normCls(x.cls) === normCls(st.cls); });
+            if (!exists) draft.students.push({ name: st.name, cls: st.cls });
+            renderModalBody();
+        };
+        var btnAddStu = body.querySelector('#la-add-stu-btn');
+        if (btnAddStu) btnAddStu.onclick = function () {
+            var nInp = body.querySelector('#la-stu-name');
+            var cInp = body.querySelector('#la-stu-cls');
+            var nm = (nInp && nInp.value || '').trim();
+            var cl = (cInp && cInp.value || '').trim();
+            if (!nm) return;
+            var exists = draft.students.some(function (x) { return normName(x.name) === normName(nm) && normCls(x.cls) === normCls(cl); });
+            if (!exists) draft.students.push({ name: nm, cls: cl });
+            renderModalBody();
+        };
+        body.querySelectorAll('.la-rm-stu').forEach(function (b) {
+            b.onclick = function () {
+                var i = parseInt(b.getAttribute('data-idx'), 10);
+                if (!isNaN(i)) { draft.students.splice(i, 1); renderModalBody(); }
+            };
+        });
+    }
+
+    function openModal() {
+        if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
+        var m = ensureModal();
+        draft = sanitize(perm);
+        var st = document.getElementById('la-status');
+        if (st) st.textContent = 'Đang tải cài đặt mới nhất...';
+        renderModalBody();
+        m.classList.remove('hidden');
+        pullFromCloud().then(function () {
+            draft = sanitize(perm);
+            renderModalBody();
+            if (st) st.textContent = perm.mode === 'all' ? 'Đang mở công khai cho tất cả học sinh' : ('Đang cấp quyền: ' + perm.classes.length + ' lớp • ' + perm.students.length + ' cá nhân');
+        });
+    }
+
+    function closeModal() {
+        var m = document.getElementById('lib-access-modal');
+        if (m) m.classList.add('hidden');
+    }
+
+    function saveFromModal() {
+        if (!draft) return;
+        var st = document.getElementById('la-status');
+        if (st) st.textContent = '⏳ Đang lưu & đồng bộ lên máy chủ...';
+        saveLocal(draft);
+        pushToCloud().then(function () {
+            applyUI();
+            if (st) st.textContent = '✅ Đã lưu và đồng bộ lên máy chủ!';
+            try { if (typeof showAppToast === 'function') showAppToast('✅ Đã lưu phân quyền xem Thư viện!', 'success'); } catch (e) {}
+            setTimeout(closeModal, 600);
+        }).catch(function (err) {
+            applyUI();
+            if (st) st.textContent = '⚠️ Đã lưu trên máy nhưng chưa đồng bộ máy chủ: ' + (err && err.message || '');
+        });
+    }
+
+    window.LibAccess = {
+        get: function () { return sanitize(perm); },
+        canStudentAccess: canStudentAccess,
+        applyUI: applyUI,
+        pull: pullFromCloud,
+        push: pushToCloud,
+        openModal: openModal,
+        closeModal: closeModal
+    };
+
+    window.addEventListener('load', function () {
+        applyUI();
+        setTimeout(pullFromCloud, 400);
+        setInterval(function () {
+            if (!document.hidden && typeof isStudentMode !== 'undefined' && isStudentMode) pullFromCloud();
+        }, 30000);
+    });
 })();
 </script>
 </body></html>
