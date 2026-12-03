@@ -28672,6 +28672,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         var raw = CUR[k]; if (!raw) return [];
         return raw.split('|').map(function (t, i) { return t.charAt(0) === '#' ? { id: 'c' + i, h: 1, n: t.slice(1) } : { id: 'l' + i, n: t }; });
     }
+    var collapsedSub = {};
     function visibleLessonsForStudent(sj, g) {
         var arr = lessons(sj, g);
         if (!isStu()) return arr;
@@ -28682,13 +28683,24 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (!allowed.length) return [];
         var allowSet = {};
         allowed.forEach(function (id) { allowSet[String(id)] = 1; });
+        var hasAllowedChild = {};
+        arr.forEach(function (x) {
+            if (!x.h && x.p && allowSet[x.id]) hasAllowedChild[x.p] = 1;
+        });
         var out = [], pendingCh = null, chMatched = false;
         arr.forEach(function (x) {
             if (x.h) {
                 pendingCh = x;
                 chMatched = !!allowSet[x.id];
+            } else if (!x.p) {
+                var ownOk = chMatched || !!allowSet[x.id];
+                var kidOk = !!hasAllowedChild[x.id];
+                if (ownOk || kidOk) {
+                    if (pendingCh) { out.push(pendingCh); pendingCh = null; }
+                    out.push(ownOk ? x : Object.assign({}, x, { _subOnly: true }));
+                }
             } else {
-                if (chMatched || allowSet[x.id]) {
+                if (chMatched || allowSet[x.id] || allowSet[x.p]) {
                     if (pendingCh) { out.push(pendingCh); pendingCh = null; }
                     out.push(x);
                 }
@@ -28840,7 +28852,18 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         inp.click();
     }
     /* [CODE139] XEM CÂU HỎI của từng bài trong ngân hàng đề (+ sửa / xóa từng câu) */
-    function lessonName(p) { var a = lessons(p[0], p[1]); for (var i = 0; i < a.length; i++) if (a[i].id === p[2]) return a[i].n; return ''; }
+    function lessonName(p) {
+        var a = lessons(p[0], p[1]);
+        for (var i = 0; i < a.length; i++) {
+            if (a[i].id === p[2]) {
+                if (a[i].p) {
+                    for (var j = 0; j < a.length; j++) if (a[j].id === a[i].p) return a[j].n + ' › ' + a[i].n;
+                }
+                return a[i].n;
+            }
+        }
+        return '';
+    }
     function fmtQ(t) {
         t = String(t == null ? '' : t);
         try { if (typeof window.formatMathAndChemHTML === 'function') return window.formatMathAndChemHTML(t); } catch (e) {}
@@ -29053,23 +29076,52 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 h += '<div class="bk-empty"><b>🔒 Chưa mở chương / bài nào ở môn ' + esc(path[0]) + '</b><span>Thầy chưa cấp quyền xem bài học nào trong môn này cho em.</span></div>';
             } else {
                 h += '<div class="bk-grid">' + grList.map(function (g) {
-                    var c = (stu ? visibleLessonsForStudent(path[0], g) : lessons(path[0], g)).filter(function (x) { return !x.h; }).length;
-                    return '<div class="bk-card" data-gr="' + g + '"><div class="bk-ic">📁</div><div class="bk-nm">' + esc(path[0]) + ' ' + g + '</div><div class="bk-sub">' + (c ? c + ' bài học' : 'Chưa có danh sách bài') + '</div></div>';
+                    var vis = stu ? visibleLessonsForStudent(path[0], g) : lessons(path[0], g);
+                    var c = vis.filter(function (x) { return !x.h && !x.p; }).length;
+                    var sc = vis.filter(function (x) { return !x.h && x.p; }).length;
+                    var subTxt = c ? (c + ' bài học' + (sc ? ' • ' + sc + ' mục con' : '')) : (sc ? sc + ' mục con' : 'Chưa có danh sách bài');
+                    return '<div class="bk-card" data-gr="' + g + '"><div class="bk-ic">📁</div><div class="bk-nm">' + esc(path[0]) + ' ' + g + '</div><div class="bk-sub">' + subTxt + '</div></div>';
                 }).join('') + '</div>';
             }
         } else if (path.length === 2) {
             var sj = path[0], g = path[1], arr = stu ? visibleLessonsForStudent(sj, g) : lessons(sj, g), n = 0;
-            var allQ = 0; arr.forEach(function (x) { if (!x.h) allQ += st.q[sj + '|' + g + '|' + x.id] || 0; });
+            var allQ = 0, kidsByParent = {}, subTotalQ = {}, parentExists = {};
+            arr.forEach(function (x) {
+                if (!x.h && !x._subOnly) allQ += st.q[sj + '|' + g + '|' + x.id] || 0;
+                if (!x.h && !x.p) parentExists[x.id] = 1;
+            });
+            arr.forEach(function (x) {
+                if (!x.h && x.p) {
+                    if (!kidsByParent[x.p]) kidsByParent[x.p] = [];
+                    kidsByParent[x.p].push(x);
+                    subTotalQ[x.p] = (subTotalQ[x.p] || 0) + (st.q[sj + '|' + g + '|' + x.id] || 0);
+                }
+            });
             h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + ' ' + g + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? '' : '<span class="bk-rootb">' + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
             if (!arr.length) h += '<div class="bk-empty"><b>Chưa có danh sách bài học</b><span>' + (stu ? 'Giáo viên sẽ cập nhật sớm.' : 'Bấm "➕ Thêm / dán danh sách bài" để nhập các bài học của lớp này.') + '</span></div>';
             h += arr.map(function (x, ai) {
                 if (x.h) {
-                    var cq = 0; for (var z = ai + 1; z < arr.length && !arr[z].h; z++) cq += st.q[sj + '|' + g + '|' + arr[z].id] || 0;
+                    var cq = 0; for (var z = ai + 1; z < arr.length && !arr[z].h; z++) if (!arr[z]._subOnly) cq += st.q[sj + '|' + g + '|' + arr[z].id] || 0;
                     return '<div class="bk-ch"><span class="bk-chn">' + esc(x.n) + '</span>' + (stu && cq ? '<button class="bk-b bk-go" data-chap="' + x.id + '">ÔN LUYỆN</button>' : '') + (stu ? '' : ' <button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>') + '</div>'; }
-                n++; var key = sj + '|' + g + '|' + x.id, q = st.q[key] || 0;
-                return '<div class="bk-ls"><span class="bk-no">' + n + '</span><span class="bk-ln">' + esc(x.n) + '' + '</span>' +
-                    (stu ? (q ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '') :
-                    '<button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>' + (q ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (q ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (q ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
+                var key = sj + '|' + g + '|' + x.id;
+                if (x.p) {
+                    if (parentExists[x.p] && collapsedSub[x.p]) return '';
+                    var qS = st.q[key] || 0;
+                    return '<div class="bk-subls" data-parent="' + esc(x.p) + '"><span class="bk-subar">↳</span><span class="bk-subnm">' + esc(x.n) + (qS ? ' <span class="bk-qcnt">' + qS + ' câu</span>' : '') + '</span>' +
+                        (stu ? (qS ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '') :
+                        '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên mục con">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa mục con">🗑</button>' + (qS ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (qS ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (qS ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
+                }
+                n++;
+                var kids = kidsByParent[x.id] || [];
+                var ownQ = x._subOnly ? 0 : (st.q[key] || 0);
+                var totQ = ownQ + (subTotalQ[x.id] || 0);
+                var isCol = !!collapsedSub[x.id];
+                var metaBadges = (kids.length ? ' <span class="bk-subcnt">' + kids.length + ' mục</span>' : '') + (totQ ? ' <span class="bk-qcnt">' + totQ + ' câu</span>' : '');
+                return '<div class="bk-ls' + (kids.length ? ' has-sub' : '') + '"><span class="bk-no">' + n + '</span>' +
+                    (kids.length ? '<button type="button" class="bk-tog" data-togsub="' + esc(x.id) + '" title="' + (isCol ? 'Mở các mục con' : 'Thu gọn các mục con') + '">' + (isCol ? '▸' : '▾') + '</button>' : '') +
+                    '<span class="bk-ln">' + esc(x.n) + metaBadges + '</span>' +
+                    (stu ? (kids.length && totQ ? '<button class="bk-b bk-go" data-lsprac="' + x.id + '">ÔN LUYỆN CẢ BÀI</button>' : (ownQ ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '')) :
+                    '<button class="bk-b bk-addsub" data-addsub="' + x.id + '" title="Tách bài này thành các mục con / dạng bài">+ Mục con</button><button class="bk-i" data-ren="' + x.id + '" title="Đổi tên">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa">🗑</button>' + (ownQ ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (ownQ ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (ownQ ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
             }).join('');
         } else { h += viewHtml(); }
         body.innerHTML = h; body.scrollTop = top;
@@ -29229,6 +29281,77 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         o.querySelector('#bk-a').onclick = function () { done(false); };
         o.querySelector('#bk-r').onclick = function () { done(true); };
     }
+    function addSubtopicsModal(sj, g, arr, parentLesson) {
+        var existing = arr.filter(function (x) { return !x.h && x.p === parentLesson.id; });
+        var existMap = {};
+        existing.forEach(function (x) { existMap[String(x.n || '').trim().toLowerCase()] = 1; });
+        var PRESETS = {
+            organic: ['Đồng phân', 'Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập tổng hợp'],
+            inorganic: ['Cấu tạo & Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập tổng hợp'],
+            math: ['Dạng 1. Lý thuyết & Nhận biết', 'Dạng 2. Bài tập cơ bản', 'Dạng 3. Bài tập vận dụng', 'Dạng 4. Bài tập nâng cao']
+        };
+        var o = document.createElement('div');
+        o.id = 'bk-sub-modal';
+        o.style.cssText = 'position:fixed;inset:0;z-index:110;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:12px';
+        o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:18px;width:100%;max-width:600px;font-family:Roboto,Arial,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
+                '<b style="color:#0f766e;font-size:17px">📂 Tách mục con / dạng bài</b>' +
+                '<button type="button" id="bk-sub-x2" style="border:none;background:#f1f5f9;color:#475569;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer">✕</button>' +
+            '</div>' +
+            '<div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px;font-size:13.5px;color:#115e59;margin-bottom:10px">' +
+                '<b>Bài học:</b> ' + esc(parentLesson.n) + (existing.length ? ' <span style="color:#0f766e;font-weight:700">(' + existing.length + ' mục con hiện có)</span>' : '') +
+            '</div>' +
+            '<div style="font-size:12.5px;font-weight:800;color:#475569;margin-bottom:6px">⚡ Chọn nhanh mẫu mục chuẩn (có thể sửa thêm/bớt bên dưới):</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' +
+                '<button type="button" class="bk-b" data-preset="organic" style="background:#ecfdf5;color:#065f46;border:1.5px solid #6ee7b7;font-size:12.5px">⚗ Mẫu Hóa hữu cơ</button>' +
+                '<button type="button" class="bk-b" data-preset="inorganic" style="background:#eff6ff;color:#1e40af;border:1.5px solid #93c5fd;font-size:12.5px">🧪 Mẫu Hóa vô cơ</button>' +
+                '<button type="button" class="bk-b" data-preset="math" style="background:#fff7ed;color:#9a3412;border:1.5px solid #fdba74;font-size:12.5px">∑ Mẫu Toán học</button>' +
+            '</div>' +
+            '<p style="font-size:12.5px;color:#64748b;margin:0 0 6px">Nhập mỗi dòng một mục con (mục trùng tên đã có sẽ tự động bỏ qua):</p>' +
+            '<textarea id="bk-sub-ta" style="width:100%;box-sizing:border-box;height:185px;border:2px solid #5eead4;border-radius:10px;padding:10px;font-size:14.5px;line-height:1.5;font-family:inherit" placeholder="Đồng phân&#10;Danh pháp&#10;Tính chất vật lí&#10;Tính chất hóa học&#10;Điều chế &amp; Ứng dụng"></textarea>' +
+            '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap">' +
+                '<button type="button" class="bk-b" id="bk-sub-x">Hủy</button>' +
+                '<button type="button" class="bk-b bk-up" id="bk-sub-ok">💾 Thêm mục con</button>' +
+            '</div></div>';
+        document.body.appendChild(o);
+        var ta = o.querySelector('#bk-sub-ta');
+        o.querySelectorAll('[data-preset]').forEach(function (btn) {
+            btn.onclick = function () {
+                var list = PRESETS[btn.getAttribute('data-preset')] || [];
+                var filtered = list.filter(function (name) { return !existMap[name.toLowerCase()]; });
+                ta.value = (filtered.length ? filtered : list).join('\n');
+                ta.focus();
+            };
+        });
+        ta.focus();
+        o.querySelector('#bk-sub-x').onclick = o.querySelector('#bk-sub-x2').onclick = function () { o.remove(); };
+        o.querySelector('#bk-sub-ok').onclick = function () {
+            var lines = ta.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+            var seen = Object.assign({}, existMap), toAdd = [], ts = Date.now().toString(36);
+            lines.forEach(function (line, i) {
+                var k = line.toLowerCase();
+                if (seen[k]) return;
+                seen[k] = 1;
+                toAdd.push({ id: 's' + ts + '_' + i, p: parentLesson.id, n: line });
+            });
+            if (!toAdd.length) {
+                alert(lines.length ? 'Các mục bạn nhập đều đã tồn tại trong bài này.' : 'Hãy nhập ít nhất 1 mục con hoặc bấm nút mẫu nhanh ở trên.');
+                return;
+            }
+            var next = arr.slice(), pi = -1;
+            for (var i = 0; i < next.length; i++) if (next[i].id === parentLesson.id) { pi = i; break; }
+            if (pi < 0) { o.remove(); return; }
+            var ins = pi + 1;
+            while (ins < next.length && next[ins].p === parentLesson.id) ins++;
+            Array.prototype.splice.apply(next, [ins, 0].concat(toAdd));
+            collapsedSub[parentLesson.id] = false;
+            setL(sj, g, next);
+            render(true);
+            o.remove();
+            status('✅ Đã thêm ' + toAdd.length + ' mục con vào ' + parentLesson.n);
+            setTimeout(unstatus, 2600);
+        };
+    }
     function up() { if (path.length) { path.pop(); render(); return true; } return false; }
     /* [CODE154] đảm bảo câu hỏi đã có trên máy (học sinh) rồi mới mở ÔN LUYỆN */
     function withQ(keys, fn) {
@@ -29243,16 +29366,18 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
     }
     /* [CODE155] Gom bài theo chương. upToId = chỉ lấy từ chương đầu đến hết chương upToId (chương đã học + chương đang chọn) */
     function buildChapters(arr, sj, g, upToId) {
-        var list = [], cur = null, done = false;
+        var list = [], cur = null, done = false, pNames = {};
+        arr.forEach(function (x) { if (!x.h && !x.p) pNames[x.id] = x.n; });
         for (var i = 0; i < arr.length; i++) {
             var x = arr[i];
             if (x.h) {
                 if (done) break;
                 cur = { id: x.id, name: x.n, items: [] }; list.push(cur);
                 if (upToId && x.id === upToId) done = true;
-            } else {
+            } else if (!x._subOnly) {
                 if (!cur) { cur = { id: '_0', name: 'Các bài chưa thuộc chương', items: [] }; list.push(cur); }
-                cur.items.push({ key: sj + '|' + g + '|' + x.id, name: x.n });
+                var nm = x.p && pNames[x.p] ? (pNames[x.p] + ' › ' + x.n) : x.n;
+                cur.items.push({ key: sj + '|' + g + '|' + x.id, name: nm });
             }
         }
         return list;
@@ -29345,51 +29470,124 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var selArr = Array.isArray(draftAllowedLessons[bkKey]) ? draftAllowedLessons[bkKey] : [];
                 var selSet = {}; selArr.forEach(function (id) { selSet[id] = 1; });
 
+                function countSelectedUnits(k) {
+                    var arrK = draftAllowedLessons[k] || [];
+                    if (!arrK.length) return { n: 0, label: 'bài' };
+                    var ps = k.split('|'), lsK = lessons(ps[0], +ps[1]);
+                    var sMap = {}; arrK.forEach(function (id) { sMap[id] = 1; });
+                    var kidsM = {}; lsK.forEach(function (x) { if (!x.h && x.p) { (kidsM[x.p] = kidsM[x.p] || []).push(x); } });
+                    var hasSub = false, cnt = 0;
+                    lsK.forEach(function (x) {
+                        if (x.h) return;
+                        if (!x.p) {
+                            var ks = kidsM[x.id];
+                            if (ks && ks.length) {
+                                hasSub = true;
+                                ks.forEach(function (kid) { if (sMap[kid.id] || sMap[x.id]) cnt++; });
+                            } else if (sMap[x.id]) {
+                                cnt++;
+                            }
+                        }
+                    });
+                    return { n: cnt || arrK.length, label: hasSub ? 'mục' : 'bài' };
+                }
+
                 // Tóm tắt các khối/môn đã chọn bài
                 var sumTags = Object.keys(draftAllowedLessons).filter(function (k) { return (draftAllowedLessons[k] || []).length > 0; }).map(function (k) {
-                    var ps = k.split('|');
-                    return '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">' + esc(ps[0]) + ' ' + esc(ps[1]) + ': ' + draftAllowedLessons[k].length + ' bài</span>';
+                    var ps = k.split('|'), cu = countSelectedUnits(k);
+                    return '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">' + esc(ps[0]) + ' ' + esc(ps[1]) + ': ' + cu.n + ' ' + cu.label + '</span>';
                 }).join(' ');
 
                 var sjOpts = browseSubjs.map(function (s) {
                     return '<option value="' + esc(s) + '"' + (s === curBrowseSubj ? ' selected' : '') + '>' + esc(s) + '</option>';
                 }).join('');
                 var grOpts = browseGrades.map(function (g) {
-                    var cntG = (draftAllowedLessons[curBrowseSubj + '|' + g] || []).length;
-                    return '<option value="' + g + '"' + (g === curBrowseGrade ? ' selected' : '') + '>Khối ' + g + (cntG ? ' (' + cntG + ' bài)' : '') + '</option>';
+                    var cuG = countSelectedUnits(curBrowseSubj + '|' + g);
+                    return '<option value="' + g + '"' + (g === curBrowseGrade ? ' selected' : '') + '>Khối ' + g + (cuG.n ? ' (' + cuG.n + ' ' + cuG.label + ')' : '') + '</option>';
                 }).join('');
 
-                // Gom thành nhóm Chương -> Bài
+                // Gom thành nhóm Chương -> Bài -> Mục con
+                var kidsByP = {};
+                list.forEach(function (x) {
+                    if (!x.h && x.p) {
+                        if (!kidsByP[x.p]) kidsByP[x.p] = [];
+                        kidsByP[x.p].push(x);
+                    }
+                });
                 var groups = [], curG = null;
                 list.forEach(function (x) {
                     if (x.h) { curG = { ch: x, items: [] }; groups.push(curG); }
-                    else { if (!curG) { curG = { ch: null, items: [] }; groups.push(curG); } curG.items.push(x); }
+                    else if (!x.p) { if (!curG) { curG = { ch: null, items: [] }; groups.push(curG); } curG.items.push(x); }
                 });
                 var tree = '';
                 if (!list.length) {
                     tree = '<div style="font-size:12px;color:#64748b;font-style:italic;padding:8px;">Môn ' + esc(curBrowseSubj) + ' Khối ' + curBrowseGrade + ' chưa có danh sách chương/bài.</div>';
                 } else {
                     groups.forEach(function (gr, gi) {
-                        var ids = gr.items.map(function (it) { return it.id; });
-                        var checkedCnt = ids.filter(function (id) { return !!selSet[id]; }).length;
-                        var allCh = ids.length > 0 && checkedCnt === ids.length;
+                        var allChIds = [], leafTotal = 0, leafChecked = 0, chHasSub = false;
+                        gr.items.forEach(function (it) {
+                            allChIds.push(it.id);
+                            var ks = kidsByP[it.id] || [];
+                            if (ks.length) {
+                                chHasSub = true;
+                                ks.forEach(function (kid) {
+                                    allChIds.push(kid.id);
+                                    leafTotal++;
+                                    if (selSet[kid.id] || selSet[it.id]) leafChecked++;
+                                });
+                            } else {
+                                leafTotal++;
+                                if (selSet[it.id]) leafChecked++;
+                            }
+                        });
+                        var allCh = leafTotal > 0 && leafChecked === leafTotal;
                         tree += '<div style="border:1px solid #d1fae5;border-radius:10px;background:#fff;margin-bottom:6px;overflow:hidden;">';
                         if (gr.ch) {
                             tree += '<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#ecfdf5;cursor:pointer;font-size:12.5px;font-weight:800;color:#065f46;border-bottom:1px solid #d1fae5;">' +
-                                    '<input type="checkbox" class="perm-ch-chk" data-gi="' + gi + '" data-ids="' + esc(ids.join(',')) + '"' + (allCh ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:#059669;">' +
+                                    '<input type="checkbox" class="perm-ch-chk" data-gi="' + gi + '" data-ids="' + esc(allChIds.join(',')) + '"' + (allCh ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:#059669;">' +
                                     '<span style="flex:1;">' + esc(gr.ch.n) + '</span>' +
-                                    '<span style="font-size:11px;color:#047857;">' + checkedCnt + '/' + ids.length + ' bài</span></label>';
+                                    '<span style="font-size:11px;color:#047857;">' + leafChecked + '/' + leafTotal + ' ' + (chHasSub ? 'mục' : 'bài') + '</span></label>';
                         }
                         if (gr.items.length) {
-                            tree += '<div style="padding:4px 8px 6px 22px;display:flex;flex-direction:column;gap:4px;">';
+                            tree += '<div style="padding:4px 8px 6px 18px;display:flex;flex-direction:column;gap:4px;">';
                             gr.items.forEach(function (it) {
-                                var on = !!selSet[it.id];
-                                var qCnt = (st.q && st.q[bkKey + '|' + it.id]) || 0;
-                                tree += '<label style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:' + (on ? '700' : '500') + ';color:#1e293b;background:' + (on ? '#f0fdf4' : 'transparent') + ';">' +
-                                        '<input type="checkbox" class="perm-ls-chk" value="' + esc(it.id) + '"' + (on ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#10b981;">' +
-                                        '<span style="flex:1;">' + esc(it.n) + '</span>' +
-                                        (qCnt ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + qCnt + ' câu</span>' : '') +
-                                        '</label>';
+                                var ks = kidsByP[it.id] || [];
+                                if (ks.length) {
+                                    var subIds = [it.id].concat(ks.map(function (k) { return k.id; }));
+                                    var kIds = ks.map(function (k) { return k.id; });
+                                    var kChecked = ks.filter(function (k) { return !!selSet[k.id] || !!selSet[it.id]; }).length;
+                                    var allKidsOn = kChecked === ks.length;
+                                    var anyKidsOn = kChecked > 0;
+                                    var totQ = (st.q && st.q[bkKey + '|' + it.id]) || 0;
+                                    ks.forEach(function (k) { totQ += (st.q && st.q[bkKey + '|' + k.id]) || 0; });
+                                    tree += '<div style="border:1px solid ' + (anyKidsOn ? '#a7f3d0' : '#e2e8f0') + ';border-radius:8px;background:' + (anyKidsOn ? '#f0fdf4' : '#f8fafc') + ';padding:3px 6px 5px;">' +
+                                            '<label style="display:flex;align-items:center;gap:7px;padding:3px 4px;cursor:pointer;font-size:12.5px;font-weight:700;color:#0f172a;">' +
+                                                '<input type="checkbox" class="perm-ls-chk" value="' + esc(it.id) + '" data-subids="' + esc(subIds.join(',')) + '"' + (allKidsOn ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#059669;">' +
+                                                '<span style="flex:1;">' + esc(it.n) + '</span>' +
+                                                '<span style="font-size:10.5px;color:#0f766e;background:#ccfbf1;padding:1px 6px;border-radius:999px;font-weight:800;">' + kChecked + '/' + ks.length + ' mục</span>' +
+                                                (totQ ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + totQ + ' câu</span>' : '') +
+                                            '</label>' +
+                                            '<div style="margin:3px 0 1px 18px;padding-left:8px;border-left:2px solid #5eead4;display:flex;flex-direction:column;gap:2px;">';
+                                    ks.forEach(function (kid) {
+                                        var kOn = !!selSet[kid.id] || !!selSet[it.id];
+                                        var kq = (st.q && st.q[bkKey + '|' + kid.id]) || 0;
+                                        tree += '<label style="display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:' + (kOn ? '700' : '500') + ';color:#334155;background:' + (kOn ? '#dcfce7' : '#fff') + ';">' +
+                                                '<input type="checkbox" class="perm-sub-chk" value="' + esc(kid.id) + '" data-parent="' + esc(it.id) + '" data-siblings="' + esc(kIds.join(',')) + '"' + (kOn ? ' checked' : '') + ' style="width:14px;height:14px;accent-color:#0d9488;">' +
+                                                '<span style="color:#0d9488;font-weight:900;">↳</span>' +
+                                                '<span style="flex:1;">' + esc(kid.n) + '</span>' +
+                                                (kq ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + kq + ' câu</span>' : '') +
+                                                '</label>';
+                                    });
+                                    tree += '</div></div>';
+                                } else {
+                                    var on = !!selSet[it.id];
+                                    var qCnt = (st.q && st.q[bkKey + '|' + it.id]) || 0;
+                                    tree += '<label style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:' + (on ? '700' : '500') + ';color:#1e293b;background:' + (on ? '#f0fdf4' : 'transparent') + ';">' +
+                                            '<input type="checkbox" class="perm-ls-chk" value="' + esc(it.id) + '"' + (on ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#10b981;">' +
+                                            '<span style="flex:1;">' + esc(it.n) + '</span>' +
+                                            (qCnt ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + qCnt + ' câu</span>' : '') +
+                                            '</label>';
+                                }
                             });
                             tree += '</div>';
                         }
@@ -29615,15 +29813,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     '</div>' +
                     // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC (rộng rãi)
                     '<div style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;">' +
-                        '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG &amp; BÀI HỌC:</b>' +
+                        '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG, BÀI &amp; MỤC CON:</b>' +
                         '<div style="display:flex;flex-direction:column;gap:8px;">' +
                             '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
                                 '<input type="radio" name="perm-lesson-mode" value="all_lessons"' + (draftLessonMode !== 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
-                                '<div><div>✅ Mở TẤT CẢ các chương &amp; bài học</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài thuộc môn &amp; khối đã chọn.</div></div>' +
+                                '<div><div>✅ Mở TẤT CẢ các chương, bài &amp; mục con</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài và mục con thuộc môn &amp; khối đã chọn.</div></div>' +
                             '</label>' +
                             '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
                                 '<input type="radio" name="perm-lesson-mode" value="custom_lessons"' + (draftLessonMode === 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
-                                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI được tích chọn dưới đây</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Tick vào tên Chương để mở cả chương, hoặc tick từng Bài cụ thể.</div></div>' +
+                                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI / MỤC CON được tích chọn dưới đây</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Tick vào Chương để mở cả chương, tick Bài để mở cả bài, hoặc tick từng Mục con (Đồng phân, Danh pháp...).</div></div>' +
                             '</label>' +
                         '</div>' +
                         '<div id="perm-sec4-host">' + buildLessonTreeHtml() + '</div>' +
@@ -29871,12 +30069,35 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 });
                 host.querySelectorAll('.perm-ls-chk').forEach(function(chk) {
                     chk.onchange = function() {
-                        var id = chk.value;
+                        var subIdsAttr = chk.getAttribute('data-subids') || '';
+                        var ids = subIdsAttr ? subIdsAttr.split(',').filter(Boolean) : [chk.value];
                         var cur = Array.isArray(draftAllowedLessons[curBkKey]) ? draftAllowedLessons[curBkKey].slice() : [];
                         if (chk.checked) {
-                            if (cur.indexOf(id) < 0) cur.push(id);
+                            ids.forEach(function(id) { if (cur.indexOf(id) < 0) cur.push(id); });
                         } else {
-                            cur = cur.filter(function(x) { return x !== id; });
+                            cur = cur.filter(function(x) { return ids.indexOf(x) < 0; });
+                        }
+                        if (cur.length) draftAllowedLessons[curBkKey] = cur; else delete draftAllowedLessons[curBkKey];
+                        host.innerHTML = buildLessonTreeHtml();
+                        bindLessonPickerEvents();
+                    };
+                });
+                host.querySelectorAll('.perm-sub-chk').forEach(function(chk) {
+                    chk.onchange = function() {
+                        var sid = chk.value;
+                        var pid = chk.getAttribute('data-parent') || '';
+                        var sibs = (chk.getAttribute('data-siblings') || '').split(',').filter(Boolean);
+                        var cur = Array.isArray(draftAllowedLessons[curBkKey]) ? draftAllowedLessons[curBkKey].slice() : [];
+                        if (pid && cur.indexOf(pid) >= 0) {
+                            sibs.forEach(function(s) { if (cur.indexOf(s) < 0) cur.push(s); });
+                        }
+                        if (chk.checked) {
+                            if (cur.indexOf(sid) < 0) cur.push(sid);
+                            if (pid && sibs.length && sibs.every(function(s) { return cur.indexOf(s) >= 0; })) {
+                                if (cur.indexOf(pid) < 0) cur.push(pid);
+                            }
+                        } else {
+                            cur = cur.filter(function(x) { return x !== sid && x !== pid; });
                         }
                         if (cur.length) draftAllowedLessons[curBkKey] = cur; else delete draftAllowedLessons[curBkKey];
                         host.innerHTML = buildLessonTreeHtml();
@@ -29996,9 +30217,39 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (q('[data-qcancel]')) { cancelEdit(); return; }
         if ((b = q('[data-qdel]'))) { delQ(+b.getAttribute('data-qdel')); return; }
         if (q('[data-file]')) { pickFile(sj, g, arr); } else if (q('[data-add]')) { bulk(sj, g, arr);
-        } else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài mặc định?')) { delete st.lessons[sj + '|' + g]; save(); render(); } }
+        } else if ((b = q('[data-togsub]'))) { id = b.getAttribute('data-togsub'); collapsedSub[id] = !collapsedSub[id]; render(true); }
+        else if ((b = q('[data-addsub]'))) { id = b.getAttribute('data-addsub'); var pIt = arr.filter(function (x) { return x.id === id; })[0]; if (pIt) addSubtopicsModal(sj, g, arr, pIt); }
+        else if ((b = q('[data-lsprac]'))) {
+            id = b.getAttribute('data-lsprac');
+            var pLs = arr.filter(function (x) { return x.id === id; })[0];
+            if (!pLs) return;
+            var targets = [];
+            if (!pLs._subOnly) targets.push({ key: sj + '|' + g + '|' + pLs.id, name: pLs.n });
+            arr.forEach(function (x) { if (!x.h && x.p === id) targets.push({ key: sj + '|' + g + '|' + x.id, name: pLs.n + ' › ' + x.n }); });
+            var keysL = targets.map(function (t) { return t.key; });
+            withQ(keysL, function () {
+                var poolsL = [];
+                targets.forEach(function (t) { var qq = getQuestions(t.key); if (qq.length) poolsL.push({ key: t.key, lesson: t.name, qs: qq }); });
+                if (!poolsL.length) { alert('Bài này chưa có câu hỏi ôn luyện.'); return; }
+                if (window.openPracticeSetup) window.openPracticeSetup({ subject: sj, grade: g, scope: 'bài', title: pLs.n, pools: poolsL });
+                else if (window.startBankPractice) window.startBankPractice({ key: poolsL[0].key, subject: sj, grade: g, lessonId: id, lesson: pLs.n }, poolsL[0].qs);
+            });
+        }
+        else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài mặc định?')) { delete st.lessons[sj + '|' + g]; save(); render(); } }
         else if ((b = q('[data-ren]'))) { id = b.getAttribute('data-ren'); var it = arr.filter(function (x) { return x.id === id; })[0]; var v = prompt('Đổi tên:', it.n); if (v && v.trim()) { it.n = v.trim(); setL(sj, g, arr); render(true); } }
-        else if ((b = q('[data-del]'))) { id = b.getAttribute('data-del'); if (confirm('Xóa mục này khỏi danh sách? (Câu hỏi đã lưu trong ngân hàng của bài này cũng sẽ bị xóa)')) { removeQuestions(sj + '|' + g + '|' + id); setL(sj, g, arr.filter(function (x) { return x.id !== id; })); render(true); } }
+        else if ((b = q('[data-del]'))) {
+            id = b.getAttribute('data-del');
+            var subKids = arr.filter(function (x) { return x.p === id; });
+            var msg = subKids.length
+                ? ('Xóa bài này cùng ' + subKids.length + ' mục con bên trong? (Toàn bộ câu hỏi đã lưu của bài và các mục con cũng sẽ bị xóa)')
+                : 'Xóa mục này khỏi danh sách? (Câu hỏi đã lưu trong ngân hàng của mục này cũng sẽ bị xóa)';
+            if (confirm(msg)) {
+                removeQuestions(sj + '|' + g + '|' + id);
+                subKids.forEach(function (k) { removeQuestions(sj + '|' + g + '|' + k.id); });
+                setL(sj, g, arr.filter(function (x) { return x.id !== id && x.p !== id; }));
+                render(true);
+            }
+        }
         else if ((b = q('[data-chap]'))) {   /* [CODE155] ÔN LUYỆN chương: hiện các chương đã học (1..n) + chương đang chọn */
             id = b.getAttribute('data-chap');
             var chsC = buildChapters(arr, sj, g, id), keysC = [], ctitle = '';
@@ -30010,7 +30261,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         }
         else if ((b = q('[data-act2]'))) {
             id = b.getAttribute('data-act2'); var ls = arr.filter(function (x) { return x.id === id; })[0], key = sj + '|' + g + '|' + id;
-            var inf = { key: key, subject: sj, grade: g, lessonId: id, lesson: ls.n, count: st.q[key] || 0, mode: st.q[key] ? 'update' : 'create' };
+            var pObj = ls && ls.p ? arr.filter(function (x) { return x.id === ls.p; })[0] : null;
+            var dispName = pObj ? (pObj.n + ' — ' + ls.n) : ls.n;
+            var inf = { key: key, subject: sj, grade: g, lessonId: id, lesson: dispName, count: st.q[key] || 0, mode: st.q[key] ? 'update' : 'create' };
             if (typeof API.onLessonAction === 'function') API.onLessonAction(inf);
             else if (isStu()) { withQ([key], function () { if (window.startBankPractice) window.startBankPractice(inf, getQuestions(key)); }); }
             else if (window.openBankEditor) window.openBankEditor(inf);   /* [CODE138] mở khung soạn đề (ẩn Bài học/Lớp/Môn) */
@@ -30077,7 +30330,14 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         }
         if (!document.getElementById('code147-css')) {
             var c3 = document.createElement('style'); c3.id = 'code147-css';
-            c3.textContent = '.bk-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bk-ch .bk-chn{flex:1 1 200px;min-width:0}.bk-ch .bk-go{margin-left:auto;white-space:nowrap}';
+            c3.textContent = '.bk-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bk-ch .bk-chn{flex:1 1 200px;min-width:0}.bk-ch .bk-go{margin-left:auto;white-space:nowrap}' +
+                '.bk-tog{width:26px;height:26px;border-radius:7px;border:1.5px solid #cbd5e1;background:#fff;color:#475569;font-size:14px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 26px;transition:.12s}.bk-tog:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}' +
+                '.bk-addsub{background:#f0fdfa;color:#0f766e;border:1.5px solid #5eead4 !important;padding:5px 10px !important;font-size:12.5px !important;border-radius:9px !important;transition:.12s}.bk-addsub:hover{background:#ccfbf1}' +
+                '.bk-subcnt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#ccfbf1;color:#0f766e;font-size:11.5px;font-weight:800;vertical-align:middle}' +
+                '.bk-qcnt{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:11.5px;font-weight:800;vertical-align:middle}' +
+                '.bk-subls{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 14px;margin:0 0 0 28px;border-left:3px solid #14b8a6;border-bottom:1px dashed #e2e8f0;background:#f8fafc;flex-wrap:wrap;transition:.12s}.bk-subls:hover{background:#f0fdfa}' +
+                '.bk-subar{color:#0d9488;font-weight:900;font-size:16px;flex:0 0 18px;text-align:center}.bk-subnm{flex:1 1 180px;min-width:0;font-weight:600;font-size:14.5px;color:#1e293b}' +
+                'body.layout-portrait .bk-subls{margin-left:14px;padding-left:10px}body.layout-portrait .bk-subls .bk-go,body.layout-portrait .bk-subls .bk-up,body.layout-portrait .bk-subls .bk-vw{flex:1 0 100%}';
             document.head.appendChild(c3);
         }
         var kp = keepPath; keepPath = false; if (!kp) path = [];
@@ -30285,7 +30545,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         /* [CODE153] đọc danh sách môn / khối / bài + câu hỏi cho trình soạn đề */
         subjectNames: function () { return subjects(); },
         gradesOf: function (sj) { var i = info(sj); return i ? i[2].slice() : []; },
-        lessonsOf: function (sj, g) { return lessons(sj, g).map(function (x) { return { id: x.id, n: x.n, h: !!x.h }; }); },
+        lessonsOf: function (sj, g) { return lessons(sj, g).map(function (x) { return { id: x.id, n: x.p ? ('↳ ' + x.n) : x.n, h: !!x.h, p: x.p || '' }; }); },
         meta: function (key) { return { n: (st.q && st.q[key]) || 0, m: (st.m && st.m[key]) || {} }; },
         getMany: function (keys) { var o = readQ(); return keys.map(function (k) { return (o[k] && o[k].q) ? o[k].q : []; }); },
         LEVELS: ['NB', 'TH', 'VD', 'VDC'], getByLevel: function (key, lv) { return getQuestions(key).filter(function (x) { return lvOf(x) === (lv || ''); }); },
