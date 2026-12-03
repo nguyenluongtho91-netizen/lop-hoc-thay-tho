@@ -28836,7 +28836,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         }
         return autoEnrichSubtopics(sj, g, base);
     }
-    var collapsedSub = {};
+    var expandedSub = {};
     function visibleLessonsForStudent(sj, g) {
         var arr = lessons(sj, g);
         if (!isStu()) return arr;
@@ -29259,24 +29259,25 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             }
         } else if (path.length === 2) {
             var sj = path[0], g = path[1], arr = stu ? visibleLessonsForStudent(sj, g) : lessons(sj, g), n = 0;
-            var allQ = 0, kidsByParent = {}, subTotalQ = {}, parentExists = {};
+            var allQ = 0, kidsByParent = {}, subTotalQ = {}, parentExists = {}, parentSubOnly = {}, subNumByParent = {};
             arr.forEach(function (x) {
                 if (!x.h && !x._subOnly) allQ += st.q[sj + '|' + g + '|' + x.id] || 0;
-                if (!x.h && !x.p) parentExists[x.id] = 1;
+                if (!x.h && !x.p) { parentExists[x.id] = 1; if (x._subOnly) parentSubOnly[x.id] = 1; }
             });
             arr.forEach(function (x) {
                 if (!x.h && x.p) {
                     if (!kidsByParent[x.p]) kidsByParent[x.p] = [];
                     kidsByParent[x.p].push(x);
+                    subNumByParent[x.id] = kidsByParent[x.p].length;
                     subTotalQ[x.p] = (subTotalQ[x.p] || 0) + (st.q[sj + '|' + g + '|' + x.id] || 0);
                 }
             });
-            var hasAnySub = false, allSubCol = true;
+            var hasAnySub = false, anySubExp = false;
             Object.keys(kidsByParent).forEach(function (pid) {
                 hasAnySub = true;
-                if (!collapsedSub[pid]) allSubCol = false;
+                if (expandedSub[pid] || parentSubOnly[pid]) anySubExp = true;
             });
-            var togAllBtn = hasAnySub ? '<button class="bk-b" data-togallsub="' + (allSubCol ? '0' : '1') + '" style="background:#f0fdfa;color:#0f766e;border:1.5px solid #99f6e4">' + (allSubCol ? '⊞ Mở hết mục con' : '⊟ Thu gọn mục con') + '</button>' : '';
+            var togAllBtn = hasAnySub ? '<button class="bk-b" data-togallsub="' + (anySubExp ? '0' : '1') + '" style="background:#f0fdfa;color:#0f766e;border:1.5px solid #99f6e4">' + (anySubExp ? '⊟ Thu gọn mục con' : '⊞ Mở hết mục con') + '</button>' : '';
             h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + ' ' + g + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
             if (!arr.length) h += '<div class="bk-empty"><b>Chưa có danh sách bài học</b><span>' + (stu ? 'Giáo viên sẽ cập nhật sớm.' : 'Bấm "➕ Thêm / dán danh sách bài" để nhập các bài học của lớp này.') + '</span></div>';
             h += arr.map(function (x, ai) {
@@ -29285,9 +29286,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     return '<div class="bk-ch"><span class="bk-chn">' + esc(x.n) + '</span>' + (stu && cq ? '<button class="bk-b bk-go" data-chap="' + x.id + '">ÔN LUYỆN</button>' : '') + (stu ? '' : ' <button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>') + '</div>'; }
                 var key = sj + '|' + g + '|' + x.id;
                 if (x.p) {
-                    if (parentExists[x.p] && collapsedSub[x.p]) return '';
+                    if (parentExists[x.p] && !expandedSub[x.p] && !parentSubOnly[x.p]) return '';
                     var qS = st.q[key] || 0;
-                    return '<div class="bk-subls" data-parent="' + esc(x.p) + '"><span class="bk-subar">↳</span><span class="bk-subnm">' + esc(x.n) + (qS ? ' <span class="bk-qcnt">' + qS + ' câu</span>' : '') + '</span>' +
+                    var sIdx = subNumByParent[x.id] || 1;
+                    return '<div class="bk-subls" data-parent="' + esc(x.p) + '"><span class="bk-subno">' + sIdx + '</span><span class="bk-subnm">' + esc(x.n) + (qS ? ' <span class="bk-qcnt">' + qS + ' câu</span>' : '') + '</span>' +
                         (stu ? (qS ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '') :
                         '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên mục con">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa mục con">🗑</button>' + (qS ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (qS ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (qS ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
                 }
@@ -29295,11 +29297,11 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var kids = kidsByParent[x.id] || [];
                 var ownQ = x._subOnly ? 0 : (st.q[key] || 0);
                 var totQ = ownQ + (subTotalQ[x.id] || 0);
-                var isCol = !!collapsedSub[x.id];
+                var isExp = !!(expandedSub[x.id] || x._subOnly);
                 var metaBadges = (kids.length ? ' <span class="bk-subcnt">' + kids.length + ' mục</span>' : '') + (totQ ? ' <span class="bk-qcnt">' + totQ + ' câu</span>' : '');
-                return '<div class="bk-ls' + (kids.length ? ' has-sub' : '') + '"><span class="bk-no">' + n + '</span>' +
-                    (kids.length ? '<button type="button" class="bk-tog" data-togsub="' + esc(x.id) + '" title="' + (isCol ? 'Mở các mục con' : 'Thu gọn các mục con') + '">' + (isCol ? '▸' : '▾') + '</button>' : '') +
-                    '<span class="bk-ln">' + esc(x.n) + metaBadges + '</span>' +
+                return '<div class="bk-ls' + (kids.length ? ' has-sub' + (isExp ? ' is-open' : '') : '') + '"><span class="bk-no">' + n + '</span>' +
+                    (kids.length ? '<button type="button" class="bk-tog" data-togsub="' + esc(x.id) + '" title="' + (isExp ? 'Thu gọn các mục con' : 'Bấm để mở các mục con') + '">' + (isExp ? '▾' : '▸') + '</button>' : '') +
+                    '<span class="bk-ln"' + (kids.length ? ' data-togsub="' + esc(x.id) + '" title="' + (isExp ? 'Bấm để thu gọn các mục con' : 'Bấm để xem các mục con') + '"' : '') + '>' + esc(x.n) + metaBadges + '</span>' +
                     (stu ? (kids.length && totQ ? '<button class="bk-b bk-go" data-lsprac="' + x.id + '">ÔN LUYỆN CẢ BÀI</button>' : (ownQ ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '')) :
                     '<button class="bk-b bk-addsub" data-addsub="' + x.id + '" title="Tách bài này thành các mục con / dạng bài">+ Mục con</button><button class="bk-i" data-ren="' + x.id + '" title="Đổi tên">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa">🗑</button>' + (ownQ ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (ownQ ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (ownQ ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
             }).join('');
@@ -29524,7 +29526,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var ins = pi + 1;
             while (ins < next.length && next[ins].p === parentLesson.id) ins++;
             Array.prototype.splice.apply(next, [ins, 0].concat(toAdd));
-            collapsedSub[parentLesson.id] = false;
+            expandedSub[parentLesson.id] = true;
             setL(sj, g, next);
             render(true);
             o.remove();
@@ -29748,12 +29750,12 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                                                 (totQ ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + totQ + ' câu</span>' : '') +
                                             '</label>' +
                                             '<div style="margin:3px 0 1px 18px;padding-left:8px;border-left:2px solid #5eead4;display:flex;flex-direction:column;gap:2px;">';
-                                    ks.forEach(function (kid) {
+                                    ks.forEach(function (kid, ki) {
                                         var kOn = !!selSet[kid.id] || !!selSet[it.id];
                                         var kq = (st.q && st.q[bkKey + '|' + kid.id]) || 0;
                                         tree += '<label style="display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:' + (kOn ? '700' : '500') + ';color:#334155;background:' + (kOn ? '#dcfce7' : '#fff') + ';">' +
                                                 '<input type="checkbox" class="perm-sub-chk" value="' + esc(kid.id) + '" data-parent="' + esc(it.id) + '" data-siblings="' + esc(kIds.join(',')) + '"' + (kOn ? ' checked' : '') + ' style="width:14px;height:14px;accent-color:#0d9488;">' +
-                                                '<span style="color:#0d9488;font-weight:900;">↳</span>' +
+                                                '<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#ccfbf1;color:#0f766e;font-size:11px;font-weight:900;flex:none;">' + (ki + 1) + '</span>' +
                                                 '<span style="flex:1;">' + esc(kid.n) + '</span>' +
                                                 (kq ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + kq + ' câu</span>' : '') +
                                                 '</label>';
@@ -30397,8 +30399,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (q('[data-qcancel]')) { cancelEdit(); return; }
         if ((b = q('[data-qdel]'))) { delQ(+b.getAttribute('data-qdel')); return; }
         if (q('[data-file]')) { pickFile(sj, g, arr); } else if (q('[data-add]')) { bulk(sj, g, arr);
-        } else if ((b = q('[data-togallsub]'))) { var colVal = b.getAttribute('data-togallsub') === '1'; arr.forEach(function (x) { if (!x.h && x.p) collapsedSub[x.p] = colVal; }); render(true); }
-        else if ((b = q('[data-togsub]'))) { id = b.getAttribute('data-togsub'); collapsedSub[id] = !collapsedSub[id]; render(true); }
+        } else if ((b = q('[data-togallsub]'))) { var expVal = b.getAttribute('data-togallsub') === '1'; arr.forEach(function (x) { if (!x.h && x.p) expandedSub[x.p] = expVal; }); render(true); }
+        else if ((b = q('[data-togsub]'))) { id = b.getAttribute('data-togsub'); expandedSub[id] = !expandedSub[id]; render(true); }
         else if ((b = q('[data-addsub]'))) { id = b.getAttribute('data-addsub'); var pIt = arr.filter(function (x) { return x.id === id; })[0]; if (pIt) addSubtopicsModal(sj, g, arr, pIt); }
         else if ((b = q('[data-lsprac]'))) {
             id = b.getAttribute('data-lsprac');
@@ -30513,11 +30515,12 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var c3 = document.createElement('style'); c3.id = 'code147-css';
             c3.textContent = '.bk-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bk-ch .bk-chn{flex:1 1 200px;min-width:0}.bk-ch .bk-go{margin-left:auto;white-space:nowrap}' +
                 '.bk-tog{width:26px;height:26px;border-radius:7px;border:1.5px solid #cbd5e1;background:#fff;color:#475569;font-size:14px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 26px;transition:.12s}.bk-tog:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}' +
+                '.bk-ls.has-sub .bk-ln{cursor:pointer}.bk-ls.has-sub .bk-ln:hover{color:#0f766e}.bk-ls.has-sub.is-open{background:#f0fdfa;border-bottom-color:#99f6e4}' +
                 '.bk-addsub{background:#f0fdfa;color:#0f766e;border:1.5px solid #5eead4 !important;padding:5px 10px !important;font-size:12.5px !important;border-radius:9px !important;transition:.12s}.bk-addsub:hover{background:#ccfbf1}' +
                 '.bk-subcnt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#ccfbf1;color:#0f766e;font-size:11.5px;font-weight:800;vertical-align:middle}' +
                 '.bk-qcnt{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:11.5px;font-weight:800;vertical-align:middle}' +
                 '.bk-subls{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 14px;margin:0 0 0 28px;border-left:3px solid #14b8a6;border-bottom:1px dashed #e2e8f0;background:#f8fafc;flex-wrap:wrap;transition:.12s}.bk-subls:hover{background:#f0fdfa}' +
-                '.bk-subar{color:#0d9488;font-weight:900;font-size:16px;flex:0 0 18px;text-align:center}.bk-subnm{flex:1 1 180px;min-width:0;font-weight:600;font-size:14.5px;color:#1e293b}' +
+                '.bk-subno{flex:0 0 22px;height:22px;border-radius:50%;background:#ccfbf1;color:#0f766e;font-weight:900;font-size:12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #5eead4}.bk-subnm{flex:1 1 180px;min-width:0;font-weight:600;font-size:14.5px;color:#1e293b}' +
                 'body.layout-portrait .bk-subls{margin-left:14px;padding-left:10px}body.layout-portrait .bk-subls .bk-go,body.layout-portrait .bk-subls .bk-up,body.layout-portrait .bk-subls .bk-vw{flex:1 0 100%}';
             document.head.appendChild(c3);
         }
@@ -30727,7 +30730,14 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         /* [CODE153] đọc danh sách môn / khối / bài + câu hỏi cho trình soạn đề */
         subjectNames: function () { return subjects(); },
         gradesOf: function (sj) { var i = info(sj); return i ? i[2].slice() : []; },
-        lessonsOf: function (sj, g) { return lessons(sj, g).map(function (x) { return { id: x.id, n: x.p ? ('↳ ' + x.n) : x.n, h: !!x.h, p: x.p || '' }; }); },
+        lessonsOf: function (sj, g) {
+            var cnt = {};
+            return lessons(sj, g).map(function (x) {
+                var n = x.n;
+                if (x.p) { cnt[x.p] = (cnt[x.p] || 0) + 1; n = cnt[x.p] + '. ' + x.n; }
+                return { id: x.id, n: n, h: !!x.h, p: x.p || '' };
+            });
+        },
         meta: function (key) { return { n: (st.q && st.q[key]) || 0, m: (st.m && st.m[key]) || {} }; },
         getMany: function (keys) { var o = readQ(); return keys.map(function (k) { return (o[k] && o[k].q) ? o[k].q : []; }); },
         LEVELS: ['NB', 'TH', 'VD', 'VDC'], getByLevel: function (key, lv) { return getQuestions(key).filter(function (x) { return lvOf(x) === (lv || ''); }); },
