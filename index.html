@@ -3032,6 +3032,207 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
     border-color: #93c5fd !important;
     box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12) !important;
 }
+
+/* ===== [v4.12] MODERN LIBRARY (THƯ VIỆN) UI ===== */
+#library-modal > div { background: #f1f5f9 !important; }
+#lib-header {
+    background: radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 90% 15%, rgba(168, 85, 247, 0.28) 0%, transparent 45%),
+                linear-gradient(135deg, #1e1b4b 0%, #312e81 48%, #4338ca 100%) !important;
+    padding: 16px 26px !important;
+    box-shadow: 0 4px 20px rgba(30, 27, 75, 0.16);
+    border-bottom: 1px solid rgba(165, 180, 252, 0.2);
+}
+.lib-head-sub { font-size: 13.5px; color: #c7d2fe; font-weight: 500; margin-top: 2px; }
+#library-total-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #eef2ff; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+#lib-filter-bar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 12px 24px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+.lib-bar-inner {
+    max-width: 1540px; width: 100%; margin: 0 auto;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+}
+#lib-filter-selects select, #lib-search-input {
+    background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px;
+    padding: 8px 14px; font-size: 14.5px; font-weight: 700; color: #1e293b;
+    outline: none; transition: border-color .15s, box-shadow .15s, background .15s;
+}
+#lib-filter-selects select:focus, #lib-search-input:focus {
+    border-color: #6366f1; background: #fff; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+#lib-search-wrap { position: relative; display: flex; align-items: center; }
+#lib-search-wrap svg { position: absolute; left: 12px; color: #64748b; pointer-events: none; }
+#lib-search-input { padding-left: 36px !important; min-width: 230px; }
+.lib-top-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 16px !important; border-radius: 12px !important;
+    font-size: 13.5px !important; font-weight: 800 !important; letter-spacing: .01em;
+    transition: transform .13s, filter .13s, box-shadow .13s !important;
+    white-space: nowrap;
+}
+.lib-top-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.lib-top-btn:active { transform: scale(0.97); }
+#library-list-container { background: #f1f5f9 !important; padding: 20px 24px 28px !important; }
+.lib-stage { max-width: 1540px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+.lib-subj-sec {
+    background: #ffffff; border-radius: 22px; border: 1.5px solid #e2e8f0;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05); overflow: hidden;
+    transition: box-shadow .18s ease;
+}
+.lib-subj-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 15px 20px; border-bottom: 1px solid #e2e8f0;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+}
+.lib-subj-ic {
+    width: 44px; height: 44px; border-radius: 13px; flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+}
+.lib-subj-title { font-size: 19px; font-weight: 900; color: #0f172a; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1.2; }
+.lib-subj-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 3px; }
+.lib-subj-pill {
+    display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.35); color: #334155;
+}
+.lib-subj-sec.tone-math { border-color: #bfdbfe; }
+.lib-subj-sec.tone-math .lib-subj-head { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-bottom-color: #bfdbfe; }
+.lib-subj-sec.tone-math .lib-subj-ic { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28); }
+.lib-subj-sec.tone-math .lib-subj-title { color: #1e3a8a; }
+.lib-subj-sec.tone-chem { border-color: #a7f3d0; }
+.lib-subj-sec.tone-chem .lib-subj-head { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-bottom-color: #a7f3d0; }
+.lib-subj-sec.tone-chem .lib-subj-ic { background: linear-gradient(135deg, #10b981, #047857); box-shadow: 0 6px 14px rgba(5, 150, 105, 0.28); }
+.lib-subj-sec.tone-chem .lib-subj-title { color: #065f46; }
+
+.lib-subj-body { padding: 18px 20px; background: #fafcff; display: flex; flex-direction: column; gap: 14px; }
+.lib-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.lib-card.lib-folder {
+    background: #ffffff !important; border: 1.5px solid #e2e8f0 !important; border-radius: 18px !important;
+    padding: 16px 18px !important; display: flex !important; flex-direction: column !important;
+    justify-content: space-between !important; align-items: stretch !important; gap: 14px !important;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04) !important;
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease !important;
+    cursor: pointer; min-width: 0;
+}
+.lib-card.lib-folder:hover {
+    transform: translateY(-2px); border-color: #f59e0b !important;
+    box-shadow: 0 12px 24px rgba(245, 158, 11, 0.13) !important;
+}
+.lib-f-top { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.lib-f-ic {
+    width: 46px; height: 46px; border-radius: 14px; flex: none;
+    background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #fcd34d;
+    display: flex; align-items: center; justify-content: center; font-size: 23px;
+    box-shadow: 0 4px 10px rgba(245, 158, 11, 0.16);
+}
+.lib-f-name { font-size: 17px; font-weight: 900; color: #0f172a; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-f-stat { font-size: 12.5px; font-weight: 700; color: #64748b; margin-top: 2px; }
+.lib-f-acts {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-top: 12px; border-top: 1px dashed #e2e8f0;
+}
+.lib-f-open {
+    padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 900;
+    color: #fff; background: linear-gradient(135deg, #f59e0b, #ea580c);
+    box-shadow: 0 3px 10px rgba(234, 88, 12, 0.25); transition: transform .12s, filter .12s;
+    white-space: nowrap;
+}
+.lib-f-open:hover { filter: brightness(1.06); }
+.lib-f-open:active { transform: scale(0.96); }
+.lib-f-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.lib-ic-btn {
+    height: 32px; min-width: 32px; padding: 0 9px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 800; border: 1px solid #cbd5e1; background: #f8fafc;
+    color: #334155; display: inline-flex; align-items: center; justify-content: center;
+    transition: background .12s, border-color .12s, transform .12s; white-space: nowrap;
+}
+.lib-ic-btn:hover:not(:disabled) { background: #e2e8f0; }
+.lib-ic-btn:active:not(:disabled) { transform: scale(0.95); }
+.lib-ic-btn.edit { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+.lib-ic-btn.edit:hover { background: #d1fae5; }
+.lib-ic-btn.del { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+.lib-ic-btn.del:hover { background: #fee2e2; }
+
+.lib-card.lib-topic-card {
+    background: #ffffff !important; border: 1.5px solid #e2e8f0 !important; border-radius: 18px !important;
+    padding: 15px 18px !important; display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 14px; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04) !important;
+    transition: border-color .15s, box-shadow .15s;
+}
+.lib-card.lib-topic-card:hover { border-color: #a5b4fc !important; box-shadow: 0 10px 22px rgba(79, 70, 229, 0.09) !important; }
+.lib-card.lib-topic-card.is-current { border-color: #7c3aed !important; background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%) !important; }
+.lib-tp-title { font-size: 18px; font-weight: 900; color: #0f172a; line-height: 1.3; margin-top: 4px; }
+.lib-tp-pill { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+.lib-tp-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.lib-tp-btn {
+    padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 800;
+    transition: transform .12s, filter .12s; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid transparent; cursor: pointer;
+}
+.lib-tp-btn:hover { filter: brightness(1.06); }
+.lib-tp-btn:active { transform: scale(0.96); }
+.lib-btn-create { color: #fff !important; background: linear-gradient(135deg, #10b981, #059669) !important; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28); }
+.lib-btn-access { color: #fff !important; background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28); }
+.lib-btn-open { color: #fff !important; background: linear-gradient(135deg, #4f46e5, #6d28d9) !important; box-shadow: 0 3px 9px rgba(79, 70, 229, 0.24); }
+.lib-btn-play { color: #fff !important; background: linear-gradient(135deg, #ec4899, #e11d48) !important; box-shadow: 0 3px 9px rgba(225, 29, 72, 0.24); }
+.lib-btn-assign { color: #fff !important; background: linear-gradient(135deg, #14b8a6, #059669) !important; box-shadow: 0 3px 9px rgba(5, 150, 105, 0.24); }
+.lib-btn-pub { color: #fff !important; background: linear-gradient(135deg, #f59e0b, #ea580c) !important; box-shadow: 0 3px 9px rgba(234, 88, 12, 0.24); }
+.lib-btn-unpub { color: #92400e !important; background: #fef3c7 !important; border-color: #fcd34d !important; }
+.lib-btn-res { color: #0369a1 !important; background: #e0f2fe !important; border-color: #bae6fd !important; }
+.lib-btn-move { color: #6d28d9 !important; background: #f3e8ff !important; border-color: #ddd6fe !important; }
+.lib-btn-edit { color: #047857 !important; background: #ecfdf5 !important; border-color: #a7f3d0 !important; }
+.lib-btn-del { color: #dc2626 !important; background: #fef2f2 !important; border-color: #fecaca !important; }
+.lib-btn-stu-res { color: #3730a3 !important; background: #eef2ff !important; border-color: #c7d2fe !important; }
+.lib-btn-back { color: #334155 !important; background: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+.lib-pill-subj { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.lib-pill-grade { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.lib-pill-time { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+.lib-pill-pub { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.lib-pill-draft { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.lib-breadcrumb {
+    background: #ffffff; border-radius: 18px; border: 1.5px solid #ddd6fe;
+    padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; box-shadow: 0 4px 14px rgba(109, 40, 217, 0.06);
+}
+.lib-others-wrap {
+    border: 1.5px solid #cbd5e1 !important; border-radius: 18px !important;
+    background: #f8fafc !important; overflow: hidden; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+.lib-others-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 15px 20px; background: #fff; font-weight: 800; font-size: 15px; color: #334155;
+    text-align: left; transition: background .12s;
+}
+.lib-others-btn:hover { background: #f1f5f9; }
+#lib-footer { padding: 10px 24px !important; background: #ffffff !important; border-top: 1px solid #e2e8f0 !important; }
+.lib-ft-inner { max-width: 1540px; width: 100%; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+
+body.layout-portrait #lib-header { padding: 10px 14px !important; }
+body.layout-portrait .lib-head-sub, body.layout-portrait #library-total-badge { display: none; }
+body.layout-portrait #lib-filter-bar { padding: 8px 10px !important; }
+body.layout-portrait #lib-search-wrap { width: 100%; }
+body.layout-portrait #lib-search-input { width: 100%; min-width: 0; font-size: 14px !important; padding: 7px 12px 7px 34px !important; }
+body.layout-portrait #library-teacher-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+body.layout-portrait #library-teacher-toolbar .lib-top-btn { width: 100%; justify-content: center; font-size: 12.5px !important; padding: 8px 8px !important; white-space: normal; text-align: center; }
+body.layout-portrait #library-list-container { padding: 10px !important; }
+body.layout-portrait .lib-subj-head { padding: 12px 14px !important; }
+body.layout-portrait .lib-subj-body { padding: 12px !important; }
+body.layout-portrait .lib-folder-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+body.layout-portrait .lib-card.lib-folder { flex-direction: column !important; align-items: stretch !important; padding: 12px 14px !important; }
+body.layout-portrait .lib-card.lib-folder > div:first-child { flex: none !important; }
+body.layout-portrait .lib-card.lib-folder > div:last-child { flex: none !important; width: 100%; justify-content: space-between !important; flex-wrap: wrap !important; }
+body.layout-portrait .lib-tp-acts { justify-content: flex-start !important; }
 </style>
 
 </head>
@@ -3825,68 +4026,84 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
         </div>
 
         <div id="library-modal" class="absolute inset-0 bg-black/75 z-[62] flex justify-center items-center transition-opacity duration-300 hidden opacity-0">
-            <div class="bg-white w-full h-full flex flex-col relative overflow-hidden">
-                <div id="lib-header" class="px-6 py-5 bg-gradient-to-r from-purple-600 to-indigo-700 flex justify-between items-center text-white shrink-0">
-                    <div class="flex items-center gap-3">
-                        <h2 id="lib-title" class="text-[26px] font-black uppercase tracking-wide">Thư Viện</h2>
+            <div class="bg-slate-100 w-full h-full flex flex-col relative overflow-hidden">
+                <div id="lib-header" class="px-6 py-4 bg-gradient-to-r from-indigo-900 to-purple-800 flex justify-between items-center gap-3 text-white shrink-0">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl shrink-0 shadow-sm lib-ico">📚</div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <h2 id="lib-title" class="text-[24px] font-black uppercase tracking-wide">Thư Viện</h2>
+                                <span id="library-total-badge">0 chủ đề</span>
+                            </div>
+                            <p class="lib-head-sub">Quản lý thư mục, phân loại đề thi và giao bài nhanh cho học sinh</p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0"><button type="button" onclick="goHome()" title="Về trang chủ" aria-label="Về trang chủ" class="lib-ico home-btn hover:bg-white/20 p-1.5 rounded-full transition-colors"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M3 11.5 12 4l9 7.5M5.5 10v9.5a.5.5 0 0 0 .5.5h4v-5.5h4V20h4a.5.5 0 0 0 .5-.5V10"></path></svg></button><button type="button" onclick="libCloseStep()" class="lib-ico hover:bg-white/20 p-1.5 rounded-full transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    <div class="flex items-center gap-2 shrink-0"><button type="button" onclick="goHome()" title="Về trang chủ" aria-label="Về trang chủ" class="lib-ico home-btn bg-white/15 hover:bg-white/25 border border-white/25 p-2 rounded-xl transition-colors"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M3 11.5 12 4l9 7.5M5.5 10v9.5a.5.5 0 0 0 .5.5h4v-5.5h4V20h4a.5.5 0 0 0 .5-.5V10"></path></svg></button><button type="button" onclick="libCloseStep()" title="Đóng / Quay lại" aria-label="Đóng" class="lib-ico bg-white/15 hover:bg-white/25 border border-white/25 p-2 rounded-xl transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button><!-- [CODE110] Học sinh: nút Trang chủ / Đóng thiết kế giống “Lớp học của tôi” --><button type="button" onclick="goHome()" title="Về trang chủ" aria-label="Về trang chủ" class="lib-txt home-btn bg-white/20 hover:bg-white/30 rounded-lg px-3 py-2 font-black">🏠<span class="sc-lbl"> Trang chủ</span></button><button type="button" onclick="libCloseStep()" aria-label="Đóng" class="lib-txt bg-white/20 hover:bg-white/30 rounded-lg px-4 py-2 font-black">✕<span class="sc-lbl"> Đóng</span></button></div>
                 </div>
 
-                <div id="lib-filter-bar" class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
-                    <div id="lib-filter-selects" class="flex flex-wrap items-center gap-2">
-                        <select id="lib-filter-subject" onchange="renderLibraryList()" class="bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[16px] font-black text-slate-700 outline-none cursor-pointer">
-                            <option value="ALL">📚 Tất cả môn học</option>
-                            <option value="Toán học">Toán học</option>
-                            <option value="Tiếng Việt">Tiếng Việt</option>
-                            <option value="Tiếng Anh">Tiếng Anh</option>
-                            <option value="Khoa học tự nhiên">Khoa học tự nhiên</option>
-                            <option value="Vật lí">Vật lí</option>
-                            <option value="Hóa học">Hóa học</option>
-                            <option value="Sinh học">Sinh học</option>
-                            <option value="Lịch sử">Lịch sử</option>
-                            <option value="Địa lí">Địa lí</option>
-                            <option value="Tin học">Tin học</option>
-                            <option value="Công nghệ">Công nghệ</option>
-                            <option value="GDKT&amp;PL">Giáo dục kinh tế và pháp luật</option>
-                        </select>
-                        <select id="lib-filter-grade" onchange="renderLibraryList()" class="bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[16px] font-black text-slate-700 outline-none cursor-pointer">
-                            <option value="ALL">🎓 Tất cả khối lớp</option>
-                            <option value="Lớp 12">Lớp 12</option>
-                            <option value="Lớp 11">Lớp 11</option>
-                            <option value="Lớp 10">Lớp 10</option>
-                            <option value="Lớp 9">Lớp 9</option>
-                            <option value="Lớp 8">Lớp 8</option>
-                            <option value="Lớp 7">Lớp 7</option>
-                            <option value="Lớp 6">Lớp 6</option>
-                            <option value="Lớp 5">Lớp 5</option>
-                            <option value="Lớp 4">Lớp 4</option>
-                            <option value="Lớp 3">Lớp 3</option>
-                            <option value="Lớp 2">Lớp 2</option>
-                            <option value="Lớp 1">Lớp 1</option>
-                        </select>
-                    </div>
+                <div id="lib-filter-bar" class="bg-white border-b border-slate-200 shrink-0">
+                    <div class="lib-bar-inner">
+                        <div id="lib-filter-selects" class="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+                            <div id="lib-search-wrap">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                                <input id="lib-search-input" type="search" oninput="renderLibraryList()" placeholder="Tìm đề thi, thư mục...">
+                            </div>
+                            <select id="lib-filter-subject" onchange="renderLibraryList()" class="cursor-pointer">
+                                <option value="ALL">📚 Tất cả môn học</option>
+                                <option value="Toán học">Toán học</option>
+                                <option value="Tiếng Việt">Tiếng Việt</option>
+                                <option value="Tiếng Anh">Tiếng Anh</option>
+                                <option value="Khoa học tự nhiên">Khoa học tự nhiên</option>
+                                <option value="Vật lí">Vật lí</option>
+                                <option value="Hóa học">Hóa học</option>
+                                <option value="Sinh học">Sinh học</option>
+                                <option value="Lịch sử">Lịch sử</option>
+                                <option value="Địa lí">Địa lí</option>
+                                <option value="Tin học">Tin học</option>
+                                <option value="Công nghệ">Công nghệ</option>
+                                <option value="GDKT&amp;PL">Giáo dục kinh tế và pháp luật</option>
+                            </select>
+                            <select id="lib-filter-grade" onchange="renderLibraryList()" class="cursor-pointer">
+                                <option value="ALL">🎓 Tất cả khối lớp</option>
+                                <option value="Lớp 12">Lớp 12</option>
+                                <option value="Lớp 11">Lớp 11</option>
+                                <option value="Lớp 10">Lớp 10</option>
+                                <option value="Lớp 9">Lớp 9</option>
+                                <option value="Lớp 8">Lớp 8</option>
+                                <option value="Lớp 7">Lớp 7</option>
+                                <option value="Lớp 6">Lớp 6</option>
+                                <option value="Lớp 5">Lớp 5</option>
+                                <option value="Lớp 4">Lớp 4</option>
+                                <option value="Lớp 3">Lớp 3</option>
+                                <option value="Lớp 2">Lớp 2</option>
+                                <option value="Lớp 1">Lớp 1</option>
+                            </select>
+                        </div>
 
-                    <div id="library-teacher-toolbar" class="flex flex-wrap items-center gap-2">
-                        <button type="button" id="lib-btn-create-topic" onclick="createTopicInFolder(libCurrentFolderId)" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 shadow-sm text-[15px] uppercase">+ Tạo đề thi / Tạo chủ đề mới</button>
-                        <button type="button" id="lib-btn-access" onclick="window.LibAccess &amp;&amp; LibAccess.openModal()" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 shadow-sm text-[15px] uppercase">🔐 Cấp quyền xem Thư viện</button>
+                        <div id="library-teacher-toolbar" class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" id="lib-btn-create-topic" onclick="createTopicInFolder(libCurrentFolderId)" class="lib-top-btn lib-btn-create uppercase">+ Tạo đề thi / Tạo chủ đề mới</button>
+                            <button type="button" id="lib-btn-access" onclick="window.LibAccess &amp;&amp; LibAccess.openModal()" class="lib-top-btn lib-btn-access uppercase">🔐 Cấp quyền xem Thư viện</button>
+                        </div>
                     </div>
                 </div>
 
-                <div id="stu-sync-host" style="padding: 10px 20px 0px; background: rgb(241, 245, 249);"></div><div id="library-list-container" class="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-3 bg-slate-100"></div>
+                <div id="stu-sync-host" style="padding: 10px 20px 0px; background: rgb(241, 245, 249);"></div><div id="library-list-container" class="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-4 bg-slate-100"></div>
 
-                <div id="lib-footer" class="p-4 bg-white border-t border-slate-200 flex flex-wrap gap-2 justify-between items-center shrink-0">
-                    <div id="library-footer-teacher-actions" class="flex items-center gap-2">
-                        <button type="button" id="btn-export-github-html" onclick="exportIndexHtmlWithEmbeddedLibrary()" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 shadow-sm text-[15px] uppercase">🌐 Tải index.html (Nhúng 0 chủ đề lên GitHub)</button>
-                    <button type="button" id="btn-cloud-sync" class="px-4 py-2 rounded-xl font-black text-white shadow-sm text-[15px] uppercase" style="background: linear-gradient(90deg, rgb(100, 116, 139), rgb(71, 85, 105));">☁️ ĐỒNG BỘ (chưa bật)</button></div>
-                    <div id="library-footer-student-hint" style="display:none !important" class="hidden text-[15px] font-bold text-slate-500">
-                        💡 Em hãy nhấn nút <b>"▶ Chọn làm bài này"</b> ở chủ đề Giáo viên đã giao nhé!
+                <div id="lib-footer" class="bg-white border-t border-slate-200 shrink-0">
+                    <div class="lib-ft-inner">
+                        <div id="library-footer-teacher-actions" class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-export-github-html" onclick="exportIndexHtmlWithEmbeddedLibrary()" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 shadow-sm text-[13.5px] uppercase">🌐 Tải index.html (Nhúng 0 chủ đề lên GitHub)</button>
+                            <button type="button" id="btn-cloud-sync" class="px-4 py-2 rounded-xl font-black text-white shadow-sm text-[13.5px] uppercase" style="background: linear-gradient(90deg, rgb(100, 116, 139), rgb(71, 85, 105));">☁️ ĐỒNG BỘ (chưa bật)</button>
+                        </div>
+                        <div id="library-footer-student-hint" style="display:none !important" class="hidden text-[15px] font-bold text-slate-500">
+                            💡 Em hãy nhấn nút <b>"▶ Chọn làm bài này"</b> ở chủ đề Giáo viên đã giao nhé!
+                        </div>
+                        <button type="button" onclick="libCloseStep()" class="px-5 py-2 rounded-xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 uppercase text-[13.5px]">
+                            Đóng
+                        </button>
                     </div>
-                    <button type="button" onclick="libCloseStep()" class="px-6 py-2 rounded-xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 uppercase text-base">
-                        Đóng
-                    </button>
                 </div>
             </div>
         </div>
@@ -21448,23 +21665,31 @@ function parseExamRichLines(richLines) {
             const sibs = isStudentMode ? [] : folderSiblings(f);
             const fi = sibs.findIndex(x => x.id === f.id);
             const canUp = fi > 0, canDown = fi >= 0 && fi < sibs.length - 1;
-            const arrowCls = on => 'lib-move-btn w-10 h-10 rounded-xl font-black text-[18px] border border-slate-300 bg-white text-slate-700 shadow-sm ' + (on ? 'hover:bg-slate-100 active:scale-95' : 'opacity-30 cursor-not-allowed');
+            const st = folderDeepStats(f.id);
+            const topicCnt = isStudentMode ? st.published : st.topics;
+            const statParts = [];
+            if (st.folders > 0) statParts.push(`${st.folders} thư mục con`);
+            statParts.push(topicCnt > 0 ? `${topicCnt} đề thi` : 'Chưa có đề thi');
+            const arrowCls = on => 'lib-move-btn lib-ic-btn ' + (on ? '' : 'opacity-35 cursor-not-allowed');
             const card = document.createElement('div');
-            card.className = 'lib-card lib-folder p-4 rounded-xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 flex justify-between items-center gap-3 shadow-sm cursor-pointer';
+            card.className = 'lib-card lib-folder';
             card.innerHTML = `
-                <div class="min-w-0 flex-1 flex items-center gap-3">
-                    <span class="text-4xl shrink-0">📁</span>
-                    <div class="min-w-0">
-                        <h3 class="text-[22px] font-black text-slate-800 truncate">${_escHtml(f.name)}</h3>
+                <div class="lib-f-top">
+                    <div class="lib-f-ic">📁</div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="lib-f-name" title="${_escHtml(f.name)}">${_escHtml(f.name)}</h3>
+                        <div class="lib-f-stat">${statParts.join(' • ')}</div>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
-                    <button type="button" data-act="open" class="px-4 py-2.5 rounded-xl font-black text-white bg-amber-500 hover:bg-amber-600 shadow-sm text-[15px] uppercase transition-transform active:scale-95">Mở thư mục</button>
+                <div class="lib-f-acts">
+                    <button type="button" data-act="open" class="lib-f-open">Mở thư mục →</button>
                     ${isStudentMode ? '' : `
-                    <button type="button" data-act="up" title="Chuyển thư mục lên trên" class="${arrowCls(canUp)}">▲</button>
-                    <button type="button" data-act="down" title="Chuyển thư mục xuống dưới" class="${arrowCls(canDown)}">▼</button>
-                    <button type="button" data-act="rename" class="px-3.5 py-2.5 rounded-xl font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-[15px]">Đổi tên</button>
-                    <button type="button" data-act="delete" class="px-3.5 py-2.5 rounded-xl font-extrabold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 text-[15px]">Xóa</button>`}
+                    <div class="lib-f-tools">
+                        <button type="button" data-act="up" title="Chuyển thư mục lên trên" class="${arrowCls(canUp)}">▲</button>
+                        <button type="button" data-act="down" title="Chuyển thư mục xuống dưới" class="${arrowCls(canDown)}">▼</button>
+                        <button type="button" data-act="rename" class="lib-ic-btn edit">Đổi tên</button>
+                        <button type="button" data-act="delete" class="lib-ic-btn del">Xóa</button>
+                    </div>`}
                 </div>`;
             card.onclick = (e) => {
                 const btn = e.target.closest('button');
@@ -21490,8 +21715,13 @@ function parseExamRichLines(richLines) {
             if (!stuHost && container.parentNode) { stuHost = document.createElement('div'); stuHost.id = 'stu-sync-host'; stuHost.style.cssText = 'padding:10px 20px 0 20px;background:#f1f5f9'; container.parentNode.insertBefore(stuHost, container); }
             if (stuHost) stuHost.innerHTML = (isStudentMode && window.CloudSync && CloudSync.studentBannerHtml) ? CloudSync.studentBannerHtml() : '';
 
+            const stage = document.createElement('div');
+            stage.className = 'lib-stage';
+            container.appendChild(stage);
+
             const filterSubj = document.getElementById('lib-filter-subject')?.value || 'ALL';
             const filterGrade = document.getElementById('lib-filter-grade')?.value || 'ALL';
+            const searchQuery = (document.getElementById('lib-search-input')?.value || '').trim().toLowerCase();
             const createTopicBtn = document.getElementById('lib-btn-create-topic');
 
             const topicVisible = t => {
@@ -21514,26 +21744,41 @@ function parseExamRichLines(richLines) {
                         }
                     } catch (e) {}
                 }
-                return filterGrade === 'ALL' || t.grade === filterGrade;
+                if (filterGrade !== 'ALL' && t.grade !== filterGrade) return false;
+                if (searchQuery) {
+                    const hay = `${t.subtitle || ''} ${t.subject || ''} ${t.grade || ''}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+                return true;
+            };
+
+            const folderMatchesSearch = (f) => {
+                if (!searchQuery) return true;
+                if ((f.name || '').toLowerCase().includes(searchQuery)) return true;
+                const walk = (fid) => {
+                    if (savedTopics.some(t => t.folderId === fid && topicVisible(t))) return true;
+                    return libraryFolders.some(c => c.parentId === fid && (((c.name || '').toLowerCase().includes(searchQuery)) || walk(c.id)));
+                };
+                return walk(f.id);
             };
 
             const appendTopicCard = (host, topic) => {
                 const card = document.createElement('div');
                 const isCurrent = currentTopicId === topic.id;
                 const isPub = Boolean(topic.isPublished);
-                card.className = `lib-card p-5 rounded-xl border-2 flex justify-between items-center gap-3 bg-white shadow-sm ${isCurrent ? 'border-purple-500 bg-purple-50/30' : 'border-slate-200'}`;
+                card.className = `lib-card lib-topic-card ${isCurrent ? 'is-current' : ''}`;
 
                 const publishBadgeHtml = isStudentMode
                     ? ''
                     : (isPub
-                        ? ''
-                        : `<span class="px-2.5 py-0.5 rounded-full text-[15px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">⏳ Chưa xuất bản</span>`);
+                        ? `<span class="lib-tp-pill lib-pill-pub">✓ Đã xuất bản</span>`
+                        : `<span class="lib-tp-pill lib-pill-draft">⏳ Chưa xuất bản</span>`);
 
                 const publishBtnHtml = isPub
-                    ? `<button type="button" onclick="togglePublishTopic('${topic.id}')" class="px-3.5 py-2.5 rounded-xl font-black text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[15px] transition-transform active:scale-95" title="Nhấn để ẩn bài này khỏi Thư viện của Học sinh">
+                    ? `<button type="button" onclick="togglePublishTopic('${topic.id}')" class="lib-tp-btn lib-btn-unpub" title="Nhấn để ẩn bài này khỏi Thư viện của Học sinh">
                         🔒 Hủy xuất bản
                     </button>`
-                    : `<button type="button" onclick="togglePublishTopic('${topic.id}')" class="px-4 py-2.5 rounded-xl font-black text-white bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-sm text-[15px] uppercase transition-transform active:scale-95" title="Nhấn để xuất bản bài này sang Thư viện của Học sinh">
+                    : `<button type="button" onclick="togglePublishTopic('${topic.id}')" class="lib-tp-btn lib-btn-pub" title="Nhấn để xuất bản bài này sang Thư viện của Học sinh">
                         🚀 Xuất bản
                     </button>`;
 
@@ -21541,51 +21786,51 @@ function parseExamRichLines(richLines) {
 
                 const actionButtonsHtml = isStudentMode
                     ? `
-                        <button type="button" onclick="loadTopic('${topic.id}')" class="px-4 py-2.5 rounded-xl font-black text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-md text-[14px] normal-case transition-transform active:scale-95">
+                        <button type="button" onclick="loadTopic('${topic.id}')" class="lib-tp-btn lib-btn-open">
                             ▶ Chọn làm bài này
                         </button>
-                        <button type="button" onclick="openMyResults('${topic.id}')" class="px-4 py-2.5 rounded-xl font-black text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 shadow-sm text-[14px] normal-case transition-transform active:scale-95 ${(hasAttemptFor(topic.id) || myAttemptResults(topic.id).length) ? '' : 'opacity-70'}">
+                        <button type="button" onclick="openMyResults('${topic.id}')" class="lib-tp-btn lib-btn-stu-res ${(hasAttemptFor(topic.id) || myAttemptResults(topic.id).length) ? '' : 'opacity-70'}">
                             📋 Xem lại kết quả
                         </button>
                     `
                     : `
-                        <button type="button" onclick="moveLibTopic('${topic.id}',-1)" class="lib-move-btn w-10 h-10 rounded-xl font-black text-[18px] border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 active:scale-95" title="Chuyển đề lên (đồng bộ mọi máy và Thư viện học sinh)">⬆</button>
-                        <button type="button" onclick="moveLibTopic('${topic.id}',1)" class="lib-move-btn w-10 h-10 rounded-xl font-black text-[18px] border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100 active:scale-95" title="Chuyển đề xuống (đồng bộ mọi máy và Thư viện học sinh)">⬇</button>
-                        <button type="button" onclick="loadTopic('${topic.id}')" class="px-4 py-2.5 rounded-xl font-black text-white bg-purple-600 hover:bg-purple-700 shadow-sm text-[15px] uppercase transition-transform active:scale-95">
-                            Mở bài này
+                        <button type="button" onclick="moveLibTopic('${topic.id}',-1)" class="lib-move-btn lib-ic-btn" title="Chuyển đề lên">⬆</button>
+                        <button type="button" onclick="moveLibTopic('${topic.id}',1)" class="lib-move-btn lib-ic-btn" title="Chuyển đề xuống">⬇</button>
+                        <button type="button" onclick="loadTopic('${topic.id}')" class="lib-tp-btn lib-btn-open">
+                            ▶ Mở bài
                         </button>
-                        <button type="button" onclick="LV.open('${topic.id}')" class="px-4 py-2.5 rounded-xl font-black text-white bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 shadow-sm text-[15px] uppercase transition-transform active:scale-95">
+                        <button type="button" onclick="LV.open('${topic.id}')" class="lib-tp-btn lib-btn-play">
                             🎮 Chơi trực tiếp
                         </button>
-                        <button type="button" onclick="openAssignModal('${topic.id}')" class="px-4 py-2.5 rounded-xl font-black text-white bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 shadow-sm text-[15px] uppercase transition-transform active:scale-95" title="Giao bài này cho lớp học: đặt thời gian bắt đầu và kết thúc">
+                        <button type="button" onclick="openAssignModal('${topic.id}')" class="lib-tp-btn lib-btn-assign" title="Giao bài này cho lớp học: đặt thời gian bắt đầu và kết thúc">
                             📤 Giao bài
                         </button>
                         ${publishBtnHtml}
-                        <button type="button" onclick="openResultsModal('${topic.id}')" class="px-3.5 py-2.5 rounded-xl font-black text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[15px] transition-transform active:scale-95">
-                            📊 Xem kết quả (${resultCount})
+                        <button type="button" onclick="openResultsModal('${topic.id}')" class="lib-tp-btn lib-btn-res">
+                            📊 Kết quả (${resultCount})
                         </button>
-                        <button type="button" onclick="openMoveTopic('${topic.id}')" class="px-3.5 py-2.5 rounded-xl font-black text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-300 text-[15px] transition-transform active:scale-95">
+                        <button type="button" onclick="openMoveTopic('${topic.id}')" class="lib-tp-btn lib-btn-move">
                             📁 Chuyển
                         </button>
-                        <button type="button" onclick="editTopicFromLibrary('${topic.id}')" class="px-3.5 py-2.5 rounded-xl font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-[15px]">
-                            Sửa
+                        <button type="button" onclick="editTopicFromLibrary('${topic.id}')" class="lib-tp-btn lib-btn-edit">
+                            ✏️ Sửa
                         </button>
-                        <button type="button" onclick="deleteTopic('${topic.id}')" class="px-3.5 py-2.5 rounded-xl font-extrabold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 text-[15px]">
+                        <button type="button" onclick="deleteTopic('${topic.id}')" class="lib-tp-btn lib-btn-del">
                             Xóa
                         </button>
                     `;
 
                 card.innerHTML = `
                     <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2 mb-1">
-                            <span class="px-2.5 py-0.5 rounded-full text-[15px] font-extrabold bg-blue-100 text-blue-800">${libSubjLabel(topic.subject || 'Hóa học')}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[15px] font-extrabold bg-emerald-100 text-emerald-800">${topic.grade || 'Lớp 12'}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[15px] font-extrabold bg-orange-100 text-orange-800">⏱ ${topic.timeLimit || 50} phút</span>
+                        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span class="lib-tp-pill lib-pill-subj">${libSubjLabel(topic.subject || 'Hóa học')}</span>
+                            <span class="lib-tp-pill lib-pill-grade">${topic.grade || 'Lớp 12'}</span>
+                            <span class="lib-tp-pill lib-pill-time">⏱ ${topic.timeLimit || 50} phút</span>
                             ${publishBadgeHtml}
                         </div>
-                        <h3 class="text-[22px] font-black text-slate-800 truncate">${topic.subtitle}</h3>
+                        <h3 class="lib-tp-title truncate">${_escHtml(topic.subtitle)}</h3>
                     </div>
-                    <div class="flex flex-wrap items-center justify-end gap-2 shrink-0">
+                    <div class="lib-tp-acts shrink-0">
                         ${actionButtonsHtml}
                     </div>
                 `;
@@ -21604,23 +21849,25 @@ function parseExamRichLines(richLines) {
                 if (createTopicBtn) createTopicBtn.textContent = '+ Tạo đề thi / Tạo chủ đề mới';
 
                 const bar = document.createElement('div');
-                bar.className = 'flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border-2 border-purple-200 px-4 py-3 shadow-sm';
+                bar.className = 'lib-breadcrumb';
                 const crumbs = [];
                 let cur = folder;
                 while (cur) { crumbs.unshift(cur); cur = getFolderById(cur.parentId); }
                 const trail = document.createElement('div');
-                trail.className = 'flex flex-wrap items-center gap-1.5 text-[17px] font-black text-slate-700 min-w-0';
-                const addCrumb = (label, onClick, bold) => {
+                trail.className = 'flex flex-wrap items-center gap-1.5 text-[15.5px] font-black text-slate-700 min-w-0';
+                const addCrumb = (label, onClick, isCurrent) => {
                     const el = document.createElement(onClick ? 'button' : 'span');
-                    el.type = onClick ? 'button' : undefined;
-                    el.className = (onClick ? 'text-purple-700 hover:underline ' : 'text-slate-900 ') + 'font-black';
+                    if (onClick) el.type = 'button';
+                    el.className = onClick
+                        ? 'px-2.5 py-1 rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-extrabold transition-colors'
+                        : 'px-2.5 py-1 rounded-lg text-slate-900 bg-amber-50 border border-amber-200 font-black';
                     el.textContent = label;
                     if (onClick) el.onclick = onClick;
                     trail.appendChild(el);
                 };
-                const sep = () => { const s = document.createElement('span'); s.className = 'text-slate-400'; s.textContent = '›'; trail.appendChild(s); };
-                addCrumb('📚 THƯ VIỆN', libGoRoot); sep();
-                addCrumb(folder.subject, libGoRoot);
+                const sep = () => { const s = document.createElement('span'); s.className = 'text-slate-400 font-bold'; s.textContent = '›'; trail.appendChild(s); };
+                addCrumb('📚 Thư viện', libGoRoot); sep();
+                addCrumb(libSubjLabel(folder.subject), libGoRoot);
                 crumbs.forEach((c, i) => {
                     sep();
                     if (i === crumbs.length - 1) addCrumb('📁 ' + c.name, null, true);
@@ -21629,36 +21876,41 @@ function parseExamRichLines(richLines) {
                 bar.appendChild(trail);
 
                 const tools = document.createElement('div');
-                tools.className = 'flex flex-wrap items-center gap-2';
+                tools.className = 'flex flex-wrap items-center gap-1.5';
                 const mkBtn = (label, cls, fn) => {
                     const bt = document.createElement('button');
                     bt.type = 'button';
-                    bt.className = cls + ' px-4 py-2.5 rounded-xl text-[15px] font-black transition-transform active:scale-95';
+                    bt.className = cls + ' lib-tp-btn';
                     bt.textContent = label;
                     bt.onclick = fn;
                     tools.appendChild(bt);
                 };
-                mkBtn('⬅ Quay lại', 'lib-back-btn text-slate-700 bg-slate-200 hover:bg-slate-300', libGoUp);
+                mkBtn('⬅ Quay lại', 'lib-back-btn lib-btn-back', libGoUp);
                 if (!isStudentMode) {
-                    mkBtn('📁 TẠO THƯ MỤC', 'text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 shadow-sm uppercase', () => openCreateFolder(folder.subject, folder.id));
-                    mkBtn('⬆ Lên', 'lib-move-btn text-slate-700 bg-white hover:bg-slate-100 border border-slate-300', () => moveLibFolder(folder.id, -1));
-                    mkBtn('⬇ Xuống', 'lib-move-btn text-slate-700 bg-white hover:bg-slate-100 border border-slate-300', () => moveLibFolder(folder.id, 1));
-                    mkBtn('✏️ Đổi tên', 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300', () => openRenameFolder(folder.id));
-                    mkBtn('🗑 Xóa thư mục', 'text-red-600 bg-red-50 hover:bg-red-100 border border-red-200', () => deleteLibFolder(folder.id));
+                    mkBtn('📁 + Tạo thư mục', 'lib-btn-pub', () => openCreateFolder(folder.subject, folder.id));
+                    mkBtn('⬆', 'lib-move-btn lib-ic-btn', () => moveLibFolder(folder.id, -1));
+                    mkBtn('⬇', 'lib-move-btn lib-ic-btn', () => moveLibFolder(folder.id, 1));
+                    mkBtn('✏️ Đổi tên', 'lib-btn-edit', () => openRenameFolder(folder.id));
+                    mkBtn('🗑 Xóa', 'lib-btn-del', () => deleteLibFolder(folder.id));
                 }
                 bar.appendChild(tools);
-                container.appendChild(bar);
+                stage.appendChild(bar);
 
-                const subs = childFolders(folder.subject, folder.id);
+                const subs = childFolders(folder.subject, folder.id).filter(folderMatchesSearch);
                 const tps = sortTopicsByOrder(savedTopics.filter(t => t.folderId === folder.id && topicVisible(t)));
-                subs.forEach(f => container.appendChild(makeFolderCard(f)));
-                tps.forEach(t => appendTopicCard(container, t));
+                if (subs.length) {
+                    const fgrid = document.createElement('div');
+                    fgrid.className = 'lib-folder-grid';
+                    subs.forEach(f => fgrid.appendChild(makeFolderCard(f)));
+                    stage.appendChild(fgrid);
+                }
+                tps.forEach(t => appendTopicCard(stage, t));
                 if (subs.length === 0 && tps.length === 0) {
                     const empty = document.createElement('div');
-                    empty.className = 'text-center py-12 bg-white rounded-xl border border-dashed border-slate-300';
-                    empty.innerHTML = `<p class="text-xl font-black text-slate-600 uppercase mb-1">Thư mục trống</p>
-                        <p class="text-[15px] font-bold text-slate-400">${isStudentMode ? 'Chưa có đề thi nào được xuất bản trong thư mục này.' : 'Hãy nhấn "+ Tạo đề thi / Tạo chủ đề mới" hoặc "📁 TẠO THƯ MỤC" để thêm nội dung.'}</p>`;
-                    container.appendChild(empty);
+                    empty.className = 'text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300';
+                    empty.innerHTML = `<p class="text-lg font-black text-slate-600 uppercase mb-1">${searchQuery ? 'Không tìm thấy kết quả phù hợp' : 'Thư mục trống'}</p>
+                        <p class="text-[14.5px] font-semibold text-slate-400">${searchQuery ? 'Hãy thử từ khóa tìm kiếm khác hoặc xóa bộ lọc.' : (isStudentMode ? 'Chưa có đề thi nào được xuất bản trong thư mục này.' : 'Hãy nhấn "+ Tạo đề thi / Tạo chủ đề mới" hoặc "📁 + Tạo thư mục" để thêm nội dung.')}</p>`;
+                    stage.appendChild(empty);
                 }
                 return;
             }
@@ -21667,40 +21919,59 @@ function parseExamRichLines(richLines) {
             if (createTopicBtn) createTopicBtn.textContent = '+ Tạo đề thi / Tạo chủ đề mới';
             let shownAny = false;
             const allSubj = getLibSubjects();
+            const subjTone = s => {
+                const lw = String(s || '').toLowerCase().replace(/hoá/g, 'hóa');
+                if (lw === 'toán học' || lw === 'toán') return { cls: 'tone-math', ic: '📐' };
+                if (lw === 'hóa học' || lw === 'hóa') return { cls: 'tone-chem', ic: '🧪' };
+                return { cls: 'tone-other', ic: '📚' };
+            };
             const isCoreSubj = s => {
                 const lw = String(s || '').toLowerCase().replace(/hoá/g, 'hóa');
                 return lw === 'toán học' || lw === 'toán' || lw === 'hóa học' || lw === 'hóa';
             };
             const buildLibSubjectSection = (subject) => {
-                const roots = childFolders(subject, null);
+                const roots = childFolders(subject, null).filter(folderMatchesSearch);
                 const rootTopics = sortTopicsByOrder(savedTopics.filter(t => t.subject === subject && (!t.folderId || !getFolderById(t.folderId)) && topicVisible(t)));
                 const hasContent = roots.length > 0 || rootTopics.length > 0;
                 if (isStudentMode && !hasContent) return null;
+                if (searchQuery && !hasContent && !libSubjLabel(subject).toLowerCase().includes(searchQuery)) return null;
 
+                const tone = subjTone(subject);
                 const sec = document.createElement('div');
-                sec.className = 'bg-white rounded-2xl border-2 border-purple-200 shadow-sm overflow-hidden';
+                sec.className = `lib-subj-sec ${tone.cls}`;
                 const head = document.createElement('div');
-                head.className = 'flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-gradient-to-r from-purple-100 to-indigo-100';
-                const title = document.createElement('div');
-                title.className = 'flex items-center gap-2 text-[22px] font-black text-purple-900 uppercase';
+                head.className = 'lib-subj-head';
+
+                const leftWrap = document.createElement('div');
+                leftWrap.className = 'flex items-center gap-3.5 min-w-0';
                 const totalTopics = savedTopics.filter(t => t.subject === subject && (!isStudentMode || t.isPublished)).length;
-                title.innerHTML = `📚 ${_escHtml(libSubjLabel(subject))} <span class="text-[14px] font-black text-purple-700 bg-white/70 px-2.5 py-0.5 rounded-full normal-case">${totalTopics} đề thi</span>`;
-                head.appendChild(title);
+                const totalRoots = childFolders(subject, null).length;
+                leftWrap.innerHTML = `
+                    <div class="lib-subj-ic">${tone.ic}</div>
+                    <div class="min-w-0">
+                        <div class="lib-subj-title truncate">${_escHtml(libSubjLabel(subject))}</div>
+                        <div class="lib-subj-meta">
+                            ${totalRoots > 0 ? `<span class="lib-subj-pill">${totalRoots} thư mục</span>` : ''}
+                            <span class="lib-subj-pill">${totalTopics} đề thi</span>
+                        </div>
+                    </div>`;
+                head.appendChild(leftWrap);
+
                 if (!isStudentMode) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'px-4 py-2.5 rounded-xl font-black text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 shadow-sm text-[15px] uppercase transition-transform active:scale-95';
-                    btn.textContent = '📁 TẠO THƯ MỤC';
+                    btn.className = 'lib-f-open';
+                    btn.textContent = '📁 + Tạo thư mục';
                     btn.onclick = () => openCreateFolder(subject, null);
                     const ctl = document.createElement('div');
-                    ctl.className = 'flex items-center gap-2';
+                    ctl.className = 'flex items-center gap-1.5 shrink-0';
                     const si = allSubj.indexOf(subject);
                     const mkArrow = (txt, title, dir, on) => {
                         const b = document.createElement('button');
                         b.type = 'button';
                         b.title = title;
                         b.textContent = txt;
-                        b.className = 'lib-move-btn w-10 h-10 rounded-xl font-black text-[18px] border border-slate-300 bg-white text-slate-700 shadow-sm ' + (on ? 'hover:bg-slate-100 active:scale-95' : 'opacity-30 cursor-not-allowed');
+                        b.className = 'lib-move-btn lib-ic-btn ' + (on ? '' : 'opacity-35 cursor-not-allowed');
                         b.onclick = () => moveLibSubject(subject, dir);
                         return b;
                     };
@@ -21713,13 +21984,18 @@ function parseExamRichLines(richLines) {
 
                 if (hasContent) {
                     const body = document.createElement('div');
-                    body.className = 'p-3 space-y-3 bg-slate-50';
-                    roots.forEach(f => body.appendChild(makeFolderCard(f)));
+                    body.className = 'lib-subj-body';
+                    if (roots.length) {
+                        const fgrid = document.createElement('div');
+                        fgrid.className = 'lib-folder-grid';
+                        roots.forEach(f => fgrid.appendChild(makeFolderCard(f)));
+                        body.appendChild(fgrid);
+                    }
                     rootTopics.forEach(t => appendTopicCard(body, t));
                     sec.appendChild(body);
                 } else if (!isStudentMode) {
                     const hint = document.createElement('div');
-                    hint.className = 'px-4 py-2 text-[14px] font-bold text-slate-400 bg-slate-50';
+                    hint.className = 'px-5 py-3.5 text-[14px] font-semibold text-slate-400 bg-slate-50/70';
                     hint.textContent = 'Chưa có thư mục hoặc đề thi trong môn này.';
                     sec.appendChild(hint);
                 }
@@ -21732,10 +22008,10 @@ function parseExamRichLines(richLines) {
                 const built = buildLibSubjectSection(subject);
                 if (!built) return;
                 shownAny = true;
-                if (!isStudentMode && filterSubj === 'ALL' && !isCoreSubj(subject) && !built.hasContent) {
+                if (!isStudentMode && filterSubj === 'ALL' && !isCoreSubj(subject) && !built.hasContent && !searchQuery) {
                     otherList.push(built);
                 } else {
-                    container.appendChild(built.sec);
+                    stage.appendChild(built.sec);
                 }
             });
 
@@ -21743,13 +22019,13 @@ function parseExamRichLines(richLines) {
                 const isExp = !!window.__libOtherSubjExpanded;
                 const wrap = document.createElement('div');
                 wrap.id = 'lib-other-subjects-wrap';
-                wrap.className = 'rounded-2xl border-2 border-slate-200 bg-slate-50/80 overflow-hidden';
+                wrap.className = 'lib-others-wrap';
                 const togBtn = document.createElement('button');
                 togBtn.type = 'button';
                 togBtn.id = 'btn-lib-toggle-others';
-                togBtn.className = 'w-full flex items-center justify-between gap-3 px-4 py-3 text-left bg-white hover:bg-slate-100 transition-colors font-black text-slate-700 text-[16px]';
+                togBtn.className = 'lib-others-btn';
                 const namesPreview = otherList.slice(0, 4).map(x => libSubjLabel(x.subject)).join(', ') + (otherList.length > 4 ? '…' : '');
-                togBtn.innerHTML = `<span class="flex items-center gap-2 min-w-0"><span>${isExp ? '▾' : '▸'}</span><span>Các môn học khác</span><span class="text-[13px] font-extrabold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">${otherList.length} môn</span><span class="text-[13px] font-semibold text-slate-400 truncate hidden sm:inline">(${_escHtml(namesPreview)})</span></span><span class="text-[13px] font-extrabold text-indigo-600 shrink-0">${isExp ? 'Thu gọn ▴' : 'Mở rộng ▾'}</span>`;
+                togBtn.innerHTML = `<span class="flex items-center gap-2 min-w-0"><span>${isExp ? '▾' : '▸'}</span><span>Các môn học khác</span><span class="text-[12.5px] font-extrabold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">${otherList.length} môn</span><span class="text-[13px] font-semibold text-slate-400 truncate hidden sm:inline">(${_escHtml(namesPreview)})</span></span><span class="text-[13px] font-extrabold text-indigo-600 shrink-0">${isExp ? 'Thu gọn ▴' : 'Mở rộng ▾'}</span>`;
                 togBtn.onclick = () => {
                     window.__libOtherSubjExpanded = !window.__libOtherSubjExpanded;
                     keepLibScroll(renderLibraryList);
@@ -21757,18 +22033,18 @@ function parseExamRichLines(richLines) {
                 wrap.appendChild(togBtn);
                 if (isExp) {
                     const listBox = document.createElement('div');
-                    listBox.className = 'p-3 space-y-3 border-t border-slate-200';
+                    listBox.className = 'p-4 space-y-3 border-t border-slate-200';
                     otherList.forEach(x => listBox.appendChild(x.sec));
                     wrap.appendChild(listBox);
                 }
-                container.appendChild(wrap);
+                stage.appendChild(wrap);
             }
 
             if (!shownAny) {
-                container.innerHTML = `
-                    <div class="text-center py-12 bg-white rounded-xl border border-dashed border-slate-300">
-                        <p class="text-xl font-black text-slate-600 uppercase mb-1">Chưa có bài học nào trong Thư viện</p>
-                        <p class="text-[15px] font-bold text-slate-400">${isStudentMode ? 'Hiện tại Giáo viên chưa xuất bản bài học nào cho Học sinh.' : 'Hãy nhấn "+ Tạo đề thi / Tạo chủ đề mới" để tạo bài học đầu tiên!'}</p>
+                stage.innerHTML = `
+                    <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300">
+                        <p class="text-lg font-black text-slate-600 uppercase mb-1">${searchQuery ? 'Không tìm thấy kết quả phù hợp' : 'Chưa có bài học nào trong Thư viện'}</p>
+                        <p class="text-[14.5px] font-semibold text-slate-400">${searchQuery ? 'Hãy thử từ khóa khác hoặc chọn lại bộ lọc.' : (isStudentMode ? 'Hiện tại Giáo viên chưa xuất bản bài học nào cho Học sinh.' : 'Hãy nhấn "+ Tạo đề thi / Tạo chủ đề mới" để tạo bài học đầu tiên!')}</p>
                     </div>
                 `;
             }
