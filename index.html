@@ -29272,7 +29272,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             m = document.createElement('div');
             m.id = 'bk-perm-modal';
             m.className = 'no-print';
-            m.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(6px);';
+            m.style.cssText = 'position:fixed;inset:0;background:#f1f5f9;z-index:99999;display:flex;align-items:stretch;justify-content:stretch;padding:0;';
             document.body.appendChild(m);
         }
 
@@ -29405,7 +29405,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                          '<button type="button" id="btn-perm-ls-all" style="background:#d1fae5;color:#065f46;border:none;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">✓ Chọn cả khối này</button>' +
                          '<button type="button" id="btn-perm-ls-none" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">✕ Bỏ chọn khối này</button>' +
                        '</div>' +
-                       '<div style="max-height:220px;overflow-y:auto;padding-right:2px;">' + tree + '</div>' +
+                       '<div style="max-height:calc(100vh - 300px);min-height:260px;overflow-y:auto;padding-right:4px;">' + tree + '</div>' +
                        '</div>';
             }
 
@@ -29548,88 +29548,91 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 activeRulesHtml += '</div>';
             }
 
-            m.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:580px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,0.3);border:1px solid #e2e8f0;display:flex;flex-direction:column;">' +
+            m.innerHTML = '<div style="background:#f8fafc;border-radius:0;width:100vw;height:100vh;max-width:none;max-height:none;display:flex;flex-direction:column;overflow:hidden;">' +
                 // Modal Header
-                '<div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:14px 18px;border-radius:20px 20px 0 0;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;">' +
-                    '<div style="font-weight:900;font-size:16px;display:flex;align-items:center;gap:8px;"><span>🛡️</span> CẤP QUYỀN HỌC SINH (MÔN & KHỐI LỚP)</div>' +
-                    '<button type="button" id="btn-close-perm-modal" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:30px;height:30px;font-size:18px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>' +
+                '<div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:14px 24px;border-radius:0;display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;box-shadow:0 2px 10px rgba(79,70,229,0.25);">' +
+                    '<div style="font-weight:900;font-size:18px;display:flex;align-items:center;gap:10px;"><span>🛡️</span> CẤP QUYỀN HỌC SINH (MÔN, KHỐI LỚP, CHƯƠNG &amp; BÀI HỌC)</div>' +
+                    '<button type="button" id="btn-close-perm-modal" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>' +
                 '</div>' +
-                // Modal Body
-                '<div style="padding:16px;display:flex;flex-direction:column;gap:14px;">' +
-                    // Scope Selector Tabs
-                    '<div>' +
-                        '<div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:6px;letter-spacing:0.5px;">1. Chọn đối tượng áp dụng quyền:</div>' +
-                        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                            tabBtn('global', '🌐', 'Toàn bộ', 'Quy tắc chung') +
-                            tabBtn('class', '🏫', 'Cả Lớp', 'Áp dụng cho 1 lớp') +
-                            tabBtn('student', '👤', 'Từng Bạn', 'Bạn A, Bạn B, C...') +
-                        '</div>' +
-                    '</div>' +
-                    // Scope Sub-panel
-                    scopeSubPanel +
-                    // Section: Môn học
-                    '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;">' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-                            '<b style="color:#1e1b4b;font-size:13.5px;">2. 📚 Môn học cho phép xem:</b>' +
-                            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                                '<button type="button" id="btn-perm-none-subj" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">🔒 Khóa hết</button>' +
-                                '<button type="button" id="btn-perm-hoa-only" style="background:#e0e7ff;color:#4338ca;border:none;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Chỉ môn Hóa</button>' +
-                                '<button type="button" id="btn-perm-all-subj" style="background:#f1f5f9;color:#475569;border:none;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Tất cả môn</button>' +
+                // Modal Body (Full-screen 2-column responsive layout)
+                '<div style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:18px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;align-items:start;">' +
+                    // CỘT TRÁI: 1. Đối tượng + 2. Môn + 3. Khối + Danh sách quyền riêng
+                    '<div style="display:flex;flex-direction:column;gap:14px;min-width:0;">' +
+                        // Scope Selector Tabs
+                        '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;">' +
+                            '<div style="font-size:12.5px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px;">1. Chọn đối tượng áp dụng quyền:</div>' +
+                            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                                tabBtn('global', '🌐', 'Toàn bộ', 'Quy tắc chung') +
+                                tabBtn('class', '🏫', 'Cả Lớp', 'Áp dụng cho 1 lớp') +
+                                tabBtn('student', '👤', 'Từng Bạn', 'Bạn A, Bạn B, C...') +
                             '</div>' +
                         '</div>' +
-                        '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Chỉ các môn được tích chọn dưới đây mới hiển thị cho học sinh.</div>' +
-                        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;max-height:160px;overflow-y:auto;padding:2px;">' +
-                            subjCheckboxes +
+                        // Scope Sub-panel
+                        scopeSubPanel +
+                        // Section: Môn học
+                        '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;">' +
+                            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">' +
+                                '<b style="color:#1e1b4b;font-size:14px;">2. 📚 Môn học cho phép xem:</b>' +
+                                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                                    '<button type="button" id="btn-perm-none-subj" style="background:#fee2e2;color:#b91c1c;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">🔒 Khóa hết</button>' +
+                                    '<button type="button" id="btn-perm-hoa-only" style="background:#e0e7ff;color:#4338ca;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">Chỉ môn Hóa</button>' +
+                                    '<button type="button" id="btn-perm-all-subj" style="background:#f1f5f9;color:#475569;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">Tất cả môn</button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Chỉ các môn được tích chọn dưới đây mới hiển thị cho học sinh.</div>' +
+                            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:210px;overflow-y:auto;padding:2px;">' +
+                                subjCheckboxes +
+                            '</div>' +
+                        '</div>' +
+                        // Section: Khối lớp
+                        '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px;">' +
+                            '<b style="color:#9a3412;font-size:14px;display:block;margin-bottom:8px;">3. 🏫 Phân quyền Khối lớp:</b>' +
+                            '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                    '<input type="radio" name="perm-grade-mode" value="my_grade_only"' + (gradeMode === 'my_grade_only' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
+                                    '<div><div>🎯 Học sinh khối nào CHỈ XEM khối đó <span style="background:#ffedd5;color:#c2410c;font-size:10.5px;padding:2px 6px;border-radius:6px;font-weight:800;">Khuyên dùng</span></div>' +
+                                    '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">HS lớp 10 chỉ thấy khối 10, lớp 12 chỉ thấy khối 12, không nhầm lẫn.</div></div>' +
+                                '</label>' +
+                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                    '<input type="radio" name="perm-grade-mode" value="all_grades"' + (gradeMode === 'all_grades' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
+                                    '<div><div>🌐 Cho phép xem TẤT CẢ các khối lớp</div>' +
+                                    '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">Để học sinh ôn thi tốt nghiệp THPT, thi ĐGNL hoặc HSG ôn vượt cấp.</div></div>' +
+                                '</label>' +
+                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                    '<input type="radio" name="perm-grade-mode" value="custom_grades"' + (gradeMode === 'custom_grades' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
+                                    '<div><div>⚙️ Tùy chọn mở các khối lớp chỉ định:</div></div>' +
+                                '</label>' +
+                                '<div id="perm-custom-grades-box" style="display:' + (gradeMode === 'custom_grades' ? 'flex' : 'none') + ';flex-wrap:wrap;gap:6px;padding-left:24px;margin-top:4px;">' +
+                                    gradesList +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        // Section: Quyền riêng đang áp dụng
+                        '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:14px;">' +
+                            '<div style="font-size:13px;font-weight:800;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📋 DANH SÁCH QUYỀN RIÊNG ĐANG ÁP DỤNG:</div>' +
+                            activeRulesHtml +
                         '</div>' +
                     '</div>' +
-                    // Section: Khối lớp
-                    '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;">' +
-                        '<b style="color:#9a3412;font-size:13.5px;display:block;margin-bottom:8px;">3. 🏫 Phân quyền Khối lớp:</b>' +
+                    // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC (rộng rãi)
+                    '<div style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;">' +
+                        '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG &amp; BÀI HỌC:</b>' +
                         '<div style="display:flex;flex-direction:column;gap:8px;">' +
-                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                '<input type="radio" name="perm-grade-mode" value="my_grade_only"' + (gradeMode === 'my_grade_only' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
-                                '<div><div>🎯 Học sinh khối nào CHỈ XEM khối đó <span style="background:#ffedd5;color:#c2410c;font-size:10.5px;padding:2px 6px;border-radius:6px;font-weight:800;">Khuyên dùng</span></div>' +
-                                '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">HS lớp 10 chỉ thấy khối 10, lớp 12 chỉ thấy khối 12, không nhầm lẫn.</div></div>' +
-                            '</label>' +
-                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                '<input type="radio" name="perm-grade-mode" value="all_grades"' + (gradeMode === 'all_grades' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
-                                '<div><div>🌐 Cho phép xem TẤT CẢ các khối lớp</div>' +
-                                '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">Để học sinh ôn thi tốt nghiệp THPT, thi ĐGNL hoặc HSG ôn vượt cấp.</div></div>' +
-                            '</label>' +
-                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                '<input type="radio" name="perm-grade-mode" value="custom_grades"' + (gradeMode === 'custom_grades' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
-                                '<div><div>⚙️ Tùy chọn mở các khối lớp chỉ định:</div></div>' +
-                            '</label>' +
-                            '<div id="perm-custom-grades-box" style="display:' + (gradeMode === 'custom_grades' ? 'flex' : 'none') + ';flex-wrap:wrap;gap:6px;padding-left:24px;margin-top:4px;">' +
-                                gradesList +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
-                    // Section: Chương & Bài học
-                    '<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:12px;">' +
-                        '<b style="color:#065f46;font-size:13.5px;display:block;margin-bottom:8px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG &amp; BÀI HỌC:</b>' +
-                        '<div style="display:flex;flex-direction:column;gap:7px;">' +
-                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
                                 '<input type="radio" name="perm-lesson-mode" value="all_lessons"' + (draftLessonMode !== 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
-                                '<div><div>✅ Mở TẤT CẢ các chương &amp; bài học</div><div style="font-size:11.5px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài thuộc môn &amp; khối đã chọn ở trên.</div></div>' +
+                                '<div><div>✅ Mở TẤT CẢ các chương &amp; bài học</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài thuộc môn &amp; khối đã chọn.</div></div>' +
                             '</label>' +
-                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
                                 '<input type="radio" name="perm-lesson-mode" value="custom_lessons"' + (draftLessonMode === 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
-                                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI được tích chọn dưới đây</div><div style="font-size:11.5px;color:#64748b;font-weight:normal;">Tick vào tên Chương để mở cả chương, hoặc tick từng Bài cụ thể.</div></div>' +
+                                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI được tích chọn dưới đây</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Tick vào tên Chương để mở cả chương, hoặc tick từng Bài cụ thể.</div></div>' +
                             '</label>' +
                         '</div>' +
                         '<div id="perm-sec4-host">' + buildLessonTreeHtml() + '</div>' +
                     '</div>' +
-                    // Section: Quyền riêng đang áp dụng
-                    '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:12px;">' +
-                        '<div style="font-size:12.5px;font-weight:800;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📋 DANH SÁCH QUYỀN RIÊNG ĐANG ÁP DỤNG:</div>' +
-                        activeRulesHtml +
-                    '</div>' +
                 '</div>' +
                 // Modal Footer
-                '<div style="padding:12px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;border-radius:0 0 20px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;bottom:0;z-index:10;">' +
-                    '<button type="button" id="btn-footer-close" style="padding:9px 18px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:13.5px;cursor:pointer;">Đóng</button>' +
-                    '<button type="button" id="btn-save-perm" style="padding:9px 24px;border-radius:10px;border:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(79,70,229,0.35);">💾 LƯU CẤP QUYỀN</button>' +
+                '<div style="padding:12px 24px;background:#fff;border-top:1px solid #e2e8f0;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;">' +
+                    '<button type="button" id="btn-footer-close" style="padding:10px 22px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:14px;cursor:pointer;">Đóng</button>' +
+                    '<button type="button" id="btn-save-perm" style="padding:10px 28px;border-radius:10px;border:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 4px 14px rgba(79,70,229,0.35);">💾 LƯU CẤP QUYỀN</button>' +
                 '</div>' +
                 '</div>';
 
