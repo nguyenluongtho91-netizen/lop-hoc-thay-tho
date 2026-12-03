@@ -2035,6 +2035,89 @@ body.layout-portrait .sp-sec{padding:14px 12px}
 body.layout-portrait .sp-act{padding:13px 14px}
 .c83-quick-p{font-size:13px;line-height:1.5;color:var(--c83-mute);margin:0;max-width:300px}
 .c83-quick-p b{color:#6d28d9}
+/* ============ [TP-PORTAL] Trang chủ Giáo viên hiện đại, chuyên nghiệp ============ */
+#code83-home.tp-mode{display:flex !important;flex-direction:column !important;gap:14px !important;padding:16px !important;width:100% !important;max-width:100% !important;min-width:0 !important;overflow-x:hidden !important}
+.tp-hero{position:relative;overflow:hidden;border-radius:18px;padding:18px 22px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  background:radial-gradient(circle at 12% 20%,rgba(56,189,248,.22) 0%,transparent 48%),
+  radial-gradient(circle at 86% 25%,rgba(16,185,129,.22) 0%,transparent 52%),
+  linear-gradient(135deg,#071a33 0%,#0f2e59 52%,#0f4f5c 100%);
+  box-shadow:0 10px 26px rgba(7,26,51,.18);border:1px solid rgba(125,211,252,.22)}
+.tp-hero-art{position:absolute;right:34%;top:6px;opacity:.12;pointer-events:none}
+.tp-hero-left{position:relative;z-index:2;flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tp-badge{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:4px 11px;border-radius:999px;background:rgba(15,23,42,.45);border:1px solid rgba(125,211,252,.4);color:#e0f2fe;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.tp-title{margin:0;font-size:23px;font-weight:900;line-height:1.2;letter-spacing:-.01em;color:#fff}
+.tp-sub{margin:0;font-size:13.5px;color:#cbd5e1;font-weight:500;line-height:1.4}
+.tp-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.tp-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:8px;font-size:12.5px;font-weight:800}
+.tp-pill.math{background:rgba(56,189,248,.16);border:1px solid rgba(125,211,252,.4);color:#bae6fd}
+.tp-pill.chem{background:rgba(16,185,129,.18);border:1px solid rgba(110,231,183,.42);color:#a7f3d0}
+.tp-actions{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(160px,1fr));gap:9px;flex:0 0 auto;max-width:100%}
+.tp-btn{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:800;cursor:pointer;transition:transform .14s,filter .14s;white-space:nowrap;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.18);min-width:0}
+.tp-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.tp-btn:active{transform:scale(.97)}
+.tp-btn.b-new{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.tp-btn.b-word{background:linear-gradient(135deg,#0ea5e9,#0284c7)}
+.tp-btn.b-bank{background:linear-gradient(135deg,#10b981,#059669)}
+.tp-btn.b-mix{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.tp-btn svg{width:17px;height:17px;flex:none}
+.tp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
+.tp-kpi{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #e2e8f0;border-radius:15px;padding:13px 15px;cursor:pointer;text-align:left;box-shadow:0 2px 10px rgba(15,23,42,.04);transition:transform .14s,box-shadow .14s,border-color .14s;min-width:0}
+.tp-kpi:hover{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 8px 18px rgba(37,99,235,.1)}
+.tp-kpi-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.tp-kpi.k1 .tp-kpi-ic{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+.tp-kpi.k2 .tp-kpi-ic{background:linear-gradient(135deg,#10b981,#059669)}
+.tp-kpi.k3 .tp-kpi-ic{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.tp-kpi.k4 .tp-kpi-ic{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.tp-kpi-body{min-width:0;flex:1}
+.tp-kpi-lbl{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-kpi-val{font-size:26px;font-weight:900;color:#0f172a;line-height:1.15;margin-top:2px}
+.tp-kpi-sub{font-size:12px;color:#475569;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:14px;width:100%;min-width:0;flex:1 1 auto;align-items:stretch}
+.tp-panel{background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:15px 16px;box-shadow:0 3px 12px rgba(15,23,42,.04);display:flex;flex-direction:column;gap:12px;min-width:0}
+.tp-phd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid #f1f5f9}
+.tp-phd h3{margin:0;font-size:15px !important;font-weight:900 !important;color:#0f172a !important;letter-spacing:.01em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.tp-more{font-size:12.5px;font-weight:800;color:#2563eb;padding:4px 10px;border-radius:8px;background:#eff6ff;cursor:pointer;white-space:nowrap}
+.tp-more:hover{background:#dbeafe}
+.tp-exams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1}
+.tp-exam{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:12px 14px;border-radius:13px;background:linear-gradient(180deg,#ffffff,#f8fafc);border:1.5px solid #e2e8f0;text-align:left;cursor:pointer;transition:transform .14s,border-color .14s,box-shadow .14s;min-width:0}
+.tp-exam:hover{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 6px 16px rgba(37,99,235,.1)}
+.tp-exam-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tp-exam-sj{font-size:11.5px;font-weight:800;color:#1d4ed8;background:#eff6ff;padding:2px 8px;border-radius:7px;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-exam-title{font-size:14.5px;font-weight:800;color:#0f172a;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tp-exam-ft{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:7px;border-top:1px solid #eef2f7;font-size:12px;color:#64748b;font-weight:600}
+.tp-exam-open{color:#2563eb;font-weight:800}
+.tp-tbl-wrap{width:100%;overflow-x:auto;flex:1}
+.tp-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tp-tbl th{text-align:left;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#64748b;padding:7px 8px;background:#f8fafc;border-bottom:1.5px solid #e2e8f0;white-space:nowrap}
+.tp-tbl td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;color:#1e293b}
+.tp-tbl tr.tp-row{cursor:pointer;transition:background .12s}
+.tp-tbl tr.tp-row:hover td{background:#f0f7ff}
+.tp-tbl tr:last-child td{border-bottom:0}
+.tp-stu{display:flex;align-items:center;gap:8px;min-width:0}
+.tp-stu .c83-ava{--s:30px;border-width:1.5px;box-shadow:none;font-size:11px}
+.tp-stu-nm{font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.tp-cls{display:inline-block;padding:2px 7px;border-radius:6px;background:#f1f5f9;color:#334155;font-size:11.5px;font-weight:800;white-space:nowrap}
+.tp-exnm{max-width:125px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#475569}
+.tp-sc{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap}
+.tp-sc.hi{background:#dcfce7;color:#15803d}
+.tp-sc.md{background:#dbeafe;color:#1d4ed8}
+.tp-sc.lo{background:#fef3c7;color:#b45309}
+.tp-sc.na{background:#f1f5f9;color:#64748b}
+@media (max-width:1100px){.tp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tp-grid{grid-template-columns:1fr}}
+body.layout-portrait #code83-home.tp-mode{padding:6px 0 !important;gap:10px !important;width:100% !important;max-width:100% !important}
+body.layout-portrait .tp-hero{padding:14px 12px;border-radius:16px;gap:12px;width:100%;max-width:100%}
+body.layout-portrait .tp-hero-left{flex:1 1 100%;min-width:0;max-width:100%}
+body.layout-portrait .tp-title{font-size:17.5px}
+body.layout-portrait .tp-sub{font-size:12.5px}
+body.layout-portrait .tp-actions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+body.layout-portrait .tp-btn{padding:9px 8px;font-size:12px;gap:6px}
+body.layout-portrait .tp-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+body.layout-portrait .tp-kpi{padding:10px;gap:8px;border-radius:12px}
+body.layout-portrait .tp-kpi-ic{width:36px;height:36px;border-radius:10px}
+body.layout-portrait .tp-kpi-val{font-size:20px}
+body.layout-portrait .tp-grid{grid-template-columns:1fr;width:100%}
+body.layout-portrait .tp-panel{padding:12px;border-radius:14px}
+body.layout-portrait .tp-exams{grid-template-columns:1fr}
 
 /* [CODE110] Thư viện (học sinh): tiêu đề THƯ VIỆN đóng khung + đổi màu nổi; nút Trang chủ / Đóng giống mục “Lớp học của tôi” */
 .lib-txt{display:none}
@@ -24826,7 +24909,7 @@ function parseExamRichLines(richLines) {
         }, function () { cloud.busy = false; cloud.ts = Date.now() - 90000; });
     }
     function kick() { if (isStu()) { try { fetchCloud(false); } catch (e) {} } }
-    function wrapHtml(d) { return '<div id="code83-home"' + (d.stu ? ' class="c85-stu"' : '') + '>' + html(d) + '</div>'; }
+    function wrapHtml(d) { return '<div id="code83-home" class="' + (d.stu ? 'c85-stu' : 'tp-mode') + '">' + html(d) + '</div>'; }
 
     var IC = {
         lib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M9 9v7M12 12v4M15 7v9"/></svg>',
@@ -25052,13 +25135,25 @@ function parseExamRichLines(richLines) {
         }
         var assignedCount = 0; for (var ak in asgSet) assignedCount++;
 
+        var bankTotal = 0, bankTopics = 0;
+        try {
+            var bkRaw = JSON.parse(localStorage.getItem('matrix_bank_v1') || 'null');
+            if (bkRaw && bkRaw.q && typeof bkRaw.q === 'object') {
+                Object.keys(bkRaw.q).forEach(function (k) {
+                    var cnt = Number(bkRaw.q[k]) || 0;
+                    if (cnt > 0) { bankTotal += cnt; bankTopics++; }
+                });
+            }
+        } catch (e) {}
+
         return {
             stu: stu, cap: cap, assignedCount: assignedCount, lbAll: lbAll, lbWeek: lbWeek, myCount: myCls.length,
             sigExtra: cloud.ts + '|' + boardMode + '|' + myCls.length + '|' + assignedCount + '|' + lbAll.length + '|' + lbWeek.length + '|' + me,
             classSubj: classSubj, topics: topics, byId: byId, subjList: subjList, newDaily: newDaily, newCount: newCount,
             classes: classes, studentsPerClass: studentsPerClass, studentsTotal: studentsTotal,
+            bankTotal: bankTotal, bankTopics: bankTopics,
             week: week, daily: daily, star: star, stars: stars, starWeek: starWeek, picked: picked,
-            recent: all.slice(0, 4), totalResults: all.length, latestTs: all.length ? all[0].ts : 0
+            recent: all.slice(0, 6), totalResults: all.length, latestTs: all.length ? all[0].ts : 0
         };
     }
 
@@ -25199,103 +25294,97 @@ function parseExamRichLines(richLines) {
         return s;
     }
 
-    function html(d) {
-        if (d.stu) return studentHomeHtml(d);
-        var days = [];
-        for (var i = 6; i >= 0; i--) { var x = new Date(Date.now() - i * DAY); days.push(x.getDate() + '/' + (x.getMonth() + 1)); }
+    function teacherHomeHtml(d) {
         var s = '';
-        if (d.stu) {   /* [CODE85] nút truy cập nhanh */
-            s += '<button type="button" class="c85-quick" data-c83="myclasses" aria-label="Truy cập nhanh lớp học của tôi"><span class="c85-quick-ic">' + IC.school + '</span>' +
-                '<span class="c85-quick-tx"><b>TRUY CẬP NHANH LỚP HỌC CỦA TÔI</b><small>' + (d.myCount ? N(d.myCount) + ' lớp • ' + N(d.assignedCount) + ' bài được giao — bấm để làm bài ngay' : 'Bấm để tìm lớp và xin vào lớp') + '</small></span><span class="c85-quick-go" aria-hidden="true">›</span></button>';
-        }
-        s += '<div class="c83-top">';
+        // 1. Hero Command Center Giáo viên
+        s += '<section class="tp-hero" aria-label="Bảng điều khiển giáo viên">' +
+             '<svg class="tp-hero-art" width="140" height="140" viewBox="0 0 160 160" fill="none">' +
+               '<polygon points="100,20 128,36 128,68 100,84 72,68 72,36" stroke="#6ee7b7" stroke-width="3"/>' +
+               '<circle cx="100" cy="52" r="16" stroke="#6ee7b7" stroke-width="2.2"/>' +
+               '<path d="M40 84 L40 108 L22 138 Q19 144 26 144 L66 144 Q73 144 70 138 L52 108 L52 84" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+             '</svg>' +
+             '<div class="tp-hero-left">' +
+               '<div class="tp-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Bảng Điều Khiển Giáo Viên • GDPT 2018</span></div>' +
+               '<h2 class="tp-title">Lớp Học Thầy Nguyễn Lương Thọ</h2>' +
+               '<p class="tp-sub">Không gian soạn đề thi chuẩn ma trận, quản lí lớp học và theo dõi tiến độ học sinh trực quan.</p>' +
+               '<div class="tp-pills">' +
+                 '<span class="tp-pill math"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg><span>Toán học (6 – 9)</span></span>' +
+                 '<span class="tp-pill chem"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg><span>Hóa học (6 – 12)</span></span>' +
+               '</div>' +
+             '</div>' +
+             '<div class="tp-actions">' +
+               '<button type="button" class="tp-btn b-new" data-c83="new">' + IC.plus + '<span>Soạn đề thi mới</span></button>' +
+               '<button type="button" class="tp-btn b-word" data-c83="word">' + IC.word + '<span>Nhập từ Word</span></button>' +
+               '<button type="button" class="tp-btn b-bank" data-c83="bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Ngân hàng đề</span></button>' +
+               '<button type="button" class="tp-btn b-mix" data-c83="mix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>Trộn đề thi</span></button>' +
+             '</div></section>';
 
-        // 1. Thư viện đề thi (chỉ hiển thị cho học sinh khi được Giáo viên cấp quyền xem Thư viện)
-        if (!d.stu || (window.LibAccess && window.LibAccess.canStudentAccess())) {
-            s += '<section class="c83-card" aria-label="Thư viện đề thi"><div class="c83-card-head"><h3>Thư Viện Đề Thi</h3>' +
-                '<button type="button" class="c83-ico" data-c83="lib" aria-label="Mở Thư viện" title="Mở Thư viện">' + IC.lib + '</button></div>' +
-                '<div class="c83-pair"><div><div class="c83-lbl">Tổng số đề thi:</div><div class="c83-num">' + N(d.topics.length) + '</div>' +
-                bars(d.subjList.length ? d.subjList.map(function (x) { return x[1]; }) : [0, 0, 0, 0, 0], false, d.subjList.map(function (x) { return x[0]; })) +
-                '<div class="c83-cap" title="Số đề theo môn học">' + (d.subjList.length ? d.subjList.slice(0, 3).map(function (x) { return H(x[0]) + ' ' + x[1]; }).join(' • ') + (d.subjList.length > 3 ? ' …' : '') : 'Chưa có môn học') + '</div></div>' +
-                '<div><div class="c83-lbl">Đề thi mới tạo:</div><div class="c83-num">' + N(d.newCount) + '</div>' + bars(d.newDaily, true, days) + '</div></div></section>';
-        }
+        // 2. Hàng KPI tổng quan (4 ô cân đối)
+        var subjTxt = d.subjList.length ? d.subjList.slice(0, 2).map(function (x) { return H(x[0]) + ': ' + x[1]; }).join(' • ') : 'Chưa có đề';
+        s += '<div class="tp-kpis">' +
+             '<button type="button" class="tp-kpi k1" data-c83="lib"><span class="tp-kpi-ic">' + IC.lib + '</span><span class="tp-kpi-body"><span class="tp-kpi-lbl" style="display:block">Thư viện đề thi</span><span class="tp-kpi-val" style="display:block">' + N(d.topics.length) + '</span><span class="tp-kpi-sub" style="display:block">' + (d.newCount ? '+' + N(d.newCount) + ' mới tuần này' : subjTxt) + '</span></span></button>' +
+             '<button type="button" class="tp-kpi k2" data-c83="classes"><span class="tp-kpi-ic">' + IC.users + '</span><span class="tp-kpi-body"><span class="tp-kpi-lbl" style="display:block">Lớp học đang dạy</span><span class="tp-kpi-val" style="display:block">' + N(d.classes.length) + '</span><span class="tp-kpi-sub" style="display:block">' + N(d.studentsTotal) + ' học sinh</span></span></button>' +
+             '<button type="button" class="tp-kpi k3" data-c83="bank"><span class="tp-kpi-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="tp-kpi-body"><span class="tp-kpi-lbl" style="display:block">Ngân hàng câu hỏi</span><span class="tp-kpi-val" style="display:block">' + N(d.bankTotal) + '</span><span class="tp-kpi-sub" style="display:block">' + (d.bankTopics ? N(d.bankTopics) + ' mục đã soạn câu' : 'Toán 6–9 & Hóa 6–12') + '</span></span></button>' +
+             '<button type="button" class="tp-kpi k4" data-c83="classes"><span class="tp-kpi-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="tp-kpi-body"><span class="tp-kpi-lbl" style="display:block">Bài nộp tuần qua</span><span class="tp-kpi-val" style="display:block">' + N(d.week) + '</span><span class="tp-kpi-sub" style="display:block">Tổng ' + N(d.totalResults) + ' lượt nộp</span></span></button>' +
+             '</div>';
 
-        // 2. Lớp học của tôi
-        s += '<section class="c83-card" aria-label="Lớp học của tôi"><div class="c83-card-head"><h3>Lớp Học Của Tôi</h3>' +
-            '<button type="button" class="c83-ico" data-c83="' + (d.stu ? 'myclasses' : 'classes') + '" aria-label="' + (d.stu ? 'Mở Lớp học của tôi' : 'Mở Quản lí lớp học') + '" title="' + (d.stu ? 'Mở Lớp học của tôi' : 'Mở Quản lí lớp học') + '">' + IC.users + '</button></div>' +
-            '<div class="c83-pair"><div><div class="c83-lbl">Tổng số Lớp:</div><div class="c83-num">' + N(d.classes.length) + '</div>' + spark(d.studentsPerClass.slice(0, 8)) + '<div class="c83-cap" title="Môn học của các lớp">' + (d.cap ? H(d.cap) : (d.classSubj.length ? 'Môn: ' + d.classSubj.slice(0, 3).map(H).join(', ') : N(d.studentsTotal) + ' học sinh')) + '</div></div>' +
-            '<div><div class="c83-lbl">' + (d.stu ? 'Bài em làm tuần qua:' : 'Lượt học tuần qua:') + '</div><div class="c83-num">' + N(d.week) + '</div>' + spark(d.daily) + '</div></div></section>';
+        // 3. Hàng chính 2 cột: Đề thi gần đây + Bảng kết quả nộp bài
+        s += '<div class="tp-grid">';
 
-        // 3. Học sinh tiêu biểu
-        s += '<section class="c83-card" aria-label="Học sinh tiêu biểu"><div class="c83-card-head"><h3>Học Sinh Tiêu Biểu</h3><span class="c83-medal" aria-hidden="true">' + IC.medal + '</span></div>';
-        if (d.stars && d.stars.length) {
-            s += '<div class="c99-rank" role="list" aria-label="Xếp hạng học sinh tiêu biểu">';
-            d.stars.forEach(function (st, i) {
-                s += '<div class="c99-row r' + (i < 3 ? i + 1 : 0) + '" role="listitem"><span class="c99-no">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span>' + avatar(st.name, 44, st.cls) +
-                    '<div style="min-width:0;flex:1"><div class="c99-name">' + H(st.name) + '</div>' +
-                    '<div class="c83-star-sub" style="margin:0">' + (st.cls ? H(cmFormatClassName(st.cls)) + ' • ' : '') + (st.sj ? H(st.sj) + ' • ' : '') + st.n + ' bài' + (d.starWeek ? ' trong tuần' : '') + '</div></div>' +
-                    '<b class="c99-sc">' + F1(st.avg) + '</b></div>';
-            });
-            s += '</div>';
-        } else {
-            s += '<div class="c83-star">' + avatar('?', 78).replace('>?<', '>–<').replace(/background:linear-gradient\([^)]*\)\)/, 'background:#b9cdf3') + '<div class="c83-star-sub" style="margin:0">Chưa có bài nộp nào.<br>' + (d.stu ? 'Hãy làm bài để lên bảng vinh danh nhé!' : 'Giao đề cho lớp để xem học sinh nổi bật.') + '</div></div>';
-        }
-        s += '</section></div>';
-
-        // Hàng dưới
-        s += '<div class="c83-main">';
-        // Đề đề xuất
-        s += '<section class="c83-col" aria-label="Đề thi được đề xuất"><h3>Đề Thi Được Đề Xuất</h3>';
+        // Cột trái: Đề thi gần đây
+        s += '<section class="tp-panel" aria-label="Đề thi gần đây"><div class="tp-phd"><h3><span>📄</span> Đề Thi Gần Đây</h3><button type="button" class="tp-more" data-c83="lib">Mở Thư viện →</button></div>';
         if (d.picked.length) {
-            var tagTxt = { 'new': 'Mới', hot: 'Đã Phổ Biến', pub: 'Đã Xuất Bản', draft: 'Bản Nháp', asg: 'Được Giao' };
-            s += '<div class="c83-recs">';
+            var tagTxt = { 'new': 'Mới', hot: 'Phổ biến', pub: 'Đã xuất bản', draft: 'Bản nháp', asg: 'Được giao' };
+            s += '<div class="tp-exams">';
             d.picked.forEach(function (p) {
                 var t = p.t, nq = arr(t.questions).length;
-                s += '<button type="button" class="c83-rec" data-c83="topic" data-id="' + H(t.id) + '" title="Mở đề này">' +
-                    '<span class="c83-tag ' + p.tag + '">' + tagTxt[p.tag] + '</span>' +
-                    '<span class="c83-rec-title">' + H(t.subtitle || t.title || 'Đề chưa đặt tên') + '</span>' +
-                    '<span class="c83-subj">' + H([t.subject, t.grade].filter(Boolean).join(' – ') || 'Chưa chọn môn') + '</span>' +
-                    '<span class="c83-rec-meta"><span>' + IC.q + nq + ' câu hỏi</span><span>' + IC.clock + (Number(t.timeLimit) || 50) + ' phút</span></span></button>';
+                s += '<button type="button" class="tp-exam" data-c83="topic" data-id="' + H(t.id) + '">' +
+                     '<div class="tp-exam-top"><span class="c83-tag ' + p.tag + '">' + (tagTxt[p.tag] || 'Đề thi') + '</span><span class="tp-exam-sj">' + H([t.subject, t.grade].filter(Boolean).join(' – ') || 'Tổng hợp') + '</span></div>' +
+                     '<div class="tp-exam-title">' + H(t.subtitle || t.title || 'Đề chưa đặt tên') + '</div>' +
+                     '<div class="tp-exam-ft"><span>' + nq + ' câu • ' + (Number(t.timeLimit) || 50) + ' phút</span><span class="tp-exam-open">Mở đề →</span></div>' +
+                     '</button>';
             });
             s += '</div>';
         } else {
-            s += '<div class="c83-empty">' + (d.stu ? 'Chưa có đề nào được giao.<br>Bấm “TRUY CẬP NHANH LỚP HỌC CỦA TÔI” để xem bài của lớp.' : 'Thư viện chưa có đề nào.<br>Nhấn dấu + ở khung bên phải để soạn đề đầu tiên.') + '</div>';
+            s += '<div class="c83-empty"><div>Thư viện chưa có đề thi nào.<br>Bấm nút <b>“Soạn đề thi mới”</b> hoặc <b>“Nhập từ Word”</b> ở trên để bắt đầu.</div></div>';
         }
         s += '</section>';
 
-        // Hoạt động gần đây
-        s += '<section class="c83-col" aria-label="Hoạt động gần đây"><h3>Hoạt Động Gần Đây</h3>';
+        // Cột phải: Bảng kết quả nộp bài gần đây
+        s += '<section class="tp-panel" aria-label="Kết quả nộp bài gần đây"><div class="tp-phd"><h3><span>📊</span> Kết Quả Nộp Bài Gần Đây</h3><button type="button" class="tp-more" data-c83="classes">Quản lí lớp →</button></div>';
         if (d.recent.length) {
-            s += '<div class="c83-acts">';
+            s += '<div class="tp-tbl-wrap"><table class="tp-tbl"><thead><tr><th>Học sinh</th><th>Lớp</th><th>Đề thi</th><th style="text-align:right">Điểm</th></tr></thead><tbody>';
             d.recent.forEach(function (x) {
                 var r = x.r, tp = d.byId[x.k], nm = r.studentName || 'Học sinh', cls = r.className || r.studentClass || '';
-                s += (d.stu ? '<div class="c83-act">' : '<button type="button" class="c83-act" data-c83="result" data-id="' + H(x.k) + '" title="Xem kết quả của đề này">') + avatar(nm, 36, cls) +
-                    '<span class="c83-act-body"><span class="c83-act-name" style="display:block">' + H(nm) + '</span><span class="c83-act-sub" style="display:block">' + H(tp ? ((tp.subject ? tp.subject + ': ' : '') + (tp.subtitle || tp.title)) : 'Đề đã xóa') + '</span></span>' +
-                    '<span class="c83-act-right"><span class="c83-act-score" style="display:block">' + (x.sc === null ? '—' : F1(x.sc) + '/10') + '</span><span class="c83-act-time" style="display:block">' + (cls ? H(cmFormatClassName(cls)) : (x.ts ? ago(x.ts) : '')) + '</span></span>' + (d.stu ? '</div>' : '</button>');
+                var scCls = x.sc === null ? 'na' : (x.sc >= 8 ? 'hi' : (x.sc >= 5 ? 'md' : 'lo'));
+                var scTxt = x.sc === null ? '—' : (F1(x.sc) + '/10');
+                var exTitle = tp ? (tp.subtitle || tp.title || 'Đề thi') : 'Đề đã xóa';
+                s += '<tr class="tp-row" data-c83="result" data-id="' + H(x.k) + '" title="Bấm để xem bảng kết quả chi tiết">' +
+                     '<td><div class="tp-stu">' + avatar(nm, 30, cls) + '<span class="tp-stu-nm">' + H(nm) + '</span></div></td>' +
+                     '<td><span class="tp-cls">' + (cls ? H(cmFormatClassName(cls)) : '—') + '</span></td>' +
+                     '<td><div class="tp-exnm" title="' + H(exTitle) + '">' + H(exTitle) + '</div></td>' +
+                     '<td style="text-align:right"><span class="tp-sc ' + scCls + '">' + scTxt + '</span></td>' +
+                     '</tr>';
             });
-            s += '</div>';
+            s += '</tbody></table></div>';
         } else {
-            s += '<div class="c83-empty">Chưa có học sinh nào nộp bài.</div>';
+            s += '<div class="c83-empty"><div>Chưa có bài nộp nào từ học sinh.<br>Giao đề trong mục <b>Quản lí lớp học</b> để xem bảng điểm trực tiếp tại đây.</div></div>';
         }
         s += '</section>';
 
-        // Tạo đề nhanh
-        s += d.stu ? honorHtml(d) : '<section class="c83-col" aria-label="Khu vực tạo đề nhanh"><h3>Khu Vực Tạo Đề Nhanh</h3><div class="c83-quickbox">' +
-            '<div class="c83-orbit"><span class="c83-ring" aria-hidden="true"></span>' +
-            '<button type="button" class="c83-plus" data-c83="new" aria-label="Tạo nhanh đề thi" title="Tạo nhanh đề thi">' + IC.plus + '</button>' +
-            '<div class="c83-mini"><button type="button" class="c83-o-word" data-c83="word">' + IC.word + 'NHẬP TỪ WORD</button><button type="button" class="c83-o-lib" data-c83="lib">' + IC.folder + 'MỞ THƯ VIỆN</button><button type="button" class="c83-o-bank" data-c83="bank" title="Mở Ngân hàng đề">📚 NGÂN HÀNG ĐỀ</button></div>' +
-            '<button type="button" class="c83-mixbtn c83-o-mix" data-c83="mix" title="Trộn đề thi thành nhiều mã đề">🔀 TRỘN ĐỀ THI</button></div>' +
-            '<p class="c83-quick-t">Soạn đề mới trong vài bước</p>' +
-            '<p class="c83-quick-p">Nhấn dấu <b>+</b> để tạo nhanh đề thi, hoặc chọn một nút xung quanh.</p></div></section>';
         s += '</div>';
-        s += '<div class="c164-credit">🎨 ' + H(window.CODE164Designer ? window.CODE164Designer.line() : 'Design: ThS Nguyễn Phú Hoạt') + '</div>';   /* [CODE164] */
         return s;
+    }
+
+    function html(d) {
+        if (d.stu) return studentHomeHtml(d);
+        return teacherHomeHtml(d);
     }
 
     function signature(d) {
         var libFlag = (!d.stu || (window.LibAccess && window.LibAccess.canStudentAccess())) ? 'L1' : 'L0';
         var bankFlag = (!d.stu || (window.CODE129Bank && CODE129Bank.getEffectivePerms && (CODE129Bank.getEffectivePerms().allowedSubjects || []).length > 0)) ? 'B1' : 'B0';
-        return libFlag + bankFlag + ':' + (d.stu ? d.sigExtra : '') + '#' + [d.topics.length, d.newCount, d.classes.length, d.studentsTotal, d.week, d.totalResults, d.latestTs, Math.floor(Date.now() / 60000),
+        return libFlag + bankFlag + ':' + (d.stu ? d.sigExtra : d.bankTotal + ':' + d.bankTopics) + '#' + [d.topics.length, d.newCount, d.classes.length, d.studentsTotal, d.week, d.totalResults, d.latestTs, Math.floor(Date.now() / 60000),
             d.topics.reduce(function (m, t) { return Math.max(m, t.updatedAt || 0); }, 0), d.topics.filter(function (t) { return t && t.isPublished; }).length, (window.CODE164Designer ? window.CODE164Designer.line() : '')].join('|');
     }
 
