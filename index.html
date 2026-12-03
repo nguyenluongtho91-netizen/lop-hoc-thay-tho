@@ -31485,13 +31485,32 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         }
     };
 
-    // Đăng ký Service Worker
+    // Đăng ký Service Worker + tự động tải lại trang khi có bản cập nhật mới (không cần bấm F5 thủ công)
     if ('serviceWorker' in navigator) {
+        var __swHadController = Boolean(navigator.serviceWorker.controller);
+        var __swReloading = false;
+        function __canAutoReloadNow() {
+            try {
+                if (typeof isStudentMode !== 'undefined' && isStudentMode && typeof hasStartedQuiz !== 'undefined' && hasStartedQuiz && typeof isQuizSubmitted !== 'undefined' && !isQuizSubmitted && Array.isArray(questionsData) && questionsData.length > 0) return false;
+                var ed = document.getElementById('editor-modal');
+                if (ed && !ed.classList.contains('hidden')) return false;
+            } catch (e) {}
+            return true;
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', function() {
+            if (!__swHadController || __swReloading) return;
+            if (!__canAutoReloadNow()) return;
+            __swReloading = true;
+            try { if (typeof showAppToast === 'function') showAppToast('🔄 Đã có bản cập nhật mới — đang tự động tải lại...', 'info'); } catch (e) {}
+            setTimeout(function() { window.location.reload(); }, 700);
+        });
         window.addEventListener('load', function() {
             navigator.serviceWorker.register('./sw.js').then(function(reg) {
                 console.log('[PWA] Service Worker registered:', reg.scope);
-                // Tự động kiểm tra và cập nhật phiên bản mới nhất ngay khi mở trang
                 reg.update();
+                setInterval(function() { if (!document.hidden) reg.update().catch(function(){}); }, 20000);
+                document.addEventListener('visibilitychange', function() { if (!document.hidden) reg.update().catch(function(){}); });
+                window.addEventListener('focus', function() { reg.update().catch(function(){}); });
             }).catch(function(err) {
                 console.warn('[PWA] Service Worker registration failed:', err);
             });
