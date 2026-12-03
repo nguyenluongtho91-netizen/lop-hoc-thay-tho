@@ -28361,7 +28361,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return {
             allowedSubjects: ['Hóa học'],
             gradeMode: 'my_grade_only', // 'my_grade_only' | 'all_grades' | 'custom_grades'
-            customGrades: [10, 11, 12]
+            customGrades: [10, 11, 12],
+            lessonMode: 'all_lessons',  // 'all_lessons' | 'custom_lessons'
+            allowedLessons: {}          // { "Hóa học|11": ["l1", "l2", ...] }
         };
     }
 
@@ -28551,7 +28553,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 targetName: sp.originalName || sName,
                 allowedSubjects: Array.isArray(sp.allowedSubjects) ? sp.allowedSubjects : ['Hóa học'],
                 gradeMode: sp.gradeMode || 'my_grade_only',
-                customGrades: (Array.isArray(sp.customGrades) && sp.customGrades.length) ? sp.customGrades : [10, 11, 12]
+                customGrades: (Array.isArray(sp.customGrades) && sp.customGrades.length) ? sp.customGrades : [10, 11, 12],
+                lessonMode: sp.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
+                allowedLessons: (sp.allowedLessons && typeof sp.allowedLessons === 'object') ? sp.allowedLessons : {}
             };
         }
 
@@ -28572,7 +28576,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 targetName: cp.originalName || sCls,
                 allowedSubjects: Array.isArray(cp.allowedSubjects) ? cp.allowedSubjects : ['Hóa học'],
                 gradeMode: cp.gradeMode || 'my_grade_only',
-                customGrades: (Array.isArray(cp.customGrades) && cp.customGrades.length) ? cp.customGrades : [10, 11, 12]
+                customGrades: (Array.isArray(cp.customGrades) && cp.customGrades.length) ? cp.customGrades : [10, 11, 12],
+                lessonMode: cp.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
+                allowedLessons: (cp.allowedLessons && typeof cp.allowedLessons === 'object') ? cp.allowedLessons : {}
             };
         }
 
@@ -28583,7 +28589,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
             targetName: 'Toàn bộ học sinh',
             allowedSubjects: Array.isArray(gp.allowedSubjects) ? gp.allowedSubjects : ['Hóa học'],
             gradeMode: gp.gradeMode || 'my_grade_only',
-            customGrades: (Array.isArray(gp.customGrades) && gp.customGrades.length) ? gp.customGrades : [10, 11, 12]
+            customGrades: (Array.isArray(gp.customGrades) && gp.customGrades.length) ? gp.customGrades : [10, 11, 12],
+            lessonMode: gp.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
+            allowedLessons: (gp.allowedLessons && typeof gp.allowedLessons === 'object') ? gp.allowedLessons : {}
         };
     }
 
@@ -28663,6 +28671,30 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (st.lessons[k] && st.lessons[k].length) return st.lessons[k];
         var raw = CUR[k]; if (!raw) return [];
         return raw.split('|').map(function (t, i) { return t.charAt(0) === '#' ? { id: 'c' + i, h: 1, n: t.slice(1) } : { id: 'l' + i, n: t }; });
+    }
+    function visibleLessonsForStudent(sj, g) {
+        var arr = lessons(sj, g);
+        if (!isStu()) return arr;
+        var pm = getEffectivePerms();
+        if (pm.lessonMode !== 'custom_lessons') return arr;
+        var map = pm.allowedLessons || {};
+        var allowed = Array.isArray(map[sj + '|' + g]) ? map[sj + '|' + g] : [];
+        if (!allowed.length) return [];
+        var allowSet = {};
+        allowed.forEach(function (id) { allowSet[String(id)] = 1; });
+        var out = [], pendingCh = null, chMatched = false;
+        arr.forEach(function (x) {
+            if (x.h) {
+                pendingCh = x;
+                chMatched = !!allowSet[x.id];
+            } else {
+                if (chMatched || allowSet[x.id]) {
+                    if (pendingCh) { out.push(pendingCh); pendingCh = null; }
+                    out.push(x);
+                }
+            }
+        });
+        return out;
     }
     function setL(sj, g, arr) { st.lessons[sj + '|' + g] = arr; save(); }
     function moveSubj(n, d) {
@@ -29006,19 +29038,27 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             }
         } else if (path.length === 1) {
             var grList = gradesForSubject(path[0]);
+            var pm1 = stu ? getEffectivePerms() : null;
             if (stu) {
-                var sg = getStudentGradeNum(), pm = getEffectivePerms();
-                if (pm.gradeMode === 'my_grade_only' && sg > 0) {
+                var sg = getStudentGradeNum();
+                if (pm1.gradeMode === 'my_grade_only' && sg > 0) {
                     h += '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:8px 12px;margin-bottom:12px;color:#1e40af;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">' +
-                         '<span>🎯</span> Lớp của em: <b>Khối ' + sg + '</b> (Hệ thống tự động hiển thị bài học đúng khối lớp theo phân quyền Giáo viên)</div>';
+                         '<span>🎯</span> Lớp của em: <b>Khối ' + sg + '</b> (Tự động hiển thị theo phân quyền Giáo viên)</div>';
+                }
+                if (pm1.lessonMode === 'custom_lessons') {
+                    grList = grList.filter(function (g) { return visibleLessonsForStudent(path[0], g).some(function (x) { return !x.h; }); });
                 }
             }
-            h += '<div class="bk-grid">' + grList.map(function (g) {
-                var c = lessons(path[0], g).filter(function (x) { return !x.h; }).length;
-                return '<div class="bk-card" data-gr="' + g + '"><div class="bk-ic">📁</div><div class="bk-nm">' + esc(path[0]) + ' ' + g + '</div><div class="bk-sub">' + (c ? c + ' bài học' : 'Chưa có danh sách bài') + '</div></div>';
-            }).join('') + '</div>';
+            if (stu && !grList.length) {
+                h += '<div class="bk-empty"><b>🔒 Chưa mở chương / bài nào ở môn ' + esc(path[0]) + '</b><span>Thầy chưa cấp quyền xem bài học nào trong môn này cho em.</span></div>';
+            } else {
+                h += '<div class="bk-grid">' + grList.map(function (g) {
+                    var c = (stu ? visibleLessonsForStudent(path[0], g) : lessons(path[0], g)).filter(function (x) { return !x.h; }).length;
+                    return '<div class="bk-card" data-gr="' + g + '"><div class="bk-ic">📁</div><div class="bk-nm">' + esc(path[0]) + ' ' + g + '</div><div class="bk-sub">' + (c ? c + ' bài học' : 'Chưa có danh sách bài') + '</div></div>';
+                }).join('') + '</div>';
+            }
         } else if (path.length === 2) {
-            var sj = path[0], g = path[1], arr = lessons(sj, g), n = 0;
+            var sj = path[0], g = path[1], arr = stu ? visibleLessonsForStudent(sj, g) : lessons(sj, g), n = 0;
             var allQ = 0; arr.forEach(function (x) { if (!x.h) allQ += st.q[sj + '|' + g + '|' + x.id] || 0; });
             h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + ' ' + g + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? '' : '<span class="bk-rootb">' + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
             if (!arr.length) h += '<div class="bk-empty"><b>Chưa có danh sách bài học</b><span>' + (stu ? 'Giáo viên sẽ cập nhật sớm.' : 'Bấm "➕ Thêm / dán danh sách bài" để nhập các bài học của lớp này.') + '</span></div>';
@@ -29243,6 +29283,21 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         var curScope = 'global'; // 'global' | 'class' | 'student'
         var curClass = '';
         var curStudent = '';
+        var draftRuleKey = '';
+        var draftLessonMode = 'all_lessons';
+        var draftAllowedLessons = {};
+        var curBrowseSubj = 'Hóa học';
+        var curBrowseGrade = 11;
+
+        function cloneLessonMap(obj) {
+            var out = {};
+            if (obj && typeof obj === 'object') {
+                Object.keys(obj).forEach(function (k) {
+                    if (Array.isArray(obj[k]) && obj[k].length) out[k] = obj[k].slice();
+                });
+            }
+            return out;
+        }
 
         function renderModalUI() {
             var pm = getPerms();
@@ -29270,9 +29325,89 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 }
             }
 
-            var allowedSubjs = activeRule.allowedSubjects || ['Hóa học'];
+            var allowedSubjs = Array.isArray(activeRule.allowedSubjects) ? activeRule.allowedSubjects : ['Hóa học'];
             var gradeMode = activeRule.gradeMode || 'my_grade_only';
             var customGrades = activeRule.customGrades || [10, 11, 12];
+            var rkNow = curScope + '|' + (curScope === 'class' ? normClassKey(curClass) : (curScope === 'student' ? normKey(curStudent) : ''));
+            if (draftRuleKey !== rkNow) {
+                draftRuleKey = rkNow;
+                draftLessonMode = activeRule.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons';
+                draftAllowedLessons = cloneLessonMap(activeRule.allowedLessons);
+            }
+            var browseSubjs = allowedSubjs.length ? allowedSubjs : allSubjs;
+            if (browseSubjs.indexOf(curBrowseSubj) < 0) curBrowseSubj = browseSubjs[0] || allSubjs[0];
+            var browseGrades = (info(curBrowseSubj) && info(curBrowseSubj)[2]) || [6, 7, 8, 9, 10, 11, 12];
+            if (browseGrades.indexOf(curBrowseGrade) < 0) curBrowseGrade = browseGrades[0] || 11;
+
+            function buildLessonTreeHtml() {
+                var bkKey = curBrowseSubj + '|' + curBrowseGrade;
+                var list = lessons(curBrowseSubj, curBrowseGrade);
+                var selArr = Array.isArray(draftAllowedLessons[bkKey]) ? draftAllowedLessons[bkKey] : [];
+                var selSet = {}; selArr.forEach(function (id) { selSet[id] = 1; });
+
+                // Tóm tắt các khối/môn đã chọn bài
+                var sumTags = Object.keys(draftAllowedLessons).filter(function (k) { return (draftAllowedLessons[k] || []).length > 0; }).map(function (k) {
+                    var ps = k.split('|');
+                    return '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">' + esc(ps[0]) + ' ' + esc(ps[1]) + ': ' + draftAllowedLessons[k].length + ' bài</span>';
+                }).join(' ');
+
+                var sjOpts = browseSubjs.map(function (s) {
+                    return '<option value="' + esc(s) + '"' + (s === curBrowseSubj ? ' selected' : '') + '>' + esc(s) + '</option>';
+                }).join('');
+                var grOpts = browseGrades.map(function (g) {
+                    var cntG = (draftAllowedLessons[curBrowseSubj + '|' + g] || []).length;
+                    return '<option value="' + g + '"' + (g === curBrowseGrade ? ' selected' : '') + '>Khối ' + g + (cntG ? ' (' + cntG + ' bài)' : '') + '</option>';
+                }).join('');
+
+                // Gom thành nhóm Chương -> Bài
+                var groups = [], curG = null;
+                list.forEach(function (x) {
+                    if (x.h) { curG = { ch: x, items: [] }; groups.push(curG); }
+                    else { if (!curG) { curG = { ch: null, items: [] }; groups.push(curG); } curG.items.push(x); }
+                });
+                var tree = '';
+                if (!list.length) {
+                    tree = '<div style="font-size:12px;color:#64748b;font-style:italic;padding:8px;">Môn ' + esc(curBrowseSubj) + ' Khối ' + curBrowseGrade + ' chưa có danh sách chương/bài.</div>';
+                } else {
+                    groups.forEach(function (gr, gi) {
+                        var ids = gr.items.map(function (it) { return it.id; });
+                        var checkedCnt = ids.filter(function (id) { return !!selSet[id]; }).length;
+                        var allCh = ids.length > 0 && checkedCnt === ids.length;
+                        tree += '<div style="border:1px solid #d1fae5;border-radius:10px;background:#fff;margin-bottom:6px;overflow:hidden;">';
+                        if (gr.ch) {
+                            tree += '<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#ecfdf5;cursor:pointer;font-size:12.5px;font-weight:800;color:#065f46;border-bottom:1px solid #d1fae5;">' +
+                                    '<input type="checkbox" class="perm-ch-chk" data-gi="' + gi + '" data-ids="' + esc(ids.join(',')) + '"' + (allCh ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:#059669;">' +
+                                    '<span style="flex:1;">' + esc(gr.ch.n) + '</span>' +
+                                    '<span style="font-size:11px;color:#047857;">' + checkedCnt + '/' + ids.length + ' bài</span></label>';
+                        }
+                        if (gr.items.length) {
+                            tree += '<div style="padding:4px 8px 6px 22px;display:flex;flex-direction:column;gap:4px;">';
+                            gr.items.forEach(function (it) {
+                                var on = !!selSet[it.id];
+                                var qCnt = (st.q && st.q[bkKey + '|' + it.id]) || 0;
+                                tree += '<label style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:' + (on ? '700' : '500') + ';color:#1e293b;background:' + (on ? '#f0fdf4' : 'transparent') + ';">' +
+                                        '<input type="checkbox" class="perm-ls-chk" value="' + esc(it.id) + '"' + (on ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#10b981;">' +
+                                        '<span style="flex:1;">' + esc(it.n) + '</span>' +
+                                        (qCnt ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + qCnt + ' câu</span>' : '') +
+                                        '</label>';
+                            });
+                            tree += '</div>';
+                        }
+                        tree += '</div>';
+                    });
+                }
+
+                return '<div id="perm-lesson-picker-box" style="display:' + (draftLessonMode === 'custom_lessons' ? 'block' : 'none') + ';margin-top:8px;padding-top:8px;border-top:1px dashed #6ee7b7;">' +
+                       (sumTags ? '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' + sumTags + '</div>' : '<div style="font-size:11.5px;color:#b45309;margin-bottom:8px;font-weight:700;">⚠️ Chưa tích chọn chương/bài nào. Hãy chọn Môn &amp; Khối rồi tích các chương/bài muốn mở.</div>') +
+                       '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">' +
+                         '<select id="perm-browse-subj" style="padding:6px 8px;border-radius:8px;border:1.5px solid #10b981;font-size:12.5px;font-weight:700;background:#fff;color:#064e3b;">' + sjOpts + '</select>' +
+                         '<select id="perm-browse-grade" style="padding:6px 8px;border-radius:8px;border:1.5px solid #10b981;font-size:12.5px;font-weight:700;background:#fff;color:#064e3b;">' + grOpts + '</select>' +
+                         '<button type="button" id="btn-perm-ls-all" style="background:#d1fae5;color:#065f46;border:none;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">✓ Chọn cả khối này</button>' +
+                         '<button type="button" id="btn-perm-ls-none" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">✕ Bỏ chọn khối này</button>' +
+                       '</div>' +
+                       '<div style="max-height:220px;overflow-y:auto;padding-right:2px;">' + tree + '</div>' +
+                       '</div>';
+            }
 
             // Render danh sách checkbox Môn học
             var subjCheckboxes = allSubjs.map(function (s) {
@@ -29470,6 +29605,21 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                             '</div>' +
                         '</div>' +
                     '</div>' +
+                    // Section: Chương & Bài học
+                    '<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:12px;">' +
+                        '<b style="color:#065f46;font-size:13.5px;display:block;margin-bottom:8px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG &amp; BÀI HỌC:</b>' +
+                        '<div style="display:flex;flex-direction:column;gap:7px;">' +
+                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                '<input type="radio" name="perm-lesson-mode" value="all_lessons"' + (draftLessonMode !== 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
+                                '<div><div>✅ Mở TẤT CẢ các chương &amp; bài học</div><div style="font-size:11.5px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài thuộc môn &amp; khối đã chọn ở trên.</div></div>' +
+                            '</label>' +
+                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                                '<input type="radio" name="perm-lesson-mode" value="custom_lessons"' + (draftLessonMode === 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
+                                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI được tích chọn dưới đây</div><div style="font-size:11.5px;color:#64748b;font-weight:normal;">Tick vào tên Chương để mở cả chương, hoặc tick từng Bài cụ thể.</div></div>' +
+                            '</label>' +
+                        '</div>' +
+                        '<div id="perm-sec4-host">' + buildLessonTreeHtml() + '</div>' +
+                    '</div>' +
                     // Section: Quyền riêng đang áp dụng
                     '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:12px;">' +
                         '<div style="font-size:12.5px;font-weight:800;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📋 DANH SÁCH QUYỀN RIÊNG ĐANG ÁP DỤNG:</div>' +
@@ -29663,6 +29813,83 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 };
             });
 
+            // 8b. Chế độ phân quyền Chương / Bài (cập nhật tại chỗ, không mất các tick ở mục 2 & 3)
+            function bindLessonPickerEvents() {
+                var host = m.querySelector('#perm-sec4-host');
+                if (!host) return;
+                var selBrSubj = host.querySelector('#perm-browse-subj');
+                if (selBrSubj) {
+                    selBrSubj.onchange = function() {
+                        curBrowseSubj = selBrSubj.value;
+                        var gs = (info(curBrowseSubj) && info(curBrowseSubj)[2]) || [6, 7, 8, 9, 10, 11, 12];
+                        if (gs.indexOf(curBrowseGrade) < 0) curBrowseGrade = gs[0];
+                        host.innerHTML = buildLessonTreeHtml();
+                        bindLessonPickerEvents();
+                    };
+                }
+                var selBrGrade = host.querySelector('#perm-browse-grade');
+                if (selBrGrade) {
+                    selBrGrade.onchange = function() {
+                        curBrowseGrade = +selBrGrade.value;
+                        host.innerHTML = buildLessonTreeHtml();
+                        bindLessonPickerEvents();
+                    };
+                }
+                var curBkKey = curBrowseSubj + '|' + curBrowseGrade;
+                var btnLsAll = host.querySelector('#btn-perm-ls-all');
+                if (btnLsAll) {
+                    btnLsAll.onclick = function() {
+                        draftAllowedLessons[curBkKey] = lessons(curBrowseSubj, curBrowseGrade).filter(function(x) { return !x.h; }).map(function(x) { return x.id; });
+                        host.innerHTML = buildLessonTreeHtml();
+                        bindLessonPickerEvents();
+                    };
+                }
+                var btnLsNone = host.querySelector('#btn-perm-ls-none');
+                if (btnLsNone) {
+                    btnLsNone.onclick = function() {
+                        delete draftAllowedLessons[curBkKey];
+                        host.innerHTML = buildLessonTreeHtml();
+                        bindLessonPickerEvents();
+                    };
+                }
+                host.querySelectorAll('.perm-ch-chk').forEach(function(chk) {
+                    chk.onchange = function() {
+                        var ids = (chk.getAttribute('data-ids') || '').split(',').filter(Boolean);
+                        var cur = Array.isArray(draftAllowedLessons[curBkKey]) ? draftAllowedLessons[curBkKey].slice() : [];
+                        if (chk.checked) {
+                            ids.forEach(function(id) { if (cur.indexOf(id) < 0) cur.push(id); });
+                        } else {
+                            cur = cur.filter(function(id) { return ids.indexOf(id) < 0; });
+                        }
+                        if (cur.length) draftAllowedLessons[curBkKey] = cur; else delete draftAllowedLessons[curBkKey];
+                        host.innerHTML = buildLessonTreeHtml();
+                        bindLessonPickerEvents();
+                    };
+                });
+                host.querySelectorAll('.perm-ls-chk').forEach(function(chk) {
+                    chk.onchange = function() {
+                        var id = chk.value;
+                        var cur = Array.isArray(draftAllowedLessons[curBkKey]) ? draftAllowedLessons[curBkKey].slice() : [];
+                        if (chk.checked) {
+                            if (cur.indexOf(id) < 0) cur.push(id);
+                        } else {
+                            cur = cur.filter(function(x) { return x !== id; });
+                        }
+                        if (cur.length) draftAllowedLessons[curBkKey] = cur; else delete draftAllowedLessons[curBkKey];
+                        host.innerHTML = buildLessonTreeHtml();
+                        bindLessonPickerEvents();
+                    };
+                });
+            }
+            m.querySelectorAll('input[name="perm-lesson-mode"]').forEach(function(r) {
+                r.onchange = function() {
+                    draftLessonMode = r.value;
+                    var box = m.querySelector('#perm-lesson-picker-box');
+                    if (box) box.style.display = (draftLessonMode === 'custom_lessons') ? 'block' : 'none';
+                };
+            });
+            bindLessonPickerEvents();
+
             // 9. Lưu cấp quyền
             var btnSave = m.querySelector('#btn-save-perm');
             if (btnSave) {
@@ -29677,7 +29904,16 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     m.querySelectorAll('.perm-gr-chk:checked').forEach(function(c) { selGrades.push(+c.value); });
                     if (!selGrades.length) selGrades = [10, 11, 12];
 
-                    var newRule = { allowedSubjects: selSubjs, gradeMode: gm, customGrades: selGrades };
+                    var lmRadio = m.querySelector('input[name="perm-lesson-mode"]:checked');
+                    var lm = lmRadio ? lmRadio.value : draftLessonMode;
+
+                    var newRule = {
+                        allowedSubjects: selSubjs,
+                        gradeMode: gm,
+                        customGrades: selGrades,
+                        lessonMode: lm === 'custom_lessons' ? 'custom_lessons' : 'all_lessons',
+                        allowedLessons: lm === 'custom_lessons' ? cloneLessonMap(draftAllowedLessons) : {}
+                    };
                     var curP = getPerms();
 
                     if (curScope === 'global') {
@@ -29739,7 +29975,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (q('[data-bkexp]')) { exportBank(); return; }
         if (q('[data-bkimp]')) { importBank(); return; }
         if (path.length < 2) return;
-        var sj = path[0], g = path[1], arr = lessons(sj, g).slice(), id;
+        var sj = path[0], g = path[1], arr = (isStu() ? visibleLessonsForStudent(sj, g) : lessons(sj, g)).slice(), id;
         if ((b = q('[data-allprac]'))) {   /* [CODE155] ÔN LUYỆN toàn bộ: học sinh tick chọn chương + mức độ */
             var chsA = buildChapters(arr, sj, g, null), keysA = [];
             chsA.forEach(function (c) { c.items.forEach(function (it) { keysA.push(it.key); }); });
