@@ -1915,11 +1915,11 @@ window.SAKB = {
 .c83-ava{--s:78px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:calc(var(--s)*.36);
   border:3px solid #fff;box-shadow:0 0 0 2px #c4d7fb,0 4px 10px rgba(47,111,237,.18);letter-spacing:.02em}
 .c99-rank{max-height:228px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding-right:4px;scrollbar-width:thin}
-.c99-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:#f3f7ff;flex:none;min-height:64px;box-sizing:border-box}
+.c99-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#f3f7ff;flex:none;min-height:60px;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
 .c99-row.r1{background:#fff6dc}.c99-row.r2{background:#eef1f6}.c99-row.r3{background:#fdeee2}
-.c99-no{width:28px;text-align:center;font-weight:900;font-size:19px;flex:none}
-.c99-name{font-size:17px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-.c99-sc{font-size:20px;font-weight:900;color:#2563eb;flex:none}
+.c99-no{width:24px;text-align:center;font-weight:900;font-size:18px;flex:none}
+.c99-name{font-size:15.5px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.c99-sc{font-size:18px;font-weight:900;color:#2563eb;flex:none;white-space:nowrap;margin-left:auto;padding-left:4px}
 .c83-star-name{font-size:21px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .c83-star-sub{font-size:14px;color:var(--c83-mute);margin-top:3px;line-height:1.35}
 .c83-medal{width:30px;height:30px;color:#e0a526}
@@ -2680,7 +2680,9 @@ body.layout-portrait.is-student:not(.printing-a4) #left-sidebar .teacher-only-bt
 body.layout-portrait.is-student:not(.printing-a4) #left-sidebar #btn-class-manager,
 body.layout-portrait:not(.is-student):not(.printing-a4) #left-sidebar #btn-student-class,
 body.is-student.lib-locked #left-sidebar #btn-open-library,
-body.layout-portrait.is-student.lib-locked:not(.printing-a4) #left-sidebar #btn-open-library {
+body.layout-portrait.is-student.lib-locked:not(.printing-a4) #left-sidebar #btn-open-library,
+body.is-student.bank-locked #left-sidebar #btn-bank,
+body.layout-portrait.is-student.bank-locked:not(.printing-a4) #left-sidebar #btn-bank {
     display: none !important;
 }
 
@@ -12620,6 +12622,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     libBtn.classList.remove('col-span-2');
                 }
                 if (window.LibAccess) LibAccess.applyUI();
+                if (window.CODE129Bank && CODE129Bank.syncBankBtnVisibility) CODE129Bank.syncBankBtnVisibility();
                 if (bottomGrid) {
                     bottomGrid.className = 'flex flex-col gap-3.5 mt-4';
                 }
@@ -12652,6 +12655,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     libBtn.style.removeProperty('display');
                 }
                 if (window.LibAccess) LibAccess.applyUI();
+                if (window.CODE129Bank && CODE129Bank.syncBankBtnVisibility) CODE129Bank.syncBankBtnVisibility();
                 if (bottomGrid) {
                     bottomGrid.className = 'flex flex-col gap-3.5 mt-4';
                 }
@@ -28181,10 +28185,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function normKey(s) {
         return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
     }
+    function normKeyLoose(s) {
+        return normKey(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    }
 
     function normClassKey(s) {
         var str = normKey(s);
-        return str.replace(/^(lớp|lop)\s*/i, '');
+        return str.replace(/^(lớp|lop)\s*/i, '').replace(/\s+/g, '');
     }
 
     function defaultPermRule() {
@@ -28232,10 +28239,65 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return p;
     }
 
+    function syncBankBtnVisibility() {
+        var stu = isStu();
+        var allowed = !stu || (getEffectivePerms().allowedSubjects || []).length > 0;
+        document.body.classList.toggle('bank-locked', !allowed);
+        var btn = document.getElementById('btn-bank');
+        if (btn) {
+            if (stu && !allowed) {
+                btn.classList.add('hidden');
+                btn.hidden = true;
+                btn.style.setProperty('display', 'none', 'important');
+            } else {
+                btn.classList.remove('hidden');
+                btn.hidden = false;
+                btn.style.removeProperty('display');
+            }
+        }
+    }
+
+    function pushPermsNow(newPerms) {
+        try {
+            var a = window.CloudSync && window.CloudSync.api ? window.CloudSync.api : null;
+            if (a && a.req) {
+                a.req('PUT', 's', 'bank/perms?print=silent', newPerms).catch(function () {});
+                return;
+            }
+            if (window.__CLOUD_CONFIG__ && window.__CLOUD_CONFIG__.u && window.__CLOUD_CONFIG__.p) {
+                var url = String(window.__CLOUD_CONFIG__.u).replace(/\/+$/, '') + '/s/' + window.__CLOUD_CONFIG__.p + '/bank/perms.json?print=silent';
+                fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newPerms) }).catch(function () {});
+            }
+        } catch (e) {}
+    }
+
+    function pullPermsFast() {
+        var pReq = null;
+        try {
+            var a = window.CloudSync && window.CloudSync.api ? window.CloudSync.api : null;
+            if (a && a.req) pReq = a.req('GET', 's', 'bank/perms');
+        } catch (e) {}
+        if (!pReq && window.__CLOUD_CONFIG__ && window.__CLOUD_CONFIG__.u && window.__CLOUD_CONFIG__.p) {
+            var url = String(window.__CLOUD_CONFIG__.u).replace(/\/+$/, '') + '/s/' + window.__CLOUD_CONFIG__.p + '/bank/perms.json';
+            pReq = fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
+        }
+        if (!pReq) { syncBankBtnVisibility(); return Promise.resolve(); }
+        return pReq.then(function (p) {
+            if (p && typeof p === 'object' && (p.global || p.classes || p.students || p.allowedSubjects)) {
+                st.perms = p;
+                try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(p)); } catch (e) {}
+            }
+            syncBankBtnVisibility();
+            if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true);
+        }).catch(function () { syncBankBtnVisibility(); });
+    }
+
     function savePerms(newPerms) {
         st.perms = newPerms;
         try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(newPerms)); } catch (e) {}
         save();
+        pushPermsNow(newPerms);
+        syncBankBtnVisibility();
         try { BS.touch(true); } catch (e) {}
     }
 
@@ -28306,25 +28368,45 @@ function enHeader(doc, cfg, ver, withAns, total) {
             sCls = normClassKey(getStudentClassStr());
         }
 
-        // 1. Cấp đặc cách riêng cho từng Bạn học sinh (Bạn A, Bạn B, Bạn C)
-        if (sName && pm.students && pm.students[sName]) {
-            var sp = pm.students[sName];
+        // 1. Cấp đặc cách riêng cho từng Bạn học sinh (Bạn A, Bạn B, Bạn C) - khớp cả có dấu và không dấu
+        var sp = null;
+        if (sName && pm.students) {
+            if (pm.students[sName]) sp = pm.students[sName];
+            else {
+                var sLoose = normKeyLoose(sName);
+                var sKeys = Object.keys(pm.students);
+                for (var si = 0; si < sKeys.length; si++) {
+                    var k0 = sKeys[si], v0 = pm.students[k0];
+                    if (normKeyLoose(k0) === sLoose || (v0 && normKeyLoose(v0.originalName || '') === sLoose)) { sp = v0; break; }
+                }
+            }
+        }
+        if (sp) {
             return {
                 scope: 'student',
                 targetName: sp.originalName || sName,
-                allowedSubjects: (Array.isArray(sp.allowedSubjects) && sp.allowedSubjects.length) ? sp.allowedSubjects : ['Hóa học'],
+                allowedSubjects: Array.isArray(sp.allowedSubjects) ? sp.allowedSubjects : ['Hóa học'],
                 gradeMode: sp.gradeMode || 'my_grade_only',
                 customGrades: (Array.isArray(sp.customGrades) && sp.customGrades.length) ? sp.customGrades : [10, 11, 12]
             };
         }
 
         // 2. Cấp quyền riêng cho Cả Lớp
-        if (sCls && pm.classes && pm.classes[sCls]) {
-            var cp = pm.classes[sCls];
+        var cp = null;
+        if (sCls && pm.classes) {
+            if (pm.classes[sCls]) cp = pm.classes[sCls];
+            else {
+                var cKeys = Object.keys(pm.classes);
+                for (var ci = 0; ci < cKeys.length; ci++) {
+                    if (normClassKey(cKeys[ci]) === sCls) { cp = pm.classes[cKeys[ci]]; break; }
+                }
+            }
+        }
+        if (cp) {
             return {
                 scope: 'class',
                 targetName: cp.originalName || sCls,
-                allowedSubjects: (Array.isArray(cp.allowedSubjects) && cp.allowedSubjects.length) ? cp.allowedSubjects : ['Hóa học'],
+                allowedSubjects: Array.isArray(cp.allowedSubjects) ? cp.allowedSubjects : ['Hóa học'],
                 gradeMode: cp.gradeMode || 'my_grade_only',
                 customGrades: (Array.isArray(cp.customGrades) && cp.customGrades.length) ? cp.customGrades : [10, 11, 12]
             };
@@ -28335,7 +28417,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return {
             scope: 'global',
             targetName: 'Toàn bộ học sinh',
-            allowedSubjects: (Array.isArray(gp.allowedSubjects) && gp.allowedSubjects.length) ? gp.allowedSubjects : ['Hóa học'],
+            allowedSubjects: Array.isArray(gp.allowedSubjects) ? gp.allowedSubjects : ['Hóa học'],
             gradeMode: gp.gradeMode || 'my_grade_only',
             customGrades: (Array.isArray(gp.customGrades) && gp.customGrades.length) ? gp.customGrades : [10, 11, 12]
         };
@@ -28407,8 +28489,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         names.forEach(function (n) { if (o.indexOf(n) < 0) o.push(n); });
         if (isStu()) {
             var pm = getEffectivePerms();
-            var filtered = o.filter(function (n) { return (pm.allowedSubjects || []).indexOf(n) >= 0; });
-            return filtered.length ? filtered : ['Hóa học'];
+            return o.filter(function (n) { return (pm.allowedSubjects || []).indexOf(n) >= 0; });
         }
         return o;
     }
@@ -28751,14 +28832,18 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (!path.length) {
             var l = subjects();
             if (!stu) h += '<div class="bk-tools"><b>Chọn môn học</b><span><button class="bk-b" data-bkperm="1" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:800;border:1px solid #c7d2fe;box-shadow:0 2px 6px rgba(79,70,229,0.25);" title="Thiết lập môn học và khối lớp học sinh được xem">🛡️ CẤP QUYỀN HỌC SINH</button><button class="bk-b" data-bkexp="1" title="Tải file sao lưu toàn bộ ngân hàng đề về máy">💾 Sao lưu</button><button class="bk-b" data-bkimp="1" title="Khôi phục từ file sao lưu">📥 Khôi phục</button></span></div>';
-            h += '<div class="bk-grid">' + l.map(function (n, i) {
-                return '<div class="bk-card" data-sj="' + esc(n) + '"><div class="bk-ic">' + info(n)[1] + '</div><div class="bk-nm">' + esc(n) + '</div><div class="bk-sub">' + info(n)[2].length + ' khối lớp</div>' +
-                    (stu ? '' : '<div class="bk-mvw"><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="-1" title="Chuyển môn học lên trước"' + (i === 0 ? ' disabled' : '') + '>◀</button><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="1" title="Chuyển môn học ra sau"' + (i === l.length - 1 ? ' disabled' : '') + '>▶</button></div>') + '</div>';   /* [CODE158] hiện lại nút di chuyển môn học (máy tính) */
-            }).join('') + '</div>';
+            if (stu && !l.length) {
+                h += '<div class="bk-empty"><b>🔒 Chưa được cấp quyền Tự luyện</b><span>Thầy chưa mở môn Tự luyện cho lớp hoặc tài khoản của em. Em hãy vào mục <b>LỚP HỌC</b> để làm các bài được giao nhé!</span></div>';
+            } else {
+                h += '<div class="bk-grid">' + l.map(function (n, i) {
+                    return '<div class="bk-card" data-sj="' + esc(n) + '"><div class="bk-ic">' + info(n)[1] + '</div><div class="bk-nm">' + esc(n) + '</div><div class="bk-sub">' + info(n)[2].length + ' khối lớp</div>' +
+                        (stu ? '' : '<div class="bk-mvw"><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="-1" title="Chuyển môn học lên trước"' + (i === 0 ? ' disabled' : '') + '>◀</button><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="1" title="Chuyển môn học ra sau"' + (i === l.length - 1 ? ' disabled' : '') + '>▶</button></div>') + '</div>';   /* [CODE158] hiện lại nút di chuyển môn học (máy tính) */
+                }).join('') + '</div>';
+            }
         } else if (path.length === 1) {
             var grList = gradesForSubject(path[0]);
             if (stu) {
-                var sg = getStudentGradeNum(), pm = getPerms();
+                var sg = getStudentGradeNum(), pm = getEffectivePerms();
                 if (pm.gradeMode === 'my_grade_only' && sg > 0) {
                     h += '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:8px 12px;margin-bottom:12px;color:#1e40af;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">' +
                          '<span>🎯</span> Lớp của em: <b>Khối ' + sg + '</b> (Hệ thống tự động hiển thị bài học đúng khối lớp theo phân quyền Giáo viên)</div>';
@@ -29187,7 +29272,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px;">' +
                         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
                             '<b style="color:#1e1b4b;font-size:13.5px;">2. 📚 Môn học cho phép xem:</b>' +
-                            '<div style="display:flex;gap:6px;">' +
+                            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                                '<button type="button" id="btn-perm-none-subj" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">🔒 Khóa hết</button>' +
                                 '<button type="button" id="btn-perm-hoa-only" style="background:#e0e7ff;color:#4338ca;border:none;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Chỉ môn Hóa</button>' +
                                 '<button type="button" id="btn-perm-all-subj" style="background:#f1f5f9;color:#475569;border:none;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">Tất cả môn</button>' +
                             '</div>' +
@@ -29368,6 +29454,16 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             });
 
             // 7. Chọn môn nhanh
+            var btnNoneSubj = m.querySelector('#btn-perm-none-subj');
+            if (btnNoneSubj) {
+                btnNoneSubj.onclick = function() {
+                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) {
+                        c.checked = false;
+                        var lbl = c.closest('label');
+                        if (lbl) { lbl.style.borderColor = '#cbd5e1'; lbl.style.background = '#fff'; }
+                    });
+                };
+            }
             var btnHoaOnly = m.querySelector('#btn-perm-hoa-only');
             if (btnHoaOnly) {
                 btnHoaOnly.onclick = function() {
@@ -29409,7 +29505,6 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 btnSave.onclick = function() {
                     var selSubjs = [];
                     m.querySelectorAll('.perm-sj-chk:checked').forEach(function(c) { selSubjs.push(c.value); });
-                    if (!selSubjs.length) selSubjs = ['Hóa học'];
 
                     var gmRadio = m.querySelector('input[name="perm-grade-mode"]:checked');
                     var gm = gmRadio ? gmRadio.value : 'my_grade_only';
@@ -29728,9 +29823,14 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     try {
                         writeQ(newQ);
                         st.order = rs.order || []; st.lessons = rs.lessons || {}; st.q = rs.q || {}; st.m = rs.m || {};
+                        if (rs.perms && typeof rs.perms === 'object') {
+                            st.perms = rs.perms;
+                            try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(rs.perms)); } catch (e) {}
+                        }
                         Object.keys(newQ).forEach(function (k) { st.q[k] = (newQ[k].q || []).length; st.m[k] = lvCount(newQ[k].q || []); });
                         save();
                     } finally { applying = false; }
+                    syncBankBtnVisibility();
                     metaSet({ rev: idx.rev, k: newM });
                     setMsg('☁ Đã cập nhật ' + Object.keys(newQ).length + ' bài • ' + hhmm(), true);
                     if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true);
@@ -29789,11 +29889,17 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         levelCounts: function (key) { return lvCount(getQuestions(key)); }, onLessonAction: null, setCount: function (key, n) { st.q[key] = n; save(); render(true); }, open: function () { window.CODE126Bank.open(); },
         getQuestions: getQuestions, saveQuestions: saveQuestions, removeQuestions: removeQuestions,
         getEffectivePerms: getEffectivePerms, getPerms: getPerms, savePerms: savePerms, openPermModal: openPermModal,
+        syncBankBtnVisibility: syncBankBtnVisibility, pullPermsFast: pullPermsFast,
         restore: function () { keepPath = true; window.CODE126Bank.open(); },
         toast: function (t) { status(t); setTimeout(unstatus, 4000); } };
     window.CODE129Bank = API;
     function hook() { if (window.CODE126Bank) window.CODE126Bank.onOpen = init; }
     hook();
+    window.addEventListener('load', function () {
+        syncBankBtnVisibility();
+        setTimeout(pullPermsFast, 500);
+        setInterval(function () { if (!document.hidden && isStu()) pullPermsFast(); }, 30000);
+    });
 })();
 </script>
 <script id="code153-bank-import">
