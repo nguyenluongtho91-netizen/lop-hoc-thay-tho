@@ -1,7 +1,7 @@
 {
-  "name": "Lớp Học Thầy Thọ - Quản Lý & Giao Đề Thi",
+  "name": "Lớp Học Thầy Thọ – Toán 6–9 & Hóa 6–12",
   "short_name": "Lớp Học Thầy Thọ",
-  "description": "Ứng dụng quản lý đề thi, giao đề và phòng thi tự học trực tuyến Thầy Nguyễn Lương Thọ",
+  "description": "Ôn luyện & kiểm tra Toán 6–9, Hóa 6–12 – Thầy Nguyễn Lương Thọ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

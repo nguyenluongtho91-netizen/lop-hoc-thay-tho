@@ -67,7 +67,8 @@
         var isReload = nav ? nav.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
         if (!isReload) return;
         var u = new URL(location.href), changed = false;
-        ['id', 'hs'].forEach(function (k) { if (u.searchParams.has(k)) { u.searchParams.delete(k); changed = true; } });
+        if (u.searchParams.has('d')) { u.searchParams.delete('d'); if (!u.searchParams.has('mode')) u.searchParams.set('mode', 'hs'); changed = true; }
+        ['id', 'hs'].forEach(function (k) { if (u.searchParams.has(k) && (k !== 'hs' || u.searchParams.get('hs'))) { u.searchParams.delete(k); changed = true; } });
         if (/^#hs=/.test(u.hash)) { u.hash = ''; changed = true; }
         if (changed) history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
         window.__RELOAD_HOME__ = true;
@@ -115,8 +116,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%232f6fed%27/%3E%3Cpath d=%27M18 14h20l10 10v26H18z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M24 32h18M24 40h18%27 stroke=%27%232f6fed%27 stroke-width=%273%27/%3E%3C/svg%3E">
-    <meta name="description" content="Lớp Học Thầy Thọ - Hệ thống ôn luyện &amp; thi thử môn Toán THCS chuẩn cấu trúc mới của Bộ GD&amp;ĐT. Tự động chấm điểm, chữa bài chi tiết và xếp hạng tức thì.">
-    <title>LỚP HỌC THẦY THỌ - Ôn Luyện &amp; Kiểm Tra Toán Trực Tuyến</title>
+    <meta name="description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <title>LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12</title>
 
     <!-- Cấu hình kho dữ liệu Đám Mây Mặc Định (Giúp đường link luôn ngắn gọn, không cần chèn mã dài) -->
     <script>
@@ -129,25 +130,25 @@
     <!-- Thẻ Open Graph chia sẻ Zalo, Facebook, iMessage chuyên nghiệp & hình ảnh bắt mắt -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/">
-    <meta property="og:title" content="LỚP HỌC THẦY THỌ - Ôn Luyện &amp; Kiểm Tra Toán Trực Tuyến">
-    <meta property="og:description" content="Hệ thống thi thử, làm bài trắc nghiệm Toán THCS chuẩn Bộ GD&amp;ĐT (3 phần: Nhiều lựa chọn, Đúng/Sai, Trả lời ngắn). Chấm điểm tức thì &amp; lời giải chi tiết.">
-    <meta property="og:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png">
-    <meta property="og:image:secure_url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png">
+    <meta property="og:title" content="LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12">
+    <meta property="og:description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <meta property="og:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
+    <meta property="og:image:secure_url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Lớp Học Thầy Thọ - Luyện Thi &amp; Kiểm Tra Toán Trực Tuyến">
+    <meta property="og:image:alt" content="Lớp Học Thầy Thọ – Toán 6–9 &amp; Hóa 6–12">
     <meta property="og:site_name" content="Lớp Học Thầy Thọ">
 
     <!-- Thẻ Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/">
-    <meta name="twitter:title" content="LỚP HỌC THẦY THỌ - Ôn Luyện &amp; Kiểm Tra Toán Trực Tuyến">
-    <meta name="twitter:description" content="Hệ thống thi thử, làm bài trắc nghiệm Toán THCS chuẩn Bộ GD&amp;ĐT. Chấm điểm tức thì &amp; lời giải chi tiết.">
-    <meta name="twitter:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png">
+    <meta name="twitter:title" content="LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12">
+    <meta name="twitter:description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <meta name="twitter:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
 
     <!-- Ảnh đại diện link mặc định cho các ứng dụng chat -->
-    <link rel="image_src" href="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png">
+    <link rel="image_src" href="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
     <!-- CODE92: Học sinh trên điện thoại - Lớp học của tôi: "Bắt đầu" và "Hạn nộp" tự nằm trên 1 hàng; nút "Làm lại"/"Xem kết quả" thấp hơn. -->
     <!-- CODE91: Học sinh trên điện thoại: (1) "Lớp học của tôi" - tiêu đề + nút Trang chủ + Đóng nằm trên 1 hàng, khung toàn màn hình; (2) Thư viện: bỏ nút "Quay lại" (dùng đường dẫn THƯ VIỆN › ... hoặc nút X); (3) Hoàn thiện cho GitHub Pages. -->
     <!-- CODE90: (1) Học sinh làm lại nhiều lần: giáo viên thấy ĐỦ mọi lần làm (số lần + chi tiết từng lần, chọn cách tính điểm Mới nhất / Cao nhất / Lần đầu); (2) Điện thoại: 5 nút lệnh của lớp xếp 2 hàng; (3) Hoàn thiện cho GitHub Pages. -->
@@ -6123,13 +6124,28 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
         ['openResultsModal', 'openClassManager'].forEach(wrapOpen);
         document.addEventListener('visibilitychange', function () { if (document.hidden) flushBeacon(); });
         window.addEventListener('pagehide', flushBeacon);
+        window.encodeShortTopicId = function (id) {
+            var s = String(id || '').trim();
+            var m = /^topic_(\d{10,16})_([a-z0-9]+)$/i.exec(s);
+            return m ? (Number(m[1]).toString(36) + '.' + m[2]) : s;
+        };
+        window.decodeShortTopicId = function (code) {
+            var s = String(code || '').trim();
+            if (!s || /^topic_/.test(s)) return s;
+            var m = /^([a-z0-9]+)\.([a-z0-9]+)$/i.exec(s);
+            if (m) {
+                var ms = parseInt(m[1], 36);
+                if (isFinite(ms) && ms > 1e11) return 'topic_' + ms + '_' + m[2];
+            }
+            return s;
+        };
         var bsu = window.buildStudentShareUrl;
         if (typeof bsu === 'function') {
             window.buildStudentShareUrl = function (topic) {
                 if (topic && teacherReady()) {
                     S.forcePub.add(topic.id); schedule(true);
                     var baseUrl = (typeof window.getEffectiveBaseUrl === 'function') ? window.getEffectiveBaseUrl() : (location.href.split('#')[0].split('?')[0]);
-                    var suf = (window.CloudSync && CloudSync.linkSuffix) ? CloudSync.linkSuffix() : ''; return baseUrl + '?id=' + encodeURIComponent(topic.id) + '&mode=hs' + suf;
+                    var suf = (window.CloudSync && CloudSync.linkSuffix) ? CloudSync.linkSuffix() : ''; return baseUrl + '?d=' + encodeURIComponent(window.encodeShortTopicId(topic.id)) + suf;
                 }
                 return bsu.apply(this, arguments);
             };
@@ -6157,8 +6173,10 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
     function bootStudentLink() {
         try {
             if (!S.installed) install();
-            var p = new URLSearchParams(location.search), id = p.get('id');
-            if (!id || p.get('mode') !== 'hs') return false;
+            var p = new URLSearchParams(location.search);
+            var shortD = p.get('d');
+            var id = shortD ? (window.decodeShortTopicId ? window.decodeShortTopicId(shortD) : shortD) : p.get('id');
+            if (!id || (!shortD && p.get('mode') !== 'hs')) return false;
             var c = effStu(); if (!c) return false;
             window.enableStudentModeUI(); window.checkSavedLoginSession(true);
             var st = $('status-message'); if (st) st.textContent = '⏳ Đang tải đề thi từ máy chủ...';
@@ -12996,7 +13014,8 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             let qrTargetUrl = shareUrl;
             const baseUrl = getEffectiveBaseUrl();
             if (Array.isArray(window.__PRELOADED_LIBRARY__) && window.__PRELOADED_LIBRARY__.some(t => t.id === currentShareTopic.id)) {
-                qrTargetUrl = `${baseUrl}?id=${encodeURIComponent(currentShareTopic.id)}&mode=hs${(window.CloudSync && CloudSync.linkSuffix()) || ''}`;
+                const _sid = window.encodeShortTopicId ? window.encodeShortTopicId(currentShareTopic.id) : currentShareTopic.id;
+                qrTargetUrl = `${baseUrl}?d=${encodeURIComponent(_sid)}${(window.CloudSync && CloudSync.linkSuffix()) || ''}`;
             }
 
             renderQrImageToDOM(qrTargetUrl, 'Sẵn sàng');
@@ -13179,8 +13198,9 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             const search = window.location.search || '';
             const params = new URLSearchParams(search);
 
-            const topicIdParam = params.get('id');
-            const modeParam = params.get('mode');
+            const shortD = params.get('d');
+            const topicIdParam = shortD ? (window.decodeShortTopicId ? window.decodeShortTopicId(shortD) : shortD) : params.get('id');
+            const modeParam = shortD ? 'hs' : params.get('mode');
             if (topicIdParam && savedTopics.length > 0) {
                 const foundTopic = savedTopics.find(t => t.id === topicIdParam);
                 if (foundTopic) {
@@ -20649,7 +20669,8 @@ function parseExamRichLines(richLines) {
             try { suf = (window.CloudSync && CloudSync.linkSuffix && CloudSync.linkSuffix()) || ''; } catch (e) {}
             const ready = window.CloudSync && CloudSync.api && CloudSync.api.teacherReady && CloudSync.api.teacherReady();
             if (ready || suf || window.__CLOUD_CONFIG__) {
-                return { url: base + '?id=' + encodeURIComponent(topic.id) + '&mode=hs' + suf, short: true, base: base };
+                const _sid = window.encodeShortTopicId ? window.encodeShortTopicId(topic.id) : topic.id;
+                return { url: base + '?d=' + encodeURIComponent(_sid) + suf, short: true, base: base };
             }
             return { url: buildStudentShareUrl(topic), short: false, base: base };
         }
@@ -23865,8 +23886,8 @@ function parseExamRichLines(richLines) {
         if (roleSelectInit && savedProfilesInit.lastRole) {
             roleSelectInit.value = savedProfilesInit.lastRole;
         }
-        /* [CODE111] Link dành cho học sinh (?mode=hs) luôn mở sẵn cổng ĐĂNG NHẬP / ĐĂNG KÍ của học sinh */
-        try { if (roleSelectInit && new URLSearchParams(location.search).get('mode') === 'hs') roleSelectInit.value = 'HS'; } catch (e) {}
+        /* [CODE111] Link dành cho học sinh (?mode=hs, ?d=..., ?hs) luôn mở sẵn cổng ĐĂNG NHẬP / ĐĂNG KÍ của học sinh */
+        try { const _sp = new URLSearchParams(location.search); if (roleSelectInit && (_sp.get('mode') === 'hs' || _sp.get('d') || (_sp.has('hs') && !_sp.get('hs')))) roleSelectInit.value = 'HS'; } catch (e) {}
         handleLoginRoleChange();
         loadPresetsFromStorage();
         loadStudentResultsFromStorage();
@@ -23924,7 +23945,7 @@ function parseExamRichLines(richLines) {
         function classLink() {
             var base = (typeof getEffectiveBaseUrl === 'function') ? getEffectiveBaseUrl() : location.href.split('#')[0].split('?')[0];
             var suf = (window.CloudSync && CloudSync.linkSuffix && CloudSync.linkSuffix()) || '';
-            return base + '?mode=hs' + suf;
+            return base + '?hs' + suf;
         }
         /* [CODE81] Môn học, khối lớp và đường dẫn thư mục của đề (theo Thư viện giáo viên) để học sinh biết mình đang học môn nào, khối mấy */
         function topicMeta(tid) {
@@ -24567,7 +24588,7 @@ function parseExamRichLines(richLines) {
         /* Link vào lớp (?mode=hs&cl=...) tự chọn sẵn vai “Tôi là HS” */
         try {
             var P = new URLSearchParams(location.search);
-            if (P.get('cl') && P.get('mode') === 'hs' && !P.get('id') && !P.get('hs')) {
+            if ((P.get('mode') === 'hs' || (P.has('hs') && !P.get('hs'))) && !P.get('id') && !P.get('d') && !P.get('hs')) {
                 var rs = document.getElementById('login-role-select');
                 if (rs && rs.value !== 'HS') { rs.value = 'HS'; if (typeof handleLoginRoleChange === 'function') handleLoginRoleChange(); }
             }
