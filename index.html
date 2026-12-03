@@ -21498,16 +21498,24 @@ function parseExamRichLines(richLines) {
                 if (isStudentMode && !Boolean(t.isPublished)) return false;
                 if (isStudentMode) {
                     try {
-                        var pm = (window.CODE129Bank && typeof CODE129Bank.getPerms === 'function') ? CODE129Bank.getPerms() : null;
+                        var normLibSubj = s => {
+                            var x = String(s || '').trim().toLowerCase().replace(/hoá/g, 'hóa');
+                            if (x === 'toán học' || x === 'toán') return 'toán';
+                            if (x === 'gdcd' || x === 'giáo dục công dân') return 'giáo dục công dân';
+                            if (x === 'gdkt&pl' || x === 'giáo dục kinh tế và pháp luật') return 'giáo dục kinh tế và pháp luật';
+                            return x;
+                        };
+                        var pm = (window.CODE129Bank && typeof CODE129Bank.getEffectivePerms === 'function') ? CODE129Bank.getEffectivePerms() : null;
                         if (pm) {
-                            if (t.subject && pm.allowedSubjects.indexOf(t.subject) === -1) return false;
+                            var allowS = Array.isArray(pm.allowedSubjects) ? pm.allowedSubjects.map(normLibSubj) : [];
+                            if (t.subject && allowS.indexOf(normLibSubj(t.subject)) === -1) return false;
                             if (pm.gradeMode === 'my_grade_only') {
                                 var sg = (window.CODE129Bank && typeof CODE129Bank.getStudentGrade === 'function') ? CODE129Bank.getStudentGrade() : 0;
                                 if (sg > 0) {
                                     var tg = String(t.grade || '').match(/\d+/);
                                     if (tg && parseInt(tg[0], 10) !== sg) return false;
                                 }
-                            } else if (pm.gradeMode === 'custom_grades') {
+                            } else if (pm.gradeMode === 'custom_grades' && Array.isArray(pm.customGrades)) {
                                 var tg2 = String(t.grade || '').match(/\d+/);
                                 if (tg2 && pm.customGrades.indexOf(parseInt(tg2[0], 10)) === -1) return false;
                             }
@@ -28450,9 +28458,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         'Hóa học|12': '#Chương 1: Ester - Lipid|Bài 1: Ester - Lipid|Bài 2: Xà phòng và chất giặt rửa|#Chương 2: Carbohydrate|Bài 3: Glucose và Fructose|Bài 4: Saccharose và Maltose|Bài 5: Tinh bột và Cellulose|#Chương 3: Hợp chất chứa nitrogen|Bài 6: Amine|Bài 7: Amino acid và Peptide|Bài 8: Protein và Enzyme|#Chương 4: Polymer|Bài 9: Đại cương về polymer|Bài 10: Vật liệu polymer|#Chương 5: Pin điện và điện phân|Bài 11: Thế điện cực và nguồn điện hóa học|Bài 12: Điện phân|#Chương 6: Đại cương về kim loại|Bài 13: Cấu tạo và tính chất của kim loại|Bài 14: Hợp kim và sự ăn mòn kim loại|Bài 15: Tách kim loại và phương pháp điều chế|#Chương 7: Nguyên tố nhóm IA và IIA|Bài 16: Kim loại nhóm IA|Bài 17: Kim loại nhóm IIA|#Chương 8: Sơ lược về dãy kim loại chuyển tiếp thứ nhất và phức chất|Bài 18: Kim loại chuyển tiếp dãy thứ nhất|Bài 19: Phức chất'
     };
-    var st = { order: [], lessons: {}, q: {}, m: {}, perms: null, noAutoSub: {} }, path = [], modal, body, keepPath = false;
+    var st = { order: [], lessons: {}, q: {}, m: {}, perms: null, noAutoSub: {}, noAutoExam: {} }, path = [], modal, body, keepPath = false;
     function loadSt() {
-        st = { order: [], lessons: {}, q: {}, m: {}, perms: null, noAutoSub: {} };
+        st = { order: [], lessons: {}, q: {}, m: {}, perms: null, noAutoSub: {}, noAutoExam: {} };
         try {
             var s = JSON.parse(localStorage.getItem(lsk()) || '{}');
             st.order = s.order || [];
@@ -28461,6 +28469,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             st.m = s.m || {};
             st.perms = s.perms || null;
             st.noAutoSub = (s.noAutoSub && typeof s.noAutoSub === 'object') ? s.noAutoSub : {};
+            st.noAutoExam = (s.noAutoExam && typeof s.noAutoExam === 'object') ? s.noAutoExam : {};
         } catch (e) {}
     }
     loadSt();
@@ -28583,6 +28592,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(p)); } catch (e) {}
             }
             syncBankBtnVisibility();
+            try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) {}
             if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true);
         }).catch(function () { syncBankBtnVisibility(); });
     }
@@ -28850,6 +28860,56 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (/mol|dung dịch|tính theo|bảo toàn/.test(t)) return ['Kiến thức & Công thức trọng tâm', 'Bài tập tính toán cơ bản', 'Bài tập tính toán nâng cao'];
         return ['Lý thuyết trọng tâm', 'Câu hỏi nhận biết & Thông hiểu', 'Bài tập vận dụng'];
     }
+    function isExamEntry(x) {
+        if (!x || x.h) return false;
+        var id = String(x.id || ''), nm = String(x.n || '');
+        return /^kt_/i.test(id) || /^\s*(?:📝\s*)?kiểm\s*tra\s+(?:chương|giữa\s*k[ìi]|cuối\s*k[ìi])/i.test(nm);
+    }
+    function ensureClassExams(sj, g, base) {
+        var k = sj + '|' + g;
+        var dismissed = (st.noAutoExam && st.noAutoExam[k]) || {};
+        if (dismissed === 'all') return base;
+        var out = [], curCh = null, chItems = [];
+        function hasChapterTest(items, chId) {
+            return items.some(function (it) {
+                return it.id === ('kt_' + chId) || /kiểm\s*tra\s*chương/i.test(String(it.n || ''));
+            });
+        }
+        function flushChapter() {
+            if (curCh && chItems.length && !curCh._isPeriodic && !dismissed['kt_' + curCh.id] && !hasChapterTest(chItems, curCh.id)) {
+                out.push({ id: 'kt_' + curCh.id, n: '📝 Kiểm tra ' + String(curCh.n || '').replace(/^\s*#\s*/, '') });
+            }
+            chItems = [];
+        }
+        (base || []).forEach(function (x) {
+            if (x.h) {
+                flushChapter();
+                var isPer = x.id === 'c_ktdk' || /kiểm\s*tra\s*định\s*k[ìi]/i.test(String(x.n || ''));
+                curCh = Object.assign({}, x, { _isPeriodic: isPer });
+                out.push(x);
+            } else {
+                out.push(x);
+                chItems.push(x);
+            }
+        });
+        flushChapter();
+        var stdExams = [
+            { id: 'kt_gki', n: '📝 Kiểm tra Giữa kì I', re: /kiểm\s*tra\s+giữa\s*k[ìi]\s*(?:i|1)\b/i },
+            { id: 'kt_cki', n: '📝 Kiểm tra Cuối kì I', re: /kiểm\s*tra\s+cuối\s*k[ìi]\s*(?:i|1)\b/i },
+            { id: 'kt_gkii', n: '📝 Kiểm tra Giữa kì II', re: /kiểm\s*tra\s+giữa\s*k[ìi]\s*(?:ii|2)\b/i },
+            { id: 'kt_ckii', n: '📝 Kiểm tra Cuối kì II', re: /kiểm\s*tra\s+cuối\s*k[ìi]\s*(?:ii|2)\b/i }
+        ];
+        var need = stdExams.filter(function (ex) {
+            if (dismissed[ex.id]) return false;
+            return !out.some(function (x) { return !x.h && (x.id === ex.id || ex.re.test(String(x.n || ''))); });
+        });
+        if (need.length && !dismissed['c_ktdk']) {
+            var hasPerHdr = out.some(function (x) { return x.h && (x.id === 'c_ktdk' || /kiểm\s*tra\s*định\s*k[ìi]/i.test(String(x.n || ''))); });
+            if (!hasPerHdr) out.push({ id: 'c_ktdk', h: 1, n: '📝 Kiểm tra định kì (Giữa kì & Cuối kì)' });
+            need.forEach(function (ex) { out.push({ id: ex.id, n: ex.n }); });
+        }
+        return out;
+    }
     function autoEnrichSubtopics(sj, g, base) {
         if (!base || !base.length) return base;
         if (sj !== 'Hóa học' && sj !== 'Toán') return base;
@@ -28858,7 +28918,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         var out = [];
         base.forEach(function (x) {
             out.push(x);
-            if (!x.h && !x.p) {
+            if (!x.h && !x.p && !isExamEntry(x)) {
                 defaultSubtopicsForLesson(sj, g, x.n).forEach(function (sn, idx) {
                     out.push({ id: 'as_' + x.id + '_' + idx, p: x.id, n: sn });
                 });
@@ -28874,6 +28934,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var raw = CUR[k];
             base = raw ? raw.split('|').map(function (t, i) { return t.charAt(0) === '#' ? { id: 'c' + i, h: 1, n: t.slice(1) } : { id: 'l' + i, n: t }; }) : [];
         }
+        base = ensureClassExams(sj, g, base);
         return autoEnrichSubtopics(sj, g, base);
     }
     var expandedSub = {};
@@ -29615,7 +29676,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         var PRESETS = {
             organic: ['Đồng phân', 'Danh pháp', 'Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập tổng hợp'],
             inorganic: ['Cấu tạo & Tính chất vật lí', 'Tính chất hóa học', 'Điều chế & Ứng dụng', 'Bài tập tổng hợp'],
-            math: ['Dạng 1. Lý thuyết & Nhận biết', 'Dạng 2. Bài tập cơ bản', 'Dạng 3. Bài tập vận dụng', 'Dạng 4. Bài tập nâng cao']
+            math: ['Dạng 1. Lý thuyết & Nhận biết', 'Dạng 2. Bài tập cơ bản', 'Dạng 3. Bài tập vận dụng', 'Dạng 4. Bài tập nâng cao'],
+            exam: ['Đề số 101', 'Đề số 102', 'Đề số 103']
         };
         var o = document.createElement('div');
         o.id = 'bk-sub-modal';
@@ -29633,6 +29695,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 '<button type="button" class="bk-b" data-preset="organic" style="background:#ecfdf5;color:#065f46;border:1.5px solid #6ee7b7;font-size:12.5px">⚗ Mẫu Hóa hữu cơ</button>' +
                 '<button type="button" class="bk-b" data-preset="inorganic" style="background:#eff6ff;color:#1e40af;border:1.5px solid #93c5fd;font-size:12.5px">🧪 Mẫu Hóa vô cơ</button>' +
                 '<button type="button" class="bk-b" data-preset="math" style="background:#fff7ed;color:#9a3412;border:1.5px solid #fdba74;font-size:12.5px">∑ Mẫu Toán học</button>' +
+                '<button type="button" class="bk-b" data-preset="exam" style="background:#f5f3ff;color:#5b21b6;border:1.5px solid #c4b5fd;font-size:12.5px">📝 Mẫu Bộ đề (101, 102, 103)</button>' +
             '</div>' +
             '<p style="font-size:12.5px;color:#64748b;margin:0 0 6px">Nhập mỗi dòng một mục con (mục trùng tên đã có sẽ tự động bỏ qua):</p>' +
             '<textarea id="bk-sub-ta" style="width:100%;box-sizing:border-box;height:185px;border:2px solid #5eead4;border-radius:10px;padding:10px;font-size:14.5px;line-height:1.5;font-family:inherit" placeholder="Đồng phân&#10;Danh pháp&#10;Tính chất vật lí&#10;Tính chất hóa học&#10;Điều chế &amp; Ứng dụng"></textarea>' +
@@ -29740,6 +29803,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         var draftAllowedLessons = {};
         var curBrowseSubj = 'Hóa học';
         var curBrowseGrade = 11;
+        var draftBrowseSubjs = null;
+        var lastSavedNotice = '';
 
         function cloneLessonMap(obj) {
             var out = {};
@@ -29785,8 +29850,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 draftRuleKey = rkNow;
                 draftLessonMode = activeRule.lessonMode === 'custom_lessons' ? 'custom_lessons' : 'all_lessons';
                 draftAllowedLessons = cloneLessonMap(activeRule.allowedLessons);
+                draftBrowseSubjs = allowedSubjs.slice();
             }
-            var browseSubjs = allowedSubjs.length ? allowedSubjs : allSubjs;
+            var browseSubjs = (draftBrowseSubjs && draftBrowseSubjs.length) ? draftBrowseSubjs : (allowedSubjs.length ? allowedSubjs : allSubjs);
             if (browseSubjs.indexOf(curBrowseSubj) < 0) curBrowseSubj = browseSubjs[0] || allSubjs[0];
             var browseGrades = (info(curBrowseSubj) && info(curBrowseSubj)[2]) || [6, 7, 8, 9, 10, 11, 12];
             if (browseGrades.indexOf(curBrowseGrade) < 0) curBrowseGrade = browseGrades[0] || 11;
@@ -30135,11 +30201,12 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         // Section: Quyền riêng đang áp dụng
                         '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:14px;">' +
                             '<div style="font-size:13px;font-weight:800;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📋 DANH SÁCH QUYỀN RIÊNG ĐANG ÁP DỤNG:</div>' +
+                            (stuRulesList.length ? '<div style="font-size:11.5px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:5px 9px;margin-bottom:8px;font-weight:700;">💡 Thứ tự ưu tiên: <b>Từng Bạn &gt; Cả Lớp &gt; Toàn bộ</b>. Nếu tài khoản học sinh có tên ở mục <b>Bạn ...</b> thì quyền riêng đó sẽ ghi đè quyền của Lớp.</div>' : '') +
                             activeRulesHtml +
                         '</div>' +
                     '</div>' +
-                    // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC (rộng rãi)
-                    '<div style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;">' +
+                    // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC (cố định khi cuộn cột trái để không bị trắng bên phải)
+                    '<div id="bk-perm-right-col" style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;position:sticky;top:0;align-self:start;">' +
                         '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG, BÀI &amp; MỤC CON:</b>' +
                         '<div style="display:flex;flex-direction:column;gap:8px;">' +
                             '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
@@ -30155,8 +30222,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     '</div>' +
                 '</div>' +
                 // Modal Footer
-                '<div style="padding:12px 24px;background:#fff;border-top:1px solid #e2e8f0;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;">' +
+                '<div style="padding:12px 24px;background:#fff;border-top:1px solid #e2e8f0;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;flex-wrap:wrap;">' +
                     '<button type="button" id="btn-footer-close" style="padding:10px 22px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:14px;cursor:pointer;">Đóng</button>' +
+                    '<div id="perm-save-status" style="flex:1;text-align:right;font-size:13px;font-weight:800;color:#059669;">' + esc(lastSavedNotice) + '</div>' +
                     '<button type="button" id="btn-save-perm" style="padding:10px 28px;border-radius:10px;border:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 4px 14px rgba(79,70,229,0.35);">💾 LƯU CẤP QUYỀN</button>' +
                 '</div>' +
                 '</div>';
@@ -30295,42 +30363,45 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 };
             });
 
-            // 7. Chọn môn nhanh
+            // 7. Chọn môn nhanh & đồng bộ sang Mục 4
+            function syncSubjUIAndSec4() {
+                var picked = [];
+                m.querySelectorAll('.perm-sj-chk').forEach(function(c) {
+                    if (c.checked) picked.push(c.value);
+                    var lbl = c.closest('label');
+                    if (lbl) { lbl.style.borderColor = c.checked ? '#6366f1' : '#cbd5e1'; lbl.style.background = c.checked ? '#eef2ff' : '#fff'; }
+                });
+                draftBrowseSubjs = picked.slice();
+                browseSubjs = picked.length ? picked : allSubjs;
+                if (browseSubjs.indexOf(curBrowseSubj) < 0) curBrowseSubj = browseSubjs[0] || allSubjs[0];
+                var gs = (info(curBrowseSubj) && info(curBrowseSubj)[2]) || [6, 7, 8, 9, 10, 11, 12];
+                if (gs.indexOf(curBrowseGrade) < 0) curBrowseGrade = gs[0] || 6;
+                var host = m.querySelector('#perm-sec4-host');
+                if (host) { host.innerHTML = buildLessonTreeHtml(); bindLessonPickerEvents(); }
+            }
             var btnNoneSubj = m.querySelector('#btn-perm-none-subj');
             if (btnNoneSubj) {
                 btnNoneSubj.onclick = function() {
-                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) {
-                        c.checked = false;
-                        var lbl = c.closest('label');
-                        if (lbl) { lbl.style.borderColor = '#cbd5e1'; lbl.style.background = '#fff'; }
-                    });
+                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) { c.checked = false; });
+                    syncSubjUIAndSec4();
                 };
             }
             var btnHoaOnly = m.querySelector('#btn-perm-hoa-only');
             if (btnHoaOnly) {
                 btnHoaOnly.onclick = function() {
-                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) {
-                        c.checked = (c.value === 'Hóa học');
-                        var lbl = c.closest('label');
-                        if (lbl) { lbl.style.borderColor = c.checked ? '#6366f1' : '#cbd5e1'; lbl.style.background = c.checked ? '#eef2ff' : '#fff'; }
-                    });
+                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) { c.checked = (c.value === 'Hóa học'); });
+                    syncSubjUIAndSec4();
                 };
             }
             var btnAllSubj = m.querySelector('#btn-perm-all-subj');
             if (btnAllSubj) {
                 btnAllSubj.onclick = function() {
-                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) {
-                        c.checked = true;
-                        var lbl = c.closest('label');
-                        if (lbl) { lbl.style.borderColor = '#6366f1'; lbl.style.background = '#eef2ff'; }
-                    });
+                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) { c.checked = true; });
+                    syncSubjUIAndSec4();
                 };
             }
             m.querySelectorAll('.perm-sj-chk').forEach(function(c) {
-                c.onchange = function() {
-                    var lbl = c.closest('label');
-                    if (lbl) { lbl.style.borderColor = c.checked ? '#6366f1' : '#cbd5e1'; lbl.style.background = c.checked ? '#eef2ff' : '#fff'; }
-                };
+                c.onchange = syncSubjUIAndSec4;
             });
 
             // 8. Chế độ khối
@@ -30470,6 +30541,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     if (curScope === 'global') {
                         curP.global = newRule;
                         savePerms(curP);
+                        lastSavedNotice = '✅ Đã lưu & đồng bộ quyền Toàn bộ học sinh!';
                         if (typeof showAppToast === 'function') showAppToast('🎉 Đã lưu cấp quyền cho Toàn bộ học sinh!', 'success');
                         else alert('Đã lưu cấp quyền cho Toàn bộ học sinh thành công!');
                     } else if (curScope === 'class') {
@@ -30486,6 +30558,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         curP.classes = curP.classes || {};
                         curP.classes[ck] = newRule;
                         savePerms(curP);
+                        lastSavedNotice = '✅ Đã lưu & đồng bộ quyền riêng Cả Lớp ' + curClass + '!';
                         if (typeof showAppToast === 'function') showAppToast('🎉 Đã lưu cấp quyền riêng cho Cả Lớp ' + curClass + '!', 'success');
                         else alert('Đã lưu cấp quyền riêng cho Cả Lớp ' + curClass + ' thành công!');
                     } else if (curScope === 'student') {
@@ -30502,10 +30575,12 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         curP.students = curP.students || {};
                         curP.students[sk] = newRule;
                         savePerms(curP);
+                        lastSavedNotice = '✅ Đã lưu & đồng bộ đặc cách Bạn ' + curStudent + '!';
                         if (typeof showAppToast === 'function') showAppToast('🎉 Đã lưu đặc cách riêng cho Bạn ' + curStudent + '!', 'success');
                         else alert('Đã lưu đặc cách riêng cho Bạn ' + curStudent + ' thành công!');
                     }
 
+                    draftBrowseSubjs = selSubjs.slice();
                     renderModalUI();
                     render();
                 };
@@ -30568,7 +30643,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 else if (window.startBankPractice) window.startBankPractice({ key: poolsL[0].key, subject: sj, grade: g, lessonId: id, lesson: pLs.n }, poolsL[0].qs);
             });
         }
-        else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài & mục con mặc định?')) { delete st.lessons[sj + '|' + g]; if (st.noAutoSub) delete st.noAutoSub[sj + '|' + g]; save(); render(); } }
+        else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài, mục kiểm tra & mục con mặc định?')) { delete st.lessons[sj + '|' + g]; if (st.noAutoSub) delete st.noAutoSub[sj + '|' + g]; if (st.noAutoExam) delete st.noAutoExam[sj + '|' + g]; save(); render(); } }
         else if ((b = q('[data-ren]'))) { id = b.getAttribute('data-ren'); var it = arr.filter(function (x) { return x.id === id; })[0]; var v = prompt('Đổi tên:', it.n); if (v && v.trim()) { it.n = v.trim(); setL(sj, g, arr); render(true); } }
         else if ((b = q('[data-del]'))) {
             id = b.getAttribute('data-del');
@@ -30579,6 +30654,11 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             if (confirm(msg)) {
                 removeQuestions(sj + '|' + g + '|' + id);
                 subKids.forEach(function (k) { removeQuestions(sj + '|' + g + '|' + k.id); });
+                if (id === 'c_ktdk' || /^kt_/i.test(id)) {
+                    st.noAutoExam = st.noAutoExam || {};
+                    st.noAutoExam[sj + '|' + g] = st.noAutoExam[sj + '|' + g] || {};
+                    st.noAutoExam[sj + '|' + g][id] = 1;
+                }
                 setL(sj, g, arr.filter(function (x) { return x.id !== id && x.p !== id; }));
                 render(true);
             }
@@ -30869,6 +30949,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         writeQ(newQ);
                         st.order = rs.order || []; st.lessons = rs.lessons || {}; st.q = rs.q || {}; st.m = rs.m || {};
                         st.noAutoSub = (rs.noAutoSub && typeof rs.noAutoSub === 'object') ? rs.noAutoSub : {};
+                        st.noAutoExam = (rs.noAutoExam && typeof rs.noAutoExam === 'object') ? rs.noAutoExam : {};
                         if (rs.perms && typeof rs.perms === 'object') {
                             st.perms = rs.perms;
                             try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(rs.perms)); } catch (e) {}
@@ -31807,9 +31888,11 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'app-nav-toast';
-            toast.className = 'fixed bottom-6 right-6 z-[9999] px-4 py-2.5 rounded-xl shadow-2xl text-white text-sm font-bold transition-all duration-300 pointer-events-none transform translate-y-4 opacity-0 flex items-center gap-2 border border-white/20';
+            toast.className = 'fixed bottom-6 right-6 z-[100050] px-4 py-2.5 rounded-xl shadow-2xl text-white text-sm font-bold transition-all duration-300 pointer-events-none transform translate-y-4 opacity-0 flex items-center gap-2 border border-white/20';
+            toast.style.zIndex = '100050';
             document.body.appendChild(toast);
         }
+        toast.style.zIndex = '100050';
         toast.style.background = type === 'success' ? '#059669' : (type === 'warning' ? '#d97706' : '#2563eb');
         toast.textContent = msg;
         toast.classList.remove('opacity-0', 'translate-y-4');
