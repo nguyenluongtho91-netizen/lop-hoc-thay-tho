@@ -21667,13 +21667,15 @@ function parseExamRichLines(richLines) {
             if (createTopicBtn) createTopicBtn.textContent = '+ Tạo đề thi / Tạo chủ đề mới';
             let shownAny = false;
             const allSubj = getLibSubjects();
-            allSubj.forEach(subject => {
-                if (filterSubj !== 'ALL' && subject !== filterSubj) return;
+            const isCoreSubj = s => {
+                const lw = String(s || '').toLowerCase().replace(/hoá/g, 'hóa');
+                return lw === 'toán học' || lw === 'toán' || lw === 'hóa học' || lw === 'hóa';
+            };
+            const buildLibSubjectSection = (subject) => {
                 const roots = childFolders(subject, null);
                 const rootTopics = sortTopicsByOrder(savedTopics.filter(t => t.subject === subject && (!t.folderId || !getFolderById(t.folderId)) && topicVisible(t)));
                 const hasContent = roots.length > 0 || rootTopics.length > 0;
-                if (isStudentMode && !hasContent) return;
-                shownAny = true;
+                if (isStudentMode && !hasContent) return null;
 
                 const sec = document.createElement('div');
                 sec.className = 'bg-white rounded-2xl border-2 border-purple-200 shadow-sm overflow-hidden';
@@ -21721,8 +21723,46 @@ function parseExamRichLines(richLines) {
                     hint.textContent = 'Chưa có thư mục hoặc đề thi trong môn này.';
                     sec.appendChild(hint);
                 }
-                container.appendChild(sec);
+                return { sec, hasContent, subject };
+            };
+
+            const otherList = [];
+            allSubj.forEach(subject => {
+                if (filterSubj !== 'ALL' && subject !== filterSubj) return;
+                const built = buildLibSubjectSection(subject);
+                if (!built) return;
+                shownAny = true;
+                if (!isStudentMode && filterSubj === 'ALL' && !isCoreSubj(subject) && !built.hasContent) {
+                    otherList.push(built);
+                } else {
+                    container.appendChild(built.sec);
+                }
             });
+
+            if (otherList.length) {
+                const isExp = !!window.__libOtherSubjExpanded;
+                const wrap = document.createElement('div');
+                wrap.id = 'lib-other-subjects-wrap';
+                wrap.className = 'rounded-2xl border-2 border-slate-200 bg-slate-50/80 overflow-hidden';
+                const togBtn = document.createElement('button');
+                togBtn.type = 'button';
+                togBtn.id = 'btn-lib-toggle-others';
+                togBtn.className = 'w-full flex items-center justify-between gap-3 px-4 py-3 text-left bg-white hover:bg-slate-100 transition-colors font-black text-slate-700 text-[16px]';
+                const namesPreview = otherList.slice(0, 4).map(x => libSubjLabel(x.subject)).join(', ') + (otherList.length > 4 ? '…' : '');
+                togBtn.innerHTML = `<span class="flex items-center gap-2 min-w-0"><span>${isExp ? '▾' : '▸'}</span><span>Các môn học khác</span><span class="text-[13px] font-extrabold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">${otherList.length} môn</span><span class="text-[13px] font-semibold text-slate-400 truncate hidden sm:inline">(${_escHtml(namesPreview)})</span></span><span class="text-[13px] font-extrabold text-indigo-600 shrink-0">${isExp ? 'Thu gọn ▴' : 'Mở rộng ▾'}</span>`;
+                togBtn.onclick = () => {
+                    window.__libOtherSubjExpanded = !window.__libOtherSubjExpanded;
+                    keepLibScroll(renderLibraryList);
+                };
+                wrap.appendChild(togBtn);
+                if (isExp) {
+                    const listBox = document.createElement('div');
+                    listBox.className = 'p-3 space-y-3 border-t border-slate-200';
+                    otherList.forEach(x => listBox.appendChild(x.sec));
+                    wrap.appendChild(listBox);
+                }
+                container.appendChild(wrap);
+            }
 
             if (!shownAny) {
                 container.innerHTML = `
@@ -28837,6 +28877,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         return autoEnrichSubtopics(sj, g, base);
     }
     var expandedSub = {};
+    var bankOtherSubjExpanded = false;
     function visibleLessonsForStudent(sj, g) {
         var arr = lessons(sj, g);
         if (!isStu()) return arr;
@@ -29228,10 +29269,34 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             if (stu && !l.length) {
                 h += '<div class="bk-empty"><b>🔒 Chưa được cấp quyền Tự luyện</b><span>Thầy chưa mở môn Tự luyện cho lớp hoặc tài khoản của em. Em hãy vào mục <b>LỚP HỌC</b> để làm các bài được giao nhé!</span></div>';
             } else {
-                h += '<div class="bk-grid">' + l.map(function (n, i) {
+                function hasSubjQuestions(sjName) {
+                    var prefix = sjName + '|';
+                    return Object.keys(st.q || {}).some(function (k) { return k.indexOf(prefix) === 0 && (st.q[k] || 0) > 0; });
+                }
+                function renderCard(n, i, totalLen) {
                     return '<div class="bk-card" data-sj="' + esc(n) + '"><div class="bk-ic">' + info(n)[1] + '</div><div class="bk-nm">' + esc(n) + '</div><div class="bk-sub">' + info(n)[2].length + ' khối lớp</div>' +
-                        (stu ? '' : '<div class="bk-mvw"><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="-1" title="Chuyển môn học lên trước"' + (i === 0 ? ' disabled' : '') + '>◀</button><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="1" title="Chuyển môn học ra sau"' + (i === l.length - 1 ? ' disabled' : '') + '>▶</button></div>') + '</div>';   /* [CODE158] hiện lại nút di chuyển môn học (máy tính) */
-                }).join('') + '</div>';
+                        (stu ? '' : '<div class="bk-mvw"><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="-1" title="Chuyển môn học lên trước"' + (i === 0 ? ' disabled' : '') + '>◀</button><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="1" title="Chuyển môn học ra sau"' + (i === totalLen - 1 ? ' disabled' : '') + '>▶</button></div>') + '</div>';
+                }
+                if (stu) {
+                    h += '<div class="bk-grid">' + l.map(function (n, i) { return renderCard(n, i, l.length); }).join('') + '</div>';
+                } else {
+                    var core = [], others = [];
+                    l.forEach(function (n) {
+                        var lw = n.toLowerCase().replace(/hoá/g, 'hóa');
+                        if (lw === 'toán' || lw === 'hóa học' || hasSubjQuestions(n)) core.push(n);
+                        else others.push(n);
+                    });
+                    h += '<div class="bk-grid">' + core.map(function (n) { return renderCard(n, l.indexOf(n), l.length); }).join('') + '</div>';
+                    if (others.length) {
+                        h += '<div style="margin-top:14px;border:1.5px solid #cbd5e1;border-radius:14px;background:#f8fafc;overflow:hidden;">' +
+                             '<button type="button" data-togothersj="1" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:0;background:#fff;cursor:pointer;font-weight:800;font-size:14px;color:#334155;text-align:left;">' +
+                               '<span>' + (bankOtherSubjExpanded ? '▾' : '▸') + ' Các môn học khác <span style="background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:999px;font-size:12px;margin-left:4px;">' + others.length + ' môn</span></span>' +
+                               '<span style="color:#4f46e5;font-size:12.5px;">' + (bankOtherSubjExpanded ? 'Thu gọn ▴' : 'Mở rộng ▾') + '</span>' +
+                             '</button>' +
+                             (bankOtherSubjExpanded ? '<div style="padding:12px;border-top:1px solid #e2e8f0;"><div class="bk-grid">' + others.map(function (n) { return renderCard(n, l.indexOf(n), l.length); }).join('') + '</div></div>' : '') +
+                             '</div>';
+                    }
+                }
             }
         } else if (path.length === 1) {
             var grList = gradesForSubject(path[0]);
@@ -30380,6 +30445,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if ((b = q('[data-gr]'))) { path = [path[0], +b.getAttribute('data-gr')]; render(); return; }
         if (q('[data-bkexp]')) { exportBank(); return; }
         if (q('[data-bkimp]')) { importBank(); return; }
+        if (q('[data-togothersj]')) { bankOtherSubjExpanded = !bankOtherSubjExpanded; render(true); return; }
         if (path.length < 2) return;
         var sj = path[0], g = path[1], arr = (isStu() ? visibleLessonsForStudent(sj, g) : lessons(sj, g)).slice(), id;
         if ((b = q('[data-allprac]'))) {   /* [CODE155] ÔN LUYỆN toàn bộ: học sinh tick chọn chương + mức độ */
