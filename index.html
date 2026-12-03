@@ -2618,6 +2618,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn .sb-txt {
 /* Tab Order & Styling on Mobile */
 body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home {
     order: 1 !important;
+    background: transparent !important;
+    box-shadow: none !important;
     color: #2563eb !important;
 }
 body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home .sb-ico {
@@ -2660,6 +2662,15 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back .sb-ico {
 
 /* Hide desktop-only buttons in mobile bottom bar */
 body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-mix-sidebar, #btn-logout) {
+    display: none !important;
+}
+
+/* Strictly enforce role visibility in mobile bottom bar (must override .side-btn display:flex) */
+body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn.hidden,
+body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn[hidden],
+body.layout-portrait.is-student:not(.printing-a4) #left-sidebar .teacher-only-btn,
+body.layout-portrait.is-student:not(.printing-a4) #left-sidebar #btn-class-manager,
+body.layout-portrait:not(.is-student):not(.printing-a4) #left-sidebar #btn-student-class {
     display: none !important;
 }
 
