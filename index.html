@@ -3113,6 +3113,76 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
 }
 </style>
 
+    <style id="student-modern-ui">
+        /* Modern Student Portal & Login Polish (v4.26) */
+        #login-modal {
+            background: radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.28), transparent 45%),
+                        radial-gradient(circle at 82% 80%, rgba(129, 140, 248, 0.30), transparent 48%),
+                        rgba(15, 23, 42, 0.78) !important;
+            backdrop-filter: blur(10px);
+        }
+        #login-modal > div {
+            border-radius: 26px !important;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.25) !important;
+        }
+        body.is-student {
+            background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 50%, #ecfeff 100%) !important;
+        }
+        body.is-student #left-sidebar {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+            border: 1.5px solid rgba(99, 102, 241, 0.16) !important;
+            box-shadow: 0 12px 32px rgba(37, 99, 235, 0.08) !important;
+            border-radius: 22px !important;
+        }
+        body.is-student #left-sidebar .side-btn {
+            border-radius: 15px !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10) !important;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease !important;
+            letter-spacing: 0.02em;
+        }
+        body.is-student #left-sidebar .side-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22) !important;
+            filter: brightness(1.04);
+        }
+        body.is-student #right-pane {
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(99, 102, 241, 0.15) !important;
+            box-shadow: 0 14px 38px rgba(30, 58, 138, 0.08) !important;
+            border-radius: 22px !important;
+        }
+        body.is-student #right-header-box {
+            background: linear-gradient(90deg, #eff6ff 0%, #eef2ff 50%, #ecfeff 100%) !important;
+            border: 1px solid rgba(99, 102, 241, 0.18) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.07) !important;
+        }
+        body.is-student .tp-card,
+        body.is-student .tp-box,
+        body.is-student .tp-hero {
+            border-radius: 20px !important;
+            border: 1px solid rgba(148, 163, 184, 0.24) !important;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+        }
+        body.is-student .tp-exam {
+            border-radius: 16px !important;
+            border: 1.5px solid #e2e8f0 !important;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+        }
+        body.is-student .tp-exam:hover {
+            transform: translateY(-3px) !important;
+            border-color: #6366f1 !important;
+            box-shadow: 0 12px 26px rgba(79, 70, 229, 0.14) !important;
+        }
+        body.is-student #questions-container > div {
+            border-radius: 18px !important;
+            border-color: #e2e8f0 !important;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+        }
+    </style>
 </head>
 <body>
     <div id="app-wrapper" style="width: 1766px; height: 900px; --stage-h: 900px; transform: translate(0px, 0.178369px) scale(1.4496); top: 0px;">
@@ -3451,15 +3521,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                         <label id="login-user-label" class="block text-sm font-black text-violet-700 uppercase mb-1.5">Tên đăng nhập:</label>
                         <div id="login-user-box" class="flex items-center gap-2 bg-violet-50/60 border-2 border-violet-200 focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-200 rounded-xl px-3.5 py-2 transition-all">
                             <span class="text-lg">👤</span>
-                            <input id="login-user-input" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="clearLoginError()" onkeydown="if(event.key==='Enter') submitLoginModal()" placeholder="VD: nguyenvana12a1" class="w-full bg-transparent outline-none text-base font-black text-blue-900 placeholder-violet-300">
-                        </div>
-                    </div>
-                    <div id="login-hs-hint" class="hidden bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-2xl p-3 text-center shadow-xs">
-                        <div class="text-xs font-black text-indigo-900 flex items-center justify-center gap-1.5 mb-1">
-                            <span>💡</span> <span>HỌC SINH TỪ HỆ THỐNG CŨ:</span>
-                        </div>
-                        <div class="text-[11.5px] font-bold text-slate-600 leading-snug">
-                            Em nhập <b>Mã HS</b> (VD: 1001, 6001, 7001, 1201...) và mật khẩu (mặc định: <b class="text-indigo-600 font-black">222</b>) là vào học được luôn!
+                            <input id="login-user-input" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="clearLoginError()" onkeydown="if(event.key==='Enter') submitLoginModal()" placeholder="Nhập Mã HS hoặc Tên đăng nhập..." class="w-full bg-transparent outline-none text-base font-black text-blue-900 placeholder-violet-300">
                         </div>
                     </div>
 
@@ -6732,17 +6794,17 @@ function findVercelStudent(query) {
             setBtn('ĐĂNG KÍ ➜', true);
             setText('login-hero-title', 'ĐĂNG KÍ HỌC SINH');
         } else {
-            show('login-hs-hint', true);
+            show('login-hs-hint', false);
             show('login-hs-toggle-wrap', true);
             var tb = $('login-hs-toggle-btn');
             if (tb) tb.textContent = '📝 Em chưa có Mã HS? Bấm vào đây để ĐĂNG KÍ';
             setText('login-user-label', '2. Mã học sinh (hoặc Tên đăng nhập):');
             var ui = $('login-user-input');
-            if (ui) ui.placeholder = 'Nhập Mã HS (VD: 1001, 6001, 7001, 1201...)';
+            if (ui) ui.placeholder = 'Nhập Mã HS của em...';
             setText('login-pass-label', '3. Mật khẩu:');
             if (pi) {
                 pi.setAttribute('autocomplete', 'current-password');
-                pi.placeholder = 'Nhập mật khẩu (mặc định: 222)...';
+                pi.placeholder = 'Nhập mật khẩu của em...';
             }
             setBtn('🔑 ĐĂNG NHẬP ➜', true);
             setText('login-hero-title', 'CỔNG HỌC SINH');
