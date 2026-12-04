@@ -23028,11 +23028,99 @@ function parseExamRichLines(richLines) {
                         </div>
                     </div>
                 </div>
+                ${cls.students.length ? `<div class="mb-3 p-3 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm font-black text-emerald-900">📤 Xuất danh sách học sinh, Mã HS &amp; Mật khẩu (${cls.students.length} em):</div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="cmExportStudentsExcel()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white">📊 Xuất Excel (.xlsx)</button>
+                        <button type="button" onclick="cmPrintStudentsList()" class="cm-btn bg-indigo-600 hover:bg-indigo-700 text-white">🖨️ In / Xuất PDF</button>
+                        <button type="button" onclick="cmCopyStudentsZalo()" class="cm-btn bg-sky-500 hover:bg-sky-600 text-white">📋 Copy gửi Zalo</button>
+                    </div>
+                </div>` : ''}
                 <div class="cm-card overflow-x-auto">
                     ${cls.students.length ? `<table class="cm-table"><thead><tr><th class="text-center">STT</th><th>Họ và tên</th><th class="text-center">Đã nộp</th><th class="text-center">Điểm TB</th><th>Ghi chú</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
                         : '<div class="p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy thêm từng em hoặc dán cả danh sách lớp ở trên.</div>'}
                 </div>
                 <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo tên (A → Z). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
+        }
+        function cmParseStudentCreds(stu) {
+            const raw = String((stu && stu.note) || '').trim();
+            let code = String((stu && (stu.code || stu.studentCode)) || '').trim();
+            let pass = String((stu && (stu.password || stu.pass)) || '').trim();
+            if (!code) {
+                const mCode = raw.match(/(?:mã\s*hs|mã\s*số|mã|id)\s*[:：]\s*([^\|,;\n]+)/i);
+                if (mCode) code = mCode[1].trim();
+            }
+            if (!pass) {
+                const mPass = raw.match(/(?:mật\s*khẩu|mk|pass(?:word)?)\s*[:：]\s*([^\|,;\n]+)/i);
+                if (mPass) pass = mPass[1].trim();
+            }
+            return { code, pass, note: raw };
+        }
+        function cmSortedStudentsForExport(cls) {
+            return (cls && Array.isArray(cls.students) ? cls.students : []).slice().sort((a, b) => {
+                const last = s => String((s && s.name) || '').trim().split(/\s+/).pop() || '';
+                return last(a).localeCompare(last(b), 'vi') || String(a.name || '').localeCompare(String(b.name || ''), 'vi');
+            });
+        }
+        function cmExportStudentsExcel() {
+            const cls = cmGetClass(cmClassId);
+            if (!cls || !cls.students.length) { alert('Lớp chưa có học sinh nào để xuất!'); return; }
+            const list = cmSortedStudentsForExport(cls);
+            const rows = [['STT', 'Họ và tên', 'Lớp', 'Mã HS', 'Mật khẩu', 'Ghi chú']];
+            list.forEach((s, idx) => {
+                const cr = cmParseStudentCreds(s);
+                rows.push([idx + 1, s.name || '', cls.name || '', cr.code, cr.pass, cr.note]);
+            });
+            const safeName = String(cls.name || 'Lop').replace(/[^\wÀ-ỹ\-]+/g, '_');
+            if (typeof XLSX !== 'undefined' && XLSX.utils) {
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                ws['!cols'] = [{ wch: 6 }, { wch: 28 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 30 }];
+                XLSX.utils.book_append_sheet(wb, ws, 'DanhSachHS');
+                XLSX.writeFile(wb, `Danh_sach_HS_${safeName}.xlsx`);
+                if (typeof showAppToast === 'function') showAppToast(`✅ Đã xuất Excel danh sách ${list.length} học sinh!`, 'success');
+            } else {
+                const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = `Danh_sach_HS_${safeName}.csv`;
+                document.body.appendChild(a); a.click();
+                setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+                if (typeof showAppToast === 'function') showAppToast(`✅ Đã xuất file CSV danh sách ${list.length} học sinh!`, 'success');
+            }
+        }
+        function cmPrintStudentsList() {
+            const cls = cmGetClass(cmClassId);
+            if (!cls || !cls.students.length) { alert('Lớp chưa có học sinh nào!'); return; }
+            const list = cmSortedStudentsForExport(cls);
+            const trs = list.map((s, idx) => {
+                const cr = cmParseStudentCreds(s);
+                return `<tr><td style="text-align:center">${idx + 1}</td><td style="font-weight:700">${_escHtml(s.name || '')}</td><td style="text-align:center;font-weight:700;color:#1d4ed8">${_escHtml(cr.code || '—')}</td><td style="text-align:center;font-weight:700;color:#b91c1c">${_escHtml(cr.pass || '—')}</td><td>${_escHtml(cr.note || '')}</td></tr>`;
+            }).join('');
+            const win = window.open('', '_blank', 'width=900,height=700');
+            if (!win) { alert('Trình duyệt đang chặn cửa sổ in. Hãy cho phép popup rồi bấm lại!'); return; }
+            win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Danh sách HS - ${_escHtml(cls.name)}</title>
+                <style>body{font-family:'Times New Roman',serif;padding:24px;color:#111}h2{text-align:center;margin:0 0 4px;text-transform:uppercase}p{text-align:center;margin:0 0 14px;font-size:13px;color:#444}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #333;padding:6px 8px}th{background:#eef2ff;text-transform:uppercase;font-size:13px}@media print{button{display:none}}</style></head>
+                <body><h2>DANH SÁCH TÀI KHOẢN HỌC SINH — ${_escHtml(cls.name)}</h2><p>Sĩ số: ${list.length} học sinh • Lớp Học Thầy Nguyễn Lương Thọ</p>
+                <div style="text-align:right;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 16px;font-weight:700;background:#2563eb;color:#fff;border:0;border-radius:8px;cursor:pointer">🖨️ In / Lưu thành PDF</button></div>
+                <table><thead><tr><th style="width:48px">STT</th><th>Họ và tên</th><th style="width:110px">Mã HS</th><th style="width:110px">Mật khẩu</th><th>Ghi chú</th></tr></thead><tbody>${trs}</tbody></table></body></html>`);
+            win.document.close();
+        }
+        function cmCopyStudentsZalo() {
+            const cls = cmGetClass(cmClassId);
+            if (!cls || !cls.students.length) { alert('Lớp chưa có học sinh nào!'); return; }
+            const list = cmSortedStudentsForExport(cls);
+            const lines = [
+                `📋 DANH SÁCH MÃ HỌC SINH & MẬT KHẨU — ${cls.name} (${list.length} em)`,
+                '🔗 Link đăng nhập: https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/',
+                ''
+            ];
+            list.forEach((s, idx) => {
+                const cr = cmParseStudentCreds(s);
+                const info = (cr.code || cr.pass) ? `Mã HS: ${cr.code || '—'} | MK: ${cr.pass || '—'}` : (cr.note || 'Chưa có mã');
+                lines.push(`${idx + 1}. ${s.name} — ${info}`);
+            });
+            _copyTextToClipboard(lines.join('\n'), `✅ Đã copy danh sách ${list.length} tài khoản học sinh để dán vào Zalo!`);
         }
         function cmAddStudent() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
