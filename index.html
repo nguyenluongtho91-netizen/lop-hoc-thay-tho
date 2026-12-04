@@ -6798,54 +6798,114 @@ function findVercelStudent(query) {
         if (busy) return; busy = true; setBtn('ĐANG KIỂM TRA...', true);
         var bad = function (msg, el, box) { busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true); err(msg, el, box); };
 
-        // 1. Kiểm tra đăng nhập với danh bạ 154 học sinh Vercel
+        // 1. Kiểm tra đăng nhập với danh bạ 154 học sinh Vercel (ưu tiên mật khẩu mới đã đổi trên Cloud/Local)
         var vStu = (typeof findVercelStudent === 'function') ? findVercelStudent(userRaw) : null;
         if (vStu) {
-            var localDb = load();
-            var localAcc = localDb.users[normUser(vStu.code)] || localDb.users[user];
-            var checkPromise;
-            if (localAcc && localAcc.ph) {
-                checkPromise = hashPw(localAcc.salt, pass).then(function (ph) {
-                    return ph === localAcc.ph;
-                });
-            } else {
-                var isTho = (vStu.code === 'THAYTHO');
-                var okPass = (pass === vStu.pass || pass === '222' || (isTho && (pass === '123456' || pass === '67426728')));
-                checkPromise = Promise.resolve(okPass);
-            }
-
-            checkPromise.then(function (matched) {
-                if (!matched) {
-                    if (pi) pi.value = '';
-                    return bad('❌ Mật khẩu chưa đúng! Mật khẩu cũ mặc định là 222, em kiểm tra lại nhé!', pi, $('login-pass-box'));
-                }
-                // Tự động lưu tài khoản vào local cache để tiện dùng lần sau
-                if (!localAcc) {
-                    var salt = rndSalt();
-                    hashPw(salt, pass).then(function (ph) {
-                        localDb.users[normUser(vStu.code)] = {
-                            u: vStu.code,
-                            name: vStu.name,
-                            cls: vStu.cls,
-                            salt: salt,
-                            ph: ph,
-                            ts: Date.now()
-                        };
-                        save(localDb);
+            var codeKey = normUser(vStu.code);
+            var isTho = (vStu.code === 'THAYTHO');
+            findAccount(codeKey).then(function (cloudOrLocalAcc) {
+                var hasCustomPw = Boolean(cloudOrLocalAcc && cloudOrLocalAcc.ph && cloudOrLocalAcc.pwChanged);
+                var checkPromise;
+                if (hasCustomPw) {
+                    checkPromise = hashPw(cloudOrLocalAcc.salt, pass).then(function (ph) {
+                        return ph === cloudOrLocalAcc.ph;
                     });
+                } else {
+                    var okPass = (pass === vStu.pass || pass === '222' || (isTho && (pass === '123456' || pass === '67426728')));
+                    checkPromise = Promise.resolve(okPass);
                 }
-                busy = false;
-                setBtn('🔑 ĐĂNG NHẬP ➜', true);
-                if (typeof finishLoginModal === 'function') {
-                    finishLoginModal('HS', vStu.name, vStu.cls, vStu.code);
-                }
-                if (typeof showAppToast === 'function') {
-                    showAppToast('🎉 Xin chào em ' + vStu.name + ' (' + vStu.cls + ')!', 'success');
-                }
+
+                return checkPromise.then(function (matched) {
+                    if (!matched) {
+                        if (pi) pi.value = '';
+                        var hintMsg = hasCustomPw
+                            ? '❌ Mật khẩu chưa đúng! Em nhập lại mật khẩu 4 ký tự em đã đổi nhé (nếu quên hãy báo thầy).'
+                            : '❌ Mật khẩu chưa đúng! Mật khẩu mặc định là 222, em kiểm tra lại nhé!';
+                        return bad(hintMsg, pi, $('login-pass-box'));
+                    }
+                    busy = false;
+                    setBtn('🔑 ĐĂNG NHẬP ➜', true);
+                    if (typeof finishLoginModal === 'function') {
+                        finishLoginModal('HS', vStu.name, vStu.cls, vStu.code);
+                    }
+                    // Nếu học sinh đang dùng mật khẩu mặc định (chưa đổi sang mật khẩu 4 ký tự) -> yêu cầu đổi ngay!
+                    if (!isTho && !hasCustomPw) {
+                        setTimeout(function () { openForceChange4CharPassModal(vStu); }, 250);
+                    } else if (typeof showAppToast === 'function') {
+                        showAppToast('🎉 Xin chào em ' + vStu.name + ' (' + vStu.cls + ')!', 'success');
+                    }
+                });
             }).catch(function () {
                 bad('⚠️ Có lỗi xác thực, em thử lại nhé!');
             });
             return;
+        }
+
+        function openForceChange4CharPassModal(vStu) {
+            var old = document.getElementById('force-pw4-modal');
+            if (old) old.remove();
+            var m = document.createElement('div');
+            m.id = 'force-pw4-modal';
+            m.className = 'fixed inset-0 z-[99999] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4';
+            m.innerHTML =
+                '<div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border-2 border-emerald-200">' +
+                    '<div class="px-6 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">' +
+                        '<div class="text-lg font-black uppercase tracking-wide">🔐 Đổi mật khẩu 4 ký tự</div>' +
+                        '<div class="text-xs text-emerald-100 font-bold mt-0.5">Xin chào ' + (vStu.name || '') + ' (Mã HS: ' + (vStu.code || '') + ')</div>' +
+                    '</div>' +
+                    '<div class="p-6 space-y-4">' +
+                        '<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 leading-relaxed">' +
+                            '⚠️ Em đang dùng mật khẩu mặc định <b>222</b>. Hãy đặt mật khẩu riêng gồm <b>đúng 4 ký tự</b> cho dễ nhớ (VD: 4 số ngày sinh như <b>1508</b>) để bảo vệ tài khoản và điểm số của em nhé!' +
+                        '</div>' +
+                        '<div>' +
+                            '<label class="block text-xs font-black text-slate-700 uppercase mb-1">Mật khẩu mới (đúng 4 ký tự):</label>' +
+                            '<input id="fpw4-p1" type="password" maxlength="4" autocomplete="new-password" placeholder="Nhập đúng 4 ký tự..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 text-lg font-black tracking-widest text-center outline-none">' +
+                        '</div>' +
+                        '<div>' +
+                            '<label class="block text-xs font-black text-slate-700 uppercase mb-1">Nhập lại mật khẩu mới (4 ký tự):</label>' +
+                            '<input id="fpw4-p2" type="password" maxlength="4" autocomplete="new-password" placeholder="Nhập lại 4 ký tự..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 text-lg font-black tracking-widest text-center outline-none">' +
+                        '</div>' +
+                        '<div id="fpw4-err" class="hidden text-xs font-extrabold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>' +
+                        '<button type="button" id="fpw4-save" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-sm uppercase shadow-md transition active:scale-95">✅ Lưu mật khẩu mới (4 ký tự)</button>' +
+                    '</div>' +
+                '</div>';
+            document.body.appendChild(m);
+            var p1 = document.getElementById('fpw4-p1'), p2 = document.getElementById('fpw4-p2');
+            var errEl = document.getElementById('fpw4-err'), btn = document.getElementById('fpw4-save');
+            if (p1) setTimeout(function () { p1.focus(); }, 60);
+            var showErr = function (msg) {
+                if (!errEl) return;
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+            };
+            var submit = function () {
+                var v1 = (p1 ? p1.value : '').trim();
+                var v2 = (p2 ? p2.value : '').trim();
+                if (v1.length !== 4) { showErr('⚠️ Mật khẩu mới phải gồm ĐÚNG 4 ký tự (VD: 1508 hoặc ab12)!'); if (p1) p1.focus(); return; }
+                if (/\s/.test(v1)) { showErr('⚠️ Mật khẩu không được chứa khoảng trắng!'); if (p1) p1.focus(); return; }
+                if (v1 !== v2) { showErr('⚠️ Mật khẩu nhập lại chưa khớp. Em nhập lại nhé!'); if (p2) { p2.value = ''; p2.focus(); } return; }
+                btn.disabled = true; btn.textContent = '⏳ Đang lưu mật khẩu...';
+                var codeKey = normUser(vStu.code);
+                var salt = rndSalt();
+                hashPw(salt, v1).then(function (ph) {
+                    var rec = { u: codeKey, name: vStu.name, cls: vStu.cls, salt: salt, ph: ph, pwChanged: true, ts: Date.now() };
+                    var db = load(); db.users[codeKey] = rec; save(db);
+                    return cloudPut(codeKey, rec).catch(function () { return false; });
+                }).then(function () {
+                    m.remove();
+                    if (typeof showAppToast === 'function') {
+                        showAppToast('✅ Đã đổi mật khẩu 4 ký tự thành công! Từ lần sau em dùng mật khẩu mới để đăng nhập nhé.', 'success');
+                    } else {
+                        alert('✅ Đã đổi mật khẩu 4 ký tự thành công!');
+                    }
+                }).catch(function () {
+                    btn.disabled = false; btn.textContent = '✅ Lưu mật khẩu mới (4 ký tự)';
+                    showErr('⚠️ Có lỗi khi lưu mật khẩu, em bấm thử lại nhé!');
+                });
+            };
+            if (btn) btn.onclick = submit;
+            if (p2) p2.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submit(); } };
+            if (p1) p1.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); if (p2) p2.focus(); } };
         }
 
         // 2. Nếu không có trong danh bạ Vercel, kiểm tra tài khoản đã đăng kí cục bộ hoặc cloud
