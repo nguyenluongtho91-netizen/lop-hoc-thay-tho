@@ -303,12 +303,16 @@
                                     <option value="gemini-2.0-flash">Gemini 2.0 Flash (Miễn phí – Dự phòng)</option>
                                 </select>
                             </div>
+                            <div id="ai-test-status" class="hidden text-xs font-bold px-3 py-2 rounded-xl border"></div>
                         </div>
-                        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
-                            <button type="button" onclick="restoreDefaultAIKey()" class="text-xs font-bold text-slate-500 hover:text-violet-600 underline transition">Khôi phục mặc định</button>
+                        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="testAIApiKeyNow()" id="ai-test-key-btn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-black text-xs uppercase transition active:scale-95">🧪 Kiểm tra Key</button>
+                                <button type="button" onclick="restoreDefaultAIKey()" class="text-xs font-bold text-slate-500 hover:text-violet-600 underline transition">Mặc định</button>
+                            </div>
                             <div class="flex gap-2">
-                                <button type="button" onclick="closeAISettingsModal()" class="px-5 py-2 rounded-xl text-slate-600 font-bold hover:bg-slate-200 text-xs uppercase transition">Đóng</button>
-                                <button type="button" id="ai-save-key-btn" class="px-6 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black text-xs uppercase shadow-md transition active:scale-95">💾 Lưu cài đặt</button>
+                                <button type="button" onclick="closeAISettingsModal()" class="px-4 py-2 rounded-xl text-slate-600 font-bold hover:bg-slate-200 text-xs uppercase transition">Đóng</button>
+                                <button type="button" id="ai-save-key-btn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black text-xs uppercase shadow-md transition active:scale-95">💾 Lưu cài đặt</button>
                             </div>
                         </div>
                     </div>
@@ -347,6 +351,47 @@
         function closeAISettingsModal() {
             const modal = document.getElementById('ai-settings-modal');
             if (modal) modal.classList.add('hidden');
+        }
+        async function testAIApiKeyNow() {
+            const keyInput = document.getElementById('ai-key-input');
+            const modelSelect = document.getElementById('ai-model-select');
+            const st = document.getElementById('ai-test-status');
+            const btn = document.getElementById('ai-test-key-btn');
+            const raw = (keyInput && keyInput.value || '').trim();
+            const keys = raw ? raw.split(/[\r\n,;]+/).map(s => s.trim()).filter(Boolean) : getAIApiKeys();
+            const model = (modelSelect && modelSelect.value) || 'gemini-2.5-flash';
+            if (!st) return;
+            st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-sky-50 border-sky-200 text-sky-800';
+            st.textContent = `⏳ Đang kiểm tra ${keys.length} API Key với ${model}...`;
+            if (btn) btn.disabled = true;
+            try {
+                let okCnt = 0, lastErr = '';
+                for (let i = 0; i < keys.length; i++) {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys[i])}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: 'Trả lời OK' }] }] })
+                    });
+                    if (res.ok) okCnt++;
+                    else {
+                        const err = await res.json().catch(() => ({}));
+                        lastErr = err.error?.message || `HTTP ${res.status}`;
+                    }
+                }
+                if (okCnt > 0) {
+                    st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-800';
+                    st.textContent = `✅ Kết nối thành công ${okCnt}/${keys.length} Key với ${model}! Bấm "💾 Lưu cài đặt" để sử dụng ngay.`;
+                } else {
+                    st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-red-50 border-red-300 text-red-700';
+                    st.textContent = `❌ Key chưa hoạt động: ${lastErr || 'Vui lòng dán API Key miễn phí (AIza...) từ Google AI Studio.'}`;
+                }
+            } catch (e) {
+                st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-red-50 border-red-300 text-red-700';
+                st.textContent = `❌ Lỗi mạng: ${e.message}`;
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
 
         async function startAIVerification(kind) {
@@ -3130,6 +3175,10 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 <!-- [Desktop Teacher Only: Trộn đề thi] -->
                 <button id="btn-mix-sidebar" type="button" onclick="if (window.CODE93Mix) CODE93Mix.open()" title="Trộn đề thi thành nhiều mã đề" class="side-btn teacher-only-btn">
                     🔀 TRỘN ĐỀ THI
+                </button>
+                <!-- [Teacher Only: Cài đặt AI miễn phí] -->
+                <button id="btn-ai-settings-sidebar" type="button" onclick="openAISettingsModal()" title="Cài đặt &amp; kiểm tra Gemini API Key miễn phí (chấm tự luận &amp; thẩm định đề)" class="side-btn teacher-only-btn bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black shadow-md">
+                    🔑 CÀI ĐẶT AI
                 </button>
                 <!-- [Desktop PWA Nút Cài Đặt App] -->
                 <button id="btn-install-app" type="button" onclick="installAppPwa()" title="Cài ứng dụng lên màn hình điện thoại hoặc máy tính" class="side-btn bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black shadow-md flex items-center justify-center gap-2">
