@@ -10270,7 +10270,7 @@ function findVercelStudent(query) {
                 `;
 
                 if (comment) {
-                    gradeHtml += `<div class="mt-2 text-xs text-slate-700 leading-relaxed font-medium bg-white/80 p-2.5 rounded-lg border border-slate-200/60">💬 <b>Nhận xét:</b> ${_escHtml(comment)}</div>`;
+                    gradeHtml += `<div class="mt-2 text-xs text-slate-700 leading-relaxed font-medium bg-white/80 p-2.5 rounded-lg border border-slate-200/60">💬 <b>Nhận xét của thầy:</b> ${_escHtml(comment)}</div>`;
                 }
 
                 // Nếu là Giáo viên đang xem bài làm của học sinh: hiện các nút chấm điểm!
@@ -10400,10 +10400,11 @@ PHẦN CHỮ HỌC SINH GÕ:
 ${cleanText || '(Không có — học sinh nộp bằng ảnh chụp bài viết tay)'}
 ${parts.length ? `(Đã đính kèm ${parts.length} ảnh chụp bài viết tay của học sinh ở trên. Hãy đọc cẩn thận công thức, phương trình, kết quả trong ảnh.)` : ''}
 
-Quy tắc chấm điểm:
+Quy tắc chấm điểm & viết nhận xét (BẮT BUỘC):
 - Điểm "score" phải là số thực từ 0 đến ${maxPts} (làm tròn đến 0.25 hoặc 0.1).
 - Nếu bài làm đúng hướng nhưng sai tính toán nhỏ hoặc thiếu đơn vị/kết luận thì trừ điểm hợp lý theo mức độ.
-- Nhận xét "feedback" viết bằng tiếng Việt ngắn gọn, rõ ràng, sư phạm: nêu rõ ý nào đúng, ý nào sai/thiếu và hướng sửa.
+- Nhận xét "feedback" phải viết tự nhiên bằng giọng của **Thầy giáo chấm trực tiếp cho học sinh** (xưng "Em" / "Thầy", ngắn gọn, rõ ràng, sư phạm: nêu ý đúng, lỗi sai và cách sửa).
+- TUYỆT ĐỐI KHÔNG nhắc tới "AI", "trợ lý", "hệ thống", "chấm tự động", "rubric", "JSON" hay biểu tượng robot trong "feedback" và "steps".
 
 CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm markdown):
 {
@@ -10479,10 +10480,16 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             if (!json || typeof json !== 'object') throw new Error('AI trả về định dạng không hợp lệ.');
             const rawScore = Number(json.score);
             const clamped = Number.isFinite(rawScore) ? Math.max(0, Math.min(maxPts, Math.round(rawScore * 100) / 100)) : 0;
+            const sanitizeTeacherVoice = s => String(s || '')
+                .replace(/🤖/g, '')
+                .replace(/\b(trợ lý\s*AI|hệ thống\s*AI|Gemini\s*AI|theo\s*AI|AI\s*chấm|AI\s*nhận xét|chấm tự động)\b/gi, 'Thầy')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const rawFb = sanitizeTeacherVoice(json.feedback || '');
             const stepsTxt = Array.isArray(json.steps) && json.steps.length
-                ? ' | ' + json.steps.map(st => `${st.ok ? '✓' : '✗'} ${st.text}`).join('; ')
+                ? ' | ' + json.steps.map(st => `${st.ok ? '✓' : '✗'} ${sanitizeTeacherVoice(st.text)}`).join('; ')
                 : '';
-            const fb = String(json.feedback || '').trim() + (String(json.feedback || '').length < 180 ? stepsTxt : '');
+            const fb = rawFb + (rawFb.length < 180 ? stepsTxt : '');
             return { score: clamped, feedback: fb.trim(), steps: json.steps || [] };
         }
 
