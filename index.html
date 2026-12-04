@@ -3664,15 +3664,22 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                         </div>
                         <p style="display:none" class="text-[11px] font-bold text-amber-800 leading-snug">Phần II có 2 cách chia điểm thủ công (chỉ dùng một cách, nhập cách này sẽ xóa cách kia): <b>theo từng ý</b> a), b), c), d) hoặc <b>theo số ý đúng</b> (đúng 1 ý / 2 ý / 3 ý / 4 ý được bao nhiêu điểm). Phần I và Phần III: nhập “Tổng điểm từng phần” hoặc điểm riêng của từng câu. Để trống = dùng thang chuẩn (đúng 1/2/3/4 ý được 10% / 25% / 50% / 100% điểm câu). Khi đã nhập điểm theo từng ý hoặc theo số ý đúng thì ô “Tổng điểm Phần II” không còn tác dụng (điểm mỗi câu = a+b+c+d, hoặc = ô “Đúng 4 ý”). Muốn đặt điểm riêng cho TỪNG CÂU hoặc từng ý của MỘT CÂU: nhập ở ô “Điểm” ngay trong thẻ câu hỏi bên dưới (ưu tiên hơn cài đặt chung).</p>
                         <div id="edit-scoring-summary" style="display:none" class="text-xs font-bold text-amber-900 leading-relaxed"></div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs font-black text-slate-700 pb-1">
+                            <span class="uppercase text-amber-900 mr-1">🔀 Chế độ đảo nhanh:</span>
+                            <button type="button" data-ed-shmode="none" onclick="applyEditorShufflePreset('none')" class="px-2.5 py-1 rounded-full border border-amber-300 bg-white text-slate-700 hover:bg-amber-100 transition">📌 Không đảo</button>
+                            <button type="button" data-ed-shmode="questions" onclick="applyEditorShufflePreset('questions')" class="px-2.5 py-1 rounded-full border border-amber-300 bg-white text-slate-700 hover:bg-amber-100 transition">📄 Chỉ đảo đề</button>
+                            <button type="button" data-ed-shmode="options" onclick="applyEditorShufflePreset('options')" class="px-2.5 py-1 rounded-full border border-amber-300 bg-white text-slate-700 hover:bg-amber-100 transition">🔤 Chỉ đảo đáp án</button>
+                            <button type="button" data-ed-shmode="both" onclick="applyEditorShufflePreset('both')" class="px-2.5 py-1 rounded-full border border-amber-300 bg-white text-slate-700 hover:bg-amber-100 transition">🔀 Đảo đề &amp; đáp án</button>
+                        </div>
                         <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-black text-slate-700">
                             <span class="uppercase text-amber-900">Đổi thứ tự câu hỏi:</span>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-shq-mc" class="accent-amber-600" checked=""> Phần I</label>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-shq-tf" class="accent-amber-600" checked=""> Phần II</label>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-shq-sa" class="accent-amber-600" checked=""> Phần III</label>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-shq-tl" class="accent-amber-600" checked=""> Phần IV</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-shq-mc" onchange="syncEditorShufflePresetUI()" class="accent-amber-600" checked=""> Phần I</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-shq-tf" onchange="syncEditorShufflePresetUI()" class="accent-amber-600" checked=""> Phần II</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-shq-sa" onchange="syncEditorShufflePresetUI()" class="accent-amber-600" checked=""> Phần III</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-shq-tl" onchange="syncEditorShufflePresetUI()" class="accent-amber-600" checked=""> Phần IV</label>
                             <span class="uppercase text-amber-900 ml-2">Đổi thứ tự đáp án:</span>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-sho-mc" class="accent-amber-600"> Phần I (A, B, C, D)</label>
-                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-sho-tf" class="accent-amber-600"> Phần II (ý a, b, c, d)</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-sho-mc" onchange="syncEditorShufflePresetUI()" class="accent-amber-600"> Phần I (A, B, C, D)</label>
+                            <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="edit-sho-tf" onchange="syncEditorShufflePresetUI()" class="accent-amber-600"> Phần II (ý a, b, c, d)</label>
                         </div>
                     </div>
                 </details>
@@ -14413,6 +14420,33 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
             set('edit-shq-mc', sh.q && sh.q.mc); set('edit-shq-tf', sh.q && sh.q.tf); set('edit-shq-sa', sh.q && sh.q.sa); set('edit-shq-tl', sh.q && sh.q.tl !== false);
             set('edit-sho-mc', sh.o && sh.o.mc); set('edit-sho-tf', sh.o && sh.o.tf);
+            syncEditorShufflePresetUI();
+        }
+        function applyEditorShufflePreset(mode) {
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+            const shQ = (mode === 'questions' || mode === 'both');
+            const shO = (mode === 'options' || mode === 'both');
+            ['edit-shq-mc', 'edit-shq-tf', 'edit-shq-sa', 'edit-shq-tl'].forEach(id => set(id, shQ));
+            ['edit-sho-mc', 'edit-sho-tf'].forEach(id => set(id, shO));
+            syncEditorShufflePresetUI();
+        }
+        function syncEditorShufflePresetUI() {
+            const sh = readEditorShuffle();
+            const qAll = Boolean(sh.q.mc && sh.q.tf && sh.q.sa);
+            const qNone = Boolean(!sh.q.mc && !sh.q.tf && !sh.q.sa && !sh.q.tl);
+            const oAll = Boolean(sh.o.mc && sh.o.tf);
+            const oNone = Boolean(!sh.o.mc && !sh.o.tf);
+            let active = '';
+            if (qNone && oNone) active = 'none';
+            else if (qAll && oNone) active = 'questions';
+            else if (qNone && oAll) active = 'options';
+            else if (qAll && oAll) active = 'both';
+            document.querySelectorAll('[data-ed-shmode]').forEach(btn => {
+                const on = btn.getAttribute('data-ed-shmode') === active;
+                btn.style.background = on ? '#d97706' : '#ffffff';
+                btn.style.color = on ? '#ffffff' : '#334155';
+                btn.style.borderColor = on ? '#b45309' : '#fcd34d';
+            });
         }
         function refreshScoringSummary() {
             const el = document.getElementById('edit-scoring-summary');
@@ -20646,20 +20680,23 @@ function parseExamRichLines(richLines) {
         function pickTeacherPractice(poolQs, pc, struct) {
             if (!poolQs || !poolQs.length || !pc) return [];
             const mode = pc.mode || 'student_choice';
-            if (mode === 'all_questions') return pickAllUnitsShuffled(poolQs);
+            const shMode = pc.shuffleMode || 'both';
+            const keepQOrder = (shMode === 'options' || shMode === 'none');
+            if (mode === 'all_questions') return keepQOrder ? poolQs.slice() : pickAllUnitsShuffled(poolQs);
             if (mode === 'auto_struct') {
                 const r = practicePickAuto(poolQs, struct);
                 if (r.qs.length) return r.qs;
                 const quota = (struct.q.mc || 0) + (struct.q.tf || 0) + (struct.q.sa || 0) || 20;
-                return pickAllUnitsShuffled(poolQs).slice(0, quota);
+                return (keepQOrder ? poolQs.slice() : pickAllUnitsShuffled(poolQs)).slice(0, quota);
             }
             if (mode === 'fixed_counts') {
                 const c = pc.counts || {};
                 const w = { NB: Math.max(0, +c.NB || 0), TH: Math.max(0, +c.TH || 0), VD: Math.max(0, +c.VD || 0) };
-                const picked = practicePickByLevel(poolQs, w, true);
+                const picked = practicePickByLevel(poolQs, w, !keepQOrder);
                 if (picked.length) return picked;
                 const tot = w.NB + w.TH + w.VD;
-                return tot > 0 ? pickAllUnitsShuffled(poolQs).slice(0, tot) : pickAllUnitsShuffled(poolQs);
+                const arr = keepQOrder ? poolQs.slice() : pickAllUnitsShuffled(poolQs);
+                return tot > 0 ? arr.slice(0, tot) : arr;
             }
             return [];
         }
@@ -20684,7 +20721,7 @@ function parseExamRichLines(richLines) {
                 const picked = pickTeacherPractice(all, pc, struct);
                 if (!picked.length) { prNotice('Chưa có câu hỏi', 'Thầy đã cài đặt cấu hình bài làm nhưng phần này chưa có câu hỏi phù hợp.'); return; }
                 const mins = (pc.timeMinutes > 0) ? pc.timeMinutes : practiceTime(picked.length, struct);
-                startPracticeExam(Object.assign({}, ctx), picked, null, mins);
+                startPracticeExam(Object.assign({}, ctx), picked, null, mins, pc.shuffleMode || 'both');
                 return;
             }
             const useAllCnt = teacherLocked && pc.mode === 'all_questions';
@@ -20859,11 +20896,17 @@ function parseExamRichLines(richLines) {
                 }
                 ov.remove();
                 const mins = (teacherLocked && pc.timeMinutes > 0) ? pc.timeMinutes : practiceTime(questions.length, struct);
-                startPracticeExam(Object.assign({}, ctx, { title: title }), questions, null, mins);
+                const shMode = (stuModeNow && pc && pc.shuffleMode) ? pc.shuffleMode : 'both';
+                startPracticeExam(Object.assign({}, ctx, { title: title }), questions, null, mins, shMode);
             };
             syncUI();
         }
-        function startPracticeExam(ctx, picked, scoring, minutes) {
+        function startPracticeExam(ctx, picked, scoring, minutes, shuffleMode) {
+            const shMode = (shuffleMode === 'questions' || shuffleMode === 'options' || shuffleMode === 'none') ? shuffleMode : 'both';
+            const shObj = {
+                q: (shMode === 'both' || shMode === 'questions') ? { mc: true, tf: true, sa: true, tl: true } : {},
+                o: (shMode === 'both' || shMode === 'options') ? { mc: true, tf: true } : {}
+            };
             activePalette = JSON.parse(JSON.stringify(DEFAULT_PALETTE));
             currentPresetKey = 'default'; isCustomMatrixEdited = false; activeGridChars = null;
             activeSlotPattern = adaptPresetToPalette('default', activePalette);
@@ -20877,7 +20920,7 @@ function parseExamRichLines(richLines) {
                 title: questions.length + ' CÂU HỎI ÔN LUYỆN',
                 subtitle: ('ÔN LUYỆN: ' + String(ctx.title || '')).toUpperCase(),
                 subject: ctx.subject, grade: 'Lớp ' + ctx.grade, secretMessage: 'ÔN LUYỆN', timeLimit: minutes,
-                shuffle: { q: {}, o: { mc: true, tf: true } },
+                shuffle: shObj,
                 matrixConfig: { palette: JSON.parse(JSON.stringify(activePalette)), pattern: [...activeSlotPattern], gridChars: [...grid] },
                 questions: questions, isPublished: false, practice: true
             });
@@ -27470,6 +27513,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
         '</div></div>' +
 
         '<div class="mx-card"><h3>3. Cấu hình trộn</h3>' +
+        '<div class="mx-row" style="margin-bottom:10px;gap:8px">' +
+        '<span style="font-size:13.5px;font-weight:900;color:#4338ca;text-transform:uppercase">Chế độ đảo nhanh:</span>' +
+        '<button type="button" data-mx-shmode="none" onclick="CODE93Mix.setShuffleMode(\'none\')" style="padding:6px 12px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;font-size:13.5px;cursor:pointer">📌 Không đảo</button>' +
+        '<button type="button" data-mx-shmode="questions" onclick="CODE93Mix.setShuffleMode(\'questions\')" style="padding:6px 12px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;font-size:13.5px;cursor:pointer">📄 Chỉ đảo đề</button>' +
+        '<button type="button" data-mx-shmode="options" onclick="CODE93Mix.setShuffleMode(\'options\')" style="padding:6px 12px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;font-size:13.5px;cursor:pointer">🔤 Chỉ đảo đáp án</button>' +
+        '<button type="button" data-mx-shmode="both" onclick="CODE93Mix.setShuffleMode(\'both\')" style="padding:6px 12px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;font-size:13.5px;cursor:pointer">🔀 Đảo đề &amp; đáp án</button>' +
+        '</div>' +
         '<label class="mx-chk"><input type="checkbox" id="mx-mI" onchange="CODE93Mix.onCfg()"> Trộn thứ tự các câu Phần I (nhiều lựa chọn)</label>' +
         '<label class="mx-chk sub"><input type="checkbox" id="mx-oI" onchange="CODE93Mix.onCfg()"> Đảo vị trí các phương án A, B, C, D trong mỗi câu</label>' +
         '<label class="mx-chk"><input type="checkbox" id="mx-mII" onchange="CODE93Mix.onCfg()"> Trộn thứ tự các câu Phần II (đúng – sai)</label>' +
@@ -27508,7 +27558,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var m = ensureModal();
         MIX.cfg = loadCfg();
         if (!MIX.cfg.mon) MIX.monTouched = false;
-        writeCfg(); renderAll();
+        writeCfg(); syncShuffleModeUI(); renderAll();
         m.classList.remove('hidden');
         setTimeout(function () { m.classList.remove('opacity-0'); }, 10);
     }
@@ -27518,7 +27568,34 @@ function enHeader(doc, cfg, ver, withAns, total) {
         m.classList.add('opacity-0');
         setTimeout(function () { m.classList.add('hidden'); }, 300);
     }
-    function onCfg() { readCfg(); saveCfg(); renderCodes(); }
+    function syncShuffleModeUI() {
+        var c = MIX.cfg || readCfg();
+        var qAll = !!(c.mI && c.mII && c.mIII);
+        var qNone = !!(!c.mI && !c.mII && !c.mIII);
+        var oAll = !!(c.oI && c.oII);
+        var oNone = !!(!c.oI && !c.oII);
+        var active = '';
+        if (qNone && oNone) active = 'none';
+        else if (qAll && oNone) active = 'questions';
+        else if (qNone && oAll) active = 'options';
+        else if (qAll && oAll) active = 'both';
+        var m = $('mix-modal');
+        if (!m) return;
+        m.querySelectorAll('[data-mx-shmode]').forEach(function (btn) {
+            var on = btn.getAttribute('data-mx-shmode') === active;
+            btn.style.background = on ? '#4f46e5' : '#ffffff';
+            btn.style.color = on ? '#ffffff' : '#334155';
+            btn.style.borderColor = on ? '#4338ca' : '#cbd5e1';
+        });
+    }
+    function setShuffleMode(mode) {
+        var shQ = (mode === 'questions' || mode === 'both');
+        var shO = (mode === 'options' || mode === 'both');
+        ['mx-mI', 'mx-mII', 'mx-mIII'].forEach(function (id) { var el = $(id); if (el) el.checked = shQ; });
+        ['mx-oI', 'mx-oII'].forEach(function (id) { var el = $(id); if (el) el.checked = shO; });
+        onCfg();
+    }
+    function onCfg() { readCfg(); saveCfg(); syncShuffleModeUI(); renderCodes(); }
     function onSubject() {
         var c = readCfg();
         if (!MIX.monTouched) {
@@ -27899,7 +27976,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     window.CODE93Mix = {
         bankWord: bankWord,
-        open: open, close: close, onCfg: onCfg, onSubject: onSubject, onMon: onMon, importWord: importWord, importWordEN: importWordEN, receive: receive, leaveImport: leaveImport,
+        open: open, close: close, onCfg: onCfg, setShuffleMode: setShuffleMode, onSubject: onSubject, onMon: onMon, importWord: importWord, importWordEN: importWordEN, receive: receive, leaveImport: leaveImport,
         clearSrc: clearSrc, viewSrc: viewSrc, closePreview: closePreview, generate: generate, exportAll: exportAll, exportKey: exportKey, togglePreview: togglePreview,
         get active() { return MIX.active; }, set active(v) { MIX.active = !!v; }, _state: MIX
     };
@@ -28563,6 +28640,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function normPracticeCfg(raw) {
         var r = (raw && typeof raw === 'object') ? raw : {};
         var mode = (r.mode === 'fixed_counts' || r.mode === 'auto_struct' || r.mode === 'all_questions') ? r.mode : 'student_choice';
+        var shMode = (r.shuffleMode === 'questions' || r.shuffleMode === 'options' || r.shuffleMode === 'none') ? r.shuffleMode : 'both';
         var c = (r.counts && typeof r.counts === 'object') ? r.counts : {};
         return {
             mode: mode,
@@ -28571,7 +28649,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 TH: Math.max(0, parseInt(c.TH, 10) || 0),
                 VD: Math.max(0, parseInt(c.VD, 10) || 0)
             },
-            timeMinutes: Math.max(0, parseInt(r.timeMinutes, 10) || 0)
+            timeMinutes: Math.max(0, parseInt(r.timeMinutes, 10) || 0),
+            shuffleMode: shMode
         };
     }
 
@@ -30299,6 +30378,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                                     '<label style="font-size:12px;font-weight:700;color:#1e3a8a;">⏱ Thời gian làm bài (phút, để 0 = tự động): ' +
                                     '<input type="number" id="perm-pc-time" min="0" max="240" value="' + pracCfg.timeMinutes + '" style="width:64px;padding:4px 6px;border:1.5px solid #93c5fd;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
                                 '</div>' +
+                                '<div style="margin-top:6px;padding-top:8px;border-top:1px dashed #bfdbfe;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+                                    '<label for="perm-pc-shuffle" style="font-size:12.5px;font-weight:800;color:#1e3a8a;">🔀 Chế độ đảo đề / đáp án:</label>' +
+                                    '<select id="perm-pc-shuffle" style="padding:5px 10px;border:1.5px solid #93c5fd;border-radius:8px;font-size:12.5px;font-weight:800;color:#0f172a;background:#fff;cursor:pointer;">' +
+                                        '<option value="both"' + (pracCfg.shuffleMode === 'both' ? ' selected' : '') + '>🔀 Đảo cả đề và đáp án</option>' +
+                                        '<option value="questions"' + (pracCfg.shuffleMode === 'questions' ? ' selected' : '') + '>📄 Chỉ đảo đề (giữ nguyên đáp án)</option>' +
+                                        '<option value="options"' + (pracCfg.shuffleMode === 'options' ? ' selected' : '') + '>🔤 Chỉ đảo đáp án (giữ nguyên đề)</option>' +
+                                        '<option value="none"' + (pracCfg.shuffleMode === 'none' ? ' selected' : '') + '>📌 Không đảo (giữ nguyên đề &amp; đáp án)</option>' +
+                                    '</select>' +
+                                '</div>' +
                             '</div>' +
                         '</div>' +
                         // Section: Quyền riêng đang áp dụng
@@ -30648,7 +30736,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                             TH: (m.querySelector('#perm-pc-th') || {}).value,
                             VD: (m.querySelector('#perm-pc-vd') || {}).value
                         },
-                        timeMinutes: (m.querySelector('#perm-pc-time') || {}).value
+                        timeMinutes: (m.querySelector('#perm-pc-time') || {}).value,
+                        shuffleMode: (m.querySelector('#perm-pc-shuffle') || {}).value
                     });
 
                     var newRule = {
