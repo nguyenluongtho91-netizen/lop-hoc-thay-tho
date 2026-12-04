@@ -23170,9 +23170,12 @@ function parseExamRichLines(richLines) {
             const cls = cmGetClass(cmClassId);
             if (!cls || !cls.students.length) { alert('Lớp chưa có học sinh nào!'); return; }
             const list = cmSortedStudentsForExport(cls);
+            const appUrl = (window.location && window.location.origin && /^https?:/i.test(window.location.origin))
+                ? (window.location.origin + (window.location.pathname || '/').replace(/index\.html$/i, ''))
+                : 'https://thaytho.vercel.app/';
             const lines = [
                 `📋 DANH SÁCH MÃ HỌC SINH & MẬT KHẨU — ${cls.name} (${list.length} em)`,
-                '🔗 Link đăng nhập: https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/',
+                `🔗 Link đăng nhập: ${appUrl}`,
                 ''
             ];
             list.forEach((s, idx) => {
