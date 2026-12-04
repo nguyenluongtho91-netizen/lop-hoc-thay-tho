@@ -3482,7 +3482,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                         <span class="text-3xl">🎨</span>
                     </div>
                     <h2 id="login-hero-title" class="text-2xl font-black uppercase tracking-wide drop-shadow-sm">ĐĂNG NHẬP HỆ THỐNG</h2>
-                    <p id="login-design-line" class="text-xs font-bold text-sky-100 mt-1">LỚP HỌC THẦY THỌ - Design: NGUYỄN LƯƠNG THỌ</p>
+                    <p id="login-design-line" class="text-xs font-bold text-sky-100 mt-1">LỚP HỌC THẦY THỌ</p>
                 </div>
 
                 <div class="p-6 space-y-4 bg-gradient-to-b from-white to-slate-50">
@@ -32716,7 +32716,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
     function api() { return window.CloudSync && window.CloudSync.api ? window.CloudSync.api : null; }
     function connected() { try { var a = api(); return !!(a && a.effStu()); } catch (e) { return false; } }
     function paint() {
-        try { var p = document.getElementById('login-design-line'); if (p) p.textContent = 'LỚP HỌC THẦY THỌ - ' + line(); } catch (e) {}
+        try { var p = document.getElementById('login-design-line'); if (p) p.textContent = 'LỚP HỌC THẦY THỌ'; } catch (e) {}
         try { if (window.CODE83Home) window.CODE83Home.refresh(); } catch (e) {}
     }
     function setLocal(n, t, pushed) { lss(LS, { n: n, t: t || Date.now(), p: pushed ? 1 : 0 }); paint(); }
