@@ -10242,17 +10242,20 @@ function findVercelStudent(query) {
                 // Nếu là Giáo viên đang xem bài làm của học sinh: hiện các nút chấm điểm!
                 if (isTeacher) {
                     gradeHtml += `
-                        <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-xs font-bold text-slate-600">Nhập điểm:</span>
-                                <input type="number" min="0" max="${maxPts}" step="0.25" value="${earnedPts}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 text-center text-sm font-black text-purple-700 outline-none q-teacher-score-input">
-                                <span class="text-xs font-bold text-slate-500">/${fmtPoints(maxPts)}đ</span>
+                        <div class="mt-3 pt-2.5 border-t border-slate-200/80 space-y-2">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-slate-600">Nhập điểm:</span>
+                                    <input type="number" min="0" max="${maxPts}" step="0.25" value="${earnedPts}" class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-center text-sm font-black text-purple-700 outline-none q-teacher-score-input">
+                                    <span class="text-xs font-bold text-slate-500">/${fmtPoints(maxPts)}đ</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    ${curImages.length > 0 ? `<button type="button" class="q-teacher-annotate-btn px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-sm transition active:scale-95 flex items-center gap-1"><span>✍️</span><span>Tích Đúng/Sai (Azota)</span></button>` : ''}
+                                    <button type="button" class="q-teacher-ai-grade-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black text-xs shadow-sm transition active:scale-95 flex items-center gap-1"><span>🤖</span><span>AI Chấm tự luận</span></button>
+                                    <button type="button" class="q-teacher-save-score-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95">💾 Lưu điểm</button>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                ${curImages.length > 0 ? `<button type="button" class="q-teacher-annotate-btn px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-xs shadow-sm transition active:scale-95 flex items-center gap-1"><span>✍️</span><span>Tích Đúng/Sai (Azota)</span></button>` : ''}
-                                <button type="button" class="q-teacher-ai-grade-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black text-xs shadow-sm transition active:scale-95 flex items-center gap-1"><span>🤖</span><span>AI Chấm tự động</span></button>
-                                <button type="button" class="q-teacher-save-score-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95">💾 Lưu điểm</button>
-                            </div>
+                            <textarea rows="2" placeholder="Nhận xét / lời phê của giáo viên (AI sẽ tự điền khi chấm, thầy/cô có thể sửa lại)..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 outline-none focus:border-indigo-500 q-teacher-comment-input">${_escHtml(comment)}</textarea>
                         </div>
                     `;
                 }
@@ -10260,20 +10263,23 @@ function findVercelStudent(query) {
 
                 if (isTeacher) {
                     const scoreInp = gradeCard.querySelector('.q-teacher-score-input');
+                    const commentInp = gradeCard.querySelector('.q-teacher-comment-input');
                     const annotateBtn = gradeCard.querySelector('.q-teacher-annotate-btn');
                     const aiBtn = gradeCard.querySelector('.q-teacher-ai-grade-btn');
                     const saveBtn = gradeCard.querySelector('.q-teacher-save-score-btn');
 
                     if (saveBtn) {
                         saveBtn.onclick = () => {
-                            const val = parseFloat(scoreInp.value) || 0;
-                            updateTeacherGradingForEssay(q.id, val, comment);
+                            const val = Math.max(0, Math.min(maxPts, parseFloat(scoreInp.value) || 0));
+                            const cmt = commentInp ? commentInp.value.trim() : comment;
+                            updateTeacherGradingForEssay(q.id, val, cmt);
                         };
                     }
                     if (annotateBtn && curImages.length > 0) {
                         annotateBtn.onclick = () => {
                             openEssayAnnotatorModal(q, curImages, (newScore, newComment, annotatedImg) => {
                                 scoreInp.value = newScore;
+                                if (commentInp) commentInp.value = newComment || '';
                                 updateTeacherGradingForEssay(q.id, newScore, newComment, annotatedImg);
                             });
                         };
@@ -10281,19 +10287,20 @@ function findVercelStudent(query) {
                     if (aiBtn) {
                         aiBtn.onclick = async () => {
                             aiBtn.disabled = true;
-                            aiBtn.innerHTML = `<span>⏳</span><span>Đang chấm...</span>`;
+                            aiBtn.innerHTML = `<span>⏳</span><span>AI đang đọc bài...</span>`;
                             try {
                                 const aiRes = await gradeEssayQuestionWithAI(q, curText, curImages, maxPts);
                                 if (aiRes && typeof aiRes.score === 'number') {
                                     scoreInp.value = aiRes.score;
-                                    updateTeacherGradingForEssay(q.id, aiRes.score, aiRes.feedback || '');
-                                    alert(`✓ AI đã chấm xong: ${aiRes.score}/${maxPts} điểm!\n\nNhận xét: ${aiRes.feedback || ''}`);
+                                    if (commentInp) commentInp.value = aiRes.feedback || '';
+                                    updateTeacherGradingForEssay(q.id, aiRes.score, aiRes.feedback || '', null, null, true);
+                                    if (typeof showAppToast === 'function') showAppToast(`🤖 AI chấm xong: ${fmtPoints(aiRes.score)}/${fmtPoints(maxPts)} điểm`, 'success');
                                 }
                             } catch (eAI) {
                                 alert(`Lỗi AI chấm: ${eAI.message}`);
                             } finally {
                                 aiBtn.disabled = false;
-                                aiBtn.innerHTML = `<span>🤖</span><span>AI Chấm tự động</span>`;
+                                aiBtn.innerHTML = `<span>🤖</span><span>AI Chấm tự luận</span>`;
                             }
                         };
                     }
@@ -10307,51 +10314,78 @@ function findVercelStudent(query) {
             return qCard;
         }
 
-        async function gradeEssayQuestionWithAI(q, text, images, maxPts) {
-            const apiKey = getAIApiKey();
-            if (!apiKey) throw new Error('Chưa cấu hình Gemini API Key!');
+        function _lookupTopicEssaySolution(q, topicId) {
+            if (q && q.solution && String(q.solution).trim()) return String(q.solution).trim();
+            try {
+                const tid = topicId || currentViewingResultsTopicId || currentTopicId;
+                const topic = Array.isArray(savedTopics) ? savedTopics.find(t => t.id === tid) : null;
+                if (!topic || !Array.isArray(topic.questions)) return '';
+                const byId = topic.questions.find(tq => String(tq.id) === String(q.id) && qType(tq) === 'tl');
+                if (byId && byId.solution) return String(byId.solution).trim();
+                const normT = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+                const qt = normT(q.text);
+                const byTxt = qt ? topic.questions.find(tq => qType(tq) === 'tl' && normT(tq.text) === qt) : null;
+                return (byTxt && byTxt.solution) ? String(byTxt.solution).trim() : '';
+            } catch (e) { return ''; }
+        }
 
-            const parts = [];
-            if (Array.isArray(images) && images.length > 0) {
-                images.slice(0, 3).forEach(imgData => {
-                    const base64 = String(imgData).replace(/^data:image\/\w+;base64,/, '');
-                    parts.push({
-                        inlineData: {
-                            data: base64,
-                            mimeType: 'image/jpeg'
-                        }
-                    });
-                });
+        async function gradeEssayQuestionWithAI(q, text, images, maxPts, topicId) {
+            const apiKey = getAIApiKey();
+            if (!apiKey) throw new Error('Chưa cấu hình Gemini API Key! Hãy vào Cài đặt AI để nhập key.');
+
+            const cleanText = String(text || '').trim();
+            const imgList = Array.isArray(images) ? images.filter(Boolean) : [];
+            if (!cleanText && !imgList.length) {
+                return { score: 0, feedback: 'Học sinh bỏ trống, chưa nộp nội dung hoặc ảnh bài làm tự luận.', steps: [] };
             }
 
-            const prompt = `Bạn là trợ lý chấm thi tự luận chuyên nghiệp của Thầy Nguyễn Lương Thọ.
-Nhiệm vụ: Chấm bài làm tự luận của học sinh dưới đây một cách công tâm, chính xác.
+            const parts = [];
+            imgList.slice(0, 4).forEach(imgData => {
+                const s = String(imgData || '');
+                const m = s.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
+                if (m) {
+                    parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+                } else if (/^[A-Za-z0-9+/=\s]{100,}$/.test(s)) {
+                    parts.push({ inlineData: { mimeType: 'image/jpeg', data: s.replace(/\s+/g, '') } });
+                }
+            });
 
-CÂU HỎI:
-${q.text}
+            const refSolution = _lookupTopicEssaySolution(q, topicId);
+            const stripPlaceholders = s => String(s || '').replace(/@@[A-Z]+_[^@]*@@/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
-${q.solution ? `LỜI GIẢI MẪU / TIÊU CHÍ CHẤM (RUBRIC):\n${q.solution}\n` : ''}
-ĐIỂM TỐI ĐA: ${maxPts} điểm.
+            const prompt = `Bạn là giáo viên chuyên môn chấm bài tự luận (Toán, Lý, Hóa, Sinh, Anh, Văn...) cho hệ thống Lớp Học Thầy Nguyễn Lương Thọ.
+Nhiệm vụ: Đọc thật kỹ ảnh chụp bài viết tay (nếu có) và phần chữ gõ của học sinh, đối chiếu với đề bài và lời giải chuẩn, chấm điểm công tâm, chính xác theo từng ý.
 
-BÀI LÀM VĂN BẢN CỦA HỌC SINH:
-${text || '(Học sinh không gõ văn bản, nộp bằng ảnh chụp bài làm)'}
+ĐỀ BÀI CÂU TỰ LUẬN:
+${stripPlaceholders(q.text)}
 
-${images && images.length ? `(Học sinh có đính kèm ${images.length} ảnh bài làm viết tay ở trên)` : ''}
+${refSolution ? `LỜI GIẢI CHUẨN / BIỂU ĐIỂM THAM KHẢO:\n${stripPlaceholders(refSolution)}\n` : '(Không có lời giải mẫu kèm theo — hãy tự giải chuẩn xác câu hỏi trước rồi đối chiếu với bài làm học sinh.)\n'}
+THANG ĐIỂM TỐI ĐA CỦA CÂU NÀY: ${maxPts} điểm.
 
-Hãy đọc bài làm, chấm điểm và nhận xét chi tiết.
-Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
+PHẦN CHỮ HỌC SINH GÕ:
+${cleanText || '(Không có — học sinh nộp bằng ảnh chụp bài viết tay)'}
+${parts.length ? `(Đã đính kèm ${parts.length} ảnh chụp bài viết tay của học sinh ở trên. Hãy đọc cẩn thận công thức, phương trình, kết quả trong ảnh.)` : ''}
+
+Quy tắc chấm điểm:
+- Điểm "score" phải là số thực từ 0 đến ${maxPts} (làm tròn đến 0.25 hoặc 0.1).
+- Nếu bài làm đúng hướng nhưng sai tính toán nhỏ hoặc thiếu đơn vị/kết luận thì trừ điểm hợp lý theo mức độ.
+- Nhận xét "feedback" viết bằng tiếng Việt ngắn gọn, rõ ràng, sư phạm: nêu rõ ý nào đúng, ý nào sai/thiếu và hướng sửa.
+
+CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm markdown):
 {
-  "score": 1.5,
-  "feedback": "Nhận xét ưu điểm, lỗi sai và cách khắc phục ngắn gọn, sư phạm",
+  "score": 1.25,
+  "feedback": "Đúng ý a (0,5đ) và phương trình ý b (0,5đ). Ý c tính nhầm số mol nên trừ 0,25đ.",
   "steps": [
-    { "text": "Bước 1...", "ok": true },
-    { "text": "Bước 2...", "ok": false }
+    { "text": "Ý a: đúng", "ok": true },
+    { "text": "Ý b: sai kết quả cuối", "ok": false }
   ]
 }`;
 
             parts.push({ text: prompt });
 
-            let apiModel = getAIModel() || 'gemini-3.8-flash';
+            const candidates = [getAIModel(), 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash']
+                .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
             const callGemini = async (m) => {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`;
                 return await fetch(url, {
@@ -10367,14 +10401,19 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 });
             };
 
-            let res = await callGemini(apiModel);
-            if (!res.ok && apiModel !== 'gemini-flash-latest') {
-                apiModel = 'gemini-flash-latest';
-                res = await callGemini(apiModel);
+            let res = null, lastErr = '';
+            for (const m of candidates) {
+                try {
+                    res = await callGemini(m);
+                    if (res.ok) break;
+                    const errBody = await res.json().catch(() => ({}));
+                    lastErr = errBody.error?.message || `HTTP ${res.status}`;
+                } catch (netErr) {
+                    lastErr = netErr.message || String(netErr);
+                }
             }
-            if (!res.ok) {
-                const err = await res.json().catch(() => ({}));
-                throw new Error(err.error?.message || `Lỗi HTTP ${res.status}`);
+            if (!res || !res.ok) {
+                throw new Error(lastErr || 'Không kết nối được Gemini AI. Vui lòng kiểm tra API Key hoặc mạng.');
             }
 
             const data = await res.json();
@@ -10386,16 +10425,33 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 const m = textResp.match(/\{[\s\S]*\}/);
                 if (m) json = JSON.parse(m[0]);
             }
-            return json;
+            if (!json || typeof json !== 'object') throw new Error('AI trả về định dạng không hợp lệ.');
+            const rawScore = Number(json.score);
+            const clamped = Number.isFinite(rawScore) ? Math.max(0, Math.min(maxPts, Math.round(rawScore * 100) / 100)) : 0;
+            const stepsTxt = Array.isArray(json.steps) && json.steps.length
+                ? ' | ' + json.steps.map(st => `${st.ok ? '✓' : '✗'} ${st.text}`).join('; ')
+                : '';
+            const fb = String(json.feedback || '').trim() + (String(json.feedback || '').length < 180 ? stepsTxt : '');
+            return { score: clamped, feedback: fb.trim(), steps: json.steps || [] };
         }
 
-        function updateTeacherGradingForEssay(qId, score, comment, annotatedImg) {
-            if (!_rdItem) return;
-            const res = _rdItem;
+        function _getViewedTopicMeta(topicId) {
+            const tid = topicId || currentViewingResultsTopicId || currentTopicId;
+            const topic = Array.isArray(savedTopics) ? savedTopics.find(t => t.id === tid) : null;
+            return {
+                scoring: topic ? (topic.scoring || null) : currentScoring,
+                subject: topic ? (topic.subject || 'Hóa học') : currentSubject
+            };
+        }
+
+        function updateTeacherGradingForEssay(qId, score, comment, annotatedImg, targetItem, silent) {
+            const res = targetItem || _rdItem;
+            if (!res) return;
             if (!res.detail || !res.detail.ans) return;
             const ua = res.detail.ans[qId] || { type: 'tl' };
-            ua.score = score;
-            ua.comment = comment;
+            ua.type = 'tl';
+            ua.score = Number(score) || 0;
+            ua.comment = comment || '';
             ua.graded = true;
             if (annotatedImg) {
                 ua.annotatedImage = annotatedImg;
@@ -10403,12 +10459,13 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             }
             res.detail.ans[qId] = ua;
 
-            // Tính lại điểm tổng kết cho học sinh
-            const perQ = computePartPer(res.detail.qs, currentScoring, currentSubject);
+            // Tính lại điểm tổng kết cho học sinh theo đúng biểu điểm của đề đang xem
+            const meta = _getViewedTopicMeta(currentViewingResultsTopicId);
+            const perQ = computePartPer(res.detail.qs, meta.scoring, meta.subject);
             let earned = 0, max = 0;
             res.detail.qs.forEach(q => {
                 const a = res.detail.ans[q.id];
-                const mx = maxPointsFor(q, perQ, currentScoring);
+                const mx = maxPointsFor(q, perQ, meta.scoring);
                 max += mx;
                 earned += questionEarnedPoints(q, a);
             });
@@ -10417,9 +10474,116 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
 
             saveStudentResultsToStorage();
             try { window.CloudSync && CloudSync.syncNow(); } catch (e) {}
-            renderResultDetail();
-            renderResultsModalContent();
-            alert(`✓ Đã lưu điểm câu tự luận: ${score} điểm! Điểm tổng kết mới của học sinh: ${res.score10}/10.`);
+            if (!silent) {
+                if (_rdItem && _rdItem.id === res.id) renderResultDetail();
+                renderResultsModalContent();
+                if (typeof showAppToast === 'function') showAppToast(`✓ Đã lưu điểm tự luận (${fmtPoints(ua.score)}đ) • Tổng: ${res.score10}/10`, 'success');
+                else alert(`✓ Đã lưu điểm câu tự luận: ${ua.score} điểm! Điểm tổng kết mới của học sinh: ${res.score10}/10.`);
+            }
+        }
+
+        function _essayStatsForResult(item) {
+            const d = item && item.detail && Array.isArray(item.detail.qs) ? item.detail : null;
+            if (!d) return { total: 0, graded: 0, pending: 0 };
+            const tlQs = d.qs.filter(q => qType(q) === 'tl');
+            let graded = 0;
+            tlQs.forEach(q => {
+                const a = d.ans && d.ans[q.id];
+                if (a && a.graded) graded++;
+            });
+            return { total: tlQs.length, graded, pending: tlQs.length - graded };
+        }
+
+        async function aiGradeAllEssaysForCurrentStudent(onlyPending) {
+            if (!_rdItem || !_rdData || !Array.isArray(_rdData.qs)) return;
+            const btn = document.getElementById('rd-ai-grade-all-btn');
+            const tlQs = _rdData.qs.filter(q => qType(q) === 'tl');
+            const todo = onlyPending ? tlQs.filter(q => !(_rdData.ans && _rdData.ans[q.id] && _rdData.ans[q.id].graded)) : tlQs;
+            if (!todo.length) {
+                if (typeof showAppToast === 'function') showAppToast('Tất cả câu tự luận của học sinh này đã được chấm!', 'info');
+                return;
+            }
+            const meta = _getViewedTopicMeta(currentViewingResultsTopicId);
+            const perQ = computePartPer(_rdData.qs, meta.scoring, meta.subject);
+            if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang chấm 0/${todo.length} câu...`; }
+            let ok = 0, errs = [];
+            try {
+                for (let i = 0; i < todo.length; i++) {
+                    const q = todo[i];
+                    if (btn) btn.textContent = `⏳ Đang chấm ${i + 1}/${todo.length} câu...`;
+                    const ua = (_rdData.ans && _rdData.ans[q.id]) || {};
+                    const maxPts = maxPointsFor(q, perQ, meta.scoring);
+                    try {
+                        const aiRes = await gradeEssayQuestionWithAI(q, ua.text || '', ua.images || [], maxPts, currentViewingResultsTopicId);
+                        updateTeacherGradingForEssay(q.id, aiRes.score, aiRes.feedback || '', null, _rdItem, true);
+                        ok++;
+                    } catch (e) {
+                        errs.push(`Câu ${i + 1}: ${e.message}`);
+                    }
+                }
+            } finally {
+                renderResultDetail();
+                renderResultsModalContent();
+                if (errs.length) alert(`AI chấm xong ${ok}/${todo.length} câu tự luận.\nLỗi:\n- ${errs.join('\n- ')}`);
+                else if (typeof showAppToast === 'function') showAppToast(`🤖 AI đã chấm xong ${ok} câu tự luận! Điểm tổng: ${_rdItem.score10}/10`, 'success');
+            }
+        }
+
+        async function aiBatchGradeTopicEssays(regradeAll) {
+            const list = Array.isArray(studentResultsByTopic[currentViewingResultsTopicId]) ? studentResultsByTopic[currentViewingResultsTopicId] : [];
+            const targets = list.filter(it => {
+                const st = _essayStatsForResult(it);
+                return st.total > 0 && (regradeAll || st.pending > 0);
+            });
+            if (!targets.length) {
+                if (typeof showAppToast === 'function') showAppToast('Không có bài tự luận nào cần chấm!', 'info');
+                return;
+            }
+            if (regradeAll && !confirm(`Bạn muốn AI chấm lại toàn bộ phần tự luận của ${targets.length} học sinh? Điểm tự luận cũ sẽ được ghi đè.`)) return;
+
+            const statusEl = document.getElementById('results-ai-batch-status');
+            const btnPending = document.getElementById('results-ai-batch-btn');
+            const btnAll = document.getElementById('results-ai-batch-all-btn');
+            if (btnPending) btnPending.disabled = true;
+            if (btnAll) btnAll.disabled = true;
+
+            const meta = _getViewedTopicMeta(currentViewingResultsTopicId);
+            let doneStudents = 0, doneQs = 0, errCount = 0;
+
+            try {
+                for (let sIdx = 0; sIdx < targets.length; sIdx++) {
+                    const item = targets[sIdx];
+                    const d = item.detail;
+                    const perQ = computePartPer(d.qs, meta.scoring, meta.subject);
+                    const tlQs = d.qs.filter(q => qType(q) === 'tl');
+                    for (let qIdx = 0; qIdx < tlQs.length; qIdx++) {
+                        const q = tlQs[qIdx];
+                        const ua = (d.ans && d.ans[q.id]) || {};
+                        if (!regradeAll && ua.graded) continue;
+                        if (statusEl) {
+                            statusEl.classList.remove('hidden');
+                            statusEl.textContent = `🤖 Đang chấm học sinh ${sIdx + 1}/${targets.length}: ${item.studentName || 'HS'} (Câu TL ${qIdx + 1}/${tlQs.length})...`;
+                        }
+                        const maxPts = maxPointsFor(q, perQ, meta.scoring);
+                        try {
+                            const aiRes = await gradeEssayQuestionWithAI(q, ua.text || '', ua.images || [], maxPts, currentViewingResultsTopicId);
+                            updateTeacherGradingForEssay(q.id, aiRes.score, aiRes.feedback || '', null, item, true);
+                            doneQs++;
+                        } catch (e) {
+                            errCount++;
+                            console.error('[AI Batch Essay]', item.studentName, e);
+                        }
+                    }
+                    doneStudents++;
+                }
+            } finally {
+                renderResultsModalContent();
+                if (typeof showAppToast === 'function') {
+                    showAppToast(`🤖 Đã chấm xong ${doneQs} câu tự luận (${doneStudents} học sinh)${errCount ? ` • ${errCount} lỗi` : ''}!`, errCount ? 'info' : 'success');
+                } else {
+                    alert(`✓ AI đã chấm xong ${doneQs} câu tự luận của ${doneStudents} học sinh${errCount ? ` (${errCount} câu gặp lỗi)` : ''}!`);
+                }
+            }
         }
 
         // ============================================================
@@ -11724,10 +11888,21 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
             const avgScore = Math.round(list.reduce((sum, item) => sum + (Number(item.scorePercent) || 0), 0) / list.length);
             if (avgBadge) avgBadge.textContent = `Điểm TB: ${avgScore}%`;
 
+            let essayStudentsTotal = 0, essayStudentsPending = 0;
             const rowsHtml = list.map((item, idx) => {
                 const timeStr = cmFormatResultDuration(item);
                 const cheatText = item.cheatReason ? `⛔ ${_escHtml(item.cheatReason)}` : (item.violations && item.violations > 0 ? `⛔ Vi phạm (${item.violations} lần)` : '✓ 0 lỗi (Hợp lệ)');
                 const cheatClass = (item.cheatReason || (item.violations && item.violations > 0)) ? 'text-red-600 bg-red-50 border-red-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200';
+                const est = _essayStatsForResult(item);
+                if (est.total > 0) {
+                    essayStudentsTotal++;
+                    if (est.pending > 0) essayStudentsPending++;
+                }
+                const essayBadge = est.total > 0
+                    ? (est.pending > 0
+                        ? `<span class="inline-block ml-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-black bg-amber-100 text-amber-800 border border-amber-300">⏳ Chờ chấm TL (${est.pending})</span>`
+                        : `<span class="inline-block ml-1.5 px-2.5 py-0.5 rounded-full text-[13px] font-black bg-purple-100 text-purple-800 border border-purple-200">✓ Đã chấm TL</span>`)
+                    : '';
                 return `
                 <tr class="border-b border-slate-200 hover:bg-sky-50/50 transition-colors">
                     <td class="py-4 px-4 text-center text-[19px] font-black text-slate-600">${idx + 1}</td>
@@ -11737,7 +11912,7 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     <td class="py-4 px-4 text-center whitespace-nowrap">
                         <span class="inline-block whitespace-nowrap px-4 py-1.5 rounded-full text-[18px] font-black ${item.scorePercent >= 80 ? 'bg-emerald-100 text-emerald-800' : (item.scorePercent >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-700')}">
                             ${(item.score10 !== null && item.score10 !== undefined && item.score10 !== '') ? item.score10 + '/10 • ' : ''}${item.scorePercent}%
-                        </span>
+                        </span>${essayBadge}
                     </td>
                     <td class="py-4 px-4 text-center text-[18px] font-black text-indigo-700 whitespace-nowrap">${timeStr}</td>
                     <td class="py-4 px-4 text-center whitespace-nowrap">
@@ -11757,7 +11932,25 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 </tr>
             `;}).join('');
 
+            const batchBarHtml = essayStudentsTotal > 0 ? `
+                <div class="mb-3 p-3 rounded-xl bg-gradient-to-r from-violet-50 to-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm font-black text-indigo-900">
+                        📝 Đề có phần Tự luận: <b>${essayStudentsTotal}</b> bài nộp (${essayStudentsPending > 0 ? `<span class="text-amber-700">${essayStudentsPending} bài chờ chấm</span>` : '<span class="text-emerald-700">đã chấm đủ</span>'})
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="results-ai-batch-btn" onclick="aiBatchGradeTopicEssays(false)" ${essayStudentsPending === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 disabled:opacity-45 text-white text-sm font-black shadow-sm transition active:scale-95">
+                            🤖 AI Chấm hàng loạt (${essayStudentsPending} bài chưa chấm)
+                        </button>
+                        <button type="button" id="results-ai-batch-all-btn" onclick="aiBatchGradeTopicEssays(true)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 text-sm font-black transition active:scale-95">
+                            🔄 Chấm lại tất cả
+                        </button>
+                    </div>
+                    <div id="results-ai-batch-status" class="hidden w-full text-xs font-extrabold text-violet-800 bg-white/90 px-3 py-1.5 rounded-lg border border-violet-200"></div>
+                </div>
+            ` : '';
+
             container.innerHTML = `
+                ${batchBarHtml}
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
                     <table class="w-full text-left border-collapse text-[19px] whitespace-nowrap">
                         <thead class="sticky top-0 z-10">
@@ -11871,16 +12064,25 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                 let last = null;
                 questionsData.forEach((q, idx) => {
                     const t = qType(q), ua = userAnswers[q.id];
-                    const answered = !!ua && (t === 'tf' ? (ua.values || []).some(v => v === true || v === false) : (t === 'sa' ? String(ua.value || '').trim() !== '' : !!ua.selectedLetter));
+                    const answered = !!ua && (t === 'tf'
+                        ? (ua.values || []).some(v => v === true || v === false)
+                        : (t === 'sa'
+                            ? String(ua.value || '').trim() !== ''
+                            : (t === 'tl'
+                                ? Boolean(String(ua.text || '').trim() || (Array.isArray(ua.images) && ua.images.length))
+                                : !!ua.selectedLetter)));
                     const st = questionFullyCorrect(q, ua) ? 'ok' : (answered ? 'bad' : 'blank');
                     out.push({ t, st, q, hdr: t !== last ? buildPartHeader(t, totals[t]) : null, el: buildQuestionCard(q, idx, num[q.id].num, true) });
                     last = t;
                 });
                 return out;
             });
-            const cnt = { ok: 0, bad: 0, blank: 0 };
-            built.forEach(x => cnt[x.st]++);
+            const cnt = { ok: 0, bad: 0, blank: 0, tl: 0 };
+            built.forEach(x => { cnt[x.st]++; if (x.t === 'tl') cnt.tl++; });
             const tab = (k, label, cls) => `<button type="button" onclick="setResultDetailFilter('${k}')" class="px-5 py-2 rounded-full text-[16px] font-black border-2 ${_rdFilter === k ? cls + ' text-white shadow' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">${label}</button>`;
+            const aiAllStudentBtn = (cnt.tl > 0 && !isStudentMode)
+                ? `<button type="button" id="rd-ai-grade-all-btn" onclick="aiGradeAllEssaysForCurrentStudent(false)" class="ml-auto px-5 py-2 rounded-full text-[15px] font-black bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-sm transition active:scale-95">🤖 AI Chấm tất cả tự luận (${cnt.tl} câu)</button>`
+                : '';
             body.innerHTML = `<div class="max-w-[1400px] mx-auto">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                     ${card('border-indigo-200 text-indigo-700', 'Điểm', scoreVal, hasScore ? '<span class="text-lg text-slate-400">/10</span>' : '')}
@@ -11888,13 +12090,14 @@ Yêu cầu trả về DUY NHẤT một chuỗi JSON chuẩn:
                     ${card('border-red-200 text-red-600', 'Chưa đúng hoàn toàn', cnt.bad)}
                     ${card('border-slate-200 text-slate-600', 'Chưa làm', cnt.blank)}
                 </div>
-                <div class="flex flex-wrap gap-2 mb-3">${tab('all', 'Tất cả (' + built.length + ')', 'bg-indigo-600 border-indigo-600')}${tab('ok', '✔ Đúng (' + cnt.ok + ')', 'bg-emerald-600 border-emerald-600')}${tab('bad', '✘ Sai / chưa trọn (' + cnt.bad + ')', 'bg-red-600 border-red-600')}${tab('blank', '○ Bỏ trống (' + cnt.blank + ')', 'bg-slate-600 border-slate-600')}</div>
+                <div class="flex flex-wrap items-center gap-2 mb-3">${tab('all', 'Tất cả (' + built.length + ')', 'bg-indigo-600 border-indigo-600')}${tab('ok', '✔ Đúng (' + cnt.ok + ')', 'bg-emerald-600 border-emerald-600')}${tab('bad', '✘ Sai / chưa trọn (' + cnt.bad + ')', 'bg-red-600 border-red-600')}${tab('blank', '○ Bỏ trống (' + cnt.blank + ')', 'bg-slate-600 border-slate-600')}${cnt.tl > 0 ? tab('tl', '📝 Tự luận (' + cnt.tl + ')', 'bg-purple-600 border-purple-600') : ''}${aiAllStudentBtn}</div>
                 <div id="rd-q" class="qc-live"></div></div>`;
             const box = document.getElementById('rd-q');
             let shown = 0;
             built.forEach((x, i) => {
-                if (_rdFilter !== 'all' && x.st !== _rdFilter) return;
-                const needHdr = _rdFilter === 'all' ? x.hdr : (built.slice(0, i).filter(y => y.st === _rdFilter && y.t === x.t).length === 0 ? buildPartHeaderSafe(x.t, built) : null);
+                if (_rdFilter === 'tl' ? x.t !== 'tl' : (_rdFilter !== 'all' && x.st !== _rdFilter)) return;
+                const matchFilter = y => _rdFilter === 'tl' ? y.t === 'tl' : y.st === _rdFilter;
+                const needHdr = _rdFilter === 'all' ? x.hdr : (built.slice(0, i).filter(y => matchFilter(y) && y.t === x.t).length === 0 ? buildPartHeaderSafe(x.t, built) : null);
                 if (needHdr) box.appendChild(needHdr);
                 box.appendChild(x.el); shown++;
             });
