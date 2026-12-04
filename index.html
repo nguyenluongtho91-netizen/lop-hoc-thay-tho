@@ -12032,8 +12032,11 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     </td>
                     <td class="py-4 px-4 text-center text-[16px] font-bold text-slate-600 whitespace-nowrap">${item.submittedAt || ''}</td>
                     <td class="py-4 px-4 text-center whitespace-nowrap">
-                        <button type="button" onclick="openResultDetail('${item.id}')" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[17px] font-black shadow-sm mr-2">
+                        <button type="button" onclick="openResultDetail('${item.id}')" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[17px] font-black shadow-sm mr-1.5">
                             🔍 Xem chi tiết
+                        </button>
+                        <button type="button" onclick="copyZaloStudentReport('${item.id}')" title="Copy tin nhắn báo cáo kết quả gửi riêng Phụ huynh qua Zalo" class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[16px] font-black shadow-sm mr-1.5">
+                            📱 Zalo PH
                         </button>
                         <button type="button" onclick="deleteSingleStudentResult('${item.id}')" class="px-3.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-[17px] font-black">
                             Xóa
@@ -12041,6 +12044,17 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     </td>
                 </tr>
             `;}).join('');
+
+            const zaloClassBarHtml = `
+                <div class="mb-3 p-3 rounded-xl bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm font-black text-sky-900">
+                        📱 Báo cáo nhanh gửi nhóm Zalo lớp / phụ huynh <span class="font-bold text-sky-700">(gồm xếp hạng điểm, điểm TB &amp; danh sách chưa nộp)</span>
+                    </div>
+                    <button type="button" onclick="copyZaloClassReport()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white text-sm font-black shadow-sm transition active:scale-95">
+                        📋 Copy báo cáo Zalo (Cả lớp)
+                    </button>
+                </div>
+            `;
 
             const batchBarHtml = essayStudentsTotal > 0 ? `
                 <div class="mb-3 p-3 rounded-xl bg-gradient-to-r from-violet-50 to-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
@@ -12063,6 +12077,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             ` : '';
 
             container.innerHTML = `
+                ${zaloClassBarHtml}
                 ${batchBarHtml}
                 <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
                     <table class="w-full text-left border-collapse text-[19px] whitespace-nowrap">
@@ -12193,9 +12208,13 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const cnt = { ok: 0, bad: 0, blank: 0, tl: 0 };
             built.forEach(x => { cnt[x.st]++; if (x.t === 'tl') cnt.tl++; });
             const tab = (k, label, cls) => `<button type="button" onclick="setResultDetailFilter('${k}')" class="px-5 py-2 rounded-full text-[16px] font-black border-2 ${_rdFilter === k ? cls + ' text-white shadow' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">${label}</button>`;
-            const aiAllStudentBtn = (cnt.tl > 0 && !isStudentMode)
-                ? `<button type="button" id="rd-ai-grade-all-btn" onclick="aiGradeAllEssaysForCurrentStudent(false)" class="ml-auto px-5 py-2 rounded-full text-[15px] font-black bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-sm transition active:scale-95">🤖 AI Chấm tất cả tự luận (${cnt.tl} câu)</button>`
+            const zaloStuBtn = !isStudentMode
+                ? `<button type="button" onclick="copyZaloStudentReport('${it.id}')" class="px-4 py-2 rounded-full text-[15px] font-black bg-sky-500 hover:bg-sky-600 text-white shadow-sm transition active:scale-95">📱 Copy Zalo PH</button>`
                 : '';
+            const aiAllStudentBtn = (cnt.tl > 0 && !isStudentMode)
+                ? `<button type="button" id="rd-ai-grade-all-btn" onclick="aiGradeAllEssaysForCurrentStudent(false)" class="px-5 py-2 rounded-full text-[15px] font-black bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-sm transition active:scale-95">🤖 AI Chấm tất cả tự luận (${cnt.tl} câu)</button>`
+                : '';
+            const rightTools = (zaloStuBtn || aiAllStudentBtn) ? `<div class="ml-auto flex flex-wrap items-center gap-2">${zaloStuBtn}${aiAllStudentBtn}</div>` : '';
             body.innerHTML = `<div class="max-w-[1400px] mx-auto">
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                     ${card('border-indigo-200 text-indigo-700', 'Điểm', scoreVal, hasScore ? '<span class="text-lg text-slate-400">/10</span>' : '')}
@@ -12203,7 +12222,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     ${card('border-red-200 text-red-600', 'Chưa đúng hoàn toàn', cnt.bad)}
                     ${card('border-slate-200 text-slate-600', 'Chưa làm', cnt.blank)}
                 </div>
-                <div class="flex flex-wrap items-center gap-2 mb-3">${tab('all', 'Tất cả (' + built.length + ')', 'bg-indigo-600 border-indigo-600')}${tab('ok', '✔ Đúng (' + cnt.ok + ')', 'bg-emerald-600 border-emerald-600')}${tab('bad', '✘ Sai / chưa trọn (' + cnt.bad + ')', 'bg-red-600 border-red-600')}${tab('blank', '○ Bỏ trống (' + cnt.blank + ')', 'bg-slate-600 border-slate-600')}${cnt.tl > 0 ? tab('tl', '📝 Tự luận (' + cnt.tl + ')', 'bg-purple-600 border-purple-600') : ''}${aiAllStudentBtn}</div>
+                <div class="flex flex-wrap items-center gap-2 mb-3">${tab('all', 'Tất cả (' + built.length + ')', 'bg-indigo-600 border-indigo-600')}${tab('ok', '✔ Đúng (' + cnt.ok + ')', 'bg-emerald-600 border-emerald-600')}${tab('bad', '✘ Sai / chưa trọn (' + cnt.bad + ')', 'bg-red-600 border-red-600')}${tab('blank', '○ Bỏ trống (' + cnt.blank + ')', 'bg-slate-600 border-slate-600')}${cnt.tl > 0 ? tab('tl', '📝 Tự luận (' + cnt.tl + ')', 'bg-purple-600 border-purple-600') : ''}${rightTools}</div>
                 <div id="rd-q" class="qc-live"></div></div>`;
             const box = document.getElementById('rd-q');
             let shown = 0;
@@ -12220,6 +12239,140 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
         function buildPartHeaderSafe(t, built) {
             const n = built.filter(y => y.t === t).length;
             return buildPartHeader(t, n);
+        }
+
+        function _copyTextToClipboard(text, successMsg) {
+            const done = () => {
+                if (typeof showAppToast === 'function') showAppToast(successMsg || '✅ Đã copy vào bộ nhớ tạm!', 'success');
+                else alert(successMsg || '✅ Đã copy! Bấm Ctrl+V để dán vào Zalo.');
+            };
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text).then(done).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select();
+                    try { document.execCommand('copy'); } catch (e) {}
+                    ta.remove(); done();
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                ta.remove(); done();
+            }
+        }
+
+        function _parseScore10Num(item) {
+            if (!item) return 0;
+            if (item.score10 !== null && item.score10 !== undefined && item.score10 !== '') {
+                const n = parseFloat(String(item.score10).replace(',', '.'));
+                if (Number.isFinite(n)) return n;
+            }
+            return Math.round(((Number(item.scorePercent) || 0) / 10) * 100) / 100;
+        }
+
+        function copyZaloClassReport(topicId) {
+            const tid = topicId || currentViewingResultsTopicId;
+            const list = Array.isArray(studentResultsByTopic[tid]) ? studentResultsByTopic[tid] : [];
+            if (!list.length) { alert('Chưa có lượt nộp nào để xuất báo cáo Zalo!'); return; }
+            const topic = Array.isArray(savedTopics) ? savedTopics.find(t => t.id === tid) : null;
+            const title = topic ? (topic.subtitle || topic.title || 'Bài kiểm tra') : 'Bài kiểm tra';
+            const metaLine = topic ? [topic.subject, topic.grade].filter(Boolean).join(' • ') : '';
+
+            const sorted = list.slice().sort((a, b) => (_parseScore10Num(b) - _parseScore10Num(a)) || ((Number(b.scorePercent) || 0) - (Number(a.scorePercent) || 0)));
+            const scores10 = sorted.map(_parseScore10Num);
+            const avg10 = (scores10.reduce((s, v) => s + v, 0) / scores10.length).toFixed(2).replace('.', ',');
+            const avgPct = Math.round(sorted.reduce((s, it) => s + (Number(it.scorePercent) || 0), 0) / sorted.length);
+            const max10 = fmtPoints(scores10[0]);
+            const min10 = fmtPoints(scores10[scores10.length - 1]);
+
+            const lines = [
+                '📊 BÁO CÁO KẾT QUẢ BÀI LÀM — LỚP HỌC THẦY THỌ',
+                `📘 Đề bài: ${title}${metaLine ? ` (${metaLine})` : ''}`,
+                `👥 Đã nộp: ${sorted.length} lượt • Điểm TB: ${avg10}/10 (${avgPct}%) • Cao nhất: ${max10} • Thấp nhất: ${min10}`,
+                '',
+                '🏆 BẢNG ĐIỂM XẾP HẠNG:'
+            ];
+            sorted.forEach((it, i) => {
+                const rank = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+                const s10 = fmtPoints(_parseScore10Num(it));
+                const cls = it.studentClass ? ` (${it.studentClass})` : '';
+                const dur = cmFormatResultDuration(it);
+                const viol = (it.cheatReason || (it.violations && it.violations > 0)) ? ' ⚠' : '';
+                lines.push(`${rank} ${it.studentName || 'Học sinh'}${cls}: ${s10}/10 đ (${it.firstTryCorrect}/${it.totalQuestions} câu • ${dur})${viol}`);
+            });
+
+            // Kiểm tra danh sách học sinh chưa nộp từ các lớp đã được giao đề này
+            try {
+                const normName = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+                const submittedNames = new Set(list.map(it => normName(it.studentName)));
+                const missing = [];
+                (Array.isArray(classesData) ? classesData : []).forEach(c => {
+                    const assigned = Array.isArray(c.assignments) && c.assignments.some(a => a && a.topicId === tid);
+                    if (!assigned || !Array.isArray(c.students)) return;
+                    c.students.forEach(stu => {
+                        const nm = stu && stu.name ? String(stu.name).trim() : '';
+                        if (nm && !submittedNames.has(normName(nm))) {
+                            missing.push(c.name ? `${nm} (${c.name})` : nm);
+                        }
+                    });
+                });
+                if (missing.length) {
+                    lines.push('', `⏰ CHƯA NỘP BÀI (${missing.length} em):`);
+                    lines.push(missing.join(', '));
+                }
+            } catch (e) {}
+
+            lines.push('', 'Trân trọng thông báo tới Quý Phụ huynh và các em học sinh! 🌟');
+            _copyTextToClipboard(lines.join('\n'), '✅ Đã copy báo cáo Zalo cả lớp! Dán (Ctrl+V) vào nhóm Zalo ngay.');
+        }
+
+        function copyZaloStudentReport(resultId) {
+            const tid = currentViewingResultsTopicId;
+            const list = Array.isArray(studentResultsByTopic[tid]) ? studentResultsByTopic[tid] : [];
+            const it = list.find(r => r.id === resultId) || (_rdItem && _rdItem.id === resultId ? _rdItem : null);
+            if (!it) { alert('Không tìm thấy bài làm học sinh!'); return; }
+            const topic = Array.isArray(savedTopics) ? savedTopics.find(t => t.id === tid) : null;
+            const title = topic ? (topic.subtitle || topic.title || 'Bài kiểm tra') : 'Bài kiểm tra';
+            const s10Num = _parseScore10Num(it);
+            const s10 = fmtPoints(s10Num);
+            const dur = cmFormatResultDuration(it);
+            const cheat = it.cheatReason ? `Cần lưu ý (${it.cheatReason})` : (it.violations && it.violations > 0 ? `Rời màn hình ${it.violations} lần` : 'Nghiêm túc (0 lỗi)');
+
+            const essayComments = [];
+            try {
+                const d = it.detail;
+                if (d && Array.isArray(d.qs) && d.ans) {
+                    let tlIdx = 0;
+                    d.qs.forEach(q => {
+                        if (qType(q) !== 'tl') return;
+                        tlIdx++;
+                        const ua = d.ans[q.id];
+                        if (ua && ua.comment) essayComments.push(`  - Câu tự luận ${tlIdx}: ${ua.comment}`);
+                    });
+                }
+            } catch (e) {}
+
+            const remark = s10Num >= 8.5
+                ? 'Em làm bài rất tốt, nắm chắc kiến thức. Thầy khen ngợi em tiếp tục phát huy!'
+                : (s10Num >= 6.5
+                    ? 'Em nắm được kiến thức cơ bản, cần rèn thêm các câu vận dụng để đạt điểm cao hơn.'
+                    : 'Em còn hổng một số kiến thức trọng tâm, nhờ Quý Phụ huynh nhắc em xem lại bài và ôn kỹ các câu sai nhé.');
+
+            const lines = [
+                '📩 THÔNG BÁO KẾT QUẢ HỌC TẬP — LỚP HỌC THẦY THỌ',
+                `Kính gửi Quý Phụ huynh em ${it.studentName || 'Học sinh'}${it.studentClass ? ` (Lớp ${it.studentClass})` : ''},`,
+                `• Bài kiểm tra: ${title}`,
+                `• Điểm số: ${s10}/10 điểm (${it.firstTryCorrect}/${it.totalQuestions} câu đúng • ${it.scorePercent}%)`,
+                `• Thời gian làm: ${dur}${it.submittedAt ? ` • Nộp lúc: ${it.submittedAt}` : ''}`,
+                `• Ý thức làm bài: ${cheat}`
+            ];
+            if (essayComments.length) {
+                lines.push('• Nhận xét phần tự luận của thầy:', ...essayComments);
+            }
+            lines.push(`• Đánh giá chung: ${remark}`, 'Trân trọng, Thầy Nguyễn Lương Thọ.');
+            _copyTextToClipboard(lines.join('\n'), `✅ Đã copy báo cáo Zalo cho phụ huynh em ${it.studentName || 'HS'}!`);
         }
 
         function deleteSingleStudentResult(resultId) {
