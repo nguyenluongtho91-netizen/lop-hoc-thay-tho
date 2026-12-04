@@ -131,11 +131,11 @@
 
     <!-- Thẻ Open Graph chia sẻ Zalo, Facebook, iMessage chuyên nghiệp & hình ảnh bắt mắt -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/">
+    <meta property="og:url" content="https://thaytho.vercel.app/">
     <meta property="og:title" content="LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12">
     <meta property="og:description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
-    <meta property="og:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
-    <meta property="og:image:secure_url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
+    <meta property="og:image" content="https://thaytho.vercel.app/og-banner.png?v=4">
+    <meta property="og:image:secure_url" content="https://thaytho.vercel.app/og-banner.png?v=4">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -5243,7 +5243,18 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
             var cl = p.get('cl');
             if (cl) { var c = parseStuToken(cl); if (c) { c.ts = Date.now(); c.src = 'link'; lsSet(LS_STU, c); } }
             var ct = p.get('ct');
-            if (ct) { var tc = parseFullCode(ct); if (tc) lsSet(LS_CFG, tc); }
+            if (ct) {
+                var tc = parseFullCode(ct);
+                if (tc) {
+                    lsSet(LS_CFG, tc);
+                    lsSet(LS_STU, { u: tc.u, p: tc.p, ts: Date.now(), src: 'link' });
+                }
+                try {
+                    p.delete('ct');
+                    var cleanQs = p.toString();
+                    history.replaceState(null, '', location.pathname + (cleanQs ? '?' + cleanQs : '') + location.hash);
+                } catch (e2) { }
+            }
         } catch (e) { }
     })();
 
@@ -6312,7 +6323,10 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
         } else {
             h += '<div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:#fffbeb;border:2px solid #fcd34d"><div style="font-weight:900;color:#92400e">📱 Mã kết nối dành cho trang GitHub / thiết bị giáo viên khác</div><div style="font-weight:600;font-size:13.5px;color:#78350f;margin:4px 0 8px">Sao chép mã này dán vào mục ĐỒNG BỘ trên trang GitHub (hoặc xuất file index.html mới đẩy lên GitHub):</div>' +
                 '<textarea id="cloud-fullcode" readonly rows="3" style="' + inp + ';font-size:12px">' + esc(fullCode()) + '</textarea>' +
-                '<button type="button" onclick="CloudSync.copyFull()" style="' + btn('#d97706') + ';margin-top:8px">📋 Sao chép Mã kết nối</button></div>';
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+                '<button type="button" onclick="CloudSync.copyFull()" style="' + btn('#d97706') + '">📋 Sao chép Mã kết nối</button>' +
+                '<a href="https://thaytho.vercel.app/?ct=' + encodeURIComponent(fullCode()) + '" target="_blank" rel="noopener" style="' + btn('linear-gradient(90deg,#059669,#0d9488)') + ';text-decoration:none;display:inline-flex;align-items:center;gap:6px">🚀 Mở thaytho.vercel.app &amp; Đồng bộ ngay</a>' +
+                '</div></div>';
         }
         h += '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:900;color:#334155">🔐 Rules cần dán trong Firebase (bấm để xem)</summary><textarea id="cloud-rules" readonly rows="9" style="' + inp + ';font-family:monospace;font-size:12.5px">' + esc(RULES) + '</textarea><button type="button" onclick="CloudSync.copyRules()" style="' + btn('#475569') + ';margin-top:6px">📋 Sao chép Rules</button></details>';
         body.innerHTML = h;
