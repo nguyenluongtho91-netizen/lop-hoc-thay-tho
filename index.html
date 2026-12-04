@@ -419,9 +419,12 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
 ]`;
 
                 try {
-                    let apiModel = model || 'gemini-3.8-flash';
-                    const callGemini = async (m) => {
-                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${apiKey}`;
+                    const keys = getAIApiKeys();
+                    const candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.0-flash']
+                        .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+                    const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+                    const callGemini = async (m, key) => {
+                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`;
                         return await fetch(endpoint, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -435,19 +438,35 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
                         });
                     };
 
-                    let res = await callGemini(apiModel);
-                    if (!res.ok && apiModel !== 'gemini-flash-latest') {
-                        apiModel = 'gemini-flash-latest';
-                        res = await callGemini(apiModel);
-                    }
-                    if (!res.ok && apiModel !== 'gemini-3.8-flash') {
-                        apiModel = 'gemini-3.8-flash';
-                        res = await callGemini(apiModel);
+                    let res = null, lastErr = '';
+                    verifyOuter:
+                    for (const m of candidates) {
+                        for (let attempt = 0; attempt < Math.max(2, keys.length + 1); attempt++) {
+                            const key = keys[(window.__aiKeyRot = ((window.__aiKeyRot || 0) + 1)) % keys.length];
+                            try {
+                                res = await callGemini(m, key);
+                                if (res.ok) break verifyOuter;
+                                const errData = await res.json().catch(() => ({}));
+                                lastErr = errData.error?.message || `Lỗi HTTP ${res.status}`;
+                                if (res.status === 429) {
+                                    if (keys.length <= 1 || attempt >= keys.length - 1) {
+                                        await sleepMs(4500 * (attempt + 1));
+                                    }
+                                    continue;
+                                }
+                                break;
+                            } catch (netErr) {
+                                lastErr = netErr.message || String(netErr);
+                                break;
+                            }
+                        }
                     }
 
-                    if (!res.ok) {
-                        const errData = await res.json().catch(() => ({}));
-                        throw new Error(errData.error?.message || `Lỗi HTTP ${res.status}`);
+                    if (!res || !res.ok) {
+                        throw new Error(lastErr || 'Không kết nối được Gemini AI miễn phí.');
+                    }
+                    if (i + batchSize < draft.length) {
+                        await sleepMs(keys.length > 1 ? 1200 : 3500);
                     }
 
                     const data = await res.json();
