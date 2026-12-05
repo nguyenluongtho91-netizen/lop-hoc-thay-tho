@@ -22645,6 +22645,9 @@ function parseExamRichLines(richLines) {
                 if (t === 'sa') {
                     return { ...q, type: 'sa', options: [], shortAnswer: String(q.shortAnswer == null ? '' : q.shortAnswer), correct: null };
                 }
+                if (t === 'tl') {
+                    return { ...q, type: 'tl', options: [], correct: null };
+                }
                 const opts = Array.isArray(q.options) ? q.options : [];
                 let cIdx = opts.findIndex(o => o.letter === q.correct);
                 if (cIdx < 0) cIdx = 0;
