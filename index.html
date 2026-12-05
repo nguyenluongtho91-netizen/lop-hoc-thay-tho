@@ -23261,9 +23261,13 @@ function parseExamRichLines(richLines) {
                     </div>
                     <div class="cm-card p-4">
                         <div class="text-sm font-black text-teal-800 uppercase mb-2">➕ Thêm từng học sinh</div>
-                        <div class="flex gap-2">
-                            <input id="cm-new-student" type="text" placeholder="Họ và tên học sinh" class="cm-inp flex-1" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
-                            <button type="button" onclick="cmAddStudent()" class="cm-btn bg-teal-600 text-white">Thêm</button>
+                        <div class="flex flex-col gap-2">
+                            <input id="cm-new-student" type="text" placeholder="Họ và tên học sinh" class="cm-inp" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
+                            <div class="flex gap-2">
+                                <input id="cm-new-student-code" type="text" placeholder="Mã HS (để trống = tự cấp)" class="cm-inp flex-1" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
+                                <input id="cm-new-student-pass" type="text" placeholder="Mật khẩu (trống = 222)" class="cm-inp flex-1" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
+                                <button type="button" onclick="cmAddStudent()" class="cm-btn bg-teal-600 text-white">Thêm</button>
+                            </div>
                         </div>
                     </div>
                     <div class="cm-card p-4">
@@ -23377,7 +23381,20 @@ function parseExamRichLines(richLines) {
             const name = (inp.value || '').replace(/\s+/g, ' ').trim();
             if (!name) { inp.focus(); return; }
             if (cls.students.some(s => cmNorm(s.name) === cmNorm(name))) { showModal('Lưu ý', `Học sinh "${name}" đã có trong lớp.`, 'info'); return; }
-            cls.students.push({ id: cmUid('st'), addedAt: Date.now(), name, note: '' });
+            const codeEl = cmById('cm-new-student-code'), passEl = cmById('cm-new-student-pass');
+            let code = codeEl ? String(codeEl.value || '').trim() : '';
+            let pass = passEl ? String(passEl.value || '').trim() : '';
+            const usedCodes = new Set();
+            let maxNum = 1000;
+            classesData.forEach(c => (c.students || []).forEach(s => {
+                const cc = String(cmParseStudentCreds(s).code || '').trim();
+                if (cc) usedCodes.add(cc.toLowerCase());
+                if (/^\d+$/.test(cc)) maxNum = Math.max(maxNum, parseInt(cc, 10));
+            }));
+            if (code && usedCodes.has(code.toLowerCase())) { showModal('Lưu ý', `Mã HS "${code}" đã được dùng cho học sinh khác. Hãy nhập mã khác hoặc để trống để tự cấp.`, 'info'); if (codeEl) codeEl.focus(); return; }
+            if (!code) code = String(maxNum + 1);
+            if (!pass) pass = '222';
+            cls.students.push({ id: cmUid('st'), addedAt: Date.now(), code, name, note: `Mã HS: ${code} | Mật khẩu: ${pass}` });
             cmSave(); cmRender();
             const again = cmById('cm-new-student'); if (again) again.focus();
         }
