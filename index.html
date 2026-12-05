@@ -4517,7 +4517,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
     /* ---------- [CODE49] Thẻ câu hỏi dùng chung (GV + HS): DÙNG ĐÚNG lớp giao diện của màn hình làm bài về nhà ----------
        h = tên đối tượng nhận sự kiện (null = chỉ xem); ctx = { nm: bảng số thứ tự, single: hiện 1 câu }; opt = { noSol, teacher } */
     const numMap = qs => {
-        const c = { mc: 0, tf: 0, sa: 0, tl: 0 }, m = {}, gm = {};
+        const c = { mc: 0, tf: 0, sa: 0 }, m = {}, gm = {};
         qs.forEach(q => { const t = q.type || qType(q); c[t]++; m[q.id] = { t, num: c[t] }; if (q.gid) (gm[q.gid] = gm[q.gid] || []).push(q); });
         Object.keys(gm).forEach(g => {
             const mem = gm[g], nums = mem.map(x => m[x.id].num), wi = mem.find(x => x.ginfo && String(x.ginfo).trim());
@@ -11191,12 +11191,15 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 }
             }
 
+            const displayText = t === 'tl'
+                ? String(q.text || '').replace(/^\s*[\•\-\*\u200B\uFEFF]*\s*(?:(?:câu|cau|question|bài|bai)\s*(?:số\s*)?\d+\s*[\.\:\-\)\/]?)\s*/i, '').trim()
+                : q.text;
             const qTitle = document.createElement('div');
             qTitle.className = 'q-title-text math-content text-[19px] sm:text-[20px] font-normal text-slate-900 leading-snug mb-2 flex items-start justify-between gap-2 flex-wrap';
             qTitle.innerHTML = `
                 <div class="flex-1 min-w-0">
                     <strong class="q-label-bold font-black text-indigo-950">${window.CODE121EN ? CODE121EN.label(q) : 'Câu'} ${num}. </strong>
-                    <span class="q-stem-normal font-normal">${formatMathAndChemHTML(q.text, { center: true })}</span>
+                    <span class="q-stem-normal font-normal">${formatMathAndChemHTML(displayText, { center: true })}</span>
                 </div>
                 ${statusBadgeHtml}
             `;
@@ -15425,7 +15428,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const resolved = draft.filter(q => q.detectedByStyle).length;
             const unresolved = draft.length - resolved;
             const cnt = countByType(draft);
-            const counters = { mc: 0, tf: 0, sa: 0, tl: 0 };
+            const counters = { mc: 0, tf: 0, sa: 0 };
 
             if (badgeEl) {
                 let badgeTxt = `${draft.length} câu • I: ${cnt.mc} • II: ${cnt.tf} • III: ${cnt.sa}`;
@@ -19410,16 +19413,17 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const keptRich = joinRichLines(kept);
             const numM = richToPlain(blockLines[0]).trim().match(EXAM_Q_NUM_RE);
             const num = numM ? parseInt(numM[1], 10) : null;
-            const stem = richToFormattedString(keptRich).trim();
+            const rawStem = richToFormattedString(keptRich).trim();
             const solutionText = sol.length ? richToFormattedString(joinRichLines(sol)).trim() : '';
 
             // Điểm số mặc định nếu đề có ghi (VD "(1,5 điểm)" hoặc "(2 điểm)")
             let pts = 1.0;
-            const ptsM = stem.match(/\(\s*(\d+(?:[,\.]\d+)?)\s*(?:đ|điểm|pts?)\s*\)/i);
+            const ptsM = rawStem.match(/\(\s*(\d+(?:[,\.]\d+)?)\s*(?:đ|điểm|pts?)\s*\)/i);
             if (ptsM) {
                 const v = parseFloat(ptsM[1].replace(',', '.'));
                 if (isFinite(v) && v > 0) pts = v;
             }
+            const stem = rawStem.replace(/^\s*[\•\-\*\u200B\uFEFF]*\s*(?:(?:câu|cau|question|bài|bai)\s*(?:số\s*)?\d+\s*[\.\:\-\)\/]?|\d+\s*[\.\)\:])\s*/i, '').trim() || rawStem;
 
             return {
                 id: 'q_' + Math.random().toString(36).slice(2, 9),
