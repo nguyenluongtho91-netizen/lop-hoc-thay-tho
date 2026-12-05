@@ -4517,7 +4517,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
     /* ---------- [CODE49] Thẻ câu hỏi dùng chung (GV + HS): DÙNG ĐÚNG lớp giao diện của màn hình làm bài về nhà ----------
        h = tên đối tượng nhận sự kiện (null = chỉ xem); ctx = { nm: bảng số thứ tự, single: hiện 1 câu }; opt = { noSol, teacher } */
     const numMap = qs => {
-        const c = { mc: 0, tf: 0, sa: 0 }, m = {}, gm = {};
+        const c = { mc: 0, tf: 0, sa: 0, tl: 0 }, m = {}, gm = {};
         qs.forEach(q => { const t = q.type || qType(q); c[t]++; m[q.id] = { t, num: c[t] }; if (q.gid) (gm[q.gid] = gm[q.gid] || []).push(q); });
         Object.keys(gm).forEach(g => {
             const mem = gm[g], nums = mem.map(x => m[x.id].num), wi = mem.find(x => x.ginfo && String(x.ginfo).trim());
@@ -15425,7 +15425,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const resolved = draft.filter(q => q.detectedByStyle).length;
             const unresolved = draft.length - resolved;
             const cnt = countByType(draft);
-            const counters = { mc: 0, tf: 0, sa: 0 };
+            const counters = { mc: 0, tf: 0, sa: 0, tl: 0 };
 
             if (badgeEl) {
                 let badgeTxt = `${draft.length} câu • I: ${cnt.mc} • II: ${cnt.tf} • III: ${cnt.sa}`;
