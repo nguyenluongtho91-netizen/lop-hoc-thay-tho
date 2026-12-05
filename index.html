@@ -4517,7 +4517,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
     /* ---------- [CODE49] Thẻ câu hỏi dùng chung (GV + HS): DÙNG ĐÚNG lớp giao diện của màn hình làm bài về nhà ----------
        h = tên đối tượng nhận sự kiện (null = chỉ xem); ctx = { nm: bảng số thứ tự, single: hiện 1 câu }; opt = { noSol, teacher } */
     const numMap = qs => {
-        const c = { mc: 0, tf: 0, sa: 0 }, m = {}, gm = {};
+        const c = { mc: 0, tf: 0, sa: 0, tl: 0 }, m = {}, gm = {};
         qs.forEach(q => { const t = q.type || qType(q); c[t]++; m[q.id] = { t, num: c[t] }; if (q.gid) (gm[q.gid] = gm[q.gid] || []).push(q); });
         Object.keys(gm).forEach(g => {
             const mem = gm[g], nums = mem.map(x => m[x.id].num), wi = mem.find(x => x.ginfo && String(x.ginfo).trim());
@@ -15428,7 +15428,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const resolved = draft.filter(q => q.detectedByStyle).length;
             const unresolved = draft.length - resolved;
             const cnt = countByType(draft);
-            const counters = { mc: 0, tf: 0, sa: 0 };
+            const counters = { mc: 0, tf: 0, sa: 0, tl: 0 };
 
             if (badgeEl) {
                 let badgeTxt = `${draft.length} câu • I: ${cnt.mc} • II: ${cnt.tf} • III: ${cnt.sa}`;
@@ -15488,7 +15488,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 }
 
                 const opts = q.options || [];
-                const emptyOpt = t !== 'sa' && opts.some(o => !o.text || !o.text.trim() || o.text.trim() === '...');
+                const emptyOpt = t !== 'sa' && t !== 'tl' && opts.some(o => !o.text || !o.text.trim() || o.text.trim() === '...');
                 const needsReview = !q.detectedByStyle || emptyOpt;
                 const card = document.createElement('div');
                 card.className = 'bg-white p-3 rounded-xl border shadow-sm ' + (needsReview ? 'border-amber-300' : 'border-slate-200');
@@ -15539,6 +15539,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                             <button type="button" onclick="setImportTF('${kind}', ${qIdx}, ${j}, false)" class="px-2.5 py-0.5 rounded-full border text-[11px] font-black ${!v ? 'bg-red-600 text-white border-red-700' : 'bg-white text-slate-500 border-slate-300 hover:bg-red-50'}">Sai</button>
                         </div>`;
                     }).join('')}</div>`;
+                } else if (t === 'tl') {
+                    answerAreaHtml = `
+                        <div class="flex items-center justify-between gap-2 bg-purple-50 border border-purple-200 rounded-lg px-3 py-1.5 text-xs font-bold text-purple-800">
+                            <span>📝 Tự luận — Học sinh nhập bài giải hoặc chụp ảnh tải lên</span>
+                            <span class="font-black text-purple-900 shrink-0">${fmtPoints(q.pts || 1.0)} điểm</span>
+                        </div>`;
                 } else {
                     answerAreaHtml = `
                         <div class="flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-lg px-2.5 py-1.5">
@@ -15548,7 +15554,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         </div>`;
                 }
 
-                const optionsEditHtml = t === 'sa' ? '' : `
+                const optionsEditHtml = (t === 'sa' || t === 'tl') ? '' : `
                         <div class="grid ${t === 'tf' ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5">
                             ${opts.map((opt, oIdx) => `
                                 <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-sky-200">
