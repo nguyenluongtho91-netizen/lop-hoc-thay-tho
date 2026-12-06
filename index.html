@@ -3637,7 +3637,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                         <label id="login-pass-label" class="block text-sm font-black text-emerald-700 uppercase mb-1.5">3. Mật khẩu:</label>
                         <div id="login-pass-box" class="flex items-center gap-2 bg-emerald-50/60 border-2 border-emerald-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-200 rounded-xl px-3.5 py-2 transition-all">
                             <span class="text-lg">🔑</span>
-                            <input id="login-pass-input" type="text" autocomplete="current-password" oninput="clearLoginError()" onkeydown="if(event.key==='Enter') submitLoginModal()" placeholder="Nhập mật khẩu..." class="w-full bg-transparent outline-none text-base font-black text-blue-900 placeholder-emerald-300">
+                            <input id="login-pass-input" type="text" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="clearLoginError()" onkeydown="if(event.key==='Enter') submitLoginModal()" placeholder="Nhập mật khẩu..." class="w-full bg-transparent outline-none text-base font-black text-blue-900 placeholder-emerald-300">
                         </div>
                     </div>
 
@@ -6996,7 +6996,7 @@ function findVercelStudent(query) {
     function doLogin() {
         var ui = $('login-user-input'), pi = $('login-pass-input');
         var userRaw = cleanText(ui && ui.value);
-        var user = normUser(userRaw), pass = pi ? pi.value : '';
+        var user = normUser(userRaw), pass = (pi ? pi.value : '').trim();
         if (!user) return err('⚠️ Vui lòng nhập Mã học sinh hoặc Tên đăng nhập!', ui, $('login-user-box'));
         if (!pass) return err('⚠️ Vui lòng nhập Mật khẩu!', pi, $('login-pass-box'));
         if (busy) return; busy = true; setBtn('ĐANG KIỂM TRA...', true);
@@ -7007,22 +7007,22 @@ function findVercelStudent(query) {
             var isTho = (vStu.code === 'THAYTHO');
             return findAccount(codeKey).then(function (cloudOrLocalAcc) {
                 var hasCustomPw = Boolean(cloudOrLocalAcc && cloudOrLocalAcc.ph && cloudOrLocalAcc.pwChanged);
+                var okDefault = (pass === vStu.pass || pass === '222' || (isTho && (pass === '123456' || pass === '67426728')));
                 var checkPromise;
-                if (hasCustomPw) {
+                if (okDefault) {
+                    checkPromise = Promise.resolve(true);
+                } else if (hasCustomPw) {
                     checkPromise = hashPw(cloudOrLocalAcc.salt, pass).then(function (ph) {
                         return ph === cloudOrLocalAcc.ph;
                     });
                 } else {
-                    var okPass = (pass === vStu.pass || pass === '222' || (isTho && (pass === '123456' || pass === '67426728')));
-                    checkPromise = Promise.resolve(okPass);
+                    checkPromise = Promise.resolve(false);
                 }
 
                 return checkPromise.then(function (matched) {
                     if (!matched) {
                         if (pi) pi.value = '';
-                        var hintMsg = hasCustomPw
-                            ? '❌ Mật khẩu chưa đúng! Em nhập lại mật khẩu 4 ký tự em đã đổi nhé (nếu quên hãy báo thầy).'
-                            : '❌ Mật khẩu chưa đúng! Mật khẩu mặc định là 222, em kiểm tra lại nhé!';
+                        var hintMsg = '❌ Mật khẩu chưa đúng! Mật khẩu mặc định là 222, em kiểm tra lại nhé!';
                         return bad(hintMsg, pi, $('login-pass-box'));
                     }
                     busy = false;
@@ -7030,9 +7030,7 @@ function findVercelStudent(query) {
                     if (typeof finishLoginModal === 'function') {
                         finishLoginModal('HS', vStu.name, vStu.cls, vStu.code);
                     }
-                    if (!isTho && !hasCustomPw) {
-                        setTimeout(function () { openForceChange4CharPassModal(vStu); }, 250);
-                    } else if (typeof showAppToast === 'function') {
+                    if (typeof showAppToast === 'function') {
                         showAppToast('🎉 Xin chào em ' + vStu.name + ' (' + vStu.cls + ')!', 'success');
                     }
                 });
