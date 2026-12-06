@@ -6977,12 +6977,10 @@ function findVercelStudent(query) {
         if (busy) return; busy = true; setBtn('ĐANG KIỂM TRA...', true);
         var bad = function (msg, el, box) { busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true); err(msg, el, box); };
 
-        // 1. Kiểm tra đăng nhập với danh bạ 154 học sinh Vercel (ưu tiên mật khẩu mới đã đổi trên Cloud/Local)
-        var vStu = (typeof findVercelStudent === 'function') ? findVercelStudent(userRaw) : null;
-        if (vStu) {
+        function loginWithRosterStudent(vStu, pass, pi, bad) {
             var codeKey = normUser(vStu.code);
             var isTho = (vStu.code === 'THAYTHO');
-            findAccount(codeKey).then(function (cloudOrLocalAcc) {
+            return findAccount(codeKey).then(function (cloudOrLocalAcc) {
                 var hasCustomPw = Boolean(cloudOrLocalAcc && cloudOrLocalAcc.ph && cloudOrLocalAcc.pwChanged);
                 var checkPromise;
                 if (hasCustomPw) {
@@ -7007,7 +7005,6 @@ function findVercelStudent(query) {
                     if (typeof finishLoginModal === 'function') {
                         finishLoginModal('HS', vStu.name, vStu.cls, vStu.code);
                     }
-                    // Nếu học sinh đang dùng mật khẩu mặc định (chưa đổi sang mật khẩu 4 ký tự) -> yêu cầu đổi ngay!
                     if (!isTho && !hasCustomPw) {
                         setTimeout(function () { openForceChange4CharPassModal(vStu); }, 250);
                     } else if (typeof showAppToast === 'function') {
@@ -7017,6 +7014,37 @@ function findVercelStudent(query) {
             }).catch(function () {
                 bad('⚠️ Có lỗi xác thực, em thử lại nhé!');
             });
+        }
+
+        function findCloudRosterStudent(query) {
+            if (!cloudOn() || !query) return Promise.resolve(null);
+            var raw = String(query).trim();
+            var qUpper = raw.toUpperCase();
+            var qNorm = raw.normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+            return api().req('GET', 's', 'classes?cb=' + Date.now()).then(function (c) {
+                if (!c || typeof c !== 'object') return null;
+                var keys = Object.keys(c);
+                for (var i = 0; i < keys.length; i++) {
+                    var cl = c[keys[i]];
+                    if (!cl || !Array.isArray(cl.sc)) continue;
+                    for (var j = 0; j < cl.sc.length; j++) {
+                        var st = cl.sc[j];
+                        if (!st) continue;
+                        var sCode = String(st.c || '').trim().toUpperCase();
+                        var sName = String(st.n || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+                        if ((sCode && sCode === qUpper) || (sName && sName === qNorm)) {
+                            return { code: st.c || qUpper, name: st.n || '', cls: cl.name || '', grade: cl.grade || '', pass: st.p || '222' };
+                        }
+                    }
+                }
+                return null;
+            }, function () { return null; });
+        }
+
+        // 1. Kiểm tra đăng nhập với danh bạ học sinh (VERCEL_STUDENTS / lớp cục bộ)
+        var vStu = (typeof findVercelStudent === 'function') ? findVercelStudent(userRaw) : null;
+        if (vStu) {
+            loginWithRosterStudent(vStu, pass, pi, bad);
             return;
         }
 
@@ -7087,16 +7115,21 @@ function findVercelStudent(query) {
             if (p1) p1.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); if (p2) p2.focus(); } };
         }
 
-        // 2. Nếu không có trong danh bạ Vercel, kiểm tra tài khoản đã đăng kí cục bộ hoặc cloud
+        // 2. Nếu không có trong danh bạ Vercel, kiểm tra tài khoản đã đăng kí hoặc danh sách lớp trên máy chủ
         findAccount(user).then(function (acc) {
-            if (!acc) return bad('❌ Không tìm thấy Mã HS hoặc Tên đăng nhập "' + userRaw + '". Em kiểm tra lại Mã HS (VD: 1001, 6001...) hoặc bấm ĐĂNG KÍ nhé!', ui, $('login-user-box'));
-            return hashPw(acc.salt, pass).then(function (ph) {
-                if (ph !== acc.ph) { if (pi) pi.value = ''; return bad('❌ Mật khẩu chưa đúng. Em nhập lại nhé!', pi, $('login-pass-box')); }
-                busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
-                if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
-                if (typeof showAppToast === 'function') {
-                    showAppToast('🎉 Xin chào em ' + acc.name + ' (' + acc.cls + ')!', 'success');
-                }
+            if (acc) {
+                return hashPw(acc.salt, pass).then(function (ph) {
+                    if (ph !== acc.ph) { if (pi) pi.value = ''; return bad('❌ Mật khẩu chưa đúng. Em nhập lại nhé!', pi, $('login-pass-box')); }
+                    busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
+                    if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
+                    if (typeof showAppToast === 'function') {
+                        showAppToast('🎉 Xin chào em ' + acc.name + ' (' + acc.cls + ')!', 'success');
+                    }
+                });
+            }
+            return findCloudRosterStudent(userRaw).then(function (cStu) {
+                if (!cStu) return bad('❌ Không tìm thấy Mã HS hoặc Tên đăng nhập "' + userRaw + '". Em kiểm tra lại Mã HS (VD: 1001, 6001...) hoặc bấm ĐĂNG KÍ nhé!', ui, $('login-user-box'));
+                return loginWithRosterStudent(cStu, pass, pi, bad);
             });
         }).catch(function () { bad('⚠️ Có lỗi khi đăng nhập, em thử lại nhé!'); });
     }
@@ -23401,6 +23434,16 @@ function parseExamRichLines(richLines) {
             });
             _copyTextToClipboard(lines.join('\n'), `✅ Đã copy danh sách ${list.length} tài khoản học sinh để dán vào Zalo!`);
         }
+        function cmNextCodeState() {
+            const usedCodes = new Set();
+            let maxNum = 1000;
+            classesData.forEach(c => (c.students || []).forEach(s => {
+                const cc = String(cmParseStudentCreds(s).code || '').trim();
+                if (cc) usedCodes.add(cc.toLowerCase());
+                if (/^\d+$/.test(cc)) maxNum = Math.max(maxNum, parseInt(cc, 10));
+            }));
+            return { usedCodes, next: () => String(++maxNum) };
+        }
         function cmAddStudent() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const inp = cmById('cm-new-student');
@@ -23410,15 +23453,9 @@ function parseExamRichLines(richLines) {
             const codeEl = cmById('cm-new-student-code'), passEl = cmById('cm-new-student-pass');
             let code = codeEl ? String(codeEl.value || '').trim() : '';
             let pass = passEl ? String(passEl.value || '').trim() : '';
-            const usedCodes = new Set();
-            let maxNum = 1000;
-            classesData.forEach(c => (c.students || []).forEach(s => {
-                const cc = String(cmParseStudentCreds(s).code || '').trim();
-                if (cc) usedCodes.add(cc.toLowerCase());
-                if (/^\d+$/.test(cc)) maxNum = Math.max(maxNum, parseInt(cc, 10));
-            }));
-            if (code && usedCodes.has(code.toLowerCase())) { showModal('Lưu ý', `Mã HS "${code}" đã được dùng cho học sinh khác. Hãy nhập mã khác hoặc để trống để tự cấp.`, 'info'); if (codeEl) codeEl.focus(); return; }
-            if (!code) code = String(maxNum + 1);
+            const cs = cmNextCodeState();
+            if (code && cs.usedCodes.has(code.toLowerCase())) { showModal('Lưu ý', `Mã HS "${code}" đã được dùng cho học sinh khác. Hãy nhập mã khác hoặc để trống để tự cấp.`, 'info'); if (codeEl) codeEl.focus(); return; }
+            if (!code) code = cs.next();
             if (!pass) pass = '222';
             cls.students.push({ id: cmUid('st'), addedAt: Date.now(), code, name, note: `Mã HS: ${code} | Mật khẩu: ${pass}` });
             cmSave(); cmRender();
@@ -23427,13 +23464,15 @@ function parseExamRichLines(richLines) {
         function cmBulkAdd() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const lines = String(cmById('cm-bulk-students').value || '').split(/\r?\n/);
+            const cs = cmNextCodeState();
             let added = 0, dup = 0;
             lines.forEach(line => {
                 const cells = line.split('\t').map(x => x.trim()).filter(x => x && !/^\d+$/.test(x));
                 let name = (cells[0] || '').replace(/^\s*\d+\s*[.)\-:]?\s*/, '').replace(/\s+/g, ' ').trim();
                 if (!name) return;
                 if (cls.students.some(s => cmNorm(s.name) === cmNorm(name))) { dup++; return; }
-                cls.students.push({ id: cmUid('st'), addedAt: Date.now(), name, note: '' });
+                const code = cs.next();
+                cls.students.push({ id: cmUid('st'), addedAt: Date.now(), code, name, note: `Mã HS: ${code} | Mật khẩu: 222` });
                 added++;
             });
             cmSave(); cmRender();
@@ -23523,9 +23562,14 @@ function parseExamRichLines(richLines) {
                     return;
                 }
                 let added = 0, dup = 0;
+                const cs = cmNextCodeState();
                 list.forEach(it => {
                     if (cls.students.some(s => cmNorm(s.name) === cmNorm(it.name))) { dup++; return; }
-                    cls.students.push({ id: cmUid('st'), addedAt: Date.now(), name: it.name, note: it.note });
+                    const parsed = cmParseStudentCreds({ note: it.note });
+                    const code = parsed.code || cs.next();
+                    const pass = parsed.pass || '222';
+                    const note = parsed.code ? it.note : (`Mã HS: ${code} | Mật khẩu: ${pass}` + (it.note ? ` | ${it.note}` : ''));
+                    cls.students.push({ id: cmUid('st'), addedAt: Date.now(), code, name: it.name, note });
                     added++;
                 });
                 cmSave(); cmRender();
@@ -25225,6 +25269,10 @@ function parseExamRichLines(richLines) {
                     id: c.id, name: c.name, grade: c.grade || '', sj: c.subject || '', year: c.year || '', note: c.note || '', teacher: c.teacher || tn,
                     n: (c.students || []).length,
                     rk: (c.students || []).map(function (s) { return rosterKey(s.name); }),
+                    sc: (c.students || []).map(function (s) {
+                        var cr = (typeof cmParseStudentCreds === 'function') ? cmParseStudentCreds(s) : { code: s.code || '', pass: s.pass || '222' };
+                        return cr.code ? { c: cr.code, n: s.name, p: cr.pass || '222' } : null;
+                    }).filter(Boolean),
                     as: (c.assignments || []).map(function (x) {
                         var o = { t: x.topicId, n: cmTopicTitle(x), d: x.dueAt || null, s: x.startAt || null, m: x.note || '', at: x.assignedAt || 0 }, mt = topicMeta(x.topicId);
                         if (mt.sj) o.sj = mt.sj; if (mt.g) o.g = mt.g; if (mt.fp) o.fp = mt.fp;   /* [CODE81] môn / khối / thư mục như bên Thư viện */
