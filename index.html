@@ -33414,9 +33414,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
     function checkPwaInstalled() {
         var isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
                            window.navigator.standalone === true ||
-                           document.referrer.includes('android-app://') ||
-                           localStorage.getItem('pwa_app_installed_v1') === 'true';
+                           document.referrer.includes('android-app://');
 
+        var btnUsr = document.getElementById('btn-user-install');
         if (isStandalone) {
             try { localStorage.setItem('pwa_app_installed_v1', 'true'); } catch (e) {}
             document.body.classList.add('pwa-installed');
@@ -33424,10 +33424,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             if (btnSb) btnSb.style.setProperty('display', 'none', 'important');
             var btnHdr = document.getElementById('btn-header-install');
             if (btnHdr) btnHdr.style.setProperty('display', 'none', 'important');
-            var btnUsr = document.getElementById('btn-user-install');
             if (btnUsr) btnUsr.style.setProperty('display', 'none', 'important');
             return true;
         }
+        if (btnUsr) btnUsr.classList.remove('hidden');
         return false;
     }
 
