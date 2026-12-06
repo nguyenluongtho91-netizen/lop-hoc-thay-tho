@@ -6832,20 +6832,27 @@ function findVercelStudent(query) {
     /* ---------- máy chủ (không bắt buộc) ---------- */
     function cloudGet(u) {
         if (!cloudOn()) return Promise.resolve(null);
-        return api().req('GET', 's', cloudKey(u)).then(function (r) { return r && r.ph ? r : null; }, function () { return null; });
+        return api().req('GET', 's', cloudKey(u)).then(function (r) {
+            return (r && (r.ph || r.pwReset || r.pwChanged === false)) ? r : null;
+        }, function () { return null; });
     }
     function cloudPut(u, rec) {
         if (!cloudOn()) return Promise.resolve(false);
         return api().req('PUT', 's', cloudKey(u), rec).then(function () { return true; }, function () { return false; });
     }
-    /* Tìm tài khoản: ưu tiên cục bộ, rồi máy chủ */
+    /* Tìm tài khoản: ưu tiên bản mới nhất giữa cục bộ và máy chủ */
     function findAccount(u) {
-        var local = load().users[u];
-        if (local) return Promise.resolve(local);
+        var local = load().users[u] || null;
+        if (!cloudOn()) return Promise.resolve(local);
         return cloudGet(u).then(function (r) {
-            if (r) { var db = load(); db.users[u] = r; save(db); }
-            return r;
-        });
+            if (r) {
+                if (!local || (r.ts || 0) >= (local.ts || 0)) {
+                    var db = load(); db.users[u] = r; save(db);
+                    return r;
+                }
+            }
+            return local;
+        }).catch(function () { return local; });
     }
 
     /* ---------- giao diện ---------- */
@@ -7118,6 +7125,16 @@ function findVercelStudent(query) {
         // 2. Nếu không có trong danh bạ Vercel, kiểm tra tài khoản đã đăng kí hoặc danh sách lớp trên máy chủ
         findAccount(user).then(function (acc) {
             if (acc) {
+                if (acc.pwReset && acc.pwChanged === false) {
+                    if (pass !== '222') {
+                        if (pi) pi.value = '';
+                        return bad('❌ Mật khẩu chưa đúng! Tài khoản vừa được thầy cấp lại mật khẩu mặc định là 222, em nhập 222 nhé!', pi, $('login-pass-box'));
+                    }
+                    busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
+                    if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
+                    setTimeout(function () { openForceChange4CharPassModal({ code: acc.u, name: acc.name, cls: acc.cls }); }, 250);
+                    return;
+                }
                 return hashPw(acc.salt, pass).then(function (ph) {
                     if (ph !== acc.ph) { if (pi) pi.value = ''; return bad('❌ Mật khẩu chưa đúng. Em nhập lại nhé!', pi, $('login-pass-box')); }
                     busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
@@ -7134,6 +7151,33 @@ function findVercelStudent(query) {
         }).catch(function () { bad('⚠️ Có lỗi khi đăng nhập, em thử lại nhé!'); });
     }
 
+    function resetStudentPassword(codeOrUser, name, clsName, customNewPass) {
+        var codeKey = normUser(codeOrUser);
+        if (!codeKey) return Promise.reject(new Error('Thiếu Mã HS / Tên đăng nhập'));
+        var newPw = (customNewPass == null ? '' : String(customNewPass)).trim();
+        var useCustom = newPw.length > 0 && newPw !== '222';
+        var buildRec = useCustom
+            ? (function () {
+                var salt = rndSalt();
+                return hashPw(salt, newPw).then(function (ph) {
+                    return { u: codeKey, name: name || '', cls: clsName || '', salt: salt, ph: ph, pwChanged: true, pwReset: false, ts: Date.now() };
+                });
+            })()
+            : Promise.resolve({ u: codeKey, name: name || '', cls: clsName || '', salt: '', ph: '', pwChanged: false, pwReset: true, ts: Date.now() });
+
+        return buildRec.then(function (rec) {
+            var db = load();
+            var prev = db.users[codeKey] || {};
+            if (!rec.name && prev.name) rec.name = prev.name;
+            if (!rec.cls && prev.cls) rec.cls = prev.cls;
+            db.users[codeKey] = rec;
+            save(db);
+            return cloudPut(codeKey, rec).then(function (cloudOk) {
+                return { ok: true, cloudOk: cloudOk, mode: useCustom ? 'custom' : 'default', code: codeOrUser };
+            });
+        });
+    }
+
     window.HSAuth = {
         view: function () { return view; },
         show: showView,
@@ -7144,7 +7188,8 @@ function findVercelStudent(query) {
             var v = findVercelStudent(u);
             if (v) return { u: v.code, name: v.name, cls: v.cls };
             return load().users[normUser(u)] || null;
-        }
+        },
+        resetPassword: resetStudentPassword
     };
     window.hsAuthShow = showView;
 })();
@@ -23309,7 +23354,10 @@ function parseExamRichLines(richLines) {
                     <td class="text-center whitespace-nowrap">${stt.submitted}/${cls.assignments.length}</td>
                     <td class="text-center"><span class="cm-chip ${cmScoreColor(stt.avg)}">${cmFmt(stt.avg)}</span></td>
                     <td><input type="text" value="${_escHtml(s.note || '')}" placeholder="Nhận xét / ghi chú..." onchange="cmSetStudentNote('${s.id}', this.value)" class="cm-inp w-full"></td>
-                    <td class="text-center" style="width:60px"><button type="button" onclick="cmRemoveStudent('${s.id}')" title="Xóa học sinh" class="cm-btn bg-red-50 text-red-600 border-red-200" style="padding:3px 9px">🗑</button></td>
+                    <td class="text-center whitespace-nowrap" style="width:96px">
+                        <button type="button" onclick="cmResetStudentPass('${s.id}')" title="Cấp lại mật khẩu (về 222 hoặc đặt mới)" class="cm-btn bg-amber-50 text-amber-700 border-amber-200 mr-1" style="padding:3px 8px">🔑</button>
+                        <button type="button" onclick="cmRemoveStudent('${s.id}')" title="Xóa học sinh" class="cm-btn bg-red-50 text-red-600 border-red-200" style="padding:3px 9px">🗑</button>
+                    </td>
                 </tr>`;
             }).join('');
             return `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
@@ -23346,6 +23394,7 @@ function parseExamRichLines(richLines) {
                         <button type="button" onclick="cmExportStudentsExcel()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white">📊 Xuất Excel (.xlsx)</button>
                         <button type="button" onclick="cmPrintStudentsList()" class="cm-btn bg-indigo-600 hover:bg-indigo-700 text-white">🖨️ In / Xuất PDF</button>
                         <button type="button" onclick="cmCopyStudentsZalo()" class="cm-btn bg-sky-500 hover:bg-sky-600 text-white">📋 Copy gửi Zalo</button>
+                        <button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white">🔑 Cấp lại MK</button>
                     </div>
                 </div>` : ''}
                 <div class="cm-card overflow-x-auto">
@@ -23353,6 +23402,68 @@ function parseExamRichLines(richLines) {
                         : '<div class="p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy thêm từng em hoặc dán cả danh sách lớp ở trên.</div>'}
                 </div>
                 <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo Số báo danh (Mã HS). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
+        }
+        function cmResetStudentPass(stuId) {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const s = (cls.students || []).find(x => x.id === stuId);
+            if (!s) return;
+            const cr = cmParseStudentCreds(s);
+            const code = (cr.code || '').trim();
+            if (!code) {
+                showModal('Chưa có Mã HS', `Học sinh "${s.name}" chưa có Mã HS trong ghi chú nên chưa thể cấp lại mật khẩu.`, 'info');
+                return;
+            }
+            const inputPw = prompt(`🔑 Cấp lại mật khẩu cho em ${s.name} (Mã HS: ${code}):\n\n• Để TRỐNG rồi bấm OK: cấp lại về mật khẩu mặc định 222 (lần tới em tự đặt lại 4 ký tự).\n• Hoặc nhập mật khẩu mới (4 ký tự) để đặt trực tiếp:`, '');
+            if (inputPw === null) return;
+            const newPw = inputPw.trim();
+            if (newPw && newPw !== '222' && (newPw.length !== 4 || /\s/.test(newPw))) {
+                showModal('Mật khẩu không hợp lệ', 'Nếu đặt mật khẩu mới, vui lòng nhập ĐÚNG 4 ký tự (không có khoảng trắng), hoặc để trống để cấp lại về mặc định 222.', 'info');
+                return;
+            }
+            if (!window.HSAuth || typeof window.HSAuth.resetPassword !== 'function') {
+                showModal('Lỗi', 'Không tìm thấy mô-đun xác thực học sinh.', 'info');
+                return;
+            }
+            window.HSAuth.resetPassword(code, s.name, cls.name, newPw).then(res => {
+                const targetPw = res.mode === 'custom' ? newPw : '222';
+                s.password = targetPw;
+                s.pass = targetPw;
+                if (typeof s.note === 'string' && /(?:mật\s*khẩu|mk|pass(?:word)?)\s*[:：]/i.test(s.note)) {
+                    s.note = s.note.replace(/((?:mật\s*khẩu|mk|pass(?:word)?)\s*[:：]\s*)[^\|,;\n]+/i, `$1${targetPw}`);
+                }
+                cmSave();
+                const syncNote = res.cloudOk ? ' (Đã đồng bộ lên máy chủ cho học sinh đăng nhập ngay)' : ' (Đã lưu cục bộ — nhớ bấm Đồng bộ nếu cần)';
+                if (typeof showAppToast === 'function') showAppToast(`✅ Đã cấp lại mật khẩu "${targetPw}" cho ${s.name} (${code})!`, 'success');
+                showModal('Đã cấp lại mật khẩu', `Học sinh: ${s.name}\nMã HS: ${code}\nMật khẩu mới: ${targetPw}${syncNote}`, 'success');
+            }).catch(() => {
+                showModal('Lỗi', 'Không thể cấp lại mật khẩu, vui lòng thử lại!', 'info');
+            });
+        }
+        function cmQuickResetStudentPass() {
+            const codeRaw = prompt('🔑 Nhập Mã HS hoặc Tên đăng nhập cần cấp lại mật khẩu (VD: 1022):', '');
+            if (codeRaw === null) return;
+            const code = codeRaw.trim();
+            if (!code) return;
+            const vStu = (typeof findVercelStudent === 'function') ? findVercelStudent(code) : null;
+            const stuName = vStu ? vStu.name : '';
+            const stuCls = vStu ? vStu.cls : '';
+            const stuCode = vStu ? vStu.code : code;
+            const label = stuName ? `${stuName} (Mã HS: ${stuCode}, ${stuCls})` : `Mã HS / Tên đăng nhập: ${stuCode}`;
+            const inputPw = prompt(`🔑 Cấp lại mật khẩu cho:\n${label}\n\n• Để TRỐNG rồi bấm OK: cấp lại về mật khẩu mặc định 222.\n• Hoặc nhập mật khẩu mới (4 ký tự):`, '');
+            if (inputPw === null) return;
+            const newPw = inputPw.trim();
+            if (newPw && newPw !== '222' && (newPw.length !== 4 || /\s/.test(newPw))) {
+                showModal('Mật khẩu không hợp lệ', 'Vui lòng nhập ĐÚNG 4 ký tự (không có khoảng trắng), hoặc để trống để đặt về mặc định 222.', 'info');
+                return;
+            }
+            window.HSAuth.resetPassword(stuCode, stuName, stuCls, newPw).then(res => {
+                const targetPw = res.mode === 'custom' ? newPw : '222';
+                const syncNote = res.cloudOk ? ' (Đã đồng bộ lên máy chủ)' : ' (Lưu cục bộ)';
+                if (typeof showAppToast === 'function') showAppToast(`✅ Đã cấp lại mật khẩu "${targetPw}" cho ${stuCode}!`, 'success');
+                showModal('Đã cấp lại mật khẩu', `${label}\nMật khẩu mới: ${targetPw}${syncNote}`, 'success');
+            }).catch(() => {
+                showModal('Lỗi', 'Không thể cấp lại mật khẩu, vui lòng thử lại!', 'info');
+            });
         }
         function cmParseStudentCreds(stu) {
             const raw = String((stu && stu.note) || '').trim();
