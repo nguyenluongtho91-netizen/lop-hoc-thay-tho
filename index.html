@@ -1660,7 +1660,7 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
 
         /* [CODE23] THƯ VIỆN trên điện thoại / máy tính bảng dọc: thu gọn để hiện được nhiều mục hơn */
         @media screen {
-            body.layout-portrait #lib-header { padding: 8px 12px !important; }
+            body.layout-portrait #lib-header { padding: max(calc(env(safe-area-inset-top, 0px) + 10px), 14px) 12px 10px 12px !important; }
             body.layout-portrait #lib-header h2 { font-size: 19px !important; line-height: 1.2; }
             body.layout-portrait #lib-header svg { width: 22px; height: 22px; }
             body.layout-portrait #lib-filter-bar { padding: 6px 8px !important; gap: 6px !important; flex-direction: column; align-items: stretch; }
@@ -2473,7 +2473,8 @@ body.is-student #bank-modal .bk-ls .bk-go{flex:0 0 auto !important;width:auto !i
 .bk-card.bk-flash{animation:bkFlash 1.3s ease 1}
 @keyframes bkFlash{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,0)}35%{box-shadow:0 0 0 5px rgba(234,88,12,.55)}}
 /* [CODE158] ĐIỆN THOẠI: TỰ LUYỆN / ÔN LUYỆN / THƯ VIỆN / LỚP HỌC đồng bộ: tiêu đề đóng khung nổi bên trái, nút Trang chủ + Đóng ở phía bên phải */
-body.layout-portrait #bank-modal .bk-head,body.layout-portrait #practice-setup-modal .bk-head{justify-content:space-between;gap:8px;padding:8px 10px}
+body.layout-portrait #bank-modal .bk-head,body.layout-portrait #practice-setup-modal .bk-head{justify-content:space-between;gap:8px;padding:max(calc(env(safe-area-inset-top, 0px) + 10px), 14px) 10px 10px 10px !important}
+body.layout-portrait #bank-modal .bk-body{padding-bottom:max(calc(env(safe-area-inset-bottom, 0px) + 16px), 20px) !important}
 body.layout-portrait #bank-modal .bk-title,body.layout-portrait #practice-setup-modal .bk-title{flex:0 1 auto !important;margin-right:auto;display:block;max-width:calc(100% - 112px);padding:3px 14px;background:#fff;color:#c2410c;border:3px solid #fed7aa;border-radius:14px;box-shadow:0 3px 10px rgba(124,45,18,.35);font-size:16px;letter-spacing:.03em;text-shadow:none}
 body.layout-portrait #bank-modal .bk-ib,body.layout-portrait #practice-setup-modal .bk-ib{flex:0 0 auto;width:46px;height:38px;border-radius:10px;background:rgba(255,255,255,.25)}
 body.is-student.layout-portrait #lib-title{background:#fff !important;color:#6d28d9 !important;border:3px solid #ddd6fe !important;text-shadow:none !important;font-size:16px !important;padding:3px 14px !important;border-radius:14px !important;box-shadow:0 3px 10px rgba(76,29,149,.35) !important;letter-spacing:.03em}
