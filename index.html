@@ -2844,10 +2844,16 @@ body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn .sb-ico {
 
 body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn .sb-txt {
     display: block !important;
-    font-size: 10px !important;
+    font-size: 9.5px !important;
     font-weight: 700 !important;
-    line-height: 1 !important;
+    line-height: 1.1 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
+#left-sidebar .mob-short { display: none; }
+body.layout-portrait:not(.printing-a4) #left-sidebar .mob-full { display: none !important; }
+body.layout-portrait:not(.printing-a4) #left-sidebar .mob-short { display: inline !important; }
 
 /* Tab Order & Styling on Mobile */
 body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home {
@@ -2898,7 +2904,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back .sb-ico {
 }
 
 /* Hide desktop-only buttons in mobile bottom bar */
-body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-mix-sidebar, #btn-logout) {
+body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-mix-sidebar, #btn-ai-settings-sidebar, #btn-logout) {
     display: none !important;
 }
 
@@ -3230,7 +3236,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 <!-- [Mobile Tab 3: Ngân hàng đề / Tự luyện] -->
                 <button id="btn-bank" type="button" onclick="window.CODE126Bank &amp;&amp; CODE126Bank.open()" title="Ngân hàng đề / Tự luyện" class="side-btn bg-gradient-to-r from-amber-500 to-orange-600">
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                    <span class="bk-desk"><span class="sb-txt">NGÂN HÀNG ĐỀ</span></span><span class="bk-mob"><span class="sb-txt">TỰ LUYỆN</span></span>
+                    <span class="bk-desk"><span class="sb-txt mob-full">NGÂN HÀNG ĐỀ</span><span class="sb-txt mob-short">NGÂN HÀNG</span></span><span class="bk-mob"><span class="sb-txt">TỰ LUYỆN</span></span>
                 </button>
                 <!-- [Mobile Tab 4 (Học sinh): Lớp học] -->
                 <button id="btn-student-class" type="button" onclick="openStudentClasses()" title="Lớp học của tôi" class="hidden side-btn bg-gradient-to-r from-emerald-500 to-teal-600">
@@ -3240,7 +3246,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 <!-- [Mobile Tab 4 (Giáo viên): Quản lí lớp học] -->
                 <button id="btn-class-manager" type="button" onclick="openClassManager()" title="Quản lí lớp học" class="side-btn teacher-only-btn bg-gradient-to-r from-teal-500 to-cyan-600">
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    <span class="sb-txt">QUẢN LÍ LỚP HỌC</span>
+                    <span class="sb-txt mob-full">QUẢN LÍ LỚP HỌC</span><span class="sb-txt mob-short">LỚP HỌC</span>
                 </button>
                 <!-- [Desktop Teacher Only: Trộn đề thi] -->
                 <button id="btn-mix-sidebar" type="button" onclick="if (window.CODE93Mix) CODE93Mix.open()" title="Trộn đề thi thành nhiều mã đề" class="side-btn teacher-only-btn">
