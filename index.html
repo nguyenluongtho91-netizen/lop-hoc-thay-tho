@@ -23065,8 +23065,19 @@ function parseExamRichLines(richLines) {
             return n ? sum / n : null;
         }
         function cmLastName(name) { const p = String(name).trim().split(/\s+/); return p[p.length - 1] || ''; }
+        function cmCompareStudentsByCode(a, b) {
+            const ca = (cmParseStudentCreds(a).code || '').trim();
+            const cb = (cmParseStudentCreds(b).code || '').trim();
+            if (ca && cb) {
+                const cmp = ca.localeCompare(cb, 'vi', { numeric: true, sensitivity: 'base' });
+                if (cmp !== 0) return cmp;
+            } else if (ca !== cb) {
+                return ca ? -1 : 1;
+            }
+            return cmLastName(a.name).localeCompare(cmLastName(b.name), 'vi') || String(a.name || '').localeCompare(String(b.name || ''), 'vi');
+        }
         function cmSortedStudents(cls) {
-            return cls.students.slice().sort((a, b) => cmLastName(a.name).localeCompare(cmLastName(b.name), 'vi') || a.name.localeCompare(b.name, 'vi'));
+            return (cls && Array.isArray(cls.students) ? cls.students : []).slice().sort(cmCompareStudentsByCode);
         }
         function cmSortedAssignments(cls) { return cls.assignments.slice().sort((a, b) => (b.assignedAt || 0) - (a.assignedAt || 0)); }
 
@@ -23290,7 +23301,7 @@ function parseExamRichLines(richLines) {
                     ${cls.students.length ? `<table class="cm-table"><thead><tr><th class="text-center">STT</th><th>Họ và tên</th><th class="text-center">Đã nộp</th><th class="text-center">Điểm TB</th><th>Ghi chú</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
                         : '<div class="p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy thêm từng em hoặc dán cả danh sách lớp ở trên.</div>'}
                 </div>
-                <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo tên (A → Z). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
+                <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo Số báo danh (Mã HS). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
         }
         function cmParseStudentCreds(stu) {
             const raw = String((stu && stu.note) || '').trim();
@@ -23307,10 +23318,7 @@ function parseExamRichLines(richLines) {
             return { code, pass, note: raw };
         }
         function cmSortedStudentsForExport(cls) {
-            return (cls && Array.isArray(cls.students) ? cls.students : []).slice().sort((a, b) => {
-                const last = s => String((s && s.name) || '').trim().split(/\s+/).pop() || '';
-                return last(a).localeCompare(last(b), 'vi') || String(a.name || '').localeCompare(String(b.name || ''), 'vi');
-            });
+            return cmSortedStudents(cls);
         }
         function cmExportStudentsExcel() {
             const cls = cmGetClass(cmClassId);
