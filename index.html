@@ -3007,6 +3007,37 @@ body.layout-portrait:not(.printing-a4) #right-header-box {
     overflow: visible !important;
     padding: 6px 8px !important;
 }
+/* Giao diện làm bài của học sinh: thoáng đãng, chỉ giữ đề và giờ + nút điều hướng, ẩn tên HS */
+body.is-student #header-student-badge,
+body.layout-portrait.in-exam-mode #header-student-badge {
+    display: none !important;
+}
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box {
+    min-height: 40px !important;
+    max-height: 48px !important;
+    height: auto !important;
+    padding: 4px 8px !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+}
+body.layout-portrait.in-exam-mode:not(.printing-a4) #header-brand-box > div:first-child,
+body.layout-portrait.in-exam-mode:not(.printing-a4) #brand-main-title {
+    display: none !important;
+}
+body.layout-portrait.in-exam-mode:not(.printing-a4) #quiz-subtitle {
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box #btn-header-back,
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box #btn-header-home,
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box #btn-header-palette,
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box #timer-badge {
+    padding: 4px 9px !important;
+    font-size: 12px !important;
+}
 
 /* 4. Content Area on Mobile */
 body.layout-portrait:not(.printing-a4) #right-pane {
@@ -9565,7 +9596,7 @@ function findVercelStudent(query) {
             const sName = document.getElementById('header-student-name');
             const sClass = document.getElementById('header-student-class');
             if (sBadge && sName) {
-                if (questionsData.length > 0) {
+                if (questionsData.length > 0 && !isStudentMode) {
                     sBadge.classList.remove('hidden');
                     sBadge.classList.add('inline-flex');
                     if (isStudentMode) {
