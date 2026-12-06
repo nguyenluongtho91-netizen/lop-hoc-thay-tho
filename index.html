@@ -3228,8 +3228,82 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
         }
         body.is-student #questions-container > div {
             border-radius: 18px !important;
-            border-color: #e2e8f0 !important;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+            border: 1.5px solid #e2e8f0 !important;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;
+            background: #ffffff !important;
+            margin-bottom: 14px !important;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+        }
+        body.is-student #questions-container > div:focus-within,
+        body.is-student #questions-container > div:hover {
+            border-color: #cbd5e1 !important;
+            box-shadow: 0 10px 26px rgba(37, 99, 235, 0.08) !important;
+        }
+        /* Nút đáp án trắc nghiệm & đúng/sai thoáng, dễ bấm trên cả điện thoại và máy tính */
+        body.is-student #questions-container button,
+        body.is-student #questions-container label {
+            border-radius: 14px !important;
+            transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
+        }
+        body.is-student #questions-container button:active {
+            transform: scale(0.98);
+        }
+        /* Thanh điều hướng đáy trên điện thoại học sinh thanh thoát chuẩn app iOS/Android */
+        body.is-student.layout-portrait:not(.printing-a4) #bottom-controls-grid {
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(18px) !important;
+            -webkit-backdrop-filter: blur(18px) !important;
+            border-top: 1px solid rgba(203, 213, 225, 0.7) !important;
+            box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.07) !important;
+        }
+        body.is-student.layout-portrait:not(.printing-a4) #left-sidebar .side-btn {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            border-radius: 12px !important;
+        }
+        body.is-student.layout-portrait:not(.printing-a4) #left-sidebar .side-btn:hover,
+        body.is-student.layout-portrait:not(.printing-a4) #left-sidebar .side-btn:active {
+            transform: scale(0.94) !important;
+            background: rgba(241, 245, 249, 0.9) !important;
+            box-shadow: none !important;
+        }
+        /* Thẻ thông tin học sinh trên mobile thanh lịch, gọn gàng */
+        body.is-student.layout-portrait:not(.printing-a4) #left-sidebar #user-box {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
+            border: 1px solid rgba(186, 230, 253, 0.85) !important;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.08) !important;
+            border-radius: 16px !important;
+        }
+        /* Nút CÀI APP nổi bật nhẹ nhàng, tinh tế */
+        body.is-student #btn-user-install {
+            background: linear-gradient(135deg, #10b981, #0d9488) !important;
+            color: #ffffff !important;
+            border: none !important;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28) !important;
+            font-weight: 800 !important;
+        }
+        /* Đồng hồ giờ làm bài & dải đáp án mini sắc nét */
+        body.is-student #timer-badge {
+            background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25) !important;
+            letter-spacing: 0.03em;
+        }
+        body.is-student #exam-mini-answer-bar {
+            border-radius: 14px !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14) !important;
+        }
+        /* Thẻ lớp học và đề thi trong "Lớp học của tôi" */
+        body.is-student #student-class-modal .sc-row,
+        body.is-student #library-modal .lib-card {
+            border-radius: 18px !important;
+            border: 1.5px solid #e2e8f0 !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+            transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+        }
+        body.is-student #student-class-modal .sc-row:hover,
+        body.is-student #library-modal .lib-card:hover {
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.09) !important;
         }
     </style>
 </head>
