@@ -1571,6 +1571,17 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
             #student-class-modal .sc-lbl { display: inline !important; }
             #student-class-modal #sc-body { padding: 12px !important; }
             body.is-student.layout-portrait .lib-back-btn { display: none !important; }
+            #class-modal > div > div:first-child {
+                padding-top: max(calc(env(safe-area-inset-top, 0px) + 10px), 14px) !important;
+                padding-bottom: 10px !important;
+            }
+            #class-modal #cm-title {
+                font-size: 18px !important;
+                line-height: 1.25 !important;
+            }
+            #class-modal > div > div:last-child {
+                padding-bottom: max(calc(env(safe-area-inset-bottom, 0px) + 10px), 12px) !important;
+            }
         }
         /* [CODE92] Bài giao của học sinh: "Bắt đầu" + "Hạn nộp" cùng 1 hàng; nút "Làm lại" / "Xem kết quả" thấp hơn */
         #student-class-modal .sc-dates { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 14px; }
