@@ -3407,6 +3407,11 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     <span class="sb-txt mob-full">QUẢN LÍ LỚP HỌC</span><span class="sb-txt mob-short">LỚP HỌC</span>
                 </button>
+                <!-- [Teacher Only: Thu phiếu PDF] -->
+                <button id="btn-pdf-drop" type="button" onclick="window.PdfDrop && PdfDrop.openManager()" title="Tạo link thu phiếu PDF của học sinh và tải tất cả về 1 lúc" class="side-btn teacher-only-btn bg-gradient-to-r from-rose-500 to-pink-600">
+                    <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3-3 3 3"></path></svg>
+                    <span class="sb-txt mob-full">THU PHIẾU PDF</span><span class="sb-txt mob-short">THU PDF</span>
+                </button>
                 <!-- [Desktop Teacher Only: Trộn đề thi] -->
                 <button id="btn-mix-sidebar" type="button" onclick="if (window.CODE93Mix) CODE93Mix.open()" title="Trộn đề thi thành nhiều mã đề" class="side-btn teacher-only-btn">
                     🔀 TRỘN ĐỀ THI
@@ -25468,6 +25473,9 @@ function parseExamRichLines(richLines) {
         try { CloudSync.install(); } catch (e) { console.warn('CloudSync:', e); }
         if (typeof liveBootIfNeeded === 'function' && liveBootIfNeeded()) {
             /* [CODE37] Học sinh vào chơi trực tiếp: bỏ qua đăng nhập */
+        } else if (new URLSearchParams(location.search).get('nop')) {
+            /* [CODE_PDF_DROP] Học sinh mở link nộp phiếu PDF: bỏ qua đăng nhập */
+            setTimeout(function () { if (window.PdfDrop) PdfDrop.bootFromUrl(); }, 0);
         } else if (!(window.CloudSync && CloudSync.bootStudentLink()) && !checkAndLoadStudentModeFromURL()) {
             checkSavedLoginSession(false);
             clearToBlankState();
@@ -34066,6 +34074,981 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             if (!document.hidden && typeof isStudentMode !== 'undefined' && isStudentMode) pullFromCloud();
         }, 30000);
     });
+})();
+</script>
+
+<!-- [CODE_PDF_DROP] Thu phiếu PDF theo lớp & tải hàng loạt ZIP -->
+<script id="pdf-drop-module">
+(function () {
+    'use strict';
+    if (window.PdfDrop) return;
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function encKey(k) {
+        return String(k || '').replace(/[.$#\[\]\/\u0000-\u001f\u007f]/g, '_').trim() || 'item';
+    }
+    function normVi(s) {
+        return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+    }
+    function safeFilePart(s) {
+        return normVi(s).replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'file';
+    }
+    function fmtSize(bytes) {
+        bytes = Number(bytes) || 0;
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+    function fmtTime(ts) {
+        if (!ts) return '';
+        try {
+            var d = new Date(ts);
+            return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + d.toLocaleDateString('vi-VN');
+        } catch (e) { return ''; }
+    }
+    function abToBase64(buf) {
+        var bytes = new Uint8Array(buf);
+        var chunks = [];
+        var step = 0x8000;
+        for (var i = 0; i < bytes.length; i += step) {
+            chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + step)));
+        }
+        return btoa(chunks.join(''));
+    }
+    function base64ToUint8(b64) {
+        var bin = atob(b64);
+        var len = bin.length;
+        var out = new Uint8Array(len);
+        for (var i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+        return out;
+    }
+    function isPdfHeader(buf) {
+        var bytes = new Uint8Array(buf, 0, Math.min(buf.byteLength, 1024));
+        for (var i = 0; i <= bytes.length - 5; i++) {
+            if (bytes[i] === 0x25 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x44 && bytes[i + 3] === 0x46 && bytes[i + 4] === 0x2D) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function getCfg() {
+        var c = (window.CloudSync && CloudSync.api && CloudSync.api.effStu && CloudSync.api.effStu()) || window.__CLOUD_CONFIG__;
+        if (!c || !c.u || !c.p) return null;
+        return { u: String(c.u).replace(/\/+$/, ''), p: String(c.p) };
+    }
+    function fbReq(method, path, body) {
+        var c = getCfg();
+        if (!c) return Promise.reject(new Error('Chưa cấu hình máy chủ Firebase (cloud-config.json).'));
+        var url = c.u + '/s/' + encodeURIComponent(c.p) + '/' + path + '.json';
+        var opt = { method: method, cache: 'no-store' };
+        if (body !== undefined) {
+            opt.body = JSON.stringify(body);
+            opt.headers = { 'Content-Type': 'application/json' };
+        }
+        return fetch(url, opt).then(function (r) {
+            if (r.ok) return r.status === 204 ? null : r.json();
+            return r.text().then(function (t) {
+                throw new Error('Lỗi máy chủ (' + r.status + ')' + (t ? ': ' + t.slice(0, 80) : ''));
+            });
+        });
+    }
+
+    function baseShareUrl() {
+        return location.href.split('#')[0].split('?')[0];
+    }
+    function dropShareLink(dropId) {
+        return baseShareUrl() + '?nop=' + encodeURIComponent(dropId);
+    }
+    function copyText(txt) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(txt).then(function () { return true; }, function () { return fallbackCopy(txt); });
+        }
+        return Promise.resolve(fallbackCopy(txt));
+    }
+    function fallbackCopy(txt) {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+    }
+    function toast(msg, type) {
+        if (typeof window.showAppToast === 'function') {
+            window.showAppToast(msg, type || 'info');
+        } else {
+            alert(msg);
+        }
+    }
+
+    /* ======================== TEACHER MANAGER ======================== */
+    var T = {
+        drops: [],
+        currentId: null,
+        meta: null,
+        indexMap: {},
+        filter: 'all',
+        busyZip: false
+    };
+
+    function getAvailableClasses() {
+        var list = [];
+        try {
+            if (typeof classesData !== 'undefined' && Array.isArray(classesData) && classesData.length) {
+                list = classesData;
+            } else if (Array.isArray(window.VERCEL_DEFAULT_CLASSES)) {
+                list = window.VERCEL_DEFAULT_CLASSES;
+            }
+        } catch (e) {}
+        return list.filter(function (c) { return c && c.name; });
+    }
+
+    function ensureManagerModal() {
+        if ($('pdf-drop-manager-modal')) return;
+        var div = document.createElement('div');
+        div.id = 'pdf-drop-manager-modal';
+        div.className = 'hidden fixed inset-0 z-[150] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4';
+        div.innerHTML =
+            '<div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-rose-200 flex flex-col overflow-hidden">' +
+                '<div class="bg-gradient-to-r from-rose-600 to-pink-600 text-white px-4 py-3 flex items-center justify-between shrink-0">' +
+                    '<div class="flex items-center gap-2 min-w-0">' +
+                        '<span class="text-xl">📄</span>' +
+                        '<h3 id="pdf-mgr-title" class="font-black text-base sm:text-lg truncate">THU PHIẾU PDF THEO LỚP</h3>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-2">' +
+                        '<button type="button" id="pdf-mgr-back" onclick="PdfDrop.backToList()" class="hidden px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-sm">← Danh sách</button>' +
+                        '<button type="button" onclick="PdfDrop.closeManager()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-black text-sm">✕ Đóng</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div id="pdf-mgr-body" class="flex-1 overflow-y-auto p-3 sm:p-5 bg-slate-50 space-y-4"></div>' +
+            '</div>';
+        document.body.appendChild(div);
+    }
+
+    function openManager() {
+        if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
+        ensureManagerModal();
+        T.currentId = null;
+        T.meta = null;
+        T.indexMap = {};
+        $('pdf-drop-manager-modal').classList.remove('hidden');
+        loadDropsList();
+    }
+    function closeManager() {
+        var m = $('pdf-drop-manager-modal');
+        if (m) m.classList.add('hidden');
+    }
+    function backToList() {
+        T.currentId = null;
+        T.meta = null;
+        T.indexMap = {};
+        loadDropsList();
+    }
+
+    function loadDropsList() {
+        var body = $('pdf-mgr-body');
+        var backBtn = $('pdf-mgr-back');
+        if (backBtn) backBtn.classList.add('hidden');
+        $('pdf-mgr-title').textContent = 'THU PHIẾU PDF THEO LỚP';
+        body.innerHTML = '<div class="text-center py-8 text-slate-500 font-bold">⏳ Đang tải danh sách đợt thu phiếu...</div>';
+        fbReq('GET', 'pdf_drops_list').then(function (data) {
+            var arr = [];
+            if (data && typeof data === 'object') {
+                Object.keys(data).forEach(function (k) {
+                    if (data[k] && data[k].id) arr.push(data[k]);
+                });
+            }
+            arr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+            T.drops = arr;
+            renderListView();
+        }).catch(function (err) {
+            renderListView(err && err.message ? err.message : 'Lỗi kết nối');
+        });
+    }
+
+    function renderListView(errMsg) {
+        var body = $('pdf-mgr-body');
+        var classes = getAvailableClasses();
+        var clsOpts = '<option value="">-- Tự nhập tên lớp mới --</option>' + classes.map(function (c) {
+            var cnt = Array.isArray(c.students) ? c.students.length : 0;
+            return '<option value="' + esc(c.id) + '">Lớp ' + esc(c.name) + ' (' + cnt + ' HS)</option>';
+        }).join('');
+
+        var createHtml =
+            '<div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-sm space-y-3">' +
+                '<div class="font-black text-rose-700 text-sm sm:text-base flex items-center gap-2">➕ TẠO LINK THU PHIẾU PDF MỚI</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                    '<div>' +
+                        '<label class="block text-xs font-bold text-slate-600 mb-1">Chọn lớp học</label>' +
+                        '<select id="pdf-new-cls-sel" onchange="PdfDrop.onClassSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white">' + clsOpts + '</select>' +
+                    '</div>' +
+                    '<div id="pdf-new-cls-custom-wrap">' +
+                        '<label class="block text-xs font-bold text-slate-600 mb-1">Tên lớp (VD: 7A, 8B...)</label>' +
+                        '<input id="pdf-new-cls-name" type="text" placeholder="Nhập tên lớp..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">' +
+                    '</div>' +
+                    '<div>' +
+                        '<label class="block text-xs font-bold text-slate-600 mb-1">Tên phiếu / bài tập</label>' +
+                        '<input id="pdf-new-title" type="text" placeholder="VD: Phiếu rèn luyện 07/12/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">' +
+                    '</div>' +
+                    '<div>' +
+                        '<label class="block text-xs font-bold text-slate-600 mb-1">Dung lượng tối đa mỗi file PDF</label>' +
+                        '<select id="pdf-new-maxsize" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white">' +
+                            '<option value="5">5 MB / học sinh</option>' +
+                            '<option value="8" selected>8 MB / học sinh (Khuyên dùng)</option>' +
+                            '<option value="10">10 MB / học sinh</option>' +
+                        '</select>' +
+                    '</div>' +
+                '</div>' +
+                '<label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer">' +
+                    '<input id="pdf-new-freename" type="checkbox" checked class="w-4 h-4 accent-rose-600">' +
+                    '<span>Cho phép học sinh tự gõ tên nếu chưa có trong danh sách lớp</span>' +
+                '</label>' +
+                '<div class="flex justify-end">' +
+                    '<button type="button" onclick="PdfDrop.createDrop()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-black text-sm shadow">✨ TẠO LINK NỘP BÀI</button>' +
+                '</div>' +
+            '</div>';
+
+        var listHtml = '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">' +
+            '<div class="flex items-center justify-between">' +
+                '<div class="font-black text-slate-800 text-sm sm:text-base">📂 CÁC ĐỢT THU PHIẾU ĐÃ TẠO (' + T.drops.length + ')</div>' +
+                '<button type="button" onclick="PdfDrop.refreshList()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔄 Làm mới</button>' +
+            '</div>';
+
+        if (errMsg) {
+            listHtml += '<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold">⚠️ ' + esc(errMsg) + '</div>';
+        } else if (!T.drops.length) {
+            listHtml += '<div class="text-center py-6 text-slate-400 font-semibold text-sm">Chưa có đợt thu phiếu nào. Thầy hãy tạo ở khung phía trên.</div>';
+        } else {
+            listHtml += '<div class="divide-y divide-slate-100">';
+            T.drops.forEach(function (d) {
+                var stuCount = Array.isArray(d.students) ? d.students.length : 0;
+                var badge = d.closed
+                    ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">🔒 Đã khóa</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">🟢 Đang mở</span>';
+                listHtml +=
+                    '<div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                        '<div class="min-w-0">' +
+                            '<div class="flex items-center gap-2 flex-wrap">' +
+                                '<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 font-black text-xs">Lớp ' + esc(d.className) + '</span>' +
+                                badge +
+                                '<span class="font-black text-slate-800 text-sm sm:text-base truncate">' + esc(d.title) + '</span>' +
+                            '</div>' +
+                            '<div class="text-xs text-slate-500 mt-1">Tạo lúc: ' + esc(fmtTime(d.createdAt)) + (stuCount ? ' • Danh sách: ' + stuCount + ' HS' : ' • Tự nhập tên') + ' • Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">' +
+                            '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs">📋 Copy link</button>' +
+                            '<button type="button" onclick="PdfDrop.openDrop(\'' + esc(d.id) + '\')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">📂 Xem & Tải ZIP</button>' +
+                            '<button type="button" onclick="PdfDrop.deleteDrop(\'' + esc(d.id) + '\')" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs" title="Xóa đợt này">🗑️</button>' +
+                        '</div>' +
+                    '</div>';
+            });
+            listHtml += '</div>';
+        }
+        listHtml += '</div>';
+
+        body.innerHTML = createHtml + listHtml;
+        if (classes.length) {
+            var sel = $('pdf-new-cls-sel');
+            if (sel && classes[0]) {
+                sel.value = classes[0].id;
+                onClassSelectChange();
+            }
+        }
+    }
+
+    function onClassSelectChange() {
+        var sel = $('pdf-new-cls-sel');
+        var wrap = $('pdf-new-cls-custom-wrap');
+        var inp = $('pdf-new-cls-name');
+        if (!sel || !wrap || !inp) return;
+        if (sel.value) {
+            var cls = getAvailableClasses().find(function (c) { return c.id === sel.value; });
+            if (cls) inp.value = cls.name;
+            wrap.classList.add('opacity-60');
+        } else {
+            inp.value = '';
+            wrap.classList.remove('opacity-60');
+        }
+    }
+
+    function createDrop() {
+        var sel = $('pdf-new-cls-sel');
+        var clsId = sel ? sel.value : '';
+        var clsObj = clsId ? getAvailableClasses().find(function (c) { return c.id === clsId; }) : null;
+        var clsName = clsObj ? clsObj.name : (($('pdf-new-cls-name') && $('pdf-new-cls-name').value) || '').trim();
+        var title = (($('pdf-new-title') && $('pdf-new-title').value) || '').trim();
+        var maxSizeMB = Number($('pdf-new-maxsize') && $('pdf-new-maxsize').value) || 8;
+        var allowFreeName = !!($('pdf-new-freename') && $('pdf-new-freename').checked);
+
+        if (!clsName) { toast('Vui lòng chọn hoặc nhập tên lớp!', 'error'); return; }
+        if (!title) { title = 'Phiếu bài tập lớp ' + clsName; }
+
+        var id = 'p' + Math.random().toString(36).slice(2, 8);
+        var students = (clsObj && Array.isArray(clsObj.students))
+            ? clsObj.students.map(function (s) { return { code: String(s.code || ''), name: String(s.name || '') }; })
+            : [];
+        var meta = {
+            id: id,
+            title: title,
+            className: clsName,
+            classId: clsId || '',
+            students: students,
+            allowFreeName: allowFreeName,
+            maxSizeMB: maxSizeMB,
+            createdAt: Date.now(),
+            closed: false
+        };
+
+        Promise.all([
+            fbReq('PUT', 'pdf_drops_list/' + id, meta),
+            fbReq('PUT', 'pdf_drops/' + id + '/meta', meta)
+        ]).then(function () {
+            toast('✓ Đã tạo link thu phiếu cho lớp ' + clsName + '!', 'success');
+            openDrop(id);
+        }).catch(function (err) {
+            toast('Lỗi tạo đợt thu phiếu: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function copyLink(id) {
+        var link = dropShareLink(id);
+        copyText(link).then(function (ok) {
+            toast(ok ? '✓ Đã sao chép link! Thầy dán vào nhóm Zalo lớp nhé.' : link, ok ? 'success' : 'info');
+        });
+    }
+
+    function openDrop(id) {
+        T.currentId = id;
+        T.filter = 'all';
+        var backBtn = $('pdf-mgr-back');
+        if (backBtn) backBtn.classList.remove('hidden');
+        var body = $('pdf-mgr-body');
+        body.innerHTML = '<div class="text-center py-8 text-slate-500 font-bold">⏳ Đang tải dữ liệu bài nộp...</div>';
+        Promise.all([
+            fbReq('GET', 'pdf_drops/' + id + '/meta'),
+            fbReq('GET', 'pdf_drops/' + id + '/index')
+        ]).then(function (res) {
+            if (!res[0]) {
+                toast('Không tìm thấy dữ liệu đợt thu phiếu này.', 'error');
+                backToList();
+                return;
+            }
+            T.meta = res[0];
+            T.indexMap = (res[1] && typeof res[1] === 'object') ? res[1] : {};
+            renderDetailView();
+        }).catch(function (err) {
+            body.innerHTML = '<div class="p-4 rounded-xl bg-red-50 text-red-700 font-bold">⚠️ ' + esc(err && err.message || 'Lỗi tải dữ liệu') + '</div>';
+        });
+    }
+
+    function getRowsForDetail() {
+        var meta = T.meta || {};
+        var idx = T.indexMap || {};
+        var usedKeys = {};
+        var rows = [];
+        var roster = Array.isArray(meta.students) ? meta.students : [];
+
+        roster.forEach(function (st, i) {
+            var k = encKey(st.code || st.name || ('hs_' + i));
+            usedKeys[k] = true;
+            var sub = idx[k] || null;
+            rows.push({
+                stt: i + 1,
+                stuKey: k,
+                code: st.code || '',
+                name: st.name || '',
+                sub: sub
+            });
+        });
+
+        Object.keys(idx).forEach(function (k) {
+            if (usedKeys[k] || !idx[k]) return;
+            rows.push({
+                stt: rows.length + 1,
+                stuKey: k,
+                code: idx[k].code || '',
+                name: idx[k].name || k,
+                sub: idx[k],
+                extra: true
+            });
+        });
+        return rows;
+    }
+
+    function renderDetailView() {
+        var meta = T.meta;
+        if (!meta) return;
+        $('pdf-mgr-title').textContent = 'Lớp ' + meta.className + ' — ' + meta.title;
+        var body = $('pdf-mgr-body');
+        var rows = getRowsForDetail();
+        var submittedRows = rows.filter(function (r) { return !!r.sub; });
+        var totalSize = submittedRows.reduce(function (sum, r) { return sum + (Number(r.sub.size) || 0); }, 0);
+        var link = dropShareLink(meta.id);
+
+        var filtered = rows.filter(function (r) {
+            if (T.filter === 'done') return !!r.sub;
+            if (T.filter === 'todo') return !r.sub;
+            return true;
+        });
+
+        var html =
+            '<div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-sm space-y-3">' +
+                '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                    '<div>' +
+                        '<div class="text-xs font-bold text-slate-500">LINK GỬI CHO HỌC SINH LỚP ' + esc(meta.className) + '</div>' +
+                        '<div class="text-xs sm:text-sm font-mono font-bold text-blue-700 break-all select-all mt-0.5">' + esc(link) + '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
+                        '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(meta.id) + '\')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow">📋 SAO CHÉP LINK</button>' +
+                        '<button type="button" onclick="PdfDrop.openDrop(\'' + esc(meta.id) + '\')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">🔄 Làm mới</button>' +
+                        '<button type="button" onclick="PdfDrop.toggleClosed()" class="px-3 py-2 rounded-xl ' + (meta.closed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + ' font-bold text-xs">' + (meta.closed ? '🔓 Mở lại nộp bài' : '🔒 Khóa nộp bài') + '</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">' +
+                    '<div class="flex items-center gap-2 flex-wrap">' +
+                        '<span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-black text-sm">Đã nộp: ' + submittedRows.length + (meta.students && meta.students.length ? ' / ' + meta.students.length : '') + ' HS</span>' +
+                        '<span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Tổng dung lượng: ' + fmtSize(totalSize) + '</span>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-2 flex-wrap">' +
+                        '<button type="button" id="pdf-btn-zip" onclick="PdfDrop.downloadAllZip()" ' + (submittedRows.length ? '' : 'disabled') + ' class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-40 text-white font-black text-xs sm:text-sm shadow">📦 TẢI TẤT CẢ PDF (.ZIP)</button>' +
+                        '<button type="button" onclick="PdfDrop.clearAllFiles()" ' + (submittedRows.length ? '' : 'disabled') + ' class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 disabled:opacity-40 text-red-700 font-bold text-xs" title="Xóa các file PDF sau khi đã tải ZIP để tiết kiệm dung lượng">🧹 Dọn file PDF</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div id="pdf-zip-progress" class="hidden text-xs font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-xl px-3 py-2"></div>' +
+            '</div>';
+
+        html +=
+            '<div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm">' +
+                '<div class="flex items-center gap-2 mb-3 flex-wrap">' +
+                    '<button type="button" onclick="PdfDrop.setFilter(\'all\')" class="px-3 py-1 rounded-lg text-xs font-bold ' + (T.filter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700') + '">Tất cả (' + rows.length + ')</button>' +
+                    '<button type="button" onclick="PdfDrop.setFilter(\'done\')" class="px-3 py-1 rounded-lg text-xs font-bold ' + (T.filter === 'done' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700') + '">Đã nộp (' + submittedRows.length + ')</button>' +
+                    '<button type="button" onclick="PdfDrop.setFilter(\'todo\')" class="px-3 py-1 rounded-lg text-xs font-bold ' + (T.filter === 'todo' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-700') + '">Chưa nộp (' + (rows.length - submittedRows.length) + ')</button>' +
+                '</div>';
+
+        if (!filtered.length) {
+            html += '<div class="text-center py-6 text-slate-400 font-semibold text-sm">Không có học sinh nào trong mục này.</div>';
+        } else {
+            html += '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs sm:text-sm">' +
+                '<thead><tr class="border-b border-slate-200 text-slate-500">' +
+                    '<th class="py-2 px-2">STT</th><th class="py-2 px-2">Mã</th><th class="py-2 px-2">Họ và tên</th><th class="py-2 px-2">Trạng thái</th><th class="py-2 px-2 text-right">Thao tác</th>' +
+                '</tr></thead><tbody class="divide-y divide-slate-100">';
+            filtered.forEach(function (r) {
+                var stHtml = r.sub
+                    ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">✓ Đã nộp</span>' +
+                      '<div class="text-[11px] text-slate-500 mt-0.5">' + esc(fmtSize(r.sub.size)) + ' • ' + esc(fmtTime(r.sub.submittedAt)) + '</div>'
+                    : '<span class="inline-flex px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-bold text-xs">Chưa nộp</span>';
+                var actHtml = r.sub
+                    ? '<button type="button" onclick="PdfDrop.viewOne(\'' + esc(r.stuKey) + '\')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs mr-1">👁️ Xem</button>' +
+                      '<button type="button" onclick="PdfDrop.downloadOne(\'' + esc(r.stuKey) + '\')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs mr-1">⬇️ Tải</button>' +
+                      '<button type="button" onclick="PdfDrop.deleteOne(\'' + esc(r.stuKey) + '\')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs" title="Xóa bài này">🗑️</button>'
+                    : '—';
+                html += '<tr>' +
+                    '<td class="py-2 px-2 font-bold text-slate-500">' + r.stt + '</td>' +
+                    '<td class="py-2 px-2 font-mono text-xs text-slate-600">' + esc(r.code || '—') + '</td>' +
+                    '<td class="py-2 px-2 font-bold text-slate-800">' + esc(r.name) + (r.extra ? ' <span class="text-[11px] text-indigo-600">(tự nhập)</span>' : '') + '</td>' +
+                    '<td class="py-2 px-2">' + stHtml + '</td>' +
+                    '<td class="py-2 px-2 text-right whitespace-nowrap">' + actHtml + '</td>' +
+                '</tr>';
+            });
+            html += '</tbody></table></div>';
+        }
+        html += '</div>';
+        body.innerHTML = html;
+    }
+
+    function setFilter(f) { T.filter = f; renderDetailView(); }
+
+    function toggleClosed() {
+        if (!T.meta) return;
+        var next = !T.meta.closed;
+        T.meta.closed = next;
+        Promise.all([
+            fbReq('PUT', 'pdf_drops/' + T.meta.id + '/meta/closed', next),
+            fbReq('PUT', 'pdf_drops_list/' + T.meta.id + '/closed', next)
+        ]).then(function () {
+            toast(next ? '🔒 Đã khóa nộp bài.' : '🔓 Đã mở lại nộp bài.', 'success');
+            renderDetailView();
+        }).catch(function (err) {
+            toast('Lỗi: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function fetchStudentPdfBlob(stuKey) {
+        return fbReq('GET', 'pdf_drops/' + T.meta.id + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
+            if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file PDF.');
+            var bytes = base64ToUint8(data.b64);
+            return { blob: new Blob([bytes], { type: 'application/pdf' }), bytes: bytes, meta: data };
+        });
+    }
+
+    function viewOne(stuKey) {
+        toast('⏳ Đang tải file PDF...', 'info');
+        fetchStudentPdfBlob(stuKey).then(function (res) {
+            var u = URL.createObjectURL(res.blob);
+            window.open(u, '_blank');
+        }).catch(function (err) {
+            toast('Lỗi mở file: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function downloadOne(stuKey) {
+        var idx = T.indexMap[stuKey] || {};
+        toast('⏳ Đang tải file PDF...', 'info');
+        fetchStudentPdfBlob(stuKey).then(function (res) {
+            var name = safeFilePart((idx.code ? idx.code + '_' : '') + (idx.name || stuKey)) + '.pdf';
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(res.blob);
+            a.download = name;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }).catch(function (err) {
+            toast('Lỗi tải file: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function deleteOne(stuKey) {
+        if (!confirm('Xóa bài PDF của học sinh này?')) return;
+        Promise.all([
+            fbReq('DELETE', 'pdf_drops/' + T.meta.id + '/files/' + encodeURIComponent(stuKey)),
+            fbReq('DELETE', 'pdf_drops/' + T.meta.id + '/index/' + encodeURIComponent(stuKey))
+        ]).then(function () {
+            delete T.indexMap[stuKey];
+            toast('✓ Đã xóa bài nộp.', 'success');
+            renderDetailView();
+        }).catch(function (err) {
+            toast('Lỗi xóa: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function clearAllFiles() {
+        if (!T.meta) return;
+        if (!confirm('Xóa toàn bộ file PDF của đợt này trên máy chủ để giải phóng dung lượng?\n(Hãy chắc chắn thầy đã tải file ZIP về máy trước khi xóa!)')) return;
+        Promise.all([
+            fbReq('DELETE', 'pdf_drops/' + T.meta.id + '/files'),
+            fbReq('DELETE', 'pdf_drops/' + T.meta.id + '/index')
+        ]).then(function () {
+            T.indexMap = {};
+            toast('✓ Đã dọn sạch file PDF của đợt này.', 'success');
+            renderDetailView();
+        }).catch(function (err) {
+            toast('Lỗi dọn file: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function deleteDrop(id) {
+        if (!confirm('Xóa hẳn đợt thu phiếu này và toàn bộ file PDF bên trong?')) return;
+        Promise.all([
+            fbReq('DELETE', 'pdf_drops_list/' + id),
+            fbReq('DELETE', 'pdf_drops/' + id)
+        ]).then(function () {
+            toast('✓ Đã xóa đợt thu phiếu.', 'success');
+            loadDropsList();
+        }).catch(function (err) {
+            toast('Lỗi xóa: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function downloadAllZip() {
+        if (T.busyZip || !T.meta) return;
+        if (typeof JSZip === 'undefined') {
+            toast('Thư viện JSZip chưa tải xong, vui lòng thử lại sau vài giây.', 'error');
+            return;
+        }
+        var rows = getRowsForDetail().filter(function (r) { return !!r.sub; });
+        if (!rows.length) { toast('Chưa có bài nộp nào để tải!', 'info'); return; }
+
+        T.busyZip = true;
+        var prog = $('pdf-zip-progress');
+        var btn = $('pdf-btn-zip');
+        if (btn) btn.disabled = true;
+        if (prog) {
+            prog.classList.remove('hidden');
+            prog.textContent = '⏳ Đang chuẩn bị tải 0/' + rows.length + ' file PDF...';
+        }
+
+        var zip = new JSZip();
+        var done = 0;
+        var failed = [];
+        var queue = rows.slice();
+
+        function worker() {
+            if (!queue.length) return Promise.resolve();
+            var r = queue.shift();
+            return fetchStudentPdfBlob(r.stuKey).then(function (res) {
+                var num = String(r.stt).padStart(2, '0');
+                var fname = num + '_' + safeFilePart((r.code ? r.code + '_' : '') + (r.name || r.stuKey)) + '.pdf';
+                zip.file(fname, res.bytes);
+            }).catch(function () {
+                failed.push(r.name || r.stuKey);
+            }).then(function () {
+                done++;
+                if (prog) prog.textContent = '⏳ Đang tải ' + done + '/' + rows.length + ' file PDF...';
+                return worker();
+            });
+        }
+
+        var workers = [worker(), worker(), worker()];
+        Promise.all(workers).then(function () {
+            if (prog) prog.textContent = '📦 Đang nén thành file ZIP...';
+            return zip.generateAsync({ type: 'blob' });
+        }).then(function (blob) {
+            var zipName = 'Phieu_' + safeFilePart(T.meta.className) + '_' + safeFilePart(T.meta.title) + '.zip';
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = zipName;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            if (prog) {
+                prog.textContent = failed.length
+                    ? '⚠️ Đã tải ZIP (' + (rows.length - failed.length) + '/' + rows.length + ' file). Lỗi ' + failed.length + ' file: ' + failed.join(', ')
+                    : '✅ Đã tải xong toàn bộ ' + rows.length + ' file PDF (' + zipName + ')!';
+            }
+        }).catch(function (err) {
+            if (prog) prog.textContent = '❌ Lỗi nén ZIP: ' + (err && err.message || err);
+        }).then(function () {
+            T.busyZip = false;
+            if (btn) btn.disabled = false;
+        });
+    }
+
+    /* ======================== STUDENT UPLOAD PAGE ======================== */
+    var S = {
+        dropId: null,
+        meta: null,
+        indexMap: {},
+        selectedFile: null,
+        uploading: false
+    };
+
+    function bootFromUrl() {
+        var sp = new URLSearchParams(location.search);
+        var id = sp.get('nop');
+        if (!id) return false;
+        openStudentPage(id);
+        return true;
+    }
+
+    function openStudentPage(dropId) {
+        S.dropId = String(dropId || '').trim();
+        S.selectedFile = null;
+        var ov = $('pdf-drop-student-overlay');
+        if (!ov) {
+            ov = document.createElement('div');
+            ov.id = 'pdf-drop-student-overlay';
+            ov.className = 'fixed inset-0 z-[200] bg-gradient-to-br from-sky-50 via-white to-rose-50 overflow-y-auto p-3 sm:p-6 flex items-start sm:items-center justify-center';
+            document.body.appendChild(ov);
+        }
+        ov.classList.remove('hidden');
+        ov.innerHTML =
+            '<div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-rose-200 p-6 text-center space-y-3 my-auto">' +
+                '<div class="text-3xl">⏳</div>' +
+                '<div class="font-black text-slate-700">Đang tải thông tin phiếu nộp bài...</div>' +
+            '</div>';
+
+        Promise.all([
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(S.dropId) + '/meta'),
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(S.dropId) + '/index')
+        ]).then(function (res) {
+            if (!res[0]) {
+                ov.innerHTML =
+                    '<div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-red-200 p-6 text-center space-y-4 my-auto">' +
+                        '<div class="text-4xl">😕</div>' +
+                        '<div class="font-black text-lg text-slate-800">Không tìm thấy đợt nộp phiếu này</div>' +
+                        '<p class="text-sm text-slate-500">Đường link có thể bị sai hoặc thầy đã xóa đợt nộp bài.</p>' +
+                        '<button type="button" onclick="location.href=location.pathname" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-sm">Về trang chủ</button>' +
+                    '</div>';
+                return;
+            }
+            S.meta = res[0];
+            S.indexMap = (res[1] && typeof res[1] === 'object') ? res[1] : {};
+            renderStudentForm();
+        }).catch(function (err) {
+            ov.innerHTML =
+                '<div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-red-200 p-6 text-center space-y-4 my-auto">' +
+                    '<div class="text-4xl">⚠️</div>' +
+                    '<div class="font-black text-lg text-red-700">Không kết nối được máy chủ</div>' +
+                    '<p class="text-sm text-slate-600">' + esc(err && err.message || '') + '</p>' +
+                    '<button type="button" onclick="PdfDrop.openStudentPage(\'' + esc(S.dropId) + '\')" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Thử lại</button>' +
+                '</div>';
+        });
+    }
+
+    function renderStudentForm(successInfo) {
+        var ov = $('pdf-drop-student-overlay');
+        var meta = S.meta;
+        var roster = Array.isArray(meta.students) ? meta.students : [];
+        var maxMB = meta.maxSizeMB || 8;
+        var submittedCount = Object.keys(S.indexMap || {}).length;
+
+        if (successInfo) {
+            ov.innerHTML =
+                '<div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-emerald-300 p-6 text-center space-y-4 my-auto">' +
+                    '<div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl">✅</div>' +
+                    '<h2 class="font-black text-xl text-emerald-800">NỘP PHIẾU PDF THÀNH CÔNG!</h2>' +
+                    '<div class="bg-emerald-50 rounded-2xl p-4 text-left text-sm space-y-1 border border-emerald-200">' +
+                        '<div><b>Học sinh:</b> ' + esc(successInfo.name) + (successInfo.code ? ' (' + esc(successInfo.code) + ')' : '') + '</div>' +
+                        '<div><b>Lớp:</b> ' + esc(meta.className) + ' — ' + esc(meta.title) + '</div>' +
+                        '<div><b>File đã nộp:</b> ' + esc(successInfo.fileName) + ' (' + esc(fmtSize(successInfo.size)) + ')</div>' +
+                        '<div><b>Thời gian:</b> ' + esc(fmtTime(successInfo.submittedAt)) + '</div>' +
+                    '</div>' +
+                    '<div class="flex justify-center gap-2 pt-2">' +
+                        '<button type="button" onclick="PdfDrop.resetStudentForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Nộp lại / Nộp cho bạn khác</button>' +
+                    '</div>' +
+                '</div>';
+            return;
+        }
+
+        if (meta.closed) {
+            ov.innerHTML =
+                '<div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-amber-300 p-6 text-center space-y-4 my-auto">' +
+                    '<div class="text-4xl">🔒</div>' +
+                    '<h2 class="font-black text-xl text-slate-800">Đợt nộp phiếu đã đóng</h2>' +
+                    '<p class="text-sm text-slate-600">Lớp ' + esc(meta.className) + ' — ' + esc(meta.title) + '</p>' +
+                    '<p class="text-xs text-slate-500">Đã có ' + submittedCount + ' bạn nộp bài. Liên hệ thầy Thọ nếu cần mở lại.</p>' +
+                '</div>';
+            return;
+        }
+
+        var stuSelectHtml = '';
+        if (roster.length) {
+            var opts = '<option value="">-- Chọn tên của em --</option>' + roster.map(function (st, i) {
+                var k = encKey(st.code || st.name || ('hs_' + i));
+                var done = S.indexMap[k] ? ' ✓ (Đã nộp)' : '';
+                return '<option value="' + esc(k) + '">' + (i + 1) + '. ' + esc(st.name) + (st.code ? ' [' + esc(st.code) + ']' : '') + done + '</option>';
+            }).join('');
+            if (meta.allowFreeName !== false) {
+                opts += '<option value="__custom__">➕ Tên khác (Tự nhập họ tên)</option>';
+            }
+            stuSelectHtml =
+                '<div>' +
+                    '<label class="block text-xs font-black text-slate-700 uppercase mb-1">1. Chọn tên học sinh (' + submittedCount + '/' + roster.length + ' bạn đã nộp)</label>' +
+                    '<input id="pdf-stu-search" type="text" oninput="PdfDrop.filterStudentOptions(this.value)" placeholder="🔍 Gõ nhanh tên để tìm..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-2">' +
+                    '<select id="pdf-stu-select" onchange="PdfDrop.onStudentSelectChange()" class="w-full px-3 py-2.5 rounded-xl border-2 border-blue-200 text-sm font-bold bg-white">' + opts + '</select>' +
+                '</div>' +
+                '<div id="pdf-stu-custom-wrap" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+                    '<div class="sm:col-span-2">' +
+                        '<label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên học sinh *</label>' +
+                        '<input id="pdf-stu-name" type="text" placeholder="VD: Nguyễn Văn An" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">' +
+                    '</div>' +
+                    '<div>' +
+                        '<label class="block text-xs font-bold text-slate-600 mb-1">Mã HS / STT</label>' +
+                        '<input id="pdf-stu-code" type="text" placeholder="Tùy chọn" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">' +
+                    '</div>' +
+                '</div>';
+        } else {
+            stuSelectHtml =
+                '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+                    '<div class="sm:col-span-2">' +
+                        '<label class="block text-xs font-black text-slate-700 uppercase mb-1">1. Họ và tên học sinh *</label>' +
+                        '<input id="pdf-stu-name" type="text" placeholder="VD: Nguyễn Văn An" class="w-full px-3 py-2.5 rounded-xl border-2 border-blue-200 text-sm font-bold">' +
+                    '</div>' +
+                    '<div>' +
+                        '<label class="block text-xs font-black text-slate-700 uppercase mb-1">STT / Mã HS</label>' +
+                        '<input id="pdf-stu-code" type="text" placeholder="VD: 01" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">' +
+                    '</div>' +
+                '</div>';
+        }
+
+        ov.innerHTML =
+            '<div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-rose-200 overflow-hidden my-auto">' +
+                '<div class="bg-gradient-to-r from-rose-600 to-pink-600 text-white p-5 text-center">' +
+                    '<div class="inline-block px-3 py-0.5 rounded-full bg-white/20 text-xs font-black mb-1">LỚP HỌC THẦY THỌ • NỘP PHIẾU PDF</div>' +
+                    '<h2 class="font-black text-lg sm:text-xl">' + esc(meta.title) + '</h2>' +
+                    '<div class="text-sm font-bold text-rose-100 mt-0.5">Lớp ' + esc(meta.className) + '</div>' +
+                '</div>' +
+                '<div class="p-5 space-y-4">' +
+                    stuSelectHtml +
+                    '<div>' +
+                        '<label class="block text-xs font-black text-slate-700 uppercase mb-1">2. Chọn file PDF bài làm đã scan (tối đa ' + maxMB + ' MB)</label>' +
+                        '<label class="block border-2 border-dashed border-rose-300 hover:border-rose-500 bg-rose-50/50 rounded-2xl p-5 text-center cursor-pointer transition">' +
+                            '<input id="pdf-stu-file" type="file" accept="application/pdf,.pdf" onchange="PdfDrop.onFilePicked(this)" class="hidden">' +
+                            '<div id="pdf-stu-file-label" class="space-y-1">' +
+                                '<div class="text-3xl">📄</div>' +
+                                '<div class="font-black text-rose-700 text-sm">Bấm vào đây để chọn file PDF</div>' +
+                                '<div class="text-xs text-slate-500">Chỉ nhận file .pdf (tối đa ' + maxMB + ' MB)</div>' +
+                            '</div>' +
+                        '</label>' +
+                    '</div>' +
+                    '<div id="pdf-stu-err" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-bold"></div>' +
+                    '<button type="button" id="pdf-stu-submit" onclick="PdfDrop.submitStudentPdf()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-black text-base shadow-lg">📤 NỘP PHIẾU PDF</button>' +
+                '</div>' +
+            '</div>';
+    }
+
+    function filterStudentOptions(q) {
+        var sel = $('pdf-stu-select');
+        if (!sel || !S.meta) return;
+        var prev = sel.value;
+        var roster = Array.isArray(S.meta.students) ? S.meta.students : [];
+        var normQ = normVi(q).toLowerCase().trim();
+        var html = '<option value="">-- Chọn tên của em --</option>';
+        roster.forEach(function (st, i) {
+            var k = encKey(st.code || st.name || ('hs_' + i));
+            var label = (i + 1) + '. ' + st.name + (st.code ? ' [' + st.code + ']' : '') + (S.indexMap[k] ? ' ✓ (Đã nộp)' : '');
+            if (!normQ || normVi(label).toLowerCase().indexOf(normQ) !== -1) {
+                html += '<option value="' + esc(k) + '">' + esc(label) + '</option>';
+            }
+        });
+        if (S.meta.allowFreeName !== false) {
+            html += '<option value="__custom__">➕ Tên khác (Tự nhập họ tên)</option>';
+        }
+        sel.innerHTML = html;
+        if (prev && Array.prototype.some.call(sel.options, function (o) { return o.value === prev; })) {
+            sel.value = prev;
+        }
+        onStudentSelectChange();
+    }
+    function onStudentSelectChange() {
+        var sel = $('pdf-stu-select');
+        var wrap = $('pdf-stu-custom-wrap');
+        if (!sel || !wrap) return;
+        if (sel.value === '__custom__') wrap.classList.remove('hidden');
+        else wrap.classList.add('hidden');
+    }
+    function showStuErr(msg) {
+        var el = $('pdf-stu-err');
+        if (!el) return;
+        if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+        el.textContent = '⚠️ ' + msg;
+        el.classList.remove('hidden');
+    }
+    function onFilePicked(input) {
+        showStuErr('');
+        var f = input && input.files && input.files[0];
+        var lbl = $('pdf-stu-file-label');
+        if (!f) { S.selectedFile = null; return; }
+        var maxBytes = (S.meta && S.meta.maxSizeMB ? S.meta.maxSizeMB : 8) * 1024 * 1024;
+        if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
+            S.selectedFile = null;
+            input.value = '';
+            showStuErr('File em chọn không phải định dạng PDF (.pdf).');
+            return;
+        }
+        if (f.size > maxBytes) {
+            S.selectedFile = null;
+            input.value = '';
+            showStuErr('File quá lớn (' + fmtSize(f.size) + '). Giới hạn tối đa là ' + (S.meta.maxSizeMB || 8) + ' MB.');
+            return;
+        }
+        S.selectedFile = f;
+        if (lbl) {
+            lbl.innerHTML =
+                '<div class="text-3xl">📑</div>' +
+                '<div class="font-black text-emerald-700 text-sm break-all">' + esc(f.name) + '</div>' +
+                '<div class="text-xs text-slate-600 font-bold">' + esc(fmtSize(f.size)) + ' — Bấm để chọn lại file khác</div>';
+        }
+    }
+    function resetStudentForm() {
+        S.selectedFile = null;
+        openStudentPage(S.dropId);
+    }
+
+    function submitStudentPdf() {
+        if (S.uploading || !S.meta) return;
+        showStuErr('');
+        var roster = Array.isArray(S.meta.students) ? S.meta.students : [];
+        var stuKey = '', stuName = '', stuCode = '';
+
+        if (roster.length) {
+            var sel = $('pdf-stu-select');
+            var val = sel ? sel.value : '';
+            if (!val) { showStuErr('Em hãy chọn tên của mình trong danh sách.'); return; }
+            if (val === '__custom__') {
+                stuName = (($('pdf-stu-name') && $('pdf-stu-name').value) || '').trim();
+                stuCode = (($('pdf-stu-code') && $('pdf-stu-code').value) || '').trim();
+                if (!stuName) { showStuErr('Em hãy nhập Họ và tên.'); return; }
+                stuKey = encKey(stuCode || stuName);
+            } else {
+                stuKey = val;
+                var found = roster.find(function (st, i) { return encKey(st.code || st.name || ('hs_' + i)) === val; });
+                stuName = found ? found.name : val;
+                stuCode = found ? (found.code || '') : '';
+            }
+        } else {
+            stuName = (($('pdf-stu-name') && $('pdf-stu-name').value) || '').trim();
+            stuCode = (($('pdf-stu-code') && $('pdf-stu-code').value) || '').trim();
+            if (!stuName) { showStuErr('Em hãy nhập Họ và tên.'); return; }
+            stuKey = encKey(stuCode ? (stuCode + '_' + stuName) : stuName);
+        }
+
+        if (!S.selectedFile) { showStuErr('Em chưa chọn file PDF bài làm.'); return; }
+        if (S.indexMap && S.indexMap[stuKey]) {
+            if (!confirm('Em đã nộp bài trước đó rồi. Em có muốn nộp lại file mới để thay thế file cũ không?')) return;
+        }
+
+        var btn = $('pdf-stu-submit');
+        S.uploading = true;
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang kiểm tra & tải file PDF lên...'; }
+
+        S.selectedFile.arrayBuffer().then(function (buf) {
+            if (!isPdfHeader(buf)) {
+                throw new Error('Nội dung file không đúng chuẩn PDF (có thể bị đổi đuôi từ ảnh/Word). Hãy xuất/scan lại thành file PDF.');
+            }
+            var b64 = abToBase64(buf);
+            var now = Date.now();
+            var filePayload = {
+                b64: b64,
+                fileName: S.selectedFile.name,
+                size: S.selectedFile.size,
+                submittedAt: now
+            };
+            var indexPayload = {
+                stuKey: stuKey,
+                name: stuName,
+                code: stuCode,
+                fileName: S.selectedFile.name,
+                size: S.selectedFile.size,
+                submittedAt: now
+            };
+            if (btn) btn.textContent = '⏳ Đang gửi bài lên máy chủ...';
+            return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(S.dropId) + '/files/' + encodeURIComponent(stuKey), filePayload)
+                .then(function () {
+                    return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(S.dropId) + '/index/' + encodeURIComponent(stuKey), indexPayload);
+                })
+                .then(function () {
+                    S.indexMap[stuKey] = indexPayload;
+                    renderStudentForm(indexPayload);
+                });
+        }).catch(function (err) {
+            showStuErr(err && err.message ? err.message : 'Lỗi tải lên, vui lòng thử lại.');
+        }).then(function () {
+            S.uploading = false;
+            var b = $('pdf-stu-submit');
+            if (b) { b.disabled = false; b.textContent = '📤 NỘP PHIẾU PDF'; }
+        });
+    }
+
+    window.PdfDrop = {
+        openManager: openManager,
+        closeManager: closeManager,
+        backToList: backToList,
+        refreshList: loadDropsList,
+        onClassSelectChange: onClassSelectChange,
+        createDrop: createDrop,
+        copyLink: copyLink,
+        openDrop: openDrop,
+        setFilter: setFilter,
+        toggleClosed: toggleClosed,
+        viewOne: viewOne,
+        downloadOne: downloadOne,
+        deleteOne: deleteOne,
+        clearAllFiles: clearAllFiles,
+        deleteDrop: deleteDrop,
+        downloadAllZip: downloadAllZip,
+        bootFromUrl: bootFromUrl,
+        openStudentPage: openStudentPage,
+        filterStudentOptions: filterStudentOptions,
+        onStudentSelectChange: onStudentSelectChange,
+        onFilePicked: onFilePicked,
+        submitStudentPdf: submitStudentPdf,
+        resetStudentForm: resetStudentForm
+    };
 })();
 </script>
 </body></html>
