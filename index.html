@@ -12794,22 +12794,29 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const min10 = fmtPoints(scores10[scores10.length - 1]);
 
             const lines = [
-                '📊 BÁO CÁO KẾT QUẢ BÀI LÀM — LỚP HỌC THẦY THỌ',
-                `📘 Đề bài: ${title}${metaLine ? ` (${metaLine})` : ''}`,
-                `👥 Đã nộp: ${sorted.length} lượt • Điểm TB: ${avg10}/10 (${avgPct}%) • Cao nhất: ${max10} • Thấp nhất: ${min10}`,
+                '📊 BÁO CÁO KẾT QUẢ HỌC TẬP — LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ',
+                `📘 Nội dung: ${title}${metaLine ? ` (${metaLine})` : ''}`,
+                `👥 Đã hoàn thành: ${sorted.length} lượt • Điểm TB: ${avg10}/10 (${avgPct}%) • Cao nhất: ${max10} • Thấp nhất: ${min10}`,
                 '',
                 '🏆 BẢNG ĐIỂM XẾP HẠNG:'
             ];
+            let hasAnyViol = false;
             sorted.forEach((it, i) => {
                 const rank = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
                 const s10 = fmtPoints(_parseScore10Num(it));
                 const cls = it.studentClass ? ` (${it.studentClass})` : '';
                 const dur = cmFormatResultDuration(it);
-                const viol = (it.cheatReason || (it.violations && it.violations > 0)) ? ' ⚠' : '';
+                const isViol = !!(it.cheatReason || (it.violations && it.violations > 0));
+                if (isViol) hasAnyViol = true;
+                const viol = isViol ? ' ⚠️' : '';
                 lines.push(`${rank} ${it.studentName || 'Học sinh'}${cls}: ${s10}/10 đ (${it.firstTryCorrect}/${it.totalQuestions} câu • ${dur})${viol}`);
             });
+            if (hasAnyViol) {
+                lines.push('', '⚠️ Lưu ý: Ký hiệu ⚠️ là hệ thống ghi nhận em có rời màn hình / chuyển tab trong lúc làm bài.');
+            }
 
             // Kiểm tra danh sách học sinh chưa nộp từ các lớp đã được giao đề này
+            let missingCount = 0;
             try {
                 const normName = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
                 const submittedNames = new Set(list.map(it => normName(it.studentName)));
@@ -12824,13 +12831,16 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         }
                     });
                 });
+                missingCount = missing.length;
                 if (missing.length) {
-                    lines.push('', `⏰ CHƯA NỘP BÀI (${missing.length} em):`);
+                    lines.push('', `⏳ CÁC EM CHƯA NỘP BÀI (${missing.length} em):`);
                     lines.push(missing.join(', '));
                 }
             } catch (e) {}
 
-            lines.push('', 'Trân trọng thông báo tới Quý Phụ huynh và các em học sinh! 🌟');
+            lines.push('', missingCount
+                ? 'Thầy khen ngợi các em đã hoàn thành bài. Thầy nhờ quý phụ huynh nhắc nhở các em chưa nộp sớm hoàn thành để thầy kiểm tra nhé! 🌟'
+                : 'Thầy tuyên dương cả lớp đã hoàn thành 100% bài tập! Chúc các em ngày càng tiến bộ! 🌟');
             _copyTextToClipboard(lines.join('\n'), '✅ Đã copy báo cáo Zalo cả lớp! Dán (Ctrl+V) vào nhóm Zalo ngay.');
         }
 
