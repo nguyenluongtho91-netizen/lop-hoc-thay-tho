@@ -12804,12 +12804,11 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             sorted.forEach((it, i) => {
                 const rank = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
                 const s10 = fmtPoints(_parseScore10Num(it));
-                const cls = it.studentClass ? ` (${it.studentClass})` : '';
                 const dur = cmFormatResultDuration(it);
                 const isViol = !!(it.cheatReason || (it.violations && it.violations > 0));
                 if (isViol) hasAnyViol = true;
                 const viol = isViol ? ' ⚠️' : '';
-                lines.push(`${rank} ${it.studentName || 'Học sinh'}${cls}: ${s10}/10 đ (${it.firstTryCorrect}/${it.totalQuestions} câu • ${dur})${viol}`);
+                lines.push(`${rank} ${it.studentName || 'Học sinh'}: ${s10}/10 đ (${it.firstTryCorrect}/${it.totalQuestions} câu • ${dur})${viol}`);
             });
             if (hasAnyViol) {
                 lines.push('', '⚠️ Lưu ý: Ký hiệu ⚠️ là hệ thống ghi nhận em có rời màn hình / chuyển tab trong lúc làm bài.');
@@ -12827,7 +12826,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     c.students.forEach(stu => {
                         const nm = stu && stu.name ? String(stu.name).trim() : '';
                         if (nm && !submittedNames.has(normName(nm))) {
-                            missing.push(c.name ? `${nm} (${c.name})` : nm);
+                            missing.push(nm);
                         }
                     });
                 });
