@@ -23767,6 +23767,14 @@ function parseExamRichLines(richLines) {
             cls.students.push({ id: cmUid('st'), addedAt: Date.now(), code, name, note: `Mã HS: ${code} | Mật khẩu: ${pass}` });
             cmSave(); cmRender();
             const again = cmById('cm-new-student'); if (again) again.focus();
+            try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
+            if (window.ClassNet && typeof ClassNet.publish === 'function') {
+                showAppToast(`⏳ Đã thêm ${name} (Mã HS: ${code} | MK: ${pass}), đang cập nhật lên máy chủ...`, 'info');
+                ClassNet.publish(true).then(function (ok) {
+                    if (ok) showAppToast(`✅ Đã cập nhật xong! Em ${name} (Mã: ${code}, MK: ${pass}) đăng nhập dùng được ngay.`, 'success');
+                    else showAppToast(`⚠️ Đã lưu trên máy. Thầy nhớ bật ☁️ ĐỒNG BỘ để học sinh đăng nhập từ xa.`, 'warning');
+                }).catch(function () {});
+            }
         }
         function cmBulkAdd() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
@@ -23783,7 +23791,11 @@ function parseExamRichLines(richLines) {
                 added++;
             });
             cmSave(); cmRender();
-            showModal(added ? 'Đã nhập danh sách' : 'Lưu ý', added ? `Đã thêm ${added} học sinh${dup ? ` (bỏ qua ${dup} tên trùng)` : ''}.` : 'Không có học sinh mới để thêm.', added ? 'success' : 'info');
+            if (added) {
+                try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
+                try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true); } catch (e) {}
+            }
+            showModal(added ? 'Đã nhập danh sách' : 'Lưu ý', added ? `Đã thêm ${added} học sinh và đang đồng bộ ngay lên máy chủ để các em dùng được luôn${dup ? ` (bỏ qua ${dup} tên trùng)` : ''}.` : 'Không có học sinh mới để thêm.', added ? 'success' : 'info');
         }
 
         // ============================================================
