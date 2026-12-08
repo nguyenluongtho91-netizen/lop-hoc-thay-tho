@@ -35398,18 +35398,42 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             }
             S.meta = res[0];
             S.indexMap = (res[1] && typeof res[1] === 'object') ? res[1] : {};
-            if (S.prefillName && Array.isArray(S.meta.students)) {
-                var normPre = normVi(S.prefillName).toLowerCase().replace(/\s+/g, ' ').trim();
-                for (var i = 0; i < S.meta.students.length; i++) {
-                    var st = S.meta.students[i];
-                    if (st && normVi(st.name).toLowerCase().replace(/\s+/g, ' ').trim() === normPre) {
-                        var k = encKey(st.code || st.name || ('hs_' + i));
-                        S.matchedStu = { stuKey: k, name: st.name, code: st.code || '' };
-                        break;
+            var refreshRosterPromise = (S.meta.classId)
+                ? fbReq('GET', 'classes/' + encodeURIComponent(S.meta.classId)).then(function (cl) {
+                    if (cl && Array.isArray(cl.sc) && cl.sc.length) {
+                        var existing = {};
+                        var merged = Array.isArray(S.meta.students) ? S.meta.students.slice() : [];
+                        merged.forEach(function (st) {
+                            if (st && st.code) existing[String(st.code).trim().toUpperCase()] = true;
+                        });
+                        cl.sc.forEach(function (st) {
+                            if (!st) return;
+                            var c = String(st.c || '').trim();
+                            var n = String(st.n || '').trim();
+                            if (!n) return;
+                            if (!c || !existing[c.toUpperCase()]) {
+                                if (c) existing[c.toUpperCase()] = true;
+                                merged.push({ code: c, name: n });
+                            }
+                        });
+                        S.meta.students = merged;
+                    }
+                }).catch(function () {})
+                : Promise.resolve();
+            return refreshRosterPromise.then(function () {
+                if (S.prefillName && Array.isArray(S.meta.students)) {
+                    var normPre = normVi(S.prefillName).toLowerCase().replace(/\s+/g, ' ').trim();
+                    for (var i = 0; i < S.meta.students.length; i++) {
+                        var st = S.meta.students[i];
+                        if (st && normVi(st.name).toLowerCase().replace(/\s+/g, ' ').trim() === normPre) {
+                            var k = encKey(st.code || st.name || ('hs_' + i));
+                            S.matchedStu = { stuKey: k, name: st.name, code: st.code || '' };
+                            break;
+                        }
                     }
                 }
-            }
-            renderStudentForm();
+                renderStudentForm();
+            });
         }).catch(function (err) {
             ov.innerHTML =
                 '<div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-red-200 p-6 text-center space-y-4 my-auto">' +
@@ -35477,7 +35501,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                             '<span>1. Nhập mã học sinh</span>' +
                             '<button type="button" onclick="PdfDrop.toggleListMode(true)" class="pdfd-linkbtn">Chọn từ danh sách</button>' +
                         '</div>' +
-                        '<input id="pdf-stu-code-lookup" type="text" autocomplete="off" oninput="PdfDrop.onCodeLookup(this.value)" placeholder="Nhập mã HS của em (VD: ' + esc(roster[0].code || '1001') + ')..." class="pdfd-code-inp">' +
+                        '<input id="pdf-stu-code-lookup" type="text" autocomplete="off" oninput="PdfDrop.onCodeLookup(this.value)" onchange="PdfDrop.onCodeLookup(this.value)" placeholder="Nhập mã HS của em (VD: ' + esc(roster[0].code || '1001') + ')..." class="pdfd-code-inp">' +
                         '<div id="pdf-stu-match-box" style="margin-top:8px;font-size:12.5px;color:#64748b">Nhập đúng mã học sinh để tự động hiện tên của em.</div>' +
                     '</div>';
             } else {
