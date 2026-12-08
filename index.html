@@ -34810,6 +34810,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     '</div>' +
                     '<div class="flex items-center gap-2 flex-wrap">' +
                         '<button type="button" id="pdf-btn-zip" onclick="PdfDrop.downloadAllZip()" ' + (submittedRows.length ? '' : 'disabled') + ' class="pdfd-btn pdfd-btn-green" style="padding:10px 18px;font-size:14px">📦 TẢI TẤT CẢ PDF (.ZIP)</button>' +
+                        '<button type="button" onclick="PdfDrop.copyZaloReport(\'' + esc(meta.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue" title="Sao chép danh sách Đã nộp & Chưa nộp để dán gửi nhóm Zalo phụ huynh">📋 Copy báo cáo Zalo</button>' +
+                        '<button type="button" onclick="PdfDrop.exportCsvReport(\'' + esc(meta.id) + '\')" class="pdfd-btn pdfd-btn-soft-slate" title="Tải file danh sách Đã nộp & Chưa nộp mở bằng Excel">📊 Tải danh sách (Excel)</button>' +
                         '<button type="button" onclick="PdfDrop.clearAllFiles()" ' + (submittedRows.length ? '' : 'disabled') + ' class="pdfd-btn pdfd-btn-soft-red" title="Xóa các file PDF sau khi đã tải ZIP để tiết kiệm dung lượng">🧹 Dọn file PDF</button>' +
                     '</div>' +
                 '</div>' +
@@ -34853,6 +34855,113 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         }
         html += '</div></div>';
         body.innerHTML = html;
+    }
+
+    function buildRowsForDrop(meta, idx) {
+        meta = meta || {};
+        idx = idx || {};
+        var usedKeys = {};
+        var rows = [];
+        var roster = Array.isArray(meta.students) ? meta.students : [];
+        roster.forEach(function (st, i) {
+            var k = encKey(st.code || st.name || ('hs_' + i));
+            usedKeys[k] = true;
+            rows.push({ stt: i + 1, stuKey: k, code: st.code || '', name: st.name || '', sub: idx[k] || null });
+        });
+        Object.keys(idx).forEach(function (k) {
+            if (usedKeys[k] || !idx[k]) return;
+            rows.push({ stt: rows.length + 1, stuKey: k, code: idx[k].code || '', name: idx[k].name || k, sub: idx[k], extra: true });
+        });
+        return rows;
+    }
+
+    function loadDropMetaAndIndex(dropId) {
+        if (T.meta && T.meta.id === dropId) {
+            return Promise.resolve({ meta: T.meta, idx: T.indexMap || {} });
+        }
+        return Promise.all([
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta'),
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/index')
+        ]).then(function (res) {
+            if (!res[0]) throw new Error('Không tìm thấy dữ liệu đợt thu phiếu.');
+            return { meta: res[0], idx: (res[1] && typeof res[1] === 'object') ? res[1] : {} };
+        });
+    }
+
+    function copyZaloReport(dropId) {
+        toast('⏳ Đang tổng hợp danh sách...', 'info');
+        loadDropMetaAndIndex(dropId).then(function (data) {
+            var meta = data.meta;
+            var rows = buildRowsForDrop(meta, data.idx);
+            var done = rows.filter(function (r) { return !!r.sub; });
+            var todo = rows.filter(function (r) { return !r.sub; });
+            var lines = [];
+            lines.push('📢 TÌNH HÌNH NỘP BÀI — LỚP ' + meta.className);
+            lines.push('📝 ' + meta.title + (meta.subject ? ' (' + meta.subject + ')' : ''));
+            if (meta.deadline) lines.push('⏰ Hạn nộp: ' + fmtDeadline(meta.deadline));
+            lines.push('📊 Đã nộp: ' + done.length + '/' + rows.length + ' học sinh');
+            lines.push('');
+            lines.push('✅ CÁC EM ĐÃ NỘP (' + done.length + '):');
+            if (done.length) {
+                done.forEach(function (r, i) {
+                    lines.push((i + 1) + '. ' + r.name + (r.code ? ' (' + r.code + ')' : ''));
+                });
+            } else {
+                lines.push('(Chưa có em nào nộp)');
+            }
+            lines.push('');
+            lines.push('⏳ CÁC EM CHƯA NỘP (' + todo.length + '):');
+            if (todo.length) {
+                todo.forEach(function (r, i) {
+                    lines.push((i + 1) + '. ' + r.name + (r.code ? ' (' + r.code + ')' : ''));
+                });
+                lines.push('');
+                lines.push('Nhờ quý phụ huynh nhắc nhở các con hoàn thành và nộp bài ạ. Trân trọng!');
+            } else {
+                lines.push('🎉 Cả lớp đã hoàn thành 100%!');
+            }
+            var txt = lines.join('\n');
+            return copyText(txt).then(function (ok) {
+                if (ok) toast('✅ Đã copy báo cáo! Thầy dán (Ctrl+V) vào nhóm Zalo phụ huynh nhé.', 'success');
+                else alert(txt);
+            });
+        }).catch(function (err) {
+            toast('Lỗi tạo báo cáo: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function exportCsvReport(dropId) {
+        toast('⏳ Đang tạo file Excel (.csv)...', 'info');
+        loadDropMetaAndIndex(dropId).then(function (data) {
+            var meta = data.meta;
+            var rows = buildRowsForDrop(meta, data.idx);
+            function csvCell(v) {
+                var s = String(v == null ? '' : v).replace(/"/g, '""');
+                return '"' + s + '"';
+            }
+            var csvLines = [
+                ['STT', 'Mã HS', 'Họ và tên', 'Trạng thái', 'Thời gian nộp', 'Dung lượng'].map(csvCell).join(',')
+            ];
+            rows.forEach(function (r) {
+                csvLines.push([
+                    r.stt,
+                    r.code || '',
+                    r.name || '',
+                    r.sub ? 'Đã nộp' : 'Chưa nộp',
+                    r.sub ? fmtTime(r.sub.submittedAt) : '',
+                    r.sub ? fmtSize(r.sub.size) : ''
+                ].map(csvCell).join(','));
+            });
+            var bom = '\uFEFF';
+            var blob = new Blob([bom + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'DanhSach_' + safeFilePart(meta.className) + '_' + safeFilePart(meta.title) + '.csv';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            toast('✅ Đã tải file danh sách Đã nộp / Chưa nộp!', 'success');
+        }).catch(function (err) {
+            toast('Lỗi xuất file: ' + (err && err.message || err), 'error');
+        });
     }
 
     function setFilter(f) { T.filter = f; renderDetailView(); }
@@ -35670,6 +35779,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 '</div>' +
                 '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
                     '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue">📋 Copy link</button>' +
+                    '<button type="button" onclick="PdfDrop.copyZaloReport(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857" title="Copy danh sách Đã nộp & Chưa nộp gửi phụ huynh">📋 Báo cáo Zalo</button>' +
+                    '<button type="button" onclick="PdfDrop.exportCsvReport(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-slate" title="Tải danh sách Đã nộp & Chưa nộp (Excel)">📊 Tải DS</button>' +
                     '<button type="button" onclick="PdfDrop.openManager({dropId:\'' + esc(d.id) + '\'})" class="pdfd-btn pdfd-btn-primary">📂 Xem &amp; Tải ZIP</button>' +
                 '</div>' +
             '</div>';
@@ -35690,6 +35801,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         copyLink: copyLink,
         openDrop: openDrop,
         setFilter: setFilter,
+        copyZaloReport: copyZaloReport,
+        exportCsvReport: exportCsvReport,
         toggleClosed: toggleClosed,
         viewOne: viewOne,
         downloadOne: downloadOne,
