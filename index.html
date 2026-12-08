@@ -24055,7 +24055,7 @@ function parseExamRichLines(richLines) {
             if (done.length) {
                 done.forEach((x, i) => {
                     const sc = cmFmt(cmResultScore(x.res));
-                    lines.push(`${i + 1}. ${x.s.name}${x.s.code ? ' (' + x.s.code + ')' : ''} — ${sc}/10`);
+                    lines.push(`${i + 1}. ${x.s.name} — ${sc}/10`);
                 });
             } else {
                 lines.push('(Chưa có em nào nộp)');
@@ -24064,7 +24064,7 @@ function parseExamRichLines(richLines) {
             lines.push(`⏳ CÁC EM CHƯA NỘP (${todo.length}):`);
             if (todo.length) {
                 todo.forEach((x, i) => {
-                    lines.push(`${i + 1}. ${x.s.name}${x.s.code ? ' (' + x.s.code + ')' : ''}`);
+                    lines.push(`${i + 1}. ${x.s.name}`);
                 });
                 lines.push('');
                 lines.push('Thầy nhờ quý phụ huynh nhắc nhở các em hoàn thành bài để thầy kiểm tra nhé!');
@@ -35029,7 +35029,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             lines.push('✅ CÁC EM ĐÃ NỘP (' + done.length + '):');
             if (done.length) {
                 done.forEach(function (r, i) {
-                    lines.push((i + 1) + '. ' + r.name + (r.code ? ' (' + r.code + ')' : ''));
+                    lines.push((i + 1) + '. ' + r.name);
                 });
             } else {
                 lines.push('(Chưa có em nào nộp)');
@@ -35038,7 +35038,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             lines.push('⏳ CÁC EM CHƯA NỘP (' + todo.length + '):');
             if (todo.length) {
                 todo.forEach(function (r, i) {
-                    lines.push((i + 1) + '. ' + r.name + (r.code ? ' (' + r.code + ')' : ''));
+                    lines.push((i + 1) + '. ' + r.name);
                 });
                 lines.push('');
                 lines.push('Thầy nhờ quý phụ huynh nhắc nhở các em hoàn thành và gửi bài để thầy kiểm tra nhé!');
