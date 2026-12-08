@@ -23557,6 +23557,7 @@ function parseExamRichLines(richLines) {
                         <span class="text-sm sm:text-base font-black text-teal-900">👥 Danh sách học sinh (${cls.students.length} em)</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        ${hasStu ? `<button type="button" onclick="cmCopyStudentsZalo()" class="cm-btn bg-sky-500 hover:bg-sky-600 text-white font-black" style="padding:7px 14px" title="Copy danh sách Mã HS, Mật khẩu và lời nhắn gửi phụ huynh qua Zalo">📋 Copy gửi Zalo</button>` : ''}
                         <button type="button" onclick="var p=document.getElementById('cm-stu-add-panel');if(p)p.classList.toggle('hidden')" class="cm-btn bg-teal-600 hover:bg-teal-700 text-white font-black" style="padding:7px 14px">➕ Thêm / Nhập HS ▾</button>
                         ${hasStu ? `<button type="button" onclick="var p=document.getElementById('cm-stu-export-panel');if(p)p.classList.toggle('hidden')" class="cm-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 font-black" style="padding:7px 14px">📤 Xuất DS / MK ▾</button>` : ''}
                     </div>
@@ -23736,16 +23737,24 @@ function parseExamRichLines(richLines) {
                 ? (window.location.origin + (window.location.pathname || '/').replace(/index\.html$/i, ''))
                 : 'https://thaytho.vercel.app/';
             const lines = [
-                `📋 DANH SÁCH MÃ HỌC SINH & MẬT KHẨU — ${cls.name} (${list.length} em)`,
-                `🔗 Link đăng nhập: ${appUrl}`,
-                ''
+                `📢 THẦY THỌ GỬI QUÝ PHỤ HUYNH & CÁC EM HỌC SINH — ${cmFormatClassName(cls.name).toUpperCase()}`,
+                'Kính gửi quý phụ huynh, thầy gửi đường link lớp học trực tuyến kèm Mã học sinh và Mật khẩu để các em vào làm bài và nộp phiếu học tập ạ:',
+                '',
+                `🔗 Link vào lớp học: ${appUrl}`,
+                '',
+                `📋 DANH SÁCH TÀI KHOẢN (${list.length} em):`
             ];
             list.forEach((s, idx) => {
                 const cr = cmParseStudentCreds(s);
                 const info = (cr.code || cr.pass) ? `Mã HS: ${cr.code || '—'} | MK: ${cr.pass || '—'}` : (cr.note || 'Chưa có mã');
                 lines.push(`${idx + 1}. ${s.name} — ${info}`);
             });
-            _copyTextToClipboard(lines.join('\n'), `✅ Đã copy danh sách ${list.length} tài khoản học sinh để dán vào Zalo!`);
+            lines.push(
+                '',
+                '📌 Hướng dẫn: Các em mở link trên, chọn vai trò Học sinh, nhập đúng Mã HS và Mật khẩu để vào mục "Lớp học của tôi" làm bài hoặc nộp phiếu nhé!',
+                'Thầy nhờ quý phụ huynh lưu lại để nhắc nhở và hỗ trợ các em khi cần ạ. Trân trọng cảm ơn quý phụ huynh! 🌟'
+            );
+            _copyTextToClipboard(lines.join('\n'), `✅ Đã copy danh sách ${list.length} em kèm lời nhắn phụ huynh để dán vào Zalo!`);
         }
         function cmNextCodeState() {
             const usedCodes = new Set();
