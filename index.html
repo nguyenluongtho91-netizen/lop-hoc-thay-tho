@@ -3408,7 +3408,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                     <span class="sb-txt mob-full">QUẢN LÍ LỚP HỌC</span><span class="sb-txt mob-short">LỚP HỌC</span>
                 </button>
                 <!-- [Teacher Only: Thu phiếu PDF] -->
-                <button id="btn-pdf-drop" type="button" onclick="window.PdfDrop && PdfDrop.openManager()" title="Tạo link thu phiếu PDF của học sinh và tải tất cả về 1 lúc" class="side-btn teacher-only-btn bg-gradient-to-r from-rose-500 to-pink-600">
+                <button id="btn-pdf-drop" type="button" onclick="window.PdfDrop && PdfDrop.openManager()" title="Tạo link thu phiếu PDF của học sinh và tải tất cả về 1 lúc" class="side-btn teacher-only-btn" style="background:linear-gradient(135deg,#e11d48,#db2777);color:#fff;">
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M12 18v-6"></path><path d="M9 15l3-3 3 3"></path></svg>
                     <span class="sb-txt mob-full">THU PHIẾU PDF</span><span class="sb-txt mob-short">THU PDF</span>
                 </button>
@@ -34078,6 +34078,26 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
 </script>
 
 <!-- [CODE_PDF_DROP] Thu phiếu PDF theo lớp & tải hàng loạt ZIP -->
+<style id="pdf-drop-styles">
+#pdf-drop-manager-modal{position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:10px}
+#pdf-drop-manager-modal.hidden{display:none!important}
+#pdf-drop-manager-modal .pdfd-box{background:#fff;width:100%;max-width:900px;max-height:92vh;border-radius:18px;box-shadow:0 24px 50px rgba(0,0,0,.3);border:2px solid #fecdd3;display:flex;flex-direction:column;overflow:hidden}
+#pdf-drop-manager-modal .pdfd-hdr{background:linear-gradient(135deg,#e11d48,#db2777);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+#pdf-drop-manager-modal .pdfd-body{flex:1;overflow-y:auto;padding:14px;background:#f8fafc}
+#pdf-drop-student-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 50%,#fff1f2 100%);overflow-y:auto;padding:16px;display:flex;align-items:center;justify-content:center}
+#pdf-drop-student-overlay.hidden{display:none!important}
+#pdf-drop-student-overlay .pdfd-scard{width:100%;max-width:520px;background:#fff;border-radius:22px;box-shadow:0 20px 50px rgba(15,23,42,.15);border:2px solid #fecdd3;overflow:hidden;margin:auto}
+#pdf-drop-student-overlay .pdfd-shdr{background:linear-gradient(135deg,#e11d48,#db2777);color:#fff;padding:20px 18px;text-align:center}
+#pdf-drop-student-overlay .pdfd-sbody{padding:20px 18px}
+#pdf-drop-student-overlay .pdfd-dropzone{display:block;border:2px dashed #fb7185;background:#fff1f2;border-radius:16px;padding:20px 14px;text-align:center;cursor:pointer;transition:.15s}
+#pdf-drop-student-overlay .pdfd-dropzone:hover{border-color:#e11d48;background:#ffe4e6}
+.pdfd-btn-primary{background:linear-gradient(135deg,#e11d48,#db2777)!important;color:#fff!important;border:none!important;cursor:pointer;font-weight:900}
+.pdfd-btn-primary:hover{filter:brightness(1.06)}
+.pdfd-btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.pdfd-btn-green{background:linear-gradient(135deg,#059669,#0d9488)!important;color:#fff!important;border:none!important;cursor:pointer;font-weight:900}
+.pdfd-btn-green:disabled{opacity:.45;cursor:not-allowed}
+.pdfd-btn-blue{background:#2563eb!important;color:#fff!important;border:none!important;cursor:pointer;font-weight:800}
+</style>
 <script id="pdf-drop-module">
 (function () {
     'use strict';
@@ -34124,6 +34144,17 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         var out = new Uint8Array(len);
         for (var i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
         return out;
+    }
+    function readFileAsArrayBuffer(file) {
+        if (file && typeof file.arrayBuffer === 'function') {
+            return file.arrayBuffer();
+        }
+        return new Promise(function (resolve, reject) {
+            var fr = new FileReader();
+            fr.onload = function () { resolve(fr.result); };
+            fr.onerror = function () { reject(fr.error || new Error('Không đọc được file.')); };
+            fr.readAsArrayBuffer(file);
+        });
     }
     function isPdfHeader(buf) {
         var bytes = new Uint8Array(buf, 0, Math.min(buf.byteLength, 1024));
@@ -34215,20 +34246,20 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if ($('pdf-drop-manager-modal')) return;
         var div = document.createElement('div');
         div.id = 'pdf-drop-manager-modal';
-        div.className = 'hidden fixed inset-0 z-[150] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4';
+        div.className = 'hidden';
         div.innerHTML =
-            '<div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl border-2 border-rose-200 flex flex-col overflow-hidden">' +
-                '<div class="bg-gradient-to-r from-rose-600 to-pink-600 text-white px-4 py-3 flex items-center justify-between shrink-0">' +
+            '<div class="pdfd-box">' +
+                '<div class="pdfd-hdr">' +
                     '<div class="flex items-center gap-2 min-w-0">' +
                         '<span class="text-xl">📄</span>' +
                         '<h3 id="pdf-mgr-title" class="font-black text-base sm:text-lg truncate">THU PHIẾU PDF THEO LỚP</h3>' +
                     '</div>' +
                     '<div class="flex items-center gap-2">' +
-                        '<button type="button" id="pdf-mgr-back" onclick="PdfDrop.backToList()" class="hidden px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-sm">← Danh sách</button>' +
-                        '<button type="button" onclick="PdfDrop.closeManager()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-black text-sm">✕ Đóng</button>' +
+                        '<button type="button" id="pdf-mgr-back" onclick="PdfDrop.backToList()" class="hidden px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm" style="background:rgba(255,255,255,.22);color:#fff">← Danh sách</button>' +
+                        '<button type="button" onclick="PdfDrop.closeManager()" class="px-3 py-1.5 rounded-xl font-black text-sm" style="background:rgba(255,255,255,.22);color:#fff">✕ Đóng</button>' +
                     '</div>' +
                 '</div>' +
-                '<div id="pdf-mgr-body" class="flex-1 overflow-y-auto p-3 sm:p-5 bg-slate-50 space-y-4"></div>' +
+                '<div id="pdf-mgr-body" class="pdfd-body space-y-4"></div>' +
             '</div>';
         document.body.appendChild(div);
     }
@@ -34312,7 +34343,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     '<span>Cho phép học sinh tự gõ tên nếu chưa có trong danh sách lớp</span>' +
                 '</label>' +
                 '<div class="flex justify-end">' +
-                    '<button type="button" onclick="PdfDrop.createDrop()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-black text-sm shadow">✨ TẠO LINK NỘP BÀI</button>' +
+                    '<button type="button" onclick="PdfDrop.createDrop()" class="pdfd-btn-primary px-5 py-2.5 rounded-xl text-sm shadow">✨ TẠO LINK NỘP BÀI</button>' +
                 '</div>' +
             '</div>';
 
@@ -34345,7 +34376,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         '</div>' +
                         '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">' +
                             '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs">📋 Copy link</button>' +
-                            '<button type="button" onclick="PdfDrop.openDrop(\'' + esc(d.id) + '\')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">📂 Xem & Tải ZIP</button>' +
+                            '<button type="button" onclick="PdfDrop.openDrop(\'' + esc(d.id) + '\')" class="pdfd-btn-primary px-3 py-1.5 rounded-xl text-xs">📂 Xem & Tải ZIP</button>' +
                             '<button type="button" onclick="PdfDrop.deleteDrop(\'' + esc(d.id) + '\')" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs" title="Xóa đợt này">🗑️</button>' +
                         '</div>' +
                     '</div>';
@@ -34518,7 +34549,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         '<span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Tổng dung lượng: ' + fmtSize(totalSize) + '</span>' +
                     '</div>' +
                     '<div class="flex items-center gap-2 flex-wrap">' +
-                        '<button type="button" id="pdf-btn-zip" onclick="PdfDrop.downloadAllZip()" ' + (submittedRows.length ? '' : 'disabled') + ' class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-40 text-white font-black text-xs sm:text-sm shadow">📦 TẢI TẤT CẢ PDF (.ZIP)</button>' +
+                        '<button type="button" id="pdf-btn-zip" onclick="PdfDrop.downloadAllZip()" ' + (submittedRows.length ? '' : 'disabled') + ' class="pdfd-btn-green px-4 py-2 rounded-xl text-xs sm:text-sm shadow">📦 TẢI TẤT CẢ PDF (.ZIP)</button>' +
                         '<button type="button" onclick="PdfDrop.clearAllFiles()" ' + (submittedRows.length ? '' : 'disabled') + ' class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 disabled:opacity-40 text-red-700 font-bold text-xs" title="Xóa các file PDF sau khi đã tải ZIP để tiết kiệm dung lượng">🧹 Dọn file PDF</button>' +
                     '</div>' +
                 '</div>' +
@@ -34737,16 +34768,17 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
     function openStudentPage(dropId) {
         S.dropId = String(dropId || '').trim();
         S.selectedFile = null;
+        var lm = $('login-modal');
+        if (lm) lm.classList.add('hidden');
         var ov = $('pdf-drop-student-overlay');
         if (!ov) {
             ov = document.createElement('div');
             ov.id = 'pdf-drop-student-overlay';
-            ov.className = 'fixed inset-0 z-[200] bg-gradient-to-br from-sky-50 via-white to-rose-50 overflow-y-auto p-3 sm:p-6 flex items-start sm:items-center justify-center';
             document.body.appendChild(ov);
         }
         ov.classList.remove('hidden');
         ov.innerHTML =
-            '<div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-rose-200 p-6 text-center space-y-3 my-auto">' +
+            '<div class="pdfd-scard p-6 text-center space-y-3" style="padding:24px">' +
                 '<div class="text-3xl">⏳</div>' +
                 '<div class="font-black text-slate-700">Đang tải thông tin phiếu nộp bài...</div>' +
             '</div>';
@@ -34856,27 +34888,27 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         }
 
         ov.innerHTML =
-            '<div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border-2 border-rose-200 overflow-hidden my-auto">' +
-                '<div class="bg-gradient-to-r from-rose-600 to-pink-600 text-white p-5 text-center">' +
-                    '<div class="inline-block px-3 py-0.5 rounded-full bg-white/20 text-xs font-black mb-1">LỚP HỌC THẦY THỌ • NỘP PHIẾU PDF</div>' +
-                    '<h2 class="font-black text-lg sm:text-xl">' + esc(meta.title) + '</h2>' +
-                    '<div class="text-sm font-bold text-rose-100 mt-0.5">Lớp ' + esc(meta.className) + '</div>' +
+            '<div class="pdfd-scard">' +
+                '<div class="pdfd-shdr">' +
+                    '<div style="display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.22);font-size:12px;font-weight:900;margin-bottom:6px">LỚP HỌC THẦY THỌ • NỘP PHIẾU PDF</div>' +
+                    '<h2 style="font-weight:900;font-size:20px;margin:0">' + esc(meta.title) + '</h2>' +
+                    '<div style="font-size:14px;font-weight:700;color:#ffe4e6;margin-top:4px">Lớp ' + esc(meta.className) + '</div>' +
                 '</div>' +
-                '<div class="p-5 space-y-4">' +
+                '<div class="pdfd-sbody space-y-4">' +
                     stuSelectHtml +
                     '<div>' +
                         '<label class="block text-xs font-black text-slate-700 uppercase mb-1">2. Chọn file PDF bài làm đã scan (tối đa ' + maxMB + ' MB)</label>' +
-                        '<label class="block border-2 border-dashed border-rose-300 hover:border-rose-500 bg-rose-50/50 rounded-2xl p-5 text-center cursor-pointer transition">' +
-                            '<input id="pdf-stu-file" type="file" accept="application/pdf,.pdf" onchange="PdfDrop.onFilePicked(this)" class="hidden">' +
+                        '<label class="pdfd-dropzone">' +
+                            '<input id="pdf-stu-file" type="file" accept=".pdf,application/pdf" onchange="PdfDrop.onFilePicked(this)" class="hidden">' +
                             '<div id="pdf-stu-file-label" class="space-y-1">' +
                                 '<div class="text-3xl">📄</div>' +
-                                '<div class="font-black text-rose-700 text-sm">Bấm vào đây để chọn file PDF</div>' +
-                                '<div class="text-xs text-slate-500">Chỉ nhận file .pdf (tối đa ' + maxMB + ' MB)</div>' +
+                                '<div style="font-weight:900;color:#be123c;font-size:14px">Bấm vào đây để chọn file PDF</div>' +
+                                '<div style="font-size:12px;color:#64748b">Chỉ nhận file .pdf (tối đa ' + maxMB + ' MB)</div>' +
                             '</div>' +
                         '</label>' +
                     '</div>' +
                     '<div id="pdf-stu-err" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-bold"></div>' +
-                    '<button type="button" id="pdf-stu-submit" onclick="PdfDrop.submitStudentPdf()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-black text-base shadow-lg">📤 NỘP PHIẾU PDF</button>' +
+                    '<button type="button" id="pdf-stu-submit" onclick="PdfDrop.submitStudentPdf()" class="pdfd-btn-primary w-full py-3.5 rounded-2xl text-base shadow-lg">📤 NỘP PHIẾU PDF</button>' +
                 '</div>' +
             '</div>';
     }
@@ -34986,7 +35018,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         S.uploading = true;
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang kiểm tra & tải file PDF lên...'; }
 
-        S.selectedFile.arrayBuffer().then(function (buf) {
+        readFileAsArrayBuffer(S.selectedFile).then(function (buf) {
             if (!isPdfHeader(buf)) {
                 throw new Error('Nội dung file không đúng chuẩn PDF (có thể bị đổi đuôi từ ảnh/Word). Hãy xuất/scan lại thành file PDF.');
             }
