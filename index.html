@@ -34896,10 +34896,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var done = rows.filter(function (r) { return !!r.sub; });
             var todo = rows.filter(function (r) { return !r.sub; });
             var lines = [];
-            lines.push('📢 TÌNH HÌNH NỘP BÀI — LỚP ' + meta.className);
+            lines.push('📢 THẦY THỌ THÔNG BÁO KẾT QUẢ NỘP BÀI — LỚP ' + meta.className);
             lines.push('📝 ' + meta.title + (meta.subject ? ' (' + meta.subject + ')' : ''));
             if (meta.deadline) lines.push('⏰ Hạn nộp: ' + fmtDeadline(meta.deadline));
-            lines.push('📊 Đã nộp: ' + done.length + '/' + rows.length + ' học sinh');
+            lines.push('📊 Đã nộp: ' + done.length + '/' + rows.length + ' em');
             lines.push('');
             lines.push('✅ CÁC EM ĐÃ NỘP (' + done.length + '):');
             if (done.length) {
@@ -34916,9 +34916,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     lines.push((i + 1) + '. ' + r.name + (r.code ? ' (' + r.code + ')' : ''));
                 });
                 lines.push('');
-                lines.push('Nhờ quý phụ huynh nhắc nhở các con hoàn thành và nộp bài ạ. Trân trọng!');
+                lines.push('Thầy nhờ quý phụ huynh nhắc nhở các em hoàn thành và gửi bài để thầy kiểm tra nhé!');
             } else {
-                lines.push('🎉 Cả lớp đã hoàn thành 100%!');
+                lines.push('🎉 Thầy khen ngợi cả lớp đã hoàn thành 100%!');
             }
             var txt = lines.join('\n');
             return copyText(txt).then(function (ok) {
