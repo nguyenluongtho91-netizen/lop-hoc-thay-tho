@@ -35893,6 +35893,13 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             T.drops = arr;
             _dropsCache = arr;
             if (typeof onDone === 'function') onDone();
+            return Promise.all(arr.slice(0, 20).map(function (d) {
+                return fbReq('GET', 'pdf_drops/' + encodeURIComponent(d.id) + '/index').then(function (idx) {
+                    _dropsIndexCache[d.id] = (idx && typeof idx === 'object') ? idx : {};
+                }).catch(function () {});
+            })).then(function () {
+                if (typeof onDone === 'function') onDone();
+            });
         }).catch(function () {});
     }
 
@@ -35902,12 +35909,47 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         return list.filter(function (d) { return matchDropToClass(d, cls); }).length;
     }
 
+    function toggleCmSubs(dropId) {
+        var el = $('pdf-cm-subs-' + dropId);
+        if (!el) return;
+        el.classList.toggle('hidden');
+    }
+
+    function viewDropFile(dropId, stuKey) {
+        toast('⏳ Đang tải file PDF...', 'info');
+        fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
+            if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file.');
+            var bytes = base64ToUint8(data.b64);
+            var u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            window.open(u, '_blank');
+        }).catch(function (err) {
+            toast('Lỗi mở file: ' + (err && err.message || err), 'error');
+        });
+    }
+
+    function downloadDropFile(dropId, stuKey, label) {
+        toast('⏳ Đang tải file PDF...', 'info');
+        fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
+            if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file.');
+            var bytes = base64ToUint8(data.b64);
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            a.download = safeFilePart(label || stuKey) + '.pdf';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }).catch(function (err) {
+            toast('Lỗi tải file: ' + (err && err.message || err), 'error');
+        });
+    }
+
     function cmTabHtml(cls) {
         var list = ((T.drops && T.drops.length) ? T.drops : _dropsCache).filter(function (d) { return matchDropToClass(d, cls); });
         var h = '<div class="flex flex-wrap items-center justify-between gap-3 mb-4">' +
             '<div><div class="font-black text-slate-800 text-base">📄 Các đợt thu phiếu PDF / Ảnh của ' + esc(cls.name) + ' (' + list.length + ')</div>' +
             '<div class="text-xs text-slate-500 font-semibold">Học sinh tự thấy trong "Lớp học của tôi" hoặc nộp qua link Zalo</div></div>' +
-            '<button type="button" onclick="PdfDrop.openManager({classId:\'' + esc(cls.id) + '\'})" class="pdfd-btn pdfd-btn-primary">➕ Tạo đợt thu phiếu mới</button>' +
+            '<div class="flex items-center gap-2">' +
+                '<button type="button" onclick="PdfDrop.syncTeacherDrops(function(){if(typeof cmRender===\'function\')cmRender();})" class="pdfd-btn pdfd-btn-soft-slate">🔄 Làm mới</button>' +
+                '<button type="button" onclick="PdfDrop.openManager({classId:\'' + esc(cls.id) + '\'})" class="pdfd-btn pdfd-btn-primary">➕ Tạo đợt thu phiếu mới</button>' +
+            '</div>' +
         '</div>';
         if (!list.length) {
             return h + '<div class="cm-card p-8 text-center text-slate-500 font-bold">Lớp này chưa có đợt thu phiếu PDF/Ảnh nào.<div class="mt-3"><button type="button" onclick="PdfDrop.openManager({classId:\'' + esc(cls.id) + '\'})" class="pdfd-btn pdfd-btn-primary">➕ Tạo link thu phiếu cho lớp ' + esc(cls.name) + '</button></div></div>';
@@ -35916,21 +35958,57 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var badge = d.closed
                 ? '<span class="pdfd-badge pdfd-badge-closed">🔒 Đã khóa</span>'
                 : '<span class="pdfd-badge pdfd-badge-open">🟢 Đang mở</span>';
-            return '<div class="cm-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-                '<div style="min-width:0;flex:1">' +
-                    '<div class="flex items-center gap-2 flex-wrap">' +
-                        badge +
-                        (d.subject ? '<span class="pdfd-badge pdfd-badge-cls">' + esc(d.subject) + '</span>' : '') +
-                        '<span class="font-black text-slate-800 text-base">' + esc(d.title) + '</span>' +
+            var idx = _dropsIndexCache[d.id] || {};
+            var subKeys = Object.keys(idx).filter(function (k) { return !!idx[k]; });
+            var totalCls = (cls && Array.isArray(cls.students) && cls.students.length) ? cls.students.length : (Array.isArray(d.students) ? d.students.length : 0);
+            var subPillStyle = subKeys.length
+                ? 'background:#dcfce7;color:#15803d;border:1px solid #86efac'
+                : 'background:#f1f5f9;color:#475569;border:1px solid #cbd5e1';
+            var subBtn = '<button type="button" onclick="PdfDrop.toggleCmSubs(\'' + esc(d.id) + '\')" class="pdfd-badge" style="' + subPillStyle + ';cursor:pointer" title="Bấm để xem nhanh danh sách học sinh đã nộp">✅ Đã nộp: ' + subKeys.length + (totalCls ? '/' + totalCls : '') + ' HS ▾</button>';
+
+            var subsList = subKeys.map(function (k) { return idx[k]; }).sort(function (a, b) { return (b.submittedAt || 0) - (a.submittedAt || 0); });
+            var subsHtml = '<div id="pdf-cm-subs-' + esc(d.id) + '" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0">';
+            if (!subsList.length) {
+                subsHtml += '<div style="font-size:13px;color:#64748b;font-weight:600;padding:6px 0">Chưa có học sinh nào nộp bài cho đợt này.</div>';
+            } else {
+                subsHtml += '<div style="display:flex;flex-direction:column;gap:6px">';
+                subsList.forEach(function (sub, i) {
+                    var fnLabel = (sub.code ? sub.code + '_' : '') + (sub.name || sub.stuKey);
+                    subsHtml += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;flex-wrap:wrap">' +
+                        '<div style="min-width:0;flex:1">' +
+                            '<span style="font-weight:800;color:#0f172a;font-size:13.5px">' + (i + 1) + '. ' + esc(sub.name || sub.stuKey) + '</span>' +
+                            (sub.code ? ' <span style="font-size:12px;color:#475569;font-weight:700">(' + esc(sub.code) + ')</span>' : '') +
+                            ' <span style="font-size:12px;color:#059669;font-weight:700">• ' + esc(fmtSize(sub.size)) + ' • ' + esc(fmtTime(sub.submittedAt)) + '</span>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-1.5">' +
+                            '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(sub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:5px 10px;font-size:12px">👁️ Xem</button>' +
+                            '<button type="button" onclick="PdfDrop.downloadDropFile(\'' + esc(d.id) + '\',\'' + esc(sub.stuKey) + '\',\'' + esc(fnLabel) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857;padding:5px 10px;font-size:12px">⬇️ Tải</button>' +
+                        '</div>' +
+                    '</div>';
+                });
+                subsHtml += '</div>';
+            }
+            subsHtml += '</div>';
+
+            return '<div class="cm-card p-4">' +
+                '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                    '<div style="min-width:0;flex:1">' +
+                        '<div class="flex items-center gap-2 flex-wrap">' +
+                            badge +
+                            subBtn +
+                            (d.subject ? '<span class="pdfd-badge pdfd-badge-cls">' + esc(d.subject) + '</span>' : '') +
+                            '<span class="font-black text-slate-800 text-base">' + esc(d.title) + '</span>' +
+                        '</div>' +
+                        '<div class="text-xs text-slate-500 mt-1 font-semibold">Tạo lúc: ' + esc(fmtTime(d.createdAt)) + (d.deadline ? ' • Hạn nộp: ' + esc(fmtDeadline(d.deadline)) : '') + ' • Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
                     '</div>' +
-                    '<div class="text-xs text-slate-500 mt-1 font-semibold">Tạo lúc: ' + esc(fmtTime(d.createdAt)) + (d.deadline ? ' • Hạn nộp: ' + esc(fmtDeadline(d.deadline)) : '') + ' • Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
+                    '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
+                        '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue">📋 Copy link</button>' +
+                        '<button type="button" onclick="PdfDrop.copyZaloReport(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857" title="Copy danh sách Đã nộp & Chưa nộp gửi phụ huynh">📋 Báo cáo Zalo</button>' +
+                        '<button type="button" onclick="PdfDrop.exportCsvReport(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-slate" title="Tải danh sách Đã nộp & Chưa nộp (Excel)">📊 Tải DS</button>' +
+                        '<button type="button" onclick="PdfDrop.openManager({dropId:\'' + esc(d.id) + '\'})" class="pdfd-btn pdfd-btn-primary">📂 Xem &amp; Tải ZIP</button>' +
+                    '</div>' +
                 '</div>' +
-                '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
-                    '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue">📋 Copy link</button>' +
-                    '<button type="button" onclick="PdfDrop.copyZaloReport(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857" title="Copy danh sách Đã nộp & Chưa nộp gửi phụ huynh">📋 Báo cáo Zalo</button>' +
-                    '<button type="button" onclick="PdfDrop.exportCsvReport(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-slate" title="Tải danh sách Đã nộp & Chưa nộp (Excel)">📊 Tải DS</button>' +
-                    '<button type="button" onclick="PdfDrop.openManager({dropId:\'' + esc(d.id) + '\'})" class="pdfd-btn pdfd-btn-primary">📂 Xem &amp; Tải ZIP</button>' +
-                '</div>' +
+                subsHtml +
             '</div>';
         }).join('') + '</div>';
     }
@@ -35940,6 +36018,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         syncTeacherDrops: syncTeacherDrops,
         countForClass: countForClass,
         cmTabHtml: cmTabHtml,
+        toggleCmSubs: toggleCmSubs,
+        viewDropFile: viewDropFile,
+        downloadDropFile: downloadDropFile,
         closeManager: closeManager,
         backToList: backToList,
         refreshList: loadDropsList,
