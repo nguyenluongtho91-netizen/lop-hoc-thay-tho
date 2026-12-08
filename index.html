@@ -23985,6 +23985,9 @@ function parseExamRichLines(richLines) {
                         <label class="text-xs font-black text-slate-600">Đổi hạn: <input type="datetime-local" value="${cmTsToInput(a.dueAt)}" onchange="cmSetDue('${a.id}', this.value)" class="cm-inp" style="padding:3px 8px"></label>
                         ${t ? `<button type="button" onclick="exportStudentLink('${t.id}')" class="cm-btn bg-sky-50 text-sky-700 border-sky-300">🔗 Link / QR</button>
                         <button type="button" onclick="openResultsModal('${t.id}')" class="cm-btn bg-indigo-50 text-indigo-700 border-indigo-300">📋 Kết quả chi tiết</button>` : ''}
+                        <button type="button" onclick="cmCopyAssignZaloReport('${cls.id}','${a.id}')" class="cm-btn bg-emerald-50 text-emerald-700 border-emerald-300" title="Sao chép danh sách Đã nộp & Chưa nộp gửi nhóm Zalo phụ huynh">📋 Báo cáo Zalo</button>
+                        <button type="button" onclick="cmExportAssignCsv('${cls.id}','${a.id}')" class="cm-btn bg-slate-100 text-slate-700 border-slate-300" title="Tải file danh sách Đã nộp & Chưa nộp (Excel)">📊 Tải DS</button>
+                        <button type="button" onclick="window.PdfDrop && PdfDrop.openManager({classId:'${cls.id}',title:${JSON.stringify(cmTopicTitle(a))},subject:${JSON.stringify(mt.sj || cls.subject || '')},deadline:${a.dueAt || 0}})" class="cm-btn bg-rose-50 text-rose-700 border-rose-300" style="background:#fff1f2;color:#be123c;border-color:#fecdd3" title="Tạo link thu phiếu giấy/ảnh chụp cho đề này">📄 Thu bài giấy</button>
                         <button type="button" onclick="cmStatsFor('${a.id}')" class="cm-btn bg-teal-50 text-teal-700 border-teal-300">📊 Thống kê</button>
                         <button type="button" onclick="cmRemoveAssign('${a.id}')" class="cm-btn bg-red-50 text-red-600 border-red-200">Thu hồi</button>
                     </div>
@@ -24003,6 +24006,82 @@ function parseExamRichLines(richLines) {
             }).join('');
             return form + (list ? `<div class="space-y-5">${list}</div>` : (savedTopics.length ? '<div class="text-center text-sm font-bold text-slate-500 py-6">Lớp chưa được giao đề nào.</div>' : ''));
         }
+
+        function cmCopyAssignZaloReport(cid, aid) {
+            const cls = cmGetClass(cid);
+            const a = cls && (cls.assignments || []).find(x => x.id === aid);
+            if (!cls || !a) return;
+            const students = cmSortedStudents(cls);
+            const done = [], todo = [];
+            students.forEach(s => {
+                const res = cmBestResult(cls, s, a);
+                if (res) done.push({ s, res });
+                else todo.push({ s });
+            });
+            const lines = [];
+            lines.push(`📢 THẦY THỌ THÔNG BÁO KẾT QUẢ LÀM BÀI — ${cmFormatClassName(cls.name).toUpperCase()}`);
+            lines.push(`📝 ${cmTopicTitle(a)}`);
+            if (a.dueAt) lines.push(`⏰ Hạn nộp: ${cmFmtDate(a.dueAt)}`);
+            lines.push(`📊 Đã nộp: ${done.length}/${students.length} em`);
+            lines.push('');
+            lines.push(`✅ CÁC EM ĐÃ NỘP (${done.length}):`);
+            if (done.length) {
+                done.forEach((x, i) => {
+                    const sc = cmFmt(cmResultScore(x.res));
+                    lines.push(`${i + 1}. ${x.s.name}${x.s.code ? ' (' + x.s.code + ')' : ''} — ${sc}/10`);
+                });
+            } else {
+                lines.push('(Chưa có em nào nộp)');
+            }
+            lines.push('');
+            lines.push(`⏳ CÁC EM CHƯA NỘP (${todo.length}):`);
+            if (todo.length) {
+                todo.forEach((x, i) => {
+                    lines.push(`${i + 1}. ${x.s.name}${x.s.code ? ' (' + x.s.code + ')' : ''}`);
+                });
+                lines.push('');
+                lines.push('Thầy nhờ quý phụ huynh nhắc nhở các em hoàn thành bài để thầy kiểm tra nhé!');
+            } else {
+                lines.push('🎉 Thầy khen ngợi cả lớp đã hoàn thành 100%!');
+            }
+            const txt = lines.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(() => {
+                    showAppToast('✅ Đã copy báo cáo! Thầy dán (Ctrl+V) vào nhóm Zalo phụ huynh nhé.', 'success');
+                }).catch(() => alert(txt));
+            } else {
+                alert(txt);
+            }
+        }
+        window.cmCopyAssignZaloReport = cmCopyAssignZaloReport;
+
+        function cmExportAssignCsv(cid, aid) {
+            const cls = cmGetClass(cid);
+            const a = cls && (cls.assignments || []).find(x => x.id === aid);
+            if (!cls || !a) return;
+            const students = cmSortedStudents(cls);
+            const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const csvLines = [['STT', 'Mã HS', 'Họ và tên', 'Trạng thái', 'Điểm', 'Thời gian nộp'].map(csvCell).join(',')];
+            students.forEach((s, i) => {
+                const res = cmBestResult(cls, s, a);
+                csvLines.push([
+                    i + 1,
+                    s.code || '',
+                    s.name || '',
+                    res ? 'Đã nộp' : 'Chưa nộp',
+                    res ? cmFmt(cmResultScore(res)) : '',
+                    res && res.timestamp ? cmFmtDate(res.timestamp) : ''
+                ].map(csvCell).join(','));
+            });
+            const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            const safeName = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+            link.download = `DanhSach_${safeName(cls.name)}_${safeName(cmTopicTitle(a))}.csv`;
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+            showAppToast('✅ Đã tải file danh sách Đã nộp / Chưa nộp!', 'success');
+        }
+        window.cmExportAssignCsv = cmExportAssignCsv;
         function cmAssignTopic() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const topicId = cmById('cm-assign-topic').value;
@@ -34478,6 +34557,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         T.meta = null;
         T.indexMap = {};
         T.preselectClassId = opts.classId || '';
+        T.prefillTitle = opts.title || '';
+        T.prefillSubject = opts.subject || '';
+        T.prefillDeadline = opts.deadline || 0;
         $('pdf-drop-manager-modal').classList.remove('hidden');
         if (opts.dropId) {
             openDrop(opts.dropId);
@@ -34627,6 +34709,21 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 sel.value = targetCls;
                 onClassSelectChange();
             }
+        }
+        if (T.prefillTitle && $('pdf-new-title')) { $('pdf-new-title').value = T.prefillTitle; T.prefillTitle = ''; }
+        if (T.prefillSubject && $('pdf-new-subject')) {
+            var subjSel = $('pdf-new-subject');
+            for (var si = 0; si < subjSel.options.length; si++) {
+                if (subjSel.options[si].value.toLowerCase() === T.prefillSubject.toLowerCase()) { subjSel.selectedIndex = si; break; }
+            }
+            T.prefillSubject = '';
+        }
+        if (T.prefillDeadline && $('pdf-new-deadline')) {
+            try {
+                var d = new Date(T.prefillDeadline - new Date().getTimezoneOffset() * 60000);
+                $('pdf-new-deadline').value = d.toISOString().slice(0, 16);
+            } catch (e) {}
+            T.prefillDeadline = 0;
         }
     }
 
