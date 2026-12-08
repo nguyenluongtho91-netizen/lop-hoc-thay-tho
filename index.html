@@ -23551,14 +23551,24 @@ function parseExamRichLines(richLines) {
                     </td>
                 </tr>`;
             }).join('');
-            return `<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+            const hasStu = cls.students.length > 0;
+            const toolbar = `<div class="cm-card p-3 mb-3 flex flex-wrap items-center justify-between gap-2" style="background:#fff;border:1px solid #e2e8f0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm sm:text-base font-black text-teal-900">👥 Danh sách học sinh (${cls.students.length} em)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="var p=document.getElementById('cm-stu-add-panel');if(p)p.classList.toggle('hidden')" class="cm-btn bg-teal-600 hover:bg-teal-700 text-white font-black" style="padding:7px 14px">➕ Thêm / Nhập HS ▾</button>
+                        ${hasStu ? `<button type="button" onclick="var p=document.getElementById('cm-stu-export-panel');if(p)p.classList.toggle('hidden')" class="cm-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 font-black" style="padding:7px 14px">📤 Xuất DS / MK ▾</button>` : ''}
+                    </div>
+                </div>`;
+            const addPanel = `<div id="cm-stu-add-panel" class="${hasStu ? 'hidden ' : ''}grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
                     <div class="cm-card p-4" style="border-color:#5eead4;background:#f0fdfa">
                         <div class="text-sm font-black text-teal-800 uppercase mb-2">📥 Nhập từ file Excel (.xlsx, .xls, .csv)</div>
                         <div class="flex flex-wrap gap-2 items-center">
                             <label class="cm-btn bg-teal-600 text-white" style="cursor:pointer">Chọn file Excel<input id="cm-excel-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="cmImportExcel(this)"></label>
                             <button type="button" onclick="cmDownloadExcelTemplate()" class="cm-btn bg-white text-teal-700 border-teal-300">⬇ Tải file mẫu</button>
                         </div>
-                        <p class="text-[11px] font-bold text-slate-500 mt-2 leading-snug">Cột “Họ và tên” (hoặc “Họ đệm” + “Tên”), cột “Ghi chú” tùy chọn. Tên trùng sẽ được bỏ qua. Không có dòng tiêu đề vẫn nhập được.</p>
+                        <p class="text-[11px] font-bold text-slate-500 mt-2 leading-snug">Cột “Họ và tên” (hoặc “Họ đệm” + “Tên”), cột “Ghi chú” tùy chọn. Tên trùng sẽ được bỏ qua.</p>
                     </div>
                     <div class="cm-card p-4">
                         <div class="text-sm font-black text-teal-800 uppercase mb-2">➕ Thêm từng học sinh</div>
@@ -23572,14 +23582,14 @@ function parseExamRichLines(richLines) {
                         </div>
                     </div>
                     <div class="cm-card p-4">
-                        <div class="text-sm font-black text-teal-800 uppercase mb-2">📋 Dán danh sách (mỗi dòng 1 học sinh, có thể dán từ Excel)</div>
+                        <div class="text-sm font-black text-teal-800 uppercase mb-2">📋 Dán danh sách (mỗi dòng 1 học sinh)</div>
                         <div class="flex gap-2 items-start">
                             <textarea id="cm-bulk-students" rows="3" placeholder="1. Nguyễn Văn An&#10;2. Trần Thị Bình&#10;..." class="cm-inp flex-1"></textarea>
                             <button type="button" onclick="cmBulkAdd()" class="cm-btn bg-teal-600 text-white">Nhập</button>
                         </div>
                     </div>
-                </div>
-                ${cls.students.length ? `<div class="mb-3 p-3 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                </div>`;
+            const exportPanel = hasStu ? `<div id="cm-stu-export-panel" class="hidden mb-3 p-3 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
                     <div class="text-sm font-black text-emerald-900">📤 Xuất danh sách học sinh, Mã HS &amp; Mật khẩu (${cls.students.length} em):</div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="cmExportStudentsExcel()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white">📊 Xuất Excel (.xlsx)</button>
@@ -23587,9 +23597,10 @@ function parseExamRichLines(richLines) {
                         <button type="button" onclick="cmCopyStudentsZalo()" class="cm-btn bg-sky-500 hover:bg-sky-600 text-white">📋 Copy gửi Zalo</button>
                         <button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white">🔑 Cấp lại MK</button>
                     </div>
-                </div>` : ''}
+                </div>` : '';
+            return toolbar + addPanel + exportPanel + `
                 <div class="cm-card overflow-x-auto">
-                    ${cls.students.length ? `<table class="cm-table cm-stu-table"><thead><tr><th class="text-center">STT</th><th>Họ và tên</th><th class="text-center">Đã nộp</th><th class="text-center">Điểm TB</th><th>Ghi chú</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+                    ${hasStu ? `<table class="cm-table cm-stu-table"><thead><tr><th class="text-center" style="width:54px">STT</th><th>Họ và tên</th><th class="text-center" style="width:90px">Đã nộp</th><th class="text-center" style="width:96px">Điểm TB</th><th>Ghi chú / Mã HS</th><th style="width:96px"></th></tr></thead><tbody>${rows}</tbody></table>`
                         : '<div class="p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy thêm từng em hoặc dán cả danh sách lớp ở trên.</div>'}
                 </div>
                 <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo Số báo danh (Mã HS). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
