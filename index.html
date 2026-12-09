@@ -22096,7 +22096,7 @@ function parseExamRichLines(richLines) {
             const effPm = (window.CODE129Bank && typeof CODE129Bank.getEffectivePerms === 'function') ? CODE129Bank.getEffectivePerms() : null;
             const pc = effPm && effPm.practiceConfig ? effPm.practiceConfig : null;
             const stuModeNow = (typeof isStudentMode !== 'undefined' && isStudentMode) || document.body.classList.contains('is-student');
-            const teacherLocked = Boolean(stuModeNow && pc && pc.mode && pc.mode !== 'student_choice');
+            const teacherLocked = false;   /* Luôn cho phép HS tự điều chỉnh số câu & độ khó (NB/TH/VD) */
             if (teacherLocked && !hasCh) {
                 const picked = pickTeacherPractice(all, pc, struct);
                 if (!picked.length) { prNotice('Chưa có câu hỏi', 'Thầy đã cài đặt cấu hình bài làm nhưng phần này chưa có câu hỏi phù hợp.'); return; }
@@ -26441,16 +26441,7 @@ function parseExamRichLines(richLines) {
         }
         function rosterMatch(cl) {
             var a = API(), i = getStudentIdentity();
-            if (!a) return false;
-            var myCode = '';
-            try {
-                var sess = JSON.parse(localStorage.getItem('hs_active_session_v1') || 'null');
-                if (sess && sess.code) myCode = String(sess.code).trim().toLowerCase();
-            } catch (e) {}
-            if (myCode && Array.isArray(cl.sc) && cl.sc.some(function (s) { return s && s.c && String(s.c).trim().toLowerCase() === myCode; })) {
-                return true;
-            }
-            if (!i.name || !Array.isArray(cl.rk)) return false;
+            if (!a || !i.name || !Array.isArray(cl.rk)) return false;
             if (cl.rk.indexOf(rosterKey(i.name)) < 0) return false;
             return !i.cls || cmClassEq(i.cls, cl.name);   /* [CODE78] so khớp tên lớp linh hoạt */
         }
@@ -26819,7 +26810,6 @@ function parseExamRichLines(richLines) {
         };
 
         window.ClassNet = {
-            _classes: function () { return state.classes || []; },
             bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, useCode: useCode,
             leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep,   /* [CODE78] */
             studentRemoved: studentRemoved, classDeleted: classDeleted,   /* [CODE79] */
@@ -30735,12 +30725,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
         } catch (e) {}
         if (!myCode) {
             try {
-                var sess = JSON.parse(localStorage.getItem('hs_active_session_v1') || 'null');
-                if (sess && sess.code) myCode = String(sess.code).trim().toLowerCase();
-            } catch (e) {}
-        }
-        if (!myCode) {
-            try {
                 var rawU = localStorage.getItem('user_profiles_v1');
                 if (rawU) {
                     var pu = JSON.parse(rawU);
@@ -30750,10 +30734,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
         }
         try {
             var myMap = JSON.parse(localStorage.getItem('matrix_my_classes_v1') || '{}');
-            var cacheRaw = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '[]');
-            var cArr = Array.isArray(cacheRaw) ? cacheRaw : (Array.isArray(cacheRaw && cacheRaw.classes) ? cacheRaw.classes : []);
-            var liveArr = (window.ClassNet && typeof window.ClassNet._classes === 'function') ? window.ClassNet._classes() : [];
-            cArr.concat(liveArr).forEach(function (c) {
+            var cache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '{}');
+            var cArr = Array.isArray(cache.classes) ? cache.classes : [];
+            cArr.forEach(function (c) {
                 if (!c) return;
                 var hit = !!(c.id && myMap && myMap[c.id]);
                 if (!hit && Array.isArray(c.sc)) {
@@ -31561,10 +31544,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var grList = gradesForSubject(path[0]);
             var pm1 = stu ? getEffectivePerms() : null;
             if (stu) {
-                var sgs = getStudentAllGrades();
-                if (pm1.gradeMode === 'my_grade_only' && sgs.length) {
+                var sg = getStudentGradeNum();
+                if (pm1.gradeMode === 'my_grade_only' && sg > 0) {
                     h += '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:8px 12px;margin-bottom:12px;color:#1e40af;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">' +
-                         '<span>🎯</span> Lớp của em: <b>' + sgs.map(function (g) { return 'Khối ' + g; }).join(', ') + '</b> (Tự động hiển thị theo phân quyền Giáo viên)</div>';
+                         '<span>🎯</span> Lớp của em: <b>Khối ' + sg + '</b> (Tự động hiển thị theo phân quyền Giáo viên)</div>';
                 }
                 if (pm1.lessonMode === 'custom_lessons') {
                     grList = grList.filter(function (g) { return visibleLessonsForStudent(path[0], g).some(function (x) { return !x.h; }); });
@@ -34585,8 +34568,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (myCls) myClassSet.add(myCls);
         try {
             var myMap = JSON.parse(localStorage.getItem('matrix_my_classes_v1') || '{}');
-            var cache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '[]');
-            var clsArr = Array.isArray(cache) ? cache : (Array.isArray(cache && cache.classes) ? cache.classes : []);
+            var cache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '{}');
+            var clsArr = Array.isArray(cache.classes) ? cache.classes : [];
             Object.keys(myMap || {}).forEach(function (cid) {
                 myClassSet.add(normCls(cid));
                 var found = clsArr.find(function (x) { return x && x.id === cid; });
