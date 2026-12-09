@@ -1,5 +1,5 @@
 // Service Worker cho Lớp Học Thầy Thọ PWA (v1.0)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.85';
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.86';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -41,8 +41,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const reqInit = (event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/')) ? { cache: 'no-store' } : undefined;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, reqInit)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const resClone = networkResponse.clone();
