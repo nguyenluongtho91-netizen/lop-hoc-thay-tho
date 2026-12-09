@@ -2958,9 +2958,26 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back .sb-ico {
 }
 
 /* Hide desktop-only buttons in mobile bottom bar */
-body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-mix-sidebar, #btn-ai-settings-sidebar, #btn-logout) {
+body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-mix-sidebar, #btn-ai-settings-sidebar, #btn-tuition-manager, #btn-logout) {
     display: none !important;
 }
+#btn-user-tuition { display: none; }
+body.layout-portrait:not(.printing-a4):not(.is-student) #btn-user-tuition {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    margin-right: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+body.is-student #btn-user-tuition { display: none !important; }
 
 /* Strictly enforce role visibility in mobile bottom bar (must override .side-btn display:flex) */
 body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn.hidden,
@@ -3370,6 +3387,10 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 <button type="button" id="btn-user-install" onclick="installAppPwa()" title="Cài ứng dụng lên điện thoại" aria-label="Cài đặt App" class="no-print hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-300 px-2.5 py-1 rounded-full text-[12px] font-extrabold active:scale-95 transition-all shadow-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     <span>CÀI APP</span>
+                </button>
+                <!-- [Mobile Header: Nút Học phí cho Giáo viên] -->
+                <button type="button" id="btn-user-tuition" onclick="openTuitionManager()" title="Quản lý học phí" aria-label="Quản lý học phí" class="no-print teacher-only-btn">
+                    <span>💰 Học phí</span>
                 </button>
                 <!-- [CODE126] Điện thoại: nút ĐĂNG XUẤT dạng biểu tượng nằm cạnh thông tin GV / HS -->
                 <button type="button" id="btn-logout-ico" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất" class="no-print">
@@ -4323,7 +4344,8 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
             <div class="bg-white w-full h-full flex flex-col relative overflow-hidden">
                 <div class="px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-700 flex justify-between items-center gap-2 text-white shrink-0">
                     <div class="flex items-center gap-2 min-w-0">
-                        <h2 class="text-[20px] sm:text-[24px] font-black uppercase tracking-wide truncate">💰 Quản Lý Học Phí</h2>
+                        <button type="button" onclick="closeTuitionManager()" class="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs sm:text-sm font-black whitespace-nowrap">← Quay lại</button>
+                        <h2 class="text-[18px] sm:text-[24px] font-black uppercase tracking-wide truncate">💰 Quản Lý Học Phí</h2>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <a href="https://nguyenluongtho91-netizen.github.io/quan-ly-hoc-phi/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs sm:text-sm font-black whitespace-nowrap">↗ Mở tab mới</a>
