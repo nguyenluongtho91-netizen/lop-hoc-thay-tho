@@ -4866,7 +4866,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
     let fq = 0, fw = window.innerWidth;
     const fitAll = () => { cancelAnimationFrame(fq); fq = requestAnimationFrame(() => document.querySelectorAll(GS.split(',').map(x => x.trim() + ':not([data-f])').join(',')).forEach(fit)); };
     const refit = () => { document.querySelectorAll(GS).forEach(g => g.removeAttribute('data-f')); fitAll(); };
-    new MutationObserver(fitAll).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(muts => { if (muts && muts.some(m => m.addedNodes && m.addedNodes.length)) fitAll(); }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', () => { if (window.innerWidth !== fw) { fw = window.innerWidth; refit(); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
     /* [CODE124] đo lại khi font Roboto / ảnh trong đáp án / trang tải xong (khung Thư viện, Chơi trực tiếp) */
@@ -6687,7 +6687,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
         S.poll = setInterval(function () {
             if (document.hidden || !teacherReady()) return;
             sync();
-        }, 12000);   /* [CODE158] giáo viên: 12 giây/lần */
+        }, 30000);   /* [CODE158] giảm tải: giáo viên 30 giây/lần */
     }
 
     function toast(msg) {
@@ -23978,31 +23978,6 @@ function parseExamRichLines(richLines) {
                     <div class="cm-card p-4">
                         <div class="text-sm font-black text-teal-800 uppercase mb-2">➕ Thêm từng học sinh</div>
                         <div class="flex flex-col gap-2">
-                            ${(() => {
-                                const curCodes = new Set((cls.students || []).map(s => String(cmParseStudentCreds(s).code || '').trim().toLowerCase()).filter(Boolean));
-                                const curNames = new Set((cls.students || []).map(s => cmNorm(s.name)));
-                                const seen = new Set();
-                                const opts = [];
-                                classesData.forEach(c => {
-                                    if (!c || c.id === cls.id) return;
-                                    (c.students || []).forEach(s => {
-                                        const cr = cmParseStudentCreds(s);
-                                        const cd = String(cr.code || '').trim();
-                                        if (!cd || seen.has(cd.toLowerCase()) || curCodes.has(cd.toLowerCase()) || curNames.has(cmNorm(s.name))) return;
-                                        seen.add(cd.toLowerCase());
-                                        opts.push({ code: cd, name: s.name || '', cls: c.name || '' });
-                                    });
-                                });
-                                (Array.isArray(window.VERCEL_STUDENTS) ? window.VERCEL_STUDENTS : []).forEach(v => {
-                                    const cd = String((v && v.code) || '').trim();
-                                    if (!cd || seen.has(cd.toLowerCase()) || curCodes.has(cd.toLowerCase()) || curNames.has(cmNorm(v.name || ''))) return;
-                                    seen.add(cd.toLowerCase());
-                                    opts.push({ code: cd, name: v.name || '', cls: v.cls || '' });
-                                });
-                                if (!opts.length) return '';
-                                opts.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
-                                return `<select id="cm-pick-existing-stu" onchange="cmPickExistingStudent(this.value)" class="cm-inp text-xs font-bold text-teal-800 bg-teal-50 border-teal-200"><option value="">🔍 Chọn HS đã có Mã HS từ lớp khác (${opts.length} em)...</option>${opts.map(o => `<option value="${_escHtml(o.code)}">${_escHtml(o.code)} — ${_escHtml(o.name)}${o.cls ? ` (${_escHtml(o.cls)})` : ''}</option>`).join('')}</select>`;
-                            })()}
                             <input id="cm-new-student" type="text" placeholder="Họ và tên học sinh (trống nếu nhập Mã HS có sẵn)" class="cm-inp" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
                             <div class="flex gap-2">
                                 <input id="cm-new-student-code" type="text" placeholder="Mã HS (trống = tự cấp, hoặc nhập mã đã có)" class="cm-inp flex-1" oninput="cmPreviewExistingCode()" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
@@ -24256,23 +24231,6 @@ function parseExamRichLines(richLines) {
                 }
             }
             return null;
-        }
-        function cmPickExistingStudent(code) {
-            const codeEl = cmById('cm-new-student-code');
-            const nameEl = cmById('cm-new-student');
-            const passEl = cmById('cm-new-student-pass');
-            if (!codeEl) return;
-            if (!code) {
-                codeEl.value = '';
-                if (nameEl) nameEl.value = '';
-                if (passEl) passEl.value = '';
-                cmPreviewExistingCode();
-                return;
-            }
-            if (nameEl) nameEl.value = '';
-            if (passEl) passEl.value = '';
-            codeEl.value = code;
-            cmPreviewExistingCode();
         }
         function cmPreviewExistingCode() {
             const codeEl = cmById('cm-new-student-code');
@@ -26877,7 +26835,7 @@ function parseExamRichLines(richLines) {
         if (typeof _oc === 'function') {
             window.openClassManager = function () { var r = _oc.apply(this, arguments); try { publishClasses(false); pollJoins(); } catch (e) {} try { window.CloudSync.schedule(true); } catch (e) {} return r; };
         }
-        setInterval(function () { if (!document.hidden && !isStudentMode) { pollJoins(); publishClasses(false); } }, 15000);   /* [CODE80] 10s -> 15s */
+        setInterval(function () { if (!document.hidden && !isStudentMode) { pollJoins(); publishClasses(false); } }, 30000);   /* [CODE80] 15s -> 30s giảm tải */
         setTimeout(function () { if (!isStudentMode) { publishClasses(false); pollJoins(); } }, 3000);
         /* Học sinh: tự làm mới danh sách lớp khi đang mở cửa sổ LỚP HỌC */
         /* [CODE79] Làm mới danh sách lớp: 15 giây/lần khi đang mở LỚP HỌC, 60 giây/lần khi đóng; và ngay khi quay lại trang */
@@ -33206,7 +33164,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 if (isStu() || SY.auto || SY.busy || SY.pbusy || SY.timer || !connected() || metaGet().rev || !hasLocal()) return;
                 SY.auto = true; pull(false, true);
             } catch (e) {}
-        }, 30000);
+        }, 60000);
         return { touch: touch, push: push, pull: pull, manual: manual, onOpen: onOpen, barHtml: barHtml, fetchLessons: fetchLessons };
     })();
 
@@ -34459,9 +34417,11 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             navigator.serviceWorker.register('./sw.js').then(function(reg) {
                 console.log('[PWA] Service Worker registered:', reg.scope);
                 reg.update();
-                setInterval(function() { if (!document.hidden) reg.update().catch(function(){}); }, 20000);
-                document.addEventListener('visibilitychange', function() { if (!document.hidden) reg.update().catch(function(){}); });
-                window.addEventListener('focus', function() { reg.update().catch(function(){}); });
+                var __lastSwChk = Date.now();
+                var __chkSw = function() { if (!document.hidden && Date.now() - __lastSwChk > 120000) { __lastSwChk = Date.now(); reg.update().catch(function(){}); } };
+                setInterval(__chkSw, 300000);
+                document.addEventListener('visibilitychange', __chkSw);
+                window.addEventListener('focus', __chkSw);
             }).catch(function(err) {
                 console.warn('[PWA] Service Worker registration failed:', err);
             });

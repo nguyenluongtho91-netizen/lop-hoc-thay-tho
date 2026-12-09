@@ -1,5 +1,5 @@
 // Service Worker cho Lớp Học Thầy Thọ PWA (v1.0)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.90';
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.91';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -41,10 +41,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const reqInit = (event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/')) ? { cache: 'no-store' } : undefined;
+  const isNav = (event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/'));
+  const ctrl = isNav && typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const tmr = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+  const reqInit = isNav ? { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined } : undefined;
   event.respondWith(
     fetch(event.request, reqInit)
       .then((networkResponse) => {
+        if (tmr) clearTimeout(tmr);
         if (networkResponse && networkResponse.status === 200) {
           const resClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -54,6 +58,7 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(() => {
+        if (tmr) clearTimeout(tmr);
         return caches.match(event.request).then((cachedResponse) => {
           return cachedResponse || caches.match('./index.html');
         });
