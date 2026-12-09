@@ -31496,13 +31496,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                             }
                         }
                     }
-                    if (stu && cq <= 0) { curChCollapsed = true; return ''; }
                     var isPerCh = (x.id === 'c_ktdk' || /kiểm\s*tra\s*định\s*k[ìi]/i.test(String(x.n || '')));
                     var chKey = sj + '|' + g + '|' + x.id;
                     var isChOpen = !!expandedCh[chKey];
                     curChCollapsed = !isChOpen;
-                    var chBadge = chItemsCnt ? ' <span style="font-size:12px;font-weight:700;opacity:.75">(' + chItemsCnt + (isPerCh ? ' kỳ' : ' bài') + (isChOpen ? '' : ' • bấm để mở') + ')</span>' : '';
-                    return '<div class="bk-ch" style="cursor:pointer" data-togch="' + esc(chKey) + '" data-chdef="0" title="' + (isChOpen ? 'Bấm để thu gọn' : 'Bấm để mở') + '"><span class="bk-chn">' + (isChOpen ? '▾ ' : '▸ ') + esc(x.n) + chBadge + '</span>' + (cq ? '<button class="bk-b bk-go" data-chap="' + x.id + '">ÔN TẬP CẢ CHƯƠNG</button>' : '') + (stu ? '' : ' <button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>') + '</div>';
+                    var chBadge = chItemsCnt
+                        ? ' <span style="font-size:12px;font-weight:700;opacity:.75">(' + chItemsCnt + (isPerCh ? ' kỳ' : ' bài') + (isChOpen ? '' : ' • bấm để mở') + ')</span>'
+                        : (stu ? ' <span style="font-size:12px;font-weight:700;opacity:.6">(Chưa có đề)</span>' : '');
+                    var chBtn = (!isPerCh || cq > 0) ? '<button class="bk-b bk-go" data-chap="' + x.id + '">ÔN TẬP CẢ CHƯƠNG</button>' : '';
+                    return '<div class="bk-ch" style="cursor:pointer" data-togch="' + esc(chKey) + '" data-chdef="0" title="' + (isChOpen ? 'Bấm để thu gọn' : 'Bấm để mở') + '"><span class="bk-chn">' + (isChOpen ? '▾ ' : '▸ ') + esc(x.n) + chBadge + '</span>' + chBtn + (stu ? '' : ' <button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>') + '</div>';
                 }
                 if (curChCollapsed) return '';
                 var key = sj + '|' + g + '|' + x.id;
@@ -32773,6 +32775,11 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             chsC.forEach(function (c) { if (c.id === id) ctitle = c.name; c.items.forEach(function (it) { keysC.push(it.key); }); });
             withQ(keysC, function () {
                 fillChapterPools(chsC);
+                var targetCh = chsC.filter(function (c) { return c.id === id; })[0];
+                if (!targetCh || !targetCh.pools || !targetCh.pools.length) {
+                    alert('Chương này hiện chưa có câu hỏi ôn tập.');
+                    return;
+                }
                 if (window.openPracticeSetup) { window.openPracticeSetup({ subject: sj, grade: g, scope: 'chương', title: ctitle, chapters: chsC, defaultChapters: [id] }); }
             });
         }
