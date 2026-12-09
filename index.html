@@ -30881,7 +30881,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         ];
         if (Number(g) === 9) stdExams.push({ id: 'kt_vao10', n: '🎓 Luyện đề thi vào lớp 10', re: /vào\s*(?:lớp\s*)?10|tuyển\s*sinh\s*10/i });
         if (Number(g) === 12) stdExams.push({ id: 'kt_thpt', n: '🎓 Luyện đề Tốt nghiệp THPT', re: /tốt\s*nghiệp\s*thpt|luyện\s*đề\s*thpt/i });
-        if (Number(g) === 9 || Number(g) === 10 || Number(g) === 12) stdExams.push({ id: 'kt_thitruong', n: '🏫 Luyện đề thi thử các trường', re: /thi\s*thử\s*các\s*trường/i });
+        if (Number(g) === 9 || Number(g) === 12) stdExams.push({ id: 'kt_thitruong', n: '🏫 Luyện đề thi thử các trường', re: /thi\s*thử\s*các\s*trường/i });
         var need = stdExams.filter(function (ex) {
             if (dismissed[ex.id]) return false;
             return !out.some(function (x) { return !x.h && (x.id === ex.id || ex.re.test(String(x.n || ''))); });
@@ -31321,10 +31321,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 '<div class="bk-bn-l">' +
                   '<div class="bk-bn-tag">✨ Ngân Hàng Đề Chuẩn GDPT 2018</div>' +
                   '<h2 class="bk-bn-h">' + (stu ? 'Chọn Môn Tự Luyện' : 'Kho Ngân Hàng Câu Hỏi &amp; Tự Luyện') + '</h2>' +
-                  '<p class="bk-bn-p">' + (stu ? 'Luyện tập theo từng Chương, Bài học &amp; Mục con với hướng dẫn giải chi tiết.' : 'Tổ chức khoa học theo <b>Chương › Bài học › Mục con</b> • Hiện có <b>' + totalAllQ + ' câu hỏi</b> trong kho.') + '</p>' +
+                  '<p class="bk-bn-p">' + (stu ? 'Luyện tập theo từng Chương, Bài học &amp; Dạng bài với hướng dẫn giải chi tiết.' : 'Tổ chức khoa học theo <b>Chương › Bài học › Dạng bài</b> • Hiện có <b>' + totalAllQ + ' câu hỏi</b> trong kho.') + '</p>' +
                 '</div>' +
                 (stu ? '' : '<div class="bk-bn-acts">' +
-                  '<button class="bk-b bk-perm-btn" data-bkperm="1" title="Thiết lập môn học, khối lớp, chương và mục con học sinh được xem">🛡️ CẤP QUYỀN HỌC SINH</button>' +
+                  '<button class="bk-b bk-perm-btn" data-bkperm="1" title="Thiết lập môn học, khối lớp, chương và dạng bài học sinh được xem">🛡️ CẤP QUYỀN HỌC SINH</button>' +
                   '<button class="bk-b bk-bn-sub" data-bkexp="1" title="Tải file sao lưu toàn bộ ngân hàng đề về máy">💾 Sao lưu</button>' +
                   '<button class="bk-b bk-bn-sub" data-bkimp="1" title="Khôi phục từ file sao lưu">📥 Khôi phục</button>' +
                 '</div>') +
@@ -31431,7 +31431,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var sjDisp = (path[0].toLowerCase() === 'toán') ? 'Toán học' : path[0];
                 var isM = path[0].toLowerCase() === 'toán';
                 var grBanner = '<div class="bk-gr-banner' + (isM ? ' math' : ' chem') + '">' +
-                    '<div><div class="bk-bn-tag">' + (isM ? '∑ Môn Toán học' : '⚗ Môn Hóa học') + '</div><h2 class="bk-bn-h" style="margin:4px 0 2px">Chọn Khối Lớp – ' + esc(sjDisp) + '</h2><p class="bk-bn-p" style="margin:0">Chọn khối lớp bên dưới để xem danh sách Chương, Bài học và Mục con chi tiết.</p></div>' +
+                    '<div><div class="bk-bn-tag">' + (isM ? '∑ Môn Toán học' : '⚗ Môn Hóa học') + '</div><h2 class="bk-bn-h" style="margin:4px 0 2px">Chọn Khối Lớp – ' + esc(sjDisp) + '</h2><p class="bk-bn-p" style="margin:0">Chọn khối lớp bên dưới để xem danh sách Chương, Bài học và Dạng bài chi tiết.</p></div>' +
                     '<button type="button" class="bk-b bk-bn-sub" data-go="0">← Về danh sách môn</button></div>';
                 h = '<div class="bk-stage">' + h + grBanner + '<div class="bk-gr-grid' + (grList.length === 1 ? ' one' : '') + '">' + grList.map(function (g) {
                     var vis = stu ? visibleLessonsForStudent(path[0], g) : lessons(path[0], g);
@@ -31442,7 +31442,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     return '<div class="bk-card bk-gr-card' + (isM ? ' tone-math' : ' tone-chem') + '" data-gr="' + g + '">' +
                         '<div class="bk-gr-ic">' + g + '</div>' +
                         '<div class="bk-nm">' + esc(sjDisp) + ' ' + g + '</div>' +
-                        '<div class="bk-sub">' + (c ? (c + ' bài học' + (sc ? ' • ' + sc + ' mục con' : '')) : (sc ? sc + ' mục con' : 'Chưa có danh sách bài')) + '</div>' +
+                        '<div class="bk-sub">' + (c ? (c + ' bài học' + (sc ? ' • ' + sc + ' dạng bài' : '')) : (sc ? sc + ' dạng bài' : 'Chưa có danh sách bài')) + '</div>' +
                         '<div class="bk-gr-q' + (gq ? ' has' : '') + '">' + (gq ? (gq + ' câu hỏi đã lưu') : 'Mở xem chương & bài →') + '</div>' +
                         '</div>';
                 }).join('') + '</div></div>';
@@ -31467,7 +31467,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 hasAnySub = true;
                 if (expandedSub[pid] || parentSubOnly[pid]) anySubExp = true;
             });
-            var togAllBtn = hasAnySub ? '<button class="bk-b" data-togallsub="' + (anySubExp ? '0' : '1') + '" style="background:#f0fdfa;color:#0f766e;border:1.5px solid #99f6e4">' + (anySubExp ? '⊟ Thu gọn mục con' : '⊞ Mở hết mục con') + '</button>' : '';
+            var togAllBtn = hasAnySub ? '<button class="bk-b" data-togallsub="' + (anySubExp ? '0' : '1') + '" style="background:#f0fdfa;color:#0f766e;border:1.5px solid #99f6e4">' + (anySubExp ? '⊟ Thu gọn dạng bài' : '⊞ Mở hết dạng bài') + '</button>' : '';
             h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + ' ' + g + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
             if (!arr.length) h += '<div class="bk-empty"><b>Chưa có danh sách bài học</b><span>' + (stu ? 'Giáo viên sẽ cập nhật sớm.' : 'Bấm "➕ Thêm / dán danh sách bài" để nhập các bài học của lớp này.') + '</span></div>';
             var curChCollapsed = false;
@@ -31491,7 +31491,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     if (parentExists[x.p] && !expandedSub[x.p] && !parentSubOnly[x.p]) return '';
                     var qS = st.q[key] || 0;
                     var sIdx = subNumByParent[x.id] || 1;
-                    var childLbl = parentIsExam[x.p] ? 'đề' : 'mục con';
+                    var childLbl = parentIsExam[x.p] ? 'đề' : 'dạng bài';
                     return '<div class="bk-subls" data-parent="' + esc(x.p) + '"><span class="bk-subno">' + sIdx + '</span><span class="bk-subnm">' + esc(x.n) + (qS ? ' <span class="bk-qcnt">' + qS + ' câu</span>' : '') + '</span>' +
                         (stu ? (qS ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '') :
                         '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên ' + childLbl + '">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa ' + childLbl + '">🗑</button>' + (qS ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (qS ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (qS ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
@@ -31506,10 +31506,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var metaBadges = (kids.length ? ' <span class="bk-subcnt">' + kids.length + ' ' + unitWord + '</span>' : '') + (totQ ? ' <span class="bk-qcnt">' + totQ + ' câu</span>' : '');
                 var addSubBtn = isEx
                     ? '<button class="bk-b bk-addsub" data-addsub="' + x.id + '" title="Thêm đề vào phần kiểm tra này">+ Thêm đề</button>'
-                    : '<button class="bk-b bk-addsub" data-addsub="' + x.id + '" title="Tách bài này thành các mục con / dạng bài">+ Mục con</button>';
+                    : '<button class="bk-b bk-addsub" data-addsub="' + x.id + '" title="Tách bài này thành các dạng bài">+ Dạng bài</button>';
                 var togTitle = isEx
                     ? (isExp ? 'Thu gọn danh sách đề' : 'Bấm để mở danh sách đề')
-                    : (isExp ? 'Thu gọn các mục con' : 'Bấm để mở các mục con');
+                    : (isExp ? 'Thu gọn các dạng bài' : 'Bấm để mở các dạng bài');
                 return '<div class="bk-ls' + (kids.length ? ' has-sub' + (isExp ? ' is-open' : '') : '') + '"><span class="bk-no">' + n + '</span>' +
                     (kids.length ? '<button type="button" class="bk-tog" data-togsub="' + esc(x.id) + '" title="' + togTitle + '">' + (isExp ? '▾' : '▸') + '</button>' : '') +
                     '<span class="bk-ln"' + (kids.length ? ' data-togsub="' + esc(x.id) + '" title="' + togTitle + '"' : '') + '>' + esc(x.n) + metaBadges + '</span>' +
@@ -31689,11 +31689,11 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         o.style.cssText = 'position:fixed;inset:0;z-index:110;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:12px';
         o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:18px;width:100%;max-width:600px;font-family:Roboto,Arial,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
-                '<b style="color:#0f766e;font-size:17px">📂 Tách mục con / dạng bài</b>' +
+                '<b style="color:#0f766e;font-size:17px">📂 Tách dạng bài</b>' +
                 '<button type="button" id="bk-sub-x2" style="border:none;background:#f1f5f9;color:#475569;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer">✕</button>' +
             '</div>' +
             '<div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px;font-size:13.5px;color:#115e59;margin-bottom:10px">' +
-                '<b>Bài học:</b> ' + esc(parentLesson.n) + (existing.length ? ' <span style="color:#0f766e;font-weight:700">(' + existing.length + ' mục con hiện có)</span>' : '') +
+                '<b>Bài học:</b> ' + esc(parentLesson.n) + (existing.length ? ' <span style="color:#0f766e;font-weight:700">(' + existing.length + ' dạng bài hiện có)</span>' : '') +
             '</div>' +
             '<div style="font-size:12.5px;font-weight:800;color:#475569;margin-bottom:6px">⚡ Chọn nhanh mẫu mục chuẩn (có thể sửa thêm/bớt bên dưới):</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' +
@@ -31702,11 +31702,11 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 '<button type="button" class="bk-b" data-preset="math" style="background:#fff7ed;color:#9a3412;border:1.5px solid #fdba74;font-size:12.5px">∑ Mẫu Toán học</button>' +
                 '<button type="button" class="bk-b" data-preset="exam" style="background:#f5f3ff;color:#5b21b6;border:1.5px solid #c4b5fd;font-size:12.5px">📝 Mẫu Bộ đề (101, 102, 103)</button>' +
             '</div>' +
-            '<p style="font-size:12.5px;color:#64748b;margin:0 0 6px">Nhập mỗi dòng một mục con (mục trùng tên đã có sẽ tự động bỏ qua):</p>' +
+            '<p style="font-size:12.5px;color:#64748b;margin:0 0 6px">Nhập mỗi dòng một dạng bài (tên trùng đã có sẽ tự động bỏ qua):</p>' +
             '<textarea id="bk-sub-ta" style="width:100%;box-sizing:border-box;height:185px;border:2px solid #5eead4;border-radius:10px;padding:10px;font-size:14.5px;line-height:1.5;font-family:inherit" placeholder="Đồng phân&#10;Danh pháp&#10;Tính chất vật lí&#10;Tính chất hóa học&#10;Điều chế &amp; Ứng dụng"></textarea>' +
             '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap">' +
                 '<button type="button" class="bk-b" id="bk-sub-x">Hủy</button>' +
-                '<button type="button" class="bk-b bk-up" id="bk-sub-ok">💾 Thêm mục con</button>' +
+                '<button type="button" class="bk-b bk-up" id="bk-sub-ok">💾 Thêm dạng bài</button>' +
             '</div></div>';
         document.body.appendChild(o);
         var ta = o.querySelector('#bk-sub-ta');
@@ -31730,7 +31730,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 toAdd.push({ id: 's' + ts + '_' + i, p: parentLesson.id, n: line });
             });
             if (!toAdd.length) {
-                alert(lines.length ? 'Các mục bạn nhập đều đã tồn tại trong bài này.' : 'Hãy nhập ít nhất 1 mục con hoặc bấm nút mẫu nhanh ở trên.');
+                alert(lines.length ? 'Các dạng bài bạn nhập đều đã tồn tại trong bài này.' : 'Hãy nhập ít nhất 1 dạng bài hoặc bấm nút mẫu nhanh ở trên.');
                 return;
             }
             var next = arr.slice(), pi = -1;
@@ -31743,7 +31743,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             setL(sj, g, next);
             render(true);
             o.remove();
-            status('✅ Đã thêm ' + toAdd.length + ' mục con vào ' + parentLesson.n);
+            status('✅ Đã thêm ' + toAdd.length + ' dạng bài vào ' + parentLesson.n);
             setTimeout(unstatus, 2600);
         };
     }
@@ -32259,15 +32259,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     '</div>' +
                     // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC (cố định khi cuộn cột trái để không bị trắng bên phải)
                     '<div id="bk-perm-right-col" style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;position:sticky;top:0;align-self:start;">' +
-                        '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG, BÀI &amp; MỤC CON:</b>' +
+                        '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG, BÀI &amp; DẠNG BÀI:</b>' +
                         '<div style="display:flex;flex-direction:column;gap:8px;">' +
                             '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
                                 '<input type="radio" name="perm-lesson-mode" value="all_lessons"' + (draftLessonMode !== 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
-                                '<div><div>✅ Mở TẤT CẢ các chương, bài &amp; mục con</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài và mục con thuộc môn &amp; khối đã chọn.</div></div>' +
+                                '<div><div>✅ Mở TẤT CẢ các chương, bài &amp; dạng bài</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài và dạng bài thuộc môn &amp; khối đã chọn.</div></div>' +
                             '</label>' +
                             '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
                                 '<input type="radio" name="perm-lesson-mode" value="custom_lessons"' + (draftLessonMode === 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
-                                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI / MỤC CON được tích chọn dưới đây</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Tick vào Chương để mở cả chương, tick Bài để mở cả bài, hoặc tick từng Mục con (Đồng phân, Danh pháp...).</div></div>' +
+                                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI / DẠNG BÀI được tích chọn dưới đây</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Tick vào Chương để mở cả chương, tick Bài để mở cả bài, hoặc tick từng Dạng bài (Đồng phân, Danh pháp...).</div></div>' +
                             '</label>' +
                         '</div>' +
                         '<div id="perm-sec4-host">' + buildLessonTreeHtml() + '</div>' +
@@ -32717,13 +32717,13 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 else if (window.startBankPractice) window.startBankPractice({ key: poolsL[0].key, subject: sj, grade: g, lessonId: id, lesson: pLs.n }, poolsL[0].qs);
             });
         }
-        else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài, mục kiểm tra & mục con mặc định?')) { delete st.lessons[sj + '|' + g]; if (st.noAutoSub) delete st.noAutoSub[sj + '|' + g]; if (st.noAutoExam) delete st.noAutoExam[sj + '|' + g]; save(); render(); } }
+        else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài, mục kiểm tra & dạng bài mặc định?')) { delete st.lessons[sj + '|' + g]; if (st.noAutoSub) delete st.noAutoSub[sj + '|' + g]; if (st.noAutoExam) delete st.noAutoExam[sj + '|' + g]; save(); render(); } }
         else if ((b = q('[data-ren]'))) { id = b.getAttribute('data-ren'); var it = arr.filter(function (x) { return x.id === id; })[0]; var v = prompt('Đổi tên:', it.n); if (v && v.trim()) { it.n = v.trim(); setL(sj, g, arr); render(true); } }
         else if ((b = q('[data-del]'))) {
             id = b.getAttribute('data-del');
             var subKids = arr.filter(function (x) { return x.p === id; });
             var msg = subKids.length
-                ? ('Xóa bài này cùng ' + subKids.length + ' mục con bên trong? (Toàn bộ câu hỏi đã lưu của bài và các mục con cũng sẽ bị xóa)')
+                ? ('Xóa bài này cùng ' + subKids.length + ' dạng bài bên trong? (Toàn bộ câu hỏi đã lưu của bài và các dạng bài cũng sẽ bị xóa)')
                 : 'Xóa mục này khỏi danh sách? (Câu hỏi đã lưu trong ngân hàng của mục này cũng sẽ bị xóa)';
             if (confirm(msg)) {
                 removeQuestions(sj + '|' + g + '|' + id);
