@@ -30709,6 +30709,69 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return m ? parseInt(m[0], 10) : 0;
     }
 
+    function getStudentAllGrades() {
+        var grades = [];
+        var addG = function (val) {
+            var m = String(val || '').match(/\d+/);
+            var n = m ? parseInt(m[0], 10) : 0;
+            if (n > 0 && grades.indexOf(n) < 0) grades.push(n);
+        };
+        addG(getStudentClassStr());
+        var myName = normKeyLoose(getStudentName());
+        var myCode = '';
+        try {
+            var id = (typeof getStudentIdentity === 'function' ? getStudentIdentity() : null) || {};
+            myCode = String(id.code || id.studentCode || '').trim().toLowerCase();
+        } catch (e) {}
+        if (!myCode) {
+            try {
+                var rawU = localStorage.getItem('user_profiles_v1');
+                if (rawU) {
+                    var pu = JSON.parse(rawU);
+                    if (pu && pu.HS && pu.HS.code) myCode = String(pu.HS.code).trim().toLowerCase();
+                }
+            } catch (e) {}
+        }
+        try {
+            var myMap = JSON.parse(localStorage.getItem('matrix_my_classes_v1') || '{}');
+            var cache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '{}');
+            var cArr = Array.isArray(cache.classes) ? cache.classes : [];
+            cArr.forEach(function (c) {
+                if (!c) return;
+                var hit = !!(c.id && myMap && myMap[c.id]);
+                if (!hit && Array.isArray(c.sc)) {
+                    hit = c.sc.some(function (s) {
+                        if (!s) return false;
+                        if (myCode && s.c && String(s.c).trim().toLowerCase() === myCode) return true;
+                        if (myName && s.n && normKeyLoose(s.n) === myName) return true;
+                        return false;
+                    });
+                }
+                if (!hit && myName && Array.isArray(c.rk)) {
+                    hit = c.rk.some(function (r) { return normKeyLoose(r) === myName; });
+                }
+                if (hit) addG(c.grade || c.name);
+            });
+        } catch (e) {}
+        try {
+            var localCls = (typeof classesData !== 'undefined' && Array.isArray(classesData)) ? classesData : JSON.parse(localStorage.getItem('matrix_classes_v1') || '[]');
+            if (Array.isArray(localCls)) {
+                localCls.forEach(function (c) {
+                    if (!c || !Array.isArray(c.students)) return;
+                    var hit = c.students.some(function (s) {
+                        if (!s) return false;
+                        var cr = (typeof cmParseStudentCreds === 'function') ? cmParseStudentCreds(s) : { code: s.code || '' };
+                        if (myCode && cr.code && String(cr.code).trim().toLowerCase() === myCode) return true;
+                        if (myName && s.name && normKeyLoose(s.name) === myName) return true;
+                        return false;
+                    });
+                    if (hit) addG(c.grade || c.name);
+                });
+            }
+        } catch (e) {}
+        return grades;
+    }
+
     function buildEffectiveRule(scope, targetName, src) {
         var r = src || defaultPermRule();
         return {
@@ -30778,10 +30841,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var allowed = all.filter(function (g) { return pm.customGrades.indexOf(g) >= 0; });
             return allowed.length ? allowed : all;
         } else {
-            // 'my_grade_only' = Mặc định: Học sinh khối nào CHỈ XEM ĐƯỢC khối đó!
-            var stuGrade = getStudentGradeNum();
-            if (stuGrade > 0 && all.indexOf(stuGrade) >= 0) {
-                return [stuGrade];
+            // 'my_grade_only' = Mặc định: Học sinh thuộc các lớp nào thì xem được đủ các khối đó!
+            var stuGrades = getStudentAllGrades();
+            if (stuGrades.length) {
+                var matched = all.filter(function (g) { return stuGrades.indexOf(g) >= 0; });
+                if (matched.length) return matched;
             }
             return all;
         }
