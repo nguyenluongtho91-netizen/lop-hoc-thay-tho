@@ -30891,6 +30891,12 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             if (!hasPerHdr) out.push({ id: 'c_ktdk', h: 1, n: '📝 Kiểm tra định kì (Giữa kì & Cuối kì)' });
             need.forEach(function (ex) { out.push({ id: ex.id, n: ex.n }); });
         }
+        if (!dismissed['c_tongon'] && !dismissed['kt_tongon']) {
+            var hasTongOnHdr = out.some(function (x) { return x.h && (x.id === 'c_tongon' || /^\s*(?:📚\s*)?tổng\s*ôn\b/i.test(String(x.n || ''))); });
+            var hasTongOnItem = out.some(function (x) { return !x.h && (x.id === 'kt_tongon' || /tổng\s*ôn/i.test(String(x.n || ''))); });
+            if (!hasTongOnHdr) out.push({ id: 'c_tongon', h: 1, n: '📚 Tổng ôn' });
+            if (!hasTongOnItem) out.push({ id: 'kt_tongon', n: '📚 Tổng ôn kiến thức & Ngân hàng đề' });
+        }
         return out;
     }
     function autoEnrichSubtopics(sj, g, base) {
@@ -32747,7 +32753,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             if (confirm(msg)) {
                 removeQuestions(sj + '|' + g + '|' + id);
                 subKids.forEach(function (k) { removeQuestions(sj + '|' + g + '|' + k.id); });
-                if (id === 'c_ktdk' || /^kt_/i.test(id)) {
+                if (id === 'c_ktdk' || id === 'c_tongon' || /^kt_/i.test(id)) {
                     st.noAutoExam = st.noAutoExam || {};
                     st.noAutoExam[sj + '|' + g] = st.noAutoExam[sj + '|' + g] || {};
                     st.noAutoExam[sj + '|' + g][id] = 1;
