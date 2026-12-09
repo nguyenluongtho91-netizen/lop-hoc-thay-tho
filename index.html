@@ -13148,7 +13148,20 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             };
         }
         function closeMyResults() { const m = document.getElementById('my-results-modal'); if (m) m.remove(); }
-        function myResultsReviewLatest(topicId) { closeMyResults(); closeLibrary(); try { if (typeof closeStudentClasses === 'function') closeStudentClasses(); } catch (e) {} reviewStudentAttempt(topicId); }
+        function myResultsReviewLatest(topicId) {
+            closeMyResults(); closeLibrary();
+            try { if (typeof closeStudentClasses === 'function') closeStudentClasses(); } catch (e) {}
+            if (typeof savedTopics !== 'undefined' && !savedTopics.some(t => t && t.id === topicId) && window.CloudSync && CloudSync.api && CloudSync.api.req) {
+                if (typeof showAppToast === 'function') showAppToast('⏳ Đang tải đề để xem lại bài làm...');
+                CloudSync.api.req('GET', 's', 'pub/' + CloudSync.api.enc(topicId)).then(function(env) {
+                    var o = null; try { o = env && typeof env.d === 'string' ? JSON.parse(env.d) : null; } catch (e) {}
+                    if (o && o.id && !savedTopics.some(t => t && t.id === o.id)) savedTopics.push(o);
+                    reviewStudentAttempt(topicId);
+                }).catch(function() { reviewStudentAttempt(topicId); });
+                return;
+            }
+            reviewStudentAttempt(topicId);
+        }
         function openMyResults(topicId) {
             const mine = myAttemptResults(topicId);
             if (!mine.length) {
@@ -26368,6 +26381,7 @@ function parseExamRichLines(richLines) {
                 (x.m ? '<div class="text-xs text-slate-500">' + E(x.m) + '</div>' : '') + st + '</div>' +
                 '<div class="sc-acts flex flex-wrap gap-2 mt-2">' +
                 '<button type="button" class="sc-act cm-btn bg-indigo-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="' + go + '">' + (notYet ? '🕒 Chưa đến giờ' : (did ? '🔁 Làm lại' : '▶ Làm bài')) + '</button>' +
+                ((did && hasAttemptFor(x.t)) ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">👁️ Xem lại bài làm</button>' : '') +
                 '<button type="button" class="sc-act cm-btn bg-white text-indigo-700 border-2 border-indigo-300" style="padding:8px 16px;border-radius:10px;font-weight:900' + (did ? '' : ';opacity:.75') + '" onclick="ClassNet.viewResult(\'' + E(x.t) + '\')">📋 Xem kết quả</button>' +
                 '</div></div>';
         }
@@ -35534,7 +35548,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         for (var i = 0; i < keys.length; i++) {
             var sub = idx[keys[i]];
             if (!sub || !sub.name) continue;
-            if (normVi(sub.name).toLowerCase().replace(/\s+/g, ' ').trim() === normMe) return sub;
+            if (normVi(sub.name).toLowerCase().replace(/\s+/g, ' ').trim() === normMe) return Object.assign({ stuKey: sub.stuKey || keys[i] }, sub);
         }
         return null;
     }
@@ -35566,9 +35580,13 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var dlHtml = d.deadline
                     ? '<div style="font-size:12px;font-weight:700;color:#dc2626;margin-top:2px">Hạn nộp: ' + esc(fmtDeadline(d.deadline)) + (Date.now() > d.deadline ? ' (Quá hạn)' : '') + '</div>'
                     : '';
-                var btnHtml = d.closed
-                    ? ''
-                    : '<button type="button" onclick="PdfDrop.openFromClass(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:8px 14px;font-size:13px;white-space:nowrap">' + (mySub ? '🔁 Nộp lại' : '📤 Nộp bài (PDF/Ảnh)') + '</button>';
+                var viewBtn = (mySub && mySub.stuKey)
+                    ? '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(mySub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:8px 12px;font-size:13px;white-space:nowrap">👁️ Xem lại bài nộp</button>'
+                    : '';
+                var btnHtml = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+                    viewBtn +
+                    (d.closed ? '' : '<button type="button" onclick="PdfDrop.openFromClass(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:8px 14px;font-size:13px;white-space:nowrap">' + (mySub ? '🔁 Nộp lại' : '📤 Nộp bài (PDF/Ảnh)') + '</button>') +
+                    '</div>';
                 h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;margin-bottom:8px">' +
                     '<div style="min-width:0;flex:1">' +
                         '<div style="font-weight:900;color:#0f172a;font-size:14.5px">' + esc(d.title) + '</div>' +
