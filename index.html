@@ -4325,6 +4325,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                     <div class="flex items-center gap-2 min-w-0 flex-wrap">
                         <button id="cm-back-btn" type="button" onclick="cmBackToList()" class="hidden px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-sm font-black whitespace-nowrap">← Danh sách lớp</button>
                         <h2 id="cm-title" class="text-[24px] font-black uppercase tracking-wide truncate">Quản Lí Lớp Học</h2>
+                        <button type="button" onclick="openClassNoteEditor()" class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs sm:text-sm font-black whitespace-nowrap shadow-sm">💬 Lời nhắn tới HS</button>
                         <span id="cm-badge" class="hidden" style="display:none!important" aria-hidden="true">0 lớp</span>
                         <button id="btn-class-cloud" type="button" onclick="CloudSync.openUI()" class="hidden" style="display: none !important; background: linear-gradient(90deg, rgb(100, 116, 139), rgb(71, 85, 105));" aria-hidden="true" tabindex="-1">☁️ ĐỒNG BỘ (chưa bật)</button>
                         <button id="btn-class-refresh" type="button" onclick="cmRefreshResults()" class="hidden" style="display:none!important" aria-hidden="true" tabindex="-1">🔄 Cập nhật kết quả</button>
@@ -4362,6 +4363,61 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 </div>
             </div>
         </div>
+        <script>
+            window.refreshStudentClassNote = async function() {
+                try {
+                    const slot = document.getElementById('sc-teacher-note-slot');
+                    if (!slot) return;
+                    const cfg = (window.__CLOUD_CONFIG__ && window.__CLOUD_CONFIG__.u && window.__CLOUD_CONFIG__.p)
+                        ? window.__CLOUD_CONFIG__
+                        : { u: 'https://apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app', p: '363h6dgkbshim8ys' };
+                    const url = cfg.u.replace(/\/+$/, '') + '/s/' + cfg.p + '/class_note.json?_t=' + Date.now();
+                    let noteText = 'Các em cố gắng hoàn thành bài tập đúng hạn và xem lại kỹ những câu làm sai để nắm chắc kiến thức nhé. Chỗ nào chưa hiểu cứ nhắn hỏi thầy ngay!';
+                    try {
+                        const res = await fetch(url);
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data && typeof data.text === 'string' && data.text.trim()) {
+                                noteText = data.text.trim();
+                            }
+                        }
+                    } catch (_) {}
+                    const escH = function(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); };
+                    slot.innerHTML =
+                        '<div style="margin-bottom:12px;padding:12px 14px;border-radius:14px;border:1.5px solid #bfdbfe;background:linear-gradient(135deg,#eff6ff 0%,#f0fdf4 100%);box-shadow:0 2px 8px rgba(37,99,235,.08);">' +
+                            '<div style="font-weight:900;font-size:13.5px;color:#1d4ed8;margin-bottom:4px;">💬 LỜI NHẮN CỦA THẦY</div>' +
+                            '<div style="font-size:13.5px;color:#1e293b;font-weight:600;line-height:1.5;white-space:pre-line;">' + escH(noteText) + '</div>' +
+                        '</div>';
+                } catch (e) {}
+            };
+            window.openClassNoteEditor = async function() {
+                const cfg = (window.__CLOUD_CONFIG__ && window.__CLOUD_CONFIG__.u && window.__CLOUD_CONFIG__.p)
+                    ? window.__CLOUD_CONFIG__
+                    : { u: 'https://apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app', p: '363h6dgkbshim8ys' };
+                const url = cfg.u.replace(/\/+$/, '') + '/s/' + cfg.p + '/class_note.json';
+                let cur = 'Các em cố gắng hoàn thành bài tập đúng hạn và xem lại kỹ những câu làm sai để nắm chắc kiến thức nhé. Chỗ nào chưa hiểu cứ nhắn hỏi thầy ngay!';
+                try {
+                    const r = await fetch(url + '?_t=' + Date.now());
+                    if (r.ok) {
+                        const d = await r.json();
+                        if (d && typeof d.text === 'string' && d.text.trim()) cur = d.text.trim();
+                    }
+                } catch (_) {}
+                const next = prompt('Nhập lời nhắn của thầy hiển thị trên trang "Lớp học của em" của học sinh:', cur);
+                if (next === null) return;
+                try {
+                    const res = await fetch(url, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: next.trim(), updatedAt: new Date().toISOString() })
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (typeof showAppToast === 'function') showAppToast('✅ Đã cập nhật lời nhắn tới học sinh!', 'success');
+                } catch (err) {
+                    alert('Không thể lưu lời nhắn: ' + err.message);
+                }
+            };
+        </script>
         <script>
             window.refreshStudentTuitionNotice = async function() {
                 try {
@@ -26295,8 +26351,14 @@ function parseExamRichLines(richLines) {
         }
         function rowHtml(cl, x) {
             var info = attemptInfo(x.t), notYet = x.s && Date.now() < x.s, did = info.n > 0;
+            var feedback = '';
+            if (did && info.best !== null) {
+                if (info.best >= 8) feedback = '<div class="text-xs font-bold text-emerald-700 mt-0.5">🌟 Xuất sắc! Em giữ vững phong độ nhé.</div>';
+                else if (info.best >= 5) feedback = '<div class="text-xs font-bold text-blue-700 mt-0.5">👍 Đạt yêu cầu! Xem lại câu sai để nâng điểm cao hơn nhé.</div>';
+                else feedback = '<div class="text-xs font-bold text-amber-700 mt-0.5">💪 Em bấm <b>Xem kết quả</b> để xem lời giải rồi <b>Làm lại</b> cải thiện điểm nhé!</div>';
+            }
             var st = did
-                ? '<div class="text-xs font-black text-emerald-700 mt-0.5">✅ Đã làm ' + info.n + ' lần' + (info.best !== null ? ' • Điểm cao nhất: ' + E(_mrFmt(info.best)) + '/10' : '') + '</div>'
+                ? '<div class="text-xs font-black text-emerald-700 mt-0.5">✅ Đã làm ' + info.n + ' lần' + (info.best !== null ? ' • Điểm cao nhất: ' + E(_mrFmt(info.best)) + '/10' : '') + '</div>' + feedback
                 : '<div class="text-xs font-black text-slate-400 mt-0.5">Chưa làm bài này</div>';
             var go = 'ClassNet.open(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')';
             return '<div class="sc-row border-t py-3"><div><b>' + E(x.n) + '</b>' + metaChips(x) +
@@ -26361,6 +26423,8 @@ function parseExamRichLines(richLines) {
             if (state.msg) h += '<div class="p-3 mb-3 rounded-lg bg-red-50 text-red-700 font-bold">⚠️ ' + E(state.msg) + '</div>';
             if (state.loading) h += '<div class="font-bold text-slate-500">Đang tải…</div>';
             else if (state.view === 'mine') {
+                h += '<div id="sc-teacher-note-slot"></div>';
+                setTimeout(function () { if (window.refreshStudentClassNote) window.refreshStudentClassNote(); }, 20);
                 if (!mine.length) h += '<div class="text-center p-8 bg-white rounded-2xl border border-slate-200 shadow-sm my-4"><div class="text-5xl mb-3">🏫</div><div class="text-xl font-black text-slate-700 mb-2">Em chưa tham gia lớp học nào</div><div class="text-sm font-bold text-slate-500 max-w-md mx-auto leading-relaxed">Em hãy quét mã QR hoặc bấm vào đường link vào lớp do Thầy gửi để tham gia lớp học nhé!</div></div>';
                 mine.forEach(function (cl) {
                     h += '<div class="bg-white rounded-xl border p-4 mb-4 shadow-sm"><div class="flex items-start justify-between gap-2 mb-2"><div class="min-w-0"><div class="sc-clname">' + E(window.cmFormatClassName ? window.cmFormatClassName(cl.name) : ('Lớp ' + cl.name)) + '</div><div class="text-sm font-bold text-slate-500">' + E(cl.teacher || '') + (cl.grade ? ' · Khối ' + E(cl.grade) : '') + '</div></div>' +
