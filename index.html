@@ -3407,6 +3407,10 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     <span class="sb-txt mob-full">QUẢN LÍ LỚP HỌC</span><span class="sb-txt mob-short">LỚP HỌC</span>
                 </button>
+                <!-- [Teacher Only: Quản lý học phí] -->
+                <button id="btn-tuition-manager" type="button" onclick="openTuitionManager()" title="Quản lý học phí" class="side-btn teacher-only-btn">
+                    💰 QUẢN LÝ HỌC PHÍ
+                </button>
                 <!-- [Desktop Teacher Only: Trộn đề thi] -->
                 <button id="btn-mix-sidebar" type="button" onclick="if (window.CODE93Mix) CODE93Mix.open()" title="Trộn đề thi thành nhiều mã đề" class="side-btn teacher-only-btn">
                     🔀 TRỘN ĐỀ THI
@@ -4314,6 +4318,43 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 </div>
             </div>
         </div>
+
+        <div id="tuition-modal" class="absolute inset-0 bg-black/75 z-[63] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 no-print">
+            <div class="bg-white w-full h-full flex flex-col relative overflow-hidden">
+                <div class="px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-700 flex justify-between items-center gap-2 text-white shrink-0">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h2 class="text-[20px] sm:text-[24px] font-black uppercase tracking-wide truncate">💰 Quản Lý Học Phí</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <a href="https://nguyenluongtho91-netizen.github.io/quan-ly-hoc-phi/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs sm:text-sm font-black whitespace-nowrap">↗ Mở tab mới</a>
+                        <button type="button" onclick="goHome()" title="Về trang chủ" aria-label="Về trang chủ" class="home-btn hover:bg-white/20 p-1.5 rounded-full transition-colors"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M3 11.5 12 4l9 7.5M5.5 10v9.5a.5.5 0 0 0 .5.5h4v-5.5h4V20h4a.5.5 0 0 0 .5-.5V10"></path></svg></button>
+                        <button type="button" onclick="closeTuitionManager()" title="Đóng" aria-label="Đóng" class="hover:bg-white/20 p-1.5 rounded-full transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <iframe id="tuition-iframe" title="Quản Lý Học Phí - Thầy Nguyễn Lương Thọ" class="flex-1 w-full h-full border-0 bg-slate-50" loading="lazy"></iframe>
+            </div>
+        </div>
+        <script>
+            window.openTuitionManager = function() {
+                if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
+                const modal = document.getElementById('tuition-modal');
+                const iframe = document.getElementById('tuition-iframe');
+                if (!modal) return;
+                if (iframe && !iframe.getAttribute('src')) {
+                    iframe.setAttribute('src', 'https://nguyenluongtho91-netizen.github.io/quan-ly-hoc-phi/');
+                }
+                modal.classList.remove('hidden');
+                requestAnimationFrame(function() { modal.classList.remove('opacity-0'); });
+            };
+            window.closeTuitionManager = function() {
+                const modal = document.getElementById('tuition-modal');
+                if (!modal || modal.classList.contains('hidden')) return;
+                modal.classList.add('opacity-0');
+                setTimeout(function() { modal.classList.add('hidden'); }, 200);
+            };
+        </script>
 
         <div id="cm-form-modal" class="absolute inset-0 bg-black/60 z-[94] hidden flex justify-center items-center opacity-0 transition-opacity duration-200 no-print">
             <div class="bg-white rounded-2xl w-[92%] max-w-md shadow-2xl border-2 border-teal-300 overflow-hidden">
@@ -13756,6 +13797,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     createBtn.hidden = true;
                     createBtn.style.setProperty('display', 'none', 'important');
                 }
+                const tuitionBtn = document.getElementById('btn-tuition-manager');
+                if (tuitionBtn) {
+                    tuitionBtn.classList.add('hidden');
+                    tuitionBtn.hidden = true;
+                    tuitionBtn.style.setProperty('display', 'none', 'important');
+                }
                 if (pdfBtn) pdfBtn.classList.add('hidden');
                 if (libBtn) {
                     libBtn.classList.remove('col-span-2');
@@ -13769,7 +13816,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 if (libFooterTeacher) libFooterTeacher.classList.add('hidden');
                 if (libFooterStudent) libFooterStudent.classList.remove('hidden');
 
-                ['editor-modal', 'matrix-builder-modal', 'word-import-modal', 'mix-modal', 'share-link-modal', 'class-modal'].forEach(id => {
+                ['editor-modal', 'matrix-builder-modal', 'word-import-modal', 'mix-modal', 'share-link-modal', 'class-modal', 'tuition-modal'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.classList.add('hidden', 'opacity-0');
                 });
@@ -14397,6 +14444,8 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
 
             const createBtn = doc.getElementById('btn-class-manager');
             if (createBtn) createBtn.classList.add('hidden');
+            const tuitionBtnExp = doc.getElementById('btn-tuition-manager');
+            if (tuitionBtnExp) tuitionBtnExp.classList.add('hidden');
 
             ['cloud-modal', 'cloud-toast'].forEach(id => { const el = doc.getElementById(id); if (el) el.remove(); });
             const bootScript = doc.createElement('script');
@@ -21958,6 +22007,7 @@ function parseExamRichLines(richLines) {
             });
             try { libCurrentFolderId = null; closeLibrary(); } catch (e) {}
             try { cmView = 'list'; cmClassId = null; closeClassManager(); } catch (e) {}
+            try { if (typeof closeTuitionManager === 'function') closeTuitionManager(); } catch (e) {}
             try { if (window.ClassNet && ClassNet.setView) ClassNet.setView('mine'); if (typeof closeStudentClasses === 'function') closeStudentClasses(); } catch (e) {}
             // Học sinh đang làm dở bài thì giữ nguyên bài; còn lại trả về màn hình trang chủ (dashboard)
             const inQuiz = isStudentMode && hasStartedQuiz && !isQuizSubmitted && questionsData.length > 0;
@@ -33574,6 +33624,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 }
             }
 
+            // 10b. Quản lý học phí (tuition-modal):
+            const tuitionModal = document.getElementById('tuition-modal');
+            if (tuitionModal && !tuitionModal.classList.contains('hidden')) {
+                if (typeof closeTuitionManager === 'function') closeTuitionManager();
+                else { tuitionModal.classList.add('opacity-0'); setTimeout(function() { tuitionModal.classList.add('hidden'); }, 200); }
+                showAppToast('↩️ Đã đóng Quản lý học phí');
+                return true;
+            }
+
             // 11. Modal Lớp học học sinh
             const studentClassModal = document.getElementById('student-class-modal');
             if (studentClassModal && !studentClassModal.classList.contains('hidden')) {
@@ -33906,12 +33965,18 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 libBtn.style.removeProperty('display');
             }
         }
-        // Bảo đảm chắc chắn nút Quản lí lớp học luôn ẩn tuyệt đối bên Học sinh
+        // Bảo đảm chắc chắn nút Quản lí lớp học và Quản lý học phí luôn ẩn tuyệt đối bên Học sinh
         var cmBtn = document.getElementById('btn-class-manager');
         if (cmBtn && stu) {
             cmBtn.classList.add('hidden');
             cmBtn.hidden = true;
             cmBtn.style.setProperty('display', 'none', 'important');
+        }
+        var tmBtn = document.getElementById('btn-tuition-manager');
+        if (tmBtn && stu) {
+            tmBtn.classList.add('hidden');
+            tmBtn.hidden = true;
+            tmBtn.style.setProperty('display', 'none', 'important');
         }
         // Cập nhật lại trang chủ dashboard nếu đang hiển thị
         try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) {}
