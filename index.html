@@ -4356,6 +4356,9 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                     </div>
                 </div>
                 <iframe id="tuition-iframe" title="Quản Lý Học Phí - Thầy Nguyễn Lương Thọ" class="flex-1 w-full h-full border-0 bg-slate-50" loading="lazy"></iframe>
+                <div class="px-3 py-1.5 bg-white border-t border-slate-200 flex justify-end items-center gap-2 shrink-0">
+                    <button type="button" onclick="closeTuitionManager()" class="px-6 py-2 rounded-xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 uppercase text-sm">← Thoát / Đóng</button>
+                </div>
             </div>
         </div>
         <script>
@@ -4428,6 +4431,11 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 modal.classList.add('opacity-0');
                 setTimeout(function() { modal.classList.add('hidden'); }, 200);
             };
+            window.addEventListener('message', function(e) {
+                if (e && e.data === 'closeTuitionManager' && window.closeTuitionManager) {
+                    window.closeTuitionManager();
+                }
+            });
         </script>
 
         <div id="cm-form-modal" class="absolute inset-0 bg-black/60 z-[94] hidden flex justify-center items-center opacity-0 transition-opacity duration-200 no-print">
