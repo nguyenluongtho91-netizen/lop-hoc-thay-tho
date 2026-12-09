@@ -283,14 +283,20 @@
         return m ? parseInt(m[0], 10) : 0;
     }
 
-    function getStudentAllGrades() {
-        var grades = [];
-        var addG = function (val) {
-            var m = String(val || '').match(/\d+/);
-            var n = m ? parseInt(m[0], 10) : 0;
-            if (n > 0 && grades.indexOf(n) < 0) grades.push(n);
+    function getStudentAllClassRecords() {
+        var recs = [];
+        var seen = {};
+        var addRec = function (name, grade) {
+            var n = String(name || '').trim();
+            var g = String(grade || '').trim();
+            var k = normClassKey(n || g);
+            if (!k || seen[k]) return;
+            seen[k] = 1;
+            var m = String(g || n).match(/\d+/);
+            recs.push({ name: n || g, key: k, gradeNum: m ? parseInt(m[0], 10) : 0 });
         };
-        addG(getStudentClassStr());
+        var loginCls = getStudentClassStr();
+        if (loginCls) addRec(loginCls, loginCls);
         var myName = normKeyLoose(getStudentName());
         var myCode = '';
         try {
@@ -331,7 +337,7 @@
                 if (!hit && myName && Array.isArray(c.rk)) {
                     hit = c.rk.some(function (r) { return normKeyLoose(r) === myName; });
                 }
-                if (hit) addG(c.grade || c.name);
+                if (hit) addRec(c.name, c.grade || c.name);
             });
         } catch (e) {}
         try {
@@ -346,10 +352,18 @@
                         if (myName && s.name && normKeyLoose(s.name) === myName) return true;
                         return false;
                     });
-                    if (hit) addG(c.grade || c.name);
+                    if (hit) addRec(c.name, c.grade || c.name);
                 });
             }
         } catch (e) {}
+        return recs;
+    }
+
+    function getStudentAllGrades() {
+        var grades = [];
+        getStudentAllClassRecords().forEach(function (r) {
+            if (r.gradeNum > 0 && grades.indexOf(r.gradeNum) < 0) grades.push(r.gradeNum);
+        });
         return grades;
     }
 
@@ -365,6 +379,16 @@
             allowedLessons: (r.allowedLessons && typeof r.allowedLessons === 'object') ? r.allowedLessons : {},
             practiceConfig: normPracticeCfg(r.practiceConfig)
         };
+    }
+
+    function findClassPerm(pm, clsKey) {
+        if (!clsKey || !pm || !pm.classes) return null;
+        if (pm.classes[clsKey]) return pm.classes[clsKey];
+        var cKeys = Object.keys(pm.classes);
+        for (var ci = 0; ci < cKeys.length; ci++) {
+            if (normClassKey(cKeys[ci]) === clsKey) return pm.classes[cKeys[ci]];
+        }
+        return null;
     }
 
     function getEffectivePerms(customIdent) {
@@ -395,21 +419,53 @@
         }
         if (sp) return buildEffectiveRule('student', sp.originalName || sName, sp);
 
-        // 2. Cấp quyền riêng cho Cả Lớp
-        var cp = null;
-        if (sCls && pm.classes) {
-            if (pm.classes[sCls]) cp = pm.classes[sCls];
-            else {
-                var cKeys = Object.keys(pm.classes);
-                for (var ci = 0; ci < cKeys.length; ci++) {
-                    if (normClassKey(cKeys[ci]) === sCls) { cp = pm.classes[cKeys[ci]]; break; }
+        // 2. Cấp quyền theo TẤT CẢ các lớp học sinh đang thuộc (có trong lớp nào -> hưởng trọn quyền của lớp đó)
+        var clsRecs = customIdent ? (sCls ? [{ name: customIdent.cls || customIdent.className, key: sCls, gradeNum: (String(sCls).match(/\d+/) ? parseInt(String(sCls).match(/\d+/)[0], 10) : 0) }] : []) : getStudentAllClassRecords();
+        var matchedClassRules = [];
+        var globalRule = buildEffectiveRule('global', 'Toàn bộ học sinh', pm.global || defaultPermRule());
+        clsRecs.forEach(function (rec) {
+            var cp = findClassPerm(pm, rec.key);
+            matchedClassRules.push({ rec: rec, rule: cp ? buildEffectiveRule('class', cp.originalName || rec.name, cp) : globalRule, hasCustom: !!cp });
+        });
+        var customRules = matchedClassRules.filter(function (x) { return x.hasCustom; });
+        if (matchedClassRules.length > 1 || customRules.length >= 1) {
+            if (matchedClassRules.length === 1 && customRules.length === 1) return customRules[0].rule;
+            var subjSet = [];
+            var gradeSet = [];
+            var anyAllGrades = false;
+            var anyAllLessons = false;
+            var mergedLessons = {};
+            var names = [];
+            var firstCustom = customRules.length ? customRules[0].rule : globalRule;
+            matchedClassRules.forEach(function (item) {
+                var r = item.rule;
+                if (item.hasCustom) names.push(r.targetName);
+                (r.allowedSubjects || []).forEach(function (sj) { if (subjSet.indexOf(sj) < 0) subjSet.push(sj); });
+                if (r.gradeMode === 'all_grades') anyAllGrades = true;
+                else if (r.gradeMode === 'custom_grades') (r.customGrades || []).forEach(function (g) { if (gradeSet.indexOf(g) < 0) gradeSet.push(g); });
+                else if (item.rec.gradeNum > 0 && gradeSet.indexOf(item.rec.gradeNum) < 0) gradeSet.push(item.rec.gradeNum);
+                if (r.lessonMode !== 'custom_lessons') anyAllLessons = true;
+                else {
+                    Object.keys(r.allowedLessons || {}).forEach(function (lk) {
+                        var arr = mergedLessons[lk] = mergedLessons[lk] || [];
+                        (r.allowedLessons[lk] || []).forEach(function (lid) { if (arr.indexOf(lid) < 0) arr.push(lid); });
+                    });
                 }
-            }
+            });
+            return {
+                scope: customRules.length ? 'class' : 'global',
+                targetName: names.length ? names.join(', ') : 'Toàn bộ học sinh',
+                allowedSubjects: subjSet.length ? subjSet : globalRule.allowedSubjects,
+                gradeMode: anyAllGrades ? 'all_grades' : (gradeSet.length ? 'custom_grades' : globalRule.gradeMode),
+                customGrades: gradeSet.length ? gradeSet : globalRule.customGrades,
+                lessonMode: anyAllLessons ? 'all_lessons' : 'custom_lessons',
+                allowedLessons: anyAllLessons ? {} : mergedLessons,
+                practiceConfig: firstCustom.practiceConfig
+            };
         }
-        if (cp) return buildEffectiveRule('class', cp.originalName || sCls, cp);
 
         // 3. Quy tắc chung cho Toàn bộ học sinh (Global)
-        return buildEffectiveRule('global', 'Toàn bộ học sinh', pm.global || defaultPermRule());
+        return globalRule;
     }
 
     function gradesForSubject(subj) {

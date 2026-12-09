@@ -28059,7 +28059,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     if (typeof gh === 'function') window.goHome = function () { close(); return gh.apply(this, arguments); };
 })();
 </script>
-<script id="code129-bank" src="bank-module.js?v=4.95"></script>
+<script id="code129-bank" src="bank-module.js?v=4.96"></script>
 <script id="code153-bank-import">
 /* [CODE153] TẠO VÀ CHỈNH SỬA ĐỀ THI <-> NGÂN HÀNG ĐỀ
    (1) Nút "NHẬP TỪ NGÂN HÀNG ĐỀ": chọn Môn > Khối > Chương / Bài, lấy toàn bộ hoặc theo số câu từng mức độ (NB/TH/VD/VDC).
@@ -29363,13 +29363,44 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var myClassSet = new Set();
         if (myCls) myClassSet.add(myCls);
         try {
+            var myCode = '';
+            try {
+                var sess = JSON.parse(localStorage.getItem('hs_active_session_v1') || 'null');
+                if (sess && sess.code) myCode = String(sess.code).trim().toLowerCase();
+            } catch (e) {}
             var myMap = JSON.parse(localStorage.getItem('matrix_my_classes_v1') || '{}');
-            var cache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '{}');
-            var clsArr = Array.isArray(cache.classes) ? cache.classes : [];
-            Object.keys(myMap || {}).forEach(function (cid) {
-                myClassSet.add(normCls(cid));
-                var found = clsArr.find(function (x) { return x && x.id === cid; });
-                if (found && found.name) myClassSet.add(normCls(found.name));
+            var cacheRaw = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '[]');
+            var clsArr = Array.isArray(cacheRaw) ? cacheRaw : (Array.isArray(cacheRaw && cacheRaw.classes) ? cacheRaw.classes : []);
+            var liveArr = (window.ClassNet && typeof window.ClassNet._classes === 'function') ? window.ClassNet._classes() : [];
+            var localArr = (typeof classesData !== 'undefined' && Array.isArray(classesData)) ? classesData : JSON.parse(localStorage.getItem('matrix_classes_v1') || '[]');
+            clsArr.concat(liveArr).concat(Array.isArray(localArr) ? localArr : []).forEach(function (c) {
+                if (!c) return;
+                var hit = !!(c.id && myMap && myMap[c.id]);
+                if (!hit && Array.isArray(c.sc)) {
+                    hit = c.sc.some(function (s) {
+                        if (!s) return false;
+                        if (myCode && s.c && String(s.c).trim().toLowerCase() === myCode) return true;
+                        if (myName && s.n && normName(s.n) === myName) return true;
+                        return false;
+                    });
+                }
+                if (!hit && myName && Array.isArray(c.rk)) {
+                    hit = c.rk.some(function (r) { return normName(r) === myName; });
+                }
+                if (!hit && Array.isArray(c.students)) {
+                    hit = c.students.some(function (s) {
+                        if (!s) return false;
+                        var cr = (typeof cmParseStudentCreds === 'function') ? cmParseStudentCreds(s) : { code: s.code || '' };
+                        if (myCode && cr.code && String(cr.code).trim().toLowerCase() === myCode) return true;
+                        if (myName && s.name && normName(s.name) === myName) return true;
+                        return false;
+                    });
+                }
+                if (hit) {
+                    if (c.id) myClassSet.add(normCls(c.id));
+                    if (c.name) myClassSet.add(normCls(c.name));
+                    if (c.grade) myClassSet.add(normCls(c.grade));
+                }
             });
         } catch (e) {}
 
