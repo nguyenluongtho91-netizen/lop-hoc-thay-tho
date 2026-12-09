@@ -31477,10 +31477,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     }
                     var isPerCh = (x.id === 'c_ktdk' || /kiểm\s*tra\s*định\s*k[ìi]/i.test(String(x.n || '')));
                     var chKey = sj + '|' + g + '|' + x.id;
-                    var isChOpen = (chKey in expandedCh) ? !!expandedCh[chKey] : !isPerCh;
+                    var isChOpen = !!expandedCh[chKey];
                     curChCollapsed = !isChOpen;
                     var chBadge = chItemsCnt ? ' <span style="font-size:12px;font-weight:700;opacity:.75">(' + chItemsCnt + (isPerCh ? ' kỳ' : ' bài') + (isChOpen ? '' : ' • bấm để mở') + ')</span>' : '';
-                    return '<div class="bk-ch" style="cursor:pointer" data-togch="' + esc(chKey) + '" data-chdef="' + (isPerCh ? '0' : '1') + '" title="' + (isChOpen ? 'Bấm để thu gọn' : 'Bấm để mở') + '"><span class="bk-chn">' + (isChOpen ? '▾ ' : '▸ ') + esc(x.n) + chBadge + '</span>' + (stu && cq ? '<button class="bk-b bk-go" data-chap="' + x.id + '">ÔN LUYỆN</button>' : '') + (stu ? '' : ' <button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>') + '</div>';
+                    return '<div class="bk-ch" style="cursor:pointer" data-togch="' + esc(chKey) + '" data-chdef="0" title="' + (isChOpen ? 'Bấm để thu gọn' : 'Bấm để mở') + '"><span class="bk-chn">' + (isChOpen ? '▾ ' : '▸ ') + esc(x.n) + chBadge + '</span>' + (stu && cq ? '<button class="bk-b bk-go" data-chap="' + x.id + '">ÔN LUYỆN</button>' : '') + (stu ? '' : ' <button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>') + '</div>';
                 }
                 if (curChCollapsed) return '';
                 var key = sj + '|' + g + '|' + x.id;
