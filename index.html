@@ -7364,14 +7364,20 @@ function findVercelStudent(query) {
                         var hintMsg = '❌ Mật khẩu chưa đúng! Mật khẩu mặc định là 222, em kiểm tra lại nhé!';
                         return bad(hintMsg, pi, $('login-pass-box'));
                     }
-                    busy = false;
-                    setBtn('🔑 ĐĂNG NHẬP ➜', true);
-                    if (typeof finishLoginModal === 'function') {
-                        finishLoginModal('HS', vStu.name, vStu.cls, vStu.code);
-                    }
-                    if (typeof showAppToast === 'function') {
-                        showAppToast('🎉 Xin chào em ' + vStu.name + ' (' + vStu.cls + ')!', 'success');
-                    }
+                    return claimStudentDeviceSession(vStu.code).then(function (secRes) {
+                        if (!secRes.ok) {
+                            if (pi) pi.value = '';
+                            return bad(secRes.msg, pi, $('login-pass-box'));
+                        }
+                        busy = false;
+                        setBtn('🔑 ĐĂNG NHẬP ➜', true);
+                        if (typeof finishLoginModal === 'function') {
+                            finishLoginModal('HS', vStu.name, vStu.cls, vStu.code);
+                        }
+                        if (typeof showAppToast === 'function') {
+                            showAppToast('🎉 Xin chào em ' + vStu.name + ' (' + vStu.cls + ')!', 'success');
+                        }
+                    });
                 });
             }).catch(function () {
                 bad('⚠️ Có lỗi xác thực, em thử lại nhé!');
@@ -7485,18 +7491,29 @@ function findVercelStudent(query) {
                         if (pi) pi.value = '';
                         return bad('❌ Mật khẩu chưa đúng! Tài khoản vừa được thầy cấp lại mật khẩu mặc định là 222, em nhập 222 nhé!', pi, $('login-pass-box'));
                     }
-                    busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
-                    if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
-                    setTimeout(function () { openForceChange4CharPassModal({ code: acc.u, name: acc.name, cls: acc.cls }); }, 250);
-                    return;
+                    return claimStudentDeviceSession(acc.u).then(function (secRes) {
+                        if (!secRes.ok) {
+                            if (pi) pi.value = '';
+                            return bad(secRes.msg, pi, $('login-pass-box'));
+                        }
+                        busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
+                        if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
+                        setTimeout(function () { openForceChange4CharPassModal({ code: acc.u, name: acc.name, cls: acc.cls }); }, 250);
+                    });
                 }
                 return hashPw(acc.salt, pass).then(function (ph) {
                     if (ph !== acc.ph) { if (pi) pi.value = ''; return bad('❌ Mật khẩu chưa đúng. Em nhập lại nhé!', pi, $('login-pass-box')); }
-                    busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
-                    if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
-                    if (typeof showAppToast === 'function') {
-                        showAppToast('🎉 Xin chào em ' + acc.name + ' (' + acc.cls + ')!', 'success');
-                    }
+                    return claimStudentDeviceSession(acc.u).then(function (secRes) {
+                        if (!secRes.ok) {
+                            if (pi) pi.value = '';
+                            return bad(secRes.msg, pi, $('login-pass-box'));
+                        }
+                        busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
+                        if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
+                        if (typeof showAppToast === 'function') {
+                            showAppToast('🎉 Xin chào em ' + acc.name + ' (' + acc.cls + ')!', 'success');
+                        }
+                    });
                 });
             }
             return findCloudRosterStudent(userRaw).then(function (cStu) {
@@ -7505,6 +7522,116 @@ function findVercelStudent(query) {
             });
         }).catch(function () { bad('⚠️ Có lỗi khi đăng nhập, em thử lại nhé!'); });
     }
+
+    var LS_DEV_ID = 'hs_device_id_v1';
+    var LS_SESS_ID = 'hs_active_session_v1';
+    function getDeviceId() {
+        try {
+            var d = localStorage.getItem(LS_DEV_ID);
+            if (!d) {
+                d = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem(LS_DEV_ID, d);
+            }
+            return d;
+        } catch (e) { return 'dev_fallback'; }
+    }
+    function saveLocalSession(codeKey, sid) {
+        try { localStorage.setItem(LS_SESS_ID, JSON.stringify({ code: normUser(codeKey), sid: sid, ts: Date.now() })); } catch (e) {}
+    }
+    function readLocalSession() {
+        try { return JSON.parse(localStorage.getItem(LS_SESS_ID) || 'null'); } catch (e) { return null; }
+    }
+    function claimStudentDeviceSession(codeOrUser) {
+        var codeKey = normUser(codeOrUser);
+        if (!codeKey || codeKey === 'thaytho' || !cloudOn()) {
+            return Promise.resolve({ ok: true });
+        }
+        var myDev = getDeviceId();
+        var path = 'hs_sec/' + api().enc(codeKey);
+        return api().req('GET', 's', path + '?cb=' + Date.now()).then(function (sec) {
+            sec = (sec && typeof sec === 'object') ? sec : {};
+            if (sec.locked) {
+                return { ok: false, msg: '⛔ Tài khoản đã bị vô hiệu hóa do đăng nhập quá 2 thiết bị. Vui lòng liên hệ Thầy để được cấp lại!' };
+            }
+            var devs = Array.isArray(sec.devices) ? sec.devices.filter(Boolean) : [];
+            if (devs.indexOf(myDev) < 0) {
+                if (devs.length >= 2) {
+                    var lockData = {
+                        devices: devs,
+                        activeDevice: sec.activeDevice || '',
+                        activeSession: sec.activeSession || '',
+                        locked: true,
+                        lockedAt: Date.now(),
+                        lastAttemptDevice: myDev,
+                        updatedAt: Date.now()
+                    };
+                    return api().req('PUT', 's', path, lockData).catch(function () {}).then(function () {
+                        return { ok: false, msg: '⛔ Phát hiện đăng nhập trên thiết bị thứ 3! Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ Thầy để được cấp lại!' };
+                    });
+                }
+                devs.push(myDev);
+            }
+            var newSid = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+            var nextSec = {
+                devices: devs,
+                activeDevice: myDev,
+                activeSession: newSid,
+                locked: false,
+                updatedAt: Date.now()
+            };
+            return api().req('PUT', 's', path, nextSec).then(function () {
+                saveLocalSession(codeKey, newSid);
+                return { ok: true };
+            }, function () {
+                saveLocalSession(codeKey, newSid);
+                return { ok: true };
+            });
+        }, function () {
+            return { ok: true };
+        });
+    }
+    function unlockStudentDevices(codeOrUser) {
+        var codeKey = normUser(codeOrUser);
+        if (!codeKey) return Promise.reject(new Error('Thiếu Mã HS'));
+        if (!cloudOn()) return Promise.resolve({ ok: true, cloudOk: false });
+        var path = 'hs_sec/' + api().enc(codeKey);
+        return api().req('PUT', 's', path, {
+            devices: [],
+            activeDevice: '',
+            activeSession: '',
+            locked: false,
+            updatedAt: Date.now()
+        }).then(function () {
+            return { ok: true, cloudOk: true };
+        }, function () {
+            return { ok: false, cloudOk: false };
+        });
+    }
+    var _sessCheckBusy = false;
+    function checkActiveStudentSession() {
+        if (_sessCheckBusy || typeof isStudentMode === 'undefined' || !isStudentMode || !cloudOn()) return;
+        var sess = readLocalSession();
+        if (!sess || !sess.code || !sess.sid || sess.code === 'thaytho') return;
+        _sessCheckBusy = true;
+        api().req('GET', 's', 'hs_sec/' + api().enc(sess.code) + '?cb=' + Date.now()).then(function (sec) {
+            _sessCheckBusy = false;
+            if (!sec || typeof sec !== 'object') return;
+            if (sec.locked) {
+                try { localStorage.removeItem(LS_SESS_ID); } catch (e) {}
+                if (typeof logoutApp === 'function') logoutApp();
+                alert('⛔ Tài khoản của em đã bị vô hiệu hóa do đăng nhập quá 2 thiết bị. Vui lòng liên hệ Thầy để được cấp lại!');
+                return;
+            }
+            if (sec.activeSession && sec.activeSession !== sess.sid) {
+                try { localStorage.removeItem(LS_SESS_ID); } catch (e) {}
+                if (typeof logoutApp === 'function') logoutApp();
+                alert('⚠️ Tài khoản vừa được đăng nhập trên một thiết bị khác nên máy này đã tự động đăng xuất!');
+            }
+        }, function () { _sessCheckBusy = false; });
+    }
+    setInterval(function () { if (!document.hidden) checkActiveStudentSession(); }, 12000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkActiveStudentSession(); });
+    window.addEventListener('focus', checkActiveStudentSession);
 
     function resetStudentPassword(codeOrUser, name, clsName, customNewPass) {
         var codeKey = normUser(codeOrUser);
@@ -7528,7 +7655,9 @@ function findVercelStudent(query) {
             db.users[codeKey] = rec;
             save(db);
             return cloudPut(codeKey, rec).then(function (cloudOk) {
-                return { ok: true, cloudOk: cloudOk, mode: useCustom ? 'custom' : 'default', code: codeOrUser };
+                return unlockStudentDevices(codeKey).catch(function () {}).then(function () {
+                    return { ok: true, cloudOk: cloudOk, mode: useCustom ? 'custom' : 'default', code: codeOrUser };
+                });
             });
         });
     }
@@ -7544,7 +7673,8 @@ function findVercelStudent(query) {
             if (v) return { u: v.code, name: v.name, cls: v.cls };
             return load().users[normUser(u)] || null;
         },
-        resetPassword: resetStudentPassword
+        resetPassword: resetStudentPassword,
+        unlockDevices: unlockStudentDevices
     };
     window.hsAuthShow = showView;
 })();
@@ -23776,8 +23906,9 @@ function parseExamRichLines(richLines) {
                     <td class="text-center whitespace-nowrap">${stt.submitted}/${cls.assignments.length}</td>
                     <td class="text-center"><span class="cm-chip ${cmScoreColor(stt.avg)}">${cmFmt(stt.avg)}</span></td>
                     <td><input type="text" value="${_escHtml(s.note || '')}" placeholder="Nhận xét / ghi chú..." onchange="cmSetStudentNote('${s.id}', this.value)" class="cm-inp w-full"></td>
-                    <td class="text-center whitespace-nowrap" style="width:96px">
+                    <td class="text-center whitespace-nowrap" style="width:126px">
                         <button type="button" onclick="cmResetStudentPass('${s.id}')" title="Cấp lại mật khẩu (về 222 hoặc đặt mới)" class="cm-btn bg-amber-50 text-amber-700 border-amber-200 mr-1" style="padding:3px 8px">🔑</button>
+                        <button type="button" onclick="cmUnlockStudentDevice('${s.id}')" title="Mở khóa tài khoản &amp; đặt lại giới hạn 2 thiết bị" class="cm-btn bg-emerald-50 text-emerald-700 border-emerald-200 mr-1" style="padding:3px 8px">🔓</button>
                         <button type="button" onclick="cmRemoveStudent('${s.id}')" title="Xóa học sinh" class="cm-btn bg-red-50 text-red-600 border-red-200" style="padding:3px 9px">🗑</button>
                     </td>
                 </tr>`;
@@ -23828,6 +23959,7 @@ function parseExamRichLines(richLines) {
                         <button type="button" onclick="cmPrintStudentsList()" class="cm-btn bg-indigo-600 hover:bg-indigo-700 text-white">🖨️ In / Xuất PDF</button>
                         <button type="button" onclick="cmCopyStudentsZalo()" class="cm-btn bg-sky-500 hover:bg-sky-600 text-white">📋 Copy gửi Zalo</button>
                         <button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white">🔑 Cấp lại MK</button>
+                        <button type="button" onclick="cmQuickUnlockStudent()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white">🔓 Mở khóa TB</button>
                     </div>
                 </div>` : '';
             return toolbar + addPanel + exportPanel + `
@@ -23836,6 +23968,40 @@ function parseExamRichLines(richLines) {
                         : '<div class="p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy thêm từng em hoặc dán cả danh sách lớp ở trên.</div>'}
                 </div>
                 <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo Số báo danh (Mã HS). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
+        }
+        function cmUnlockStudentDevice(stuId) {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const s = (cls.students || []).find(x => x.id === stuId);
+            if (!s) return;
+            const cr = cmParseStudentCreds(s);
+            const code = (cr.code || '').trim();
+            if (!code) {
+                showModal('Chưa có Mã HS', `Học sinh "${s.name}" chưa có Mã HS trong ghi chú.`, 'info');
+                return;
+            }
+            if (!window.HSAuth || typeof window.HSAuth.unlockDevices !== 'function') return;
+            window.HSAuth.unlockDevices(code).then(res => {
+                if (res && res.ok) {
+                    if (typeof showAppToast === 'function') showAppToast(`🔓 Đã mở khóa & đặt lại thiết bị cho ${s.name} (${code})!`, 'success');
+                    showModal('Đã mở khóa tài khoản', `Học sinh: ${s.name}\nMã HS: ${code}\n\nĐã xóa lịch sử thiết bị cũ và mở khóa thành công. Em có thể đăng nhập lại (tối đa 2 thiết bị mới).`, 'success');
+                } else {
+                    showModal('Lỗi', 'Không thể kết nối máy chủ để mở khóa, thầy kiểm tra mạng và thử lại nhé!', 'info');
+                }
+            });
+        }
+        function cmQuickUnlockStudent() {
+            const codeRaw = prompt('🔓 Nhập Mã HS cần mở khóa & đặt lại giới hạn 2 thiết bị (VD: 1022):', '');
+            if (codeRaw === null) return;
+            const code = codeRaw.trim();
+            if (!code || !window.HSAuth || typeof window.HSAuth.unlockDevices !== 'function') return;
+            window.HSAuth.unlockDevices(code).then(res => {
+                if (res && res.ok) {
+                    if (typeof showAppToast === 'function') showAppToast(`🔓 Đã mở khóa & đặt lại thiết bị cho ${code}!`, 'success');
+                    showModal('Đã mở khóa tài khoản', `Mã HS: ${code}\nĐã xóa lịch sử thiết bị cũ và mở khóa thành công.`, 'success');
+                } else {
+                    showModal('Lỗi', 'Không thể kết nối máy chủ để mở khóa!', 'info');
+                }
+            });
         }
         function cmResetStudentPass(stuId) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
