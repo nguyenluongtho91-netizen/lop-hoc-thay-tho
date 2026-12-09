@@ -26392,6 +26392,7 @@ function parseExamRichLines(richLines) {
         }
         function rowHtml(cl, x, idx, total) {
             var info = attemptInfo(x.t), notYet = x.s && Date.now() < x.s, did = info.n > 0;
+            var isExpired = Boolean(x.d && Date.now() > x.d);
             var ordNo = (typeof idx === 'number' && typeof total === 'number') ? (total - idx) : 0;
             var ordBadge = ordNo ? '<span class="inline-block px-2 py-0.5 rounded-md text-xs font-black bg-slate-800 text-white mr-1.5">Bài ' + ordNo + '</span>' : '';
             var newestBadge = (idx === 0 && total > 1) ? '<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-700 ml-1.5">🆕 Mới nhất</span>' : '';
@@ -26406,17 +26407,28 @@ function parseExamRichLines(richLines) {
                 ? '<div class="text-xs font-black text-emerald-700 mt-0.5">✅ Đã làm ' + info.n + ' lần' + (info.best !== null ? ' • Điểm cao nhất: ' + E(_mrFmt(info.best)) + '/10' : '') + '</div>' + feedback
                 : '<div class="text-xs font-black text-slate-400 mt-0.5">Chưa làm bài này</div>';
             var go = 'ClassNet.open(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')';
-            return '<div class="sc-row border-t py-3"><div>' + ordBadge + '<b>' + E(x.n) + '</b>' + newestBadge + metaChips(x) +
+            var body = '<div class="sc-row border-t py-3"><div>' + ordBadge + '<b>' + E(x.n) + '</b>' + newestBadge + metaChips(x) +
                 ((x.at || x.s || x.d) ? '<div class="sc-dates">' +
                     assignedDate +
                     (x.s ? '<span class="text-xs text-sky-700 font-bold">Bắt đầu: ' + E(cmFmtDate(x.s)) + '</span>' : '') +
-                    (x.d ? '<span class="text-xs text-red-600 font-bold">Hạn nộp: ' + E(cmFmtDate(x.d)) + '</span>' : '') + '</div>' : '') +
+                    (x.d ? '<span class="text-xs text-red-600 font-bold">Hạn nộp: ' + E(cmFmtDate(x.d)) + (isExpired ? ' (Hết hạn)' : '') + '</span>' : '') + '</div>' : '') +
                 (x.m ? '<div class="text-xs text-slate-500">' + E(x.m) + '</div>' : '') + st + '</div>' +
                 '<div class="sc-acts flex flex-wrap gap-2 mt-2">' +
                 '<button type="button" class="sc-act cm-btn bg-indigo-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="' + go + '">' + (notYet ? '🕒 Chưa đến giờ' : (did ? '🔁 Làm lại' : '▶ Làm bài')) + '</button>' +
                 (did ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">👁️ Xem lại bài làm</button>' : '') +
                 '<button type="button" class="sc-act cm-btn bg-white text-indigo-700 border-2 border-indigo-300" style="padding:8px 16px;border-radius:10px;font-weight:900' + (did ? '' : ';opacity:.75') + '" onclick="ClassNet.viewResult(\'' + E(x.t) + '\')">📋 Xem kết quả</button>' +
                 '</div></div>';
+            if (did || isExpired) {
+                var sumTag = did
+                    ? '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#d1fae5;color:#065f46;">✅ Đã làm' + (info.best !== null ? ' (' + E(_mrFmt(info.best)) + '/10)' : '') + '</span>'
+                    : '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#fee2e2;color:#b91c1c;">⏰ Hết hạn</span>';
+                return '<details class="border-t" style="padding:6px 0;">' +
+                    '<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:10px;background:#f8fafc;">' +
+                        '<span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap;">' + ordBadge + '<b style="font-size:14px;color:#334155;">' + E(x.n) + '</b>' + sumTag + '</span>' +
+                        '<span style="font-size:11.5px;font-weight:800;color:#64748b;white-space:nowrap;">Mở ▾</span>' +
+                    '</summary>' + body + '</details>';
+            }
+            return body;
         }
         function viewResult(tid) {
             var has = false;
@@ -35644,7 +35656,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     viewBtn +
                     (d.closed ? '' : '<button type="button" onclick="PdfDrop.openFromClass(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:8px 14px;font-size:13px;white-space:nowrap">' + (mySub ? '🔁 Nộp lại' : '📤 Nộp bài (PDF/Ảnh)') + '</button>') +
                     '</div>';
-                h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;margin-bottom:8px">' +
+                var cardHtml = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;margin-bottom:8px">' +
                     '<div style="min-width:0;flex:1">' +
                         '<div style="font-weight:900;color:#0f172a;font-size:14.5px">' + ordBadge + esc(d.title) + newBadge + '</div>' +
                         crHtml +
@@ -35653,6 +35665,19 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     '</div>' +
                     '<div>' + btnHtml + '</div>' +
                 '</div>';
+                var dropExpired = Boolean(d.closed || (d.deadline && Date.now() > d.deadline));
+                if (mySub || dropExpired) {
+                    var dTag = mySub
+                        ? '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#d1fae5;color:#065f46;">✅ Đã nộp</span>'
+                        : '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#fee2e2;color:#b91c1c;">⏰ Hết hạn</span>';
+                    h += '<details style="margin-bottom:8px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:6px 10px;">' +
+                        '<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px;">' +
+                            '<span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap;">' + ordBadge + '<b style="font-size:14px;color:#334155;">' + esc(d.title) + '</b>' + dTag + '</span>' +
+                            '<span style="font-size:11.5px;font-weight:800;color:#64748b;white-space:nowrap;">Mở ▾</span>' +
+                        '</summary><div style="margin-top:6px;">' + cardHtml + '</div></details>';
+                } else {
+                    h += cardHtml;
+                }
             });
         });
         h += '</div>';
