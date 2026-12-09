@@ -31475,47 +31475,66 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 if (x.h) {
                     var cq = 0, chItemsCnt = 0;
                     for (var z = ai + 1; z < arr.length && !arr[z].h; z++) {
-                        if (!arr[z].p) chItemsCnt++;
                         if (!arr[z]._subOnly) cq += st.q[sj + '|' + g + '|' + arr[z].id] || 0;
+                        if (!arr[z].p) {
+                            if (!stu) chItemsCnt++;
+                            else {
+                                var lq = arr[z]._subOnly ? 0 : (st.q[sj + '|' + g + '|' + arr[z].id] || 0);
+                                lq += (subTotalQ[arr[z].id] || 0);
+                                if (lq > 0) chItemsCnt++;
+                            }
+                        }
                     }
+                    if (stu && cq <= 0) { curChCollapsed = true; return ''; }
                     var isPerCh = (x.id === 'c_ktdk' || /kiểm\s*tra\s*định\s*k[ìi]/i.test(String(x.n || '')));
                     var chKey = sj + '|' + g + '|' + x.id;
                     var isChOpen = !!expandedCh[chKey];
                     curChCollapsed = !isChOpen;
                     var chBadge = chItemsCnt ? ' <span style="font-size:12px;font-weight:700;opacity:.75">(' + chItemsCnt + (isPerCh ? ' kỳ' : ' bài') + (isChOpen ? '' : ' • bấm để mở') + ')</span>' : '';
-                    return '<div class="bk-ch" style="cursor:pointer" data-togch="' + esc(chKey) + '" data-chdef="0" title="' + (isChOpen ? 'Bấm để thu gọn' : 'Bấm để mở') + '"><span class="bk-chn">' + (isChOpen ? '▾ ' : '▸ ') + esc(x.n) + chBadge + '</span>' + (stu && cq ? '<button class="bk-b bk-go" data-chap="' + x.id + '">ÔN LUYỆN</button>' : '') + (stu ? '' : ' <button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>') + '</div>';
+                    return '<div class="bk-ch" style="cursor:pointer" data-togch="' + esc(chKey) + '" data-chdef="0" title="' + (isChOpen ? 'Bấm để thu gọn' : 'Bấm để mở') + '"><span class="bk-chn">' + (isChOpen ? '▾ ' : '▸ ') + esc(x.n) + chBadge + '</span>' + (stu && cq ? '<button class="bk-b bk-go" data-chap="' + x.id + '">ÔN TẬP CẢ CHƯƠNG</button>' : '') + (stu ? '' : ' <button class="bk-i" data-ren="' + x.id + '">✏️</button><button class="bk-i" data-del="' + x.id + '">🗑</button>') + '</div>';
                 }
                 if (curChCollapsed) return '';
                 var key = sj + '|' + g + '|' + x.id;
                 if (x.p) {
-                    if (parentExists[x.p] && !expandedSub[x.p] && !parentSubOnly[x.p]) return '';
                     var qS = st.q[key] || 0;
-                    var sIdx = subNumByParent[x.id] || 1;
+                    if (stu && qS <= 0) return '';
+                    if (parentExists[x.p] && !expandedSub[x.p] && !parentSubOnly[x.p]) return '';
+                    var sIdx = 0;
+                    if (stu) {
+                        (kidsByParent[x.p] || []).some(function (k) { if ((st.q[sj + '|' + g + '|' + k.id] || 0) > 0) sIdx++; return k.id === x.id; });
+                    } else {
+                        sIdx = subNumByParent[x.id] || 1;
+                    }
                     var childLbl = parentIsExam[x.p] ? 'đề' : 'dạng bài';
                     return '<div class="bk-subls" data-parent="' + esc(x.p) + '"><span class="bk-subno">' + sIdx + '</span><span class="bk-subnm">' + esc(x.n) + (qS ? ' <span class="bk-qcnt">' + qS + ' câu</span>' : '') + '</span>' +
                         (stu ? (qS ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '') :
                         '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên ' + childLbl + '">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa ' + childLbl + '">🗑</button>' + (qS ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (qS ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (qS ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
                 }
-                n++;
                 var isEx = isExamEntry(x);
                 var kids = kidsByParent[x.id] || [];
+                var visKids = stu ? kids.filter(function (k) { return (st.q[sj + '|' + g + '|' + k.id] || 0) > 0; }) : kids;
                 var ownQ = x._subOnly ? 0 : (st.q[key] || 0);
                 var totQ = ownQ + (subTotalQ[x.id] || 0);
+                if (stu && totQ <= 0) return '';
+                n++;
                 var isExp = !!(expandedSub[x.id] || x._subOnly);
-                var unitWord = isEx ? 'đề' : 'mục';
-                var metaBadges = (kids.length ? ' <span class="bk-subcnt">' + kids.length + ' ' + unitWord + '</span>' : '') + (totQ ? ' <span class="bk-qcnt">' + totQ + ' câu</span>' : '');
+                var unitWord = isEx ? 'đề' : 'dạng';
+                var metaBadges = (visKids.length ? ' <span class="bk-subcnt">' + visKids.length + ' ' + unitWord + '</span>' : '') + (totQ ? ' <span class="bk-qcnt">' + totQ + ' câu</span>' : '');
                 var addSubBtn = isEx
                     ? '<button class="bk-b bk-addsub" data-addsub="' + x.id + '" title="Thêm đề vào phần kiểm tra này">+ Thêm đề</button>'
                     : '<button class="bk-b bk-addsub" data-addsub="' + x.id + '" title="Tách bài này thành các dạng bài">+ Dạng bài</button>';
                 var togTitle = isEx
                     ? (isExp ? 'Thu gọn danh sách đề' : 'Bấm để mở danh sách đề')
                     : (isExp ? 'Thu gọn các dạng bài' : 'Bấm để mở các dạng bài');
-                return '<div class="bk-ls' + (kids.length ? ' has-sub' + (isExp ? ' is-open' : '') : '') + '"><span class="bk-no">' + n + '</span>' +
-                    (kids.length ? '<button type="button" class="bk-tog" data-togsub="' + esc(x.id) + '" title="' + togTitle + '">' + (isExp ? '▾' : '▸') + '</button>' : '') +
-                    '<span class="bk-ln"' + (kids.length ? ' data-togsub="' + esc(x.id) + '" title="' + togTitle + '"' : '') + '>' + esc(x.n) + metaBadges + '</span>' +
-                    (stu ? (kids.length && totQ ? '<button class="bk-b bk-go" data-lsprac="' + x.id + '">ÔN LUYỆN CẢ BÀI</button>' : (ownQ ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '')) :
+                return '<div class="bk-ls' + (visKids.length ? ' has-sub' + (isExp ? ' is-open' : '') : '') + '"><span class="bk-no">' + n + '</span>' +
+                    (visKids.length ? '<button type="button" class="bk-tog" data-togsub="' + esc(x.id) + '" title="' + togTitle + '">' + (isExp ? '▾' : '▸') + '</button>' : '') +
+                    '<span class="bk-ln"' + (visKids.length ? ' data-togsub="' + esc(x.id) + '" title="' + togTitle + '"' : '') + '>' + esc(x.n) + metaBadges + '</span>' +
+                    (stu ? (visKids.length && totQ ? '<button class="bk-b bk-go" data-lsprac="' + x.id + '">ÔN LUYỆN CẢ BÀI</button>' : (ownQ ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '')) :
                     addSubBtn + '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa">🗑</button>' + (ownQ ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (ownQ ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (ownQ ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
             }).join('');
+            if (stu && arr.length && allQ <= 0) {
+                h += '<div class="bk-empty"><b>⏳ Chưa có đề ôn tập nào được mở</b><span>Thầy đang cập nhật câu hỏi cho lớp này, em quay lại sau nhé!</span></div>';
+            }
         } else { h += viewHtml(); }
         body.innerHTML = h; body.scrollTop = top;
         if (editIdx >= 0) body.querySelectorAll('[data-edit-form] textarea.bk-ta2').forEach(function (ta) { autosize(ta); preview(ta); });
