@@ -24130,15 +24130,16 @@ function parseExamRichLines(richLines) {
             }
             return fetchClassList(0).then(function (c) {
                 var raw = Object.keys(c || {}).map(function (k) { return c[k]; }).filter(function (x) { return x && x.id; });
-                raw.forEach(function (cl) { if (!Array.isArray(cl.as)) cl.as = cl.as ? Object.keys(cl.as).map(function (k) { return cl.as[k]; }) : []; if (!Array.isArray(cl.rk)) cl.rk = cl.rk ? Object.keys(cl.rk).map(function (k) { return cl.rk[k]; }) : []; });
+                raw.forEach(function (cl) { if (!Array.isArray(cl.as)) cl.as = cl.as ? Object.keys(cl.as).map(function (k) { return cl.as[k]; }) : []; if (!Array.isArray(cl.rk)) cl.rk = cl.rk ? Object.keys(cl.rk).map(function (k) { return cl.rk[k]; }) : []; if (!Array.isArray(cl.sc)) cl.sc = cl.sc ? Object.keys(cl.sc).map(function (k) { return cl.sc[k]; }) : []; });
                 /* [CODE72] Cùng một lớp được đưa lên từ nhiều máy (khác mã) -> gộp thành 1 lớp: hợp nhất danh sách học sinh và đề giao */
                 var groups = {}, order = [];
                 raw.sort(function (x, y) { return String(x.id) < String(y.id) ? -1 : 1; }).forEach(function (cl) {
                     var gk = cmNormLoose(cl.name);
                     var gr = groups[gk];
-                    if (!gr) { gr = groups[gk] = Object.assign({}, cl, { ids: [cl.id], rk: cl.rk.slice(), as: cl.as.slice() }); order.push(gk); return; }
+                    if (!gr) { gr = groups[gk] = Object.assign({}, cl, { ids: [cl.id], rk: cl.rk.slice(), sc: cl.sc.slice(), as: cl.as.slice() }); order.push(gk); return; }
                     gr.ids.push(cl.id);
                     cl.rk.forEach(function (x) { if (gr.rk.indexOf(x) < 0) gr.rk.push(x); });
+                    cl.sc.forEach(function (x) { if (x && !gr.sc.some(function (y) { return y && y.c === x.c; })) gr.sc.push(x); });
                     cl.as.forEach(function (x) {
                         var j = gr.as.findIndex(function (y) { return y && x && y.t === x.t; });
                         if (j < 0) gr.as.push(x); else if ((x.at || 0) > (gr.as[j].at || 0)) gr.as[j] = x;
@@ -24470,7 +24471,7 @@ function parseExamRichLines(richLines) {
             window.openClassManager = function () { var r = _oc.apply(this, arguments); try { publishClasses(false); pollJoins(); } catch (e) {} try { window.CloudSync.schedule(true); } catch (e) {} return r; };
         }
         setInterval(function () { if (!document.hidden && !isStudentMode) { pollJoins(); publishClasses(false); } }, 30000);   /* [CODE80] 15s -> 30s giảm tải */
-        setTimeout(function () { if (!isStudentMode) { publishClasses(false); pollJoins(); } }, 3000);
+        setTimeout(function () { if (!isStudentMode) { publishClasses(false); pollJoins(); } else if (!state.noConn) { loadClasses(true); } }, 900);
         /* Học sinh: tự làm mới danh sách lớp khi đang mở cửa sổ LỚP HỌC */
         /* [CODE79] Làm mới danh sách lớp: 15 giây/lần khi đang mở LỚP HỌC, 60 giây/lần khi đóng; và ngay khi quay lại trang */
         setInterval(function () {
