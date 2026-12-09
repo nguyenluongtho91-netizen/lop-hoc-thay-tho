@@ -4321,6 +4321,7 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                             <option value="CK2">Cuối kì 2 (CK2)</option>
                             <option value="VAO10">Thi vào lớp 10</option>
                             <option value="THPT">Tốt nghiệp THPT</option>
+                            <option value="TRUONG">Đề thi thử các trường</option>
                         </select>
                     </div>
 
@@ -22991,6 +22992,7 @@ function parseExamRichLines(richLines) {
                 if (filterTerm === 'CK2') return /cuối\s*k[ìi]\s*2|\bck\s*2\b|học\s*k[ìi]\s*2|\bhk\s*2\b/.test(hay);
                 if (filterTerm === 'VAO10') return /vào\s*10|vào\s*lớp\s*10|tuyển\s*sinh\s*10|\bts\s*10\b/.test(hay);
                 if (filterTerm === 'THPT') return /thpt|tốt\s*nghiệp|đề\s*bộ|minh\s*họa|quốc\s*gia/.test(hay);
+                if (filterTerm === 'TRUONG') return /thi\s*thử|các\s*trường|thpt\s+|thcs\s+|chuyên/.test(hay);
                 return true;
             };
 
@@ -30879,6 +30881,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         ];
         if (Number(g) === 9) stdExams.push({ id: 'kt_vao10', n: '🎓 Luyện đề thi vào lớp 10', re: /vào\s*(?:lớp\s*)?10|tuyển\s*sinh\s*10/i });
         if (Number(g) === 12) stdExams.push({ id: 'kt_thpt', n: '🎓 Luyện đề Tốt nghiệp THPT', re: /tốt\s*nghiệp\s*thpt|luyện\s*đề\s*thpt/i });
+        if (Number(g) === 9 || Number(g) === 10 || Number(g) === 12) stdExams.push({ id: 'kt_thitruong', n: '🏫 Luyện đề thi thử các trường', re: /thi\s*thử\s*các\s*trường/i });
         var need = stdExams.filter(function (ex) {
             if (dismissed[ex.id]) return false;
             return !out.some(function (x) { return !x.h && (x.id === ex.id || ex.re.test(String(x.n || ''))); });
