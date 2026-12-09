@@ -23978,6 +23978,31 @@ function parseExamRichLines(richLines) {
                     <div class="cm-card p-4">
                         <div class="text-sm font-black text-teal-800 uppercase mb-2">➕ Thêm từng học sinh</div>
                         <div class="flex flex-col gap-2">
+                            ${(() => {
+                                const curCodes = new Set((cls.students || []).map(s => String(cmParseStudentCreds(s).code || '').trim().toLowerCase()).filter(Boolean));
+                                const curNames = new Set((cls.students || []).map(s => cmNorm(s.name)));
+                                const seen = new Set();
+                                const opts = [];
+                                classesData.forEach(c => {
+                                    if (!c || c.id === cls.id) return;
+                                    (c.students || []).forEach(s => {
+                                        const cr = cmParseStudentCreds(s);
+                                        const cd = String(cr.code || '').trim();
+                                        if (!cd || seen.has(cd.toLowerCase()) || curCodes.has(cd.toLowerCase()) || curNames.has(cmNorm(s.name))) return;
+                                        seen.add(cd.toLowerCase());
+                                        opts.push({ code: cd, name: s.name || '', cls: c.name || '' });
+                                    });
+                                });
+                                (Array.isArray(window.VERCEL_STUDENTS) ? window.VERCEL_STUDENTS : []).forEach(v => {
+                                    const cd = String((v && v.code) || '').trim();
+                                    if (!cd || seen.has(cd.toLowerCase()) || curCodes.has(cd.toLowerCase()) || curNames.has(cmNorm(v.name || ''))) return;
+                                    seen.add(cd.toLowerCase());
+                                    opts.push({ code: cd, name: v.name || '', cls: v.cls || '' });
+                                });
+                                if (!opts.length) return '';
+                                opts.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+                                return `<select id="cm-pick-existing-stu" onchange="cmPickExistingStudent(this.value)" class="cm-inp text-xs font-bold text-teal-800 bg-teal-50 border-teal-200"><option value="">🔍 Chọn HS đã có Mã HS từ lớp khác (${opts.length} em)...</option>${opts.map(o => `<option value="${_escHtml(o.code)}">${_escHtml(o.code)} — ${_escHtml(o.name)}${o.cls ? ` (${_escHtml(o.cls)})` : ''}</option>`).join('')}</select>`;
+                            })()}
                             <input id="cm-new-student" type="text" placeholder="Họ và tên học sinh (trống nếu nhập Mã HS có sẵn)" class="cm-inp" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
                             <div class="flex gap-2">
                                 <input id="cm-new-student-code" type="text" placeholder="Mã HS (trống = tự cấp, hoặc nhập mã đã có)" class="cm-inp flex-1" oninput="cmPreviewExistingCode()" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
@@ -24231,6 +24256,23 @@ function parseExamRichLines(richLines) {
                 }
             }
             return null;
+        }
+        function cmPickExistingStudent(code) {
+            const codeEl = cmById('cm-new-student-code');
+            const nameEl = cmById('cm-new-student');
+            const passEl = cmById('cm-new-student-pass');
+            if (!codeEl) return;
+            if (!code) {
+                codeEl.value = '';
+                if (nameEl) nameEl.value = '';
+                if (passEl) passEl.value = '';
+                cmPreviewExistingCode();
+                return;
+            }
+            if (nameEl) nameEl.value = '';
+            if (passEl) passEl.value = '';
+            codeEl.value = code;
+            cmPreviewExistingCode();
         }
         function cmPreviewExistingCode() {
             const codeEl = cmById('cm-new-student-code');
