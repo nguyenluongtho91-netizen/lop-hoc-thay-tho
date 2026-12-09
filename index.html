@@ -12478,13 +12478,18 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             try {
                 const id = getStudentIdentity();
                 const map = loadAttempts();
-                map[attemptKey(topicId, id.name)] = {
+                const snapObj = {
                     ts: Date.now(), topicId: topicId || '', name: id.name, cls: id.cls,
                     questions: JSON.parse(JSON.stringify(questionsData)),
                     answers: JSON.parse(JSON.stringify(userAnswers)),
                     result: JSON.parse(JSON.stringify(lastResult || {}))
                 };
+                map[attemptKey(topicId, id.name)] = snapObj;
                 saveAttempts(map);
+                if (window.CloudSync && CloudSync.api && CloudSync.api.req && id.name) {
+                    const normN = String(id.name).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+                    CloudSync.api.req('PUT', 's', 'attempts/' + CloudSync.api.enc(topicId || 'default_topic') + '/' + CloudSync.api.enc(normN), snapObj).catch(function () {});
+                }
             } catch (e) {}
         }
         function hasAttemptFor(topicId) {
@@ -13148,17 +13153,37 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             };
         }
         function closeMyResults() { const m = document.getElementById('my-results-modal'); if (m) m.remove(); }
-        function myResultsReviewLatest(topicId) {
+        async function myResultsReviewLatest(topicId) {
             closeMyResults(); closeLibrary();
             try { if (typeof closeStudentClasses === 'function') closeStudentClasses(); } catch (e) {}
-            if (typeof savedTopics !== 'undefined' && !savedTopics.some(t => t && t.id === topicId) && window.CloudSync && CloudSync.api && CloudSync.api.req) {
-                if (typeof showAppToast === 'function') showAppToast('⏳ Đang tải đề để xem lại bài làm...');
-                CloudSync.api.req('GET', 's', 'pub/' + CloudSync.api.enc(topicId)).then(function(env) {
-                    var o = null; try { o = env && typeof env.d === 'string' ? JSON.parse(env.d) : null; } catch (e) {}
-                    if (o && o.id && !savedTopics.some(t => t && t.id === o.id)) savedTopics.push(o);
-                    reviewStudentAttempt(topicId);
-                }).catch(function() { reviewStudentAttempt(topicId); });
-                return;
+            const api = (window.CloudSync && CloudSync.api && CloudSync.api.req) ? CloudSync.api : null;
+            if (api) {
+                const needTopic = (typeof savedTopics !== 'undefined' && !savedTopics.some(t => t && t.id === topicId));
+                const needSnap = !hasAttemptFor(topicId);
+                if (needTopic || needSnap) {
+                    if (typeof showAppToast === 'function') showAppToast('⏳ Đang tải bài làm từ máy chủ...');
+                    try {
+                        if (needTopic) {
+                            const env = await api.req('GET', 's', 'pub/' + api.enc(topicId));
+                            const o = (env && typeof env.d === 'string') ? JSON.parse(env.d) : null;
+                            if (o && o.id && !savedTopics.some(t => t && t.id === o.id)) savedTopics.push(o);
+                        }
+                    } catch (e) {}
+                    try {
+                        if (needSnap) {
+                            const stuName = getStudentIdentity().name || '';
+                            const normN = String(stuName).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+                            if (normN) {
+                                const cloudSnap = await api.req('GET', 's', 'attempts/' + api.enc(topicId || 'default_topic') + '/' + api.enc(normN));
+                                if (cloudSnap && Array.isArray(cloudSnap.questions)) {
+                                    const map = loadAttempts();
+                                    map[attemptKey(topicId, stuName)] = cloudSnap;
+                                    saveAttempts(map);
+                                }
+                            }
+                        }
+                    } catch (e) {}
+                }
             }
             reviewStudentAttempt(topicId);
         }
@@ -13174,7 +13199,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const sorted = mine.slice().sort((a, b) => (Number(b.submittedTs) || 0) - (Number(a.submittedTs) || 0));
             const bestScore = Math.max.apply(null, mine.map(_mrScore));
             const bestRank = _mrRank(bestScore, others);
-            const canReview = hasAttemptFor(topicId);
+            const canReview = hasAttemptFor(topicId) || mine.length > 0;
 
             const rows = sorted.map((r, i) => {
                 const sc = _mrScore(r);
@@ -26381,7 +26406,7 @@ function parseExamRichLines(richLines) {
                 (x.m ? '<div class="text-xs text-slate-500">' + E(x.m) + '</div>' : '') + st + '</div>' +
                 '<div class="sc-acts flex flex-wrap gap-2 mt-2">' +
                 '<button type="button" class="sc-act cm-btn bg-indigo-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="' + go + '">' + (notYet ? '🕒 Chưa đến giờ' : (did ? '🔁 Làm lại' : '▶ Làm bài')) + '</button>' +
-                ((did && hasAttemptFor(x.t)) ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">👁️ Xem lại bài làm</button>' : '') +
+                (did ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">👁️ Xem lại bài làm</button>' : '') +
                 '<button type="button" class="sc-act cm-btn bg-white text-indigo-700 border-2 border-indigo-300" style="padding:8px 16px;border-radius:10px;font-weight:900' + (did ? '' : ';opacity:.75') + '" onclick="ClassNet.viewResult(\'' + E(x.t) + '\')">📋 Xem kết quả</button>' +
                 '</div></div>';
         }
