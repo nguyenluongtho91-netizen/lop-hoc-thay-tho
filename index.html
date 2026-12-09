@@ -23978,12 +23978,13 @@ function parseExamRichLines(richLines) {
                     <div class="cm-card p-4">
                         <div class="text-sm font-black text-teal-800 uppercase mb-2">➕ Thêm từng học sinh</div>
                         <div class="flex flex-col gap-2">
-                            <input id="cm-new-student" type="text" placeholder="Họ và tên học sinh" class="cm-inp" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
+                            <input id="cm-new-student" type="text" placeholder="Họ và tên học sinh (trống nếu nhập Mã HS có sẵn)" class="cm-inp" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
                             <div class="flex gap-2">
-                                <input id="cm-new-student-code" type="text" placeholder="Mã HS (để trống = tự cấp)" class="cm-inp flex-1" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
+                                <input id="cm-new-student-code" type="text" placeholder="Mã HS (trống = tự cấp, hoặc nhập mã đã có)" class="cm-inp flex-1" oninput="cmPreviewExistingCode()" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
                                 <input id="cm-new-student-pass" type="text" placeholder="Mật khẩu (trống = 222)" class="cm-inp flex-1" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
                                 <button type="button" onclick="cmAddStudent()" class="cm-btn bg-teal-600 text-white">Thêm</button>
                             </div>
+                            <div id="cm-existing-stu-hint" class="text-[11px] font-bold text-emerald-700 hidden"></div>
                         </div>
                     </div>
                     <div class="cm-card p-4">
@@ -24209,19 +24210,71 @@ function parseExamRichLines(richLines) {
             }));
             return { usedCodes, next: () => String(++maxNum) };
         }
+        function cmFindExistingStudentByCode(code) {
+            const q = String(code || '').trim().toLowerCase();
+            if (!q) return null;
+            for (let i = 0; i < classesData.length; i++) {
+                const c = classesData[i];
+                const stus = (c && c.students) || [];
+                for (let j = 0; j < stus.length; j++) {
+                    const cr = cmParseStudentCreds(stus[j]);
+                    if (cr.code && cr.code.toLowerCase() === q) {
+                        return { code: cr.code, name: stus[j].name, pass: cr.pass || '222', className: c.name || '' };
+                    }
+                }
+            }
+            const vList = (typeof window !== 'undefined' && Array.isArray(window.VERCEL_STUDENTS)) ? window.VERCEL_STUDENTS : [];
+            for (let i = 0; i < vList.length; i++) {
+                const v = vList[i];
+                if (v && v.code && String(v.code).trim().toLowerCase() === q) {
+                    return { code: String(v.code).trim(), name: v.name || '', pass: v.pass || '222', className: v.cls || '' };
+                }
+            }
+            return null;
+        }
+        function cmPreviewExistingCode() {
+            const codeEl = cmById('cm-new-student-code');
+            const nameEl = cmById('cm-new-student');
+            const passEl = cmById('cm-new-student-pass');
+            const hintEl = cmById('cm-existing-stu-hint');
+            if (!codeEl || !hintEl) return;
+            const code = String(codeEl.value || '').trim();
+            const found = code ? cmFindExistingStudentByCode(code) : null;
+            if (!found) {
+                hintEl.textContent = '';
+                hintEl.classList.add('hidden');
+                return;
+            }
+            if (nameEl && !String(nameEl.value || '').trim() && found.name) {
+                nameEl.value = found.name;
+            }
+            if (passEl && !String(passEl.value || '').trim() && found.pass) {
+                passEl.value = found.pass;
+            }
+            const clsLabel = found.className ? ` (${found.className})` : '';
+            hintEl.textContent = `✓ Đã có: ${found.name}${clsLabel} — bấm Thêm để đưa vào lớp này.`;
+            hintEl.classList.remove('hidden');
+        }
         function cmAddStudent() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const inp = cmById('cm-new-student');
-            const name = (inp.value || '').replace(/\s+/g, ' ').trim();
-            if (!name) { inp.focus(); return; }
-            if (cls.students.some(s => cmNorm(s.name) === cmNorm(name))) { showModal('Lưu ý', `Học sinh "${name}" đã có trong lớp.`, 'info'); return; }
             const codeEl = cmById('cm-new-student-code'), passEl = cmById('cm-new-student-pass');
             let code = codeEl ? String(codeEl.value || '').trim() : '';
             let pass = passEl ? String(passEl.value || '').trim() : '';
+            const existing = code ? cmFindExistingStudentByCode(code) : null;
+            let name = (inp.value || '').replace(/\s+/g, ' ').trim();
+            if (!name && existing && existing.name) name = existing.name;
+            if (!name) { inp.focus(); return; }
+            if (cls.students.some(s => cmNorm(s.name) === cmNorm(name))) { showModal('Lưu ý', `Học sinh "${name}" đã có trong lớp.`, 'info'); return; }
+            if (code && cls.students.some(s => String(cmParseStudentCreds(s).code || '').trim().toLowerCase() === code.toLowerCase())) {
+                showModal('Lưu ý', `Mã HS "${code}" đã có trong lớp này.`, 'info');
+                if (codeEl) codeEl.focus();
+                return;
+            }
             const cs = cmNextCodeState();
-            if (code && cs.usedCodes.has(code.toLowerCase())) { showModal('Lưu ý', `Mã HS "${code}" đã được dùng cho học sinh khác. Hãy nhập mã khác hoặc để trống để tự cấp.`, 'info'); if (codeEl) codeEl.focus(); return; }
             if (!code) code = cs.next();
-            if (!pass) pass = '222';
+            else if (existing && existing.code) code = existing.code;
+            if (!pass) pass = (existing && existing.pass) ? existing.pass : '222';
             cls.students.push({ id: cmUid('st'), addedAt: Date.now(), code, name, note: `Mã HS: ${code} | Mật khẩu: ${pass}` });
             cmSave(); cmRender();
             const again = cmById('cm-new-student'); if (again) again.focus();
