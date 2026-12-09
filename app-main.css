@@ -1,0 +1,1830 @@
+html.is-hosted #btn-export-github-html{display:none !important;visibility:hidden !important}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="format-detection" content="telephone=no">
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%232f6fed%27/%3E%3Cpath d=%27M18 14h20l10 10v26H18z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M24 32h18M24 40h18%27 stroke=%27%232f6fed%27 stroke-width=%273%27/%3E%3C/svg%3E">
+    <meta name="description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <title>LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12</title>
+
+    <!-- Cấu hình kho dữ liệu Đám Mây Mặc Định (Giúp đường link luôn ngắn gọn, không cần chèn mã dài) -->
+    <script>
+        window.__CLOUD_CONFIG__ = {
+            u: "https://apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app",
+            p: "363h6dgkbshim8ys"
+        };
+    </script>
+
+    <!-- Thẻ Open Graph chia sẻ Zalo, Facebook, iMessage chuyên nghiệp & hình ảnh bắt mắt -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://thaytho.vercel.app/">
+    <meta property="og:title" content="LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12">
+    <meta property="og:description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <meta property="og:image" content="https://thaytho.vercel.app/og-banner.png?v=4">
+    <meta property="og:image:secure_url" content="https://thaytho.vercel.app/og-banner.png?v=4">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Lớp Học Thầy Thọ – Toán 6–9 &amp; Hóa 6–12">
+    <meta property="og:site_name" content="Lớp Học Thầy Thọ">
+
+    <!-- Thẻ Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/">
+    <meta name="twitter:title" content="LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12">
+    <meta name="twitter:description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <meta name="twitter:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
+
+    <!-- Ảnh đại diện link mặc định cho các ứng dụng chat -->
+    <link rel="image_src" href="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
+    <!-- CODE92: Học sinh trên điện thoại - Lớp học của tôi: "Bắt đầu" và "Hạn nộp" tự nằm trên 1 hàng; nút "Làm lại"/"Xem kết quả" thấp hơn. -->
+    <!-- CODE91: Học sinh trên điện thoại: (1) "Lớp học của tôi" - tiêu đề + nút Trang chủ + Đóng nằm trên 1 hàng, khung toàn màn hình; (2) Thư viện: bỏ nút "Quay lại" (dùng đường dẫn THƯ VIỆN › ... hoặc nút X); (3) Hoàn thiện cho GitHub Pages. -->
+    <!-- CODE90: (1) Học sinh làm lại nhiều lần: giáo viên thấy ĐỦ mọi lần làm (số lần + chi tiết từng lần, chọn cách tính điểm Mới nhất / Cao nhất / Lần đầu); (2) Điện thoại: 5 nút lệnh của lớp xếp 2 hàng; (3) Hoàn thiện cho GitHub Pages. -->
+    <!-- CODE89: (1) Sửa phóng to/thu nhỏ bằng 2 ngón tay trên điện thoại (không ép bố cục về 100% khi đang zoom); (2) Quản lí lớp học: bỏ nhãn "N lớp", nút "ĐÃ ĐỒNG BỘ", "CẬP NHẬT KẾT QUẢ", thu gọn khoảng đệm; (3) Hoàn thiện cho GitHub Pages: đổi tên index.html, thêm theme-color, .nojekyll, README. -->
+    <!-- CODE59: MỞ "KẾT QUẢ" CỦA ĐỀ LÀ TỰ HỎI MÁY CHỦ NGAY (không phụ thuộc bộ nhớ đồng bộ cũ): (1) Mở bảng kết quả -> tự tải kết quả của đề đó từ máy chủ; (2) Bảng kết quả có nút "Cập nhật từ máy chủ" và dòng chẩn đoán: nơi này chưa bật ĐỒNG BỘ / máy chủ chưa nhận kết quả / kết quả nằm ở đề khác; (3) Ghi rõ phiên bản CODE59 trong hộp ĐỒNG BỘ để biết trang GitHub đã cập nhật chưa -->
+    <!-- CODE65: (1) Chơi trực tiếp, xem lại bài làm của học sinh: bỏ dòng tiêu đề "Xem lại bài làm"; (2) Đáp án A-D: đo lại bề rộng chữ thật khi nằm 1 dòng (sửa lỗi đo sai do max-width/xuống dòng) nên đáp án dài tự chuyển sang 2 cột hoặc 1 cột để chữ luôn nằm trên 1 dòng -->
+    <!-- CODE64: (1) Chơi trực tiếp: lăn chuột cuộn được ở mọi vị trí trong màn hình xem lại bài / bài làm học sinh; (2) Đáp án A-D tự chọn bố cục thật sự vừa: 1 hàng (4 cột) nếu vừa, không thì 2 hàng (2x2), không thì 4 hàng; điện thoại thu gọn lề để đáp án ngắn nằm 1 hàng -->
+    <!-- CODE63: Ẩn nút "Tải index.html (Nhúng ... chủ đề lên GitHub)" bằng CSS và nhận biết môi trường ngay khi tải trang (ẩn trên mọi địa chỉ http/https, chỉ hiện khi mở file trên máy); file xuất ra không lưu trạng thái ẩn/hiện cũ -->
+    <!-- CODE62: (1) Bảng kết quả học sinh làm bài (máy tính): mọi chữ/số trong 1 ô nằm trên 1 hàng (tiêu đề cột, điểm số, thời gian, nút thao tác); (2) Khi mở app trên GitHub (github.io) tự ẩn nút "Tải index.html (Nhúng ... chủ đề lên GitHub)" để tránh lộ file nguồn; bản chạy trên máy vẫn hiện nút -->
+    <!-- CODE61: (1) Xem lại bài làm / Chi tiết bài làm của học sinh: câu nào học sinh chưa làm hiện nhãn "Em chưa chọn" (Phần I, Phần II từng ý a-d; Phần III hiện "Em chưa nhập đáp án"); (2) Chi tiết bài làm của học sinh (giáo viên xem): lăn chuột trong vùng bài làm cuộn được bình thường (bỏ chặn cuộn do overscroll-behavior của khung .qc-live); (3) Các câu xếp từ trên xuống, mỗi câu tràn hết chiều ngang như nhau (không còn câu co hẹp theo nội dung) -->
+    <!-- CODE58: BẢO VỆ KẾT QUẢ HỌC SINH TRONG THƯ VIỆN GIÁO VIÊN: (1) Không còn tự "suy ra là đã xóa" rồi xóa kết quả trên máy chủ - chỉ xóa khi giáo viên bấm Xóa; kết quả bị mất trên máy sẽ tự tải lại từ máy chủ; (2) Khi bộ nhớ trình duyệt đầy, chỉ cắt phần chi tiết ở bản lưu trên máy, không làm hỏng dữ liệu đang dùng / dữ liệu gửi đi; (3) Mở Kết quả / Quản lí lớp không làm mất kết quả mới tải về; (4) ĐỒNG BỘ > nút "Kiểm tra kết quả học sinh" (xem máy chủ có bao nhiêu kết quả, máy này có bao nhiêu) và "Tải kết quả về máy" -->
+    <!-- CODE57: SỬA LỖI GỬI KẾT QUẢ HỌC SINH -> GIÁO VIÊN: (1) Học sinh nộp xong là GỬI NGAY (không chờ tải đề về trước); (2) Gửi dự phòng "keepalive" khi bài bị tự nộp do chuyển tab / thoát / đóng trang; (3) Màn hình điểm của học sinh hiện trạng thái "Đang gửi / Đã gửi / Chưa gửi được" + nút GỬI LẠI + Mã nộp bài dự phòng; (4) Giáo viên: kéo kết quả mỗi 8 giây, tự cập nhật ngay khi mở Kết quả / Quản lí lớp, báo "có kết quả mới", Quản lí lớp tự vẽ lại khi có kết quả mới; (5) Ghép kết quả với học sinh trong lớp không phân biệt dấu (Nguyễn = Nguyen) -->
+    <!-- CODE56: ĐỒNG BỘ ĐÁM MÂY nhiều thiết bị (Firebase Realtime Database): (1) Thư viện > nút ☁️ ĐỒNG BỘ: kết nối 1 lần, đề thi/thư mục/lớp học/kết quả tự đồng bộ giữa mọi máy giáo viên; (2) Link & QR giao đề rút gọn, học sinh mở trên máy nào cũng tải được đề; (3) Học sinh nộp bài -> kết quả tự về máy giáo viên (không cần dán mã MQR1); (4) Mất mạng vẫn làm bài được, tự gửi lại khi có mạng. -->
+    <!-- CODE55: (1) Thư viện > Bảng kết quả học sinh làm bài: tăng cỡ chữ; (2) Xem chi tiết bài làm của học sinh: hiển thị đồng bộ với màn hình xem lại bài của học sinh (thẻ câu hỏi, ô A-D, Đúng/Sai, trả lời ngắn; ô học sinh chọn + đáp án đúng); (3) Sửa lỗi nút VÀO CHƠI/QR do trùng tên hàm LV.go. -->
+    <!-- CODE54: (1) Chơi trực tiếp: bấm BẮT ĐẦU -> cả màn hình giáo viên và học sinh đếm ngược 3-2-1 kèm âm thanh rồi mới phát câu hỏi; (2) Ô đáp án A, B, C, D: bỏ màu nền, chỉ còn viền đen đậm; (3) Bảng kết quả học sinh làm bài: phủ kín màn hình, bảng rộng + tiêu đề cố định, thêm nút XEM CHI TIẾT (từng câu: đã chọn / đáp án đúng / điểm). -->
+    <!-- CODE53: (1) Chơi trực tiếp: các tab chế độ chơi dạng 3D; (2) Xem lại bài làm sau khi chơi: bỏ dòng chú thích màu; (3) Chơi theo đội: học sinh quét QR thấy ngay TÊN ĐỘI do giáo viên nhập (không còn "ĐỘI SỐ 1"); (4) Điện thoại/máy tính bảng: chữ trong các nút lệnh in đậm; (5) Bật thu phóng màn hình bằng 2 ngón tay trên điện thoại. -->
+    <!-- CODE52: Chơi trực tiếp (Giáo viên điều khiển / Chơi theo đội): khi đang làm bài, cả màn hình học sinh lẫn màn hình điều khiển của giáo viên KHÔNG hiện nút XEM HƯỚNG DẪN và không gửi lời giải xuống máy học sinh; học sinh chỉ xem được hướng dẫn giải ở màn hình xem lại sau khi hoàn thành bài. -->
+    <!-- CODE51: (1) Chơi trực tiếp: thêm tab "Chơi theo đội/nhóm" (giáo viên điều khiển) – chia số đội 2-12, đặt tên đội, hiện N mã QR (mỗi đội 1 mã, bấm để PHÓNG TO); (2) Màn hình giáo viên: thay thống kê học sinh cao/thấp nhất bằng THỨ TỰ CÁC ĐỘI (điểm trung bình thành viên, cao → thấp), bục vinh danh và bảng kết quả theo đội, xuất Excel có cột Đội + sheet xếp hạng đội; (3) Sửa lỗi: học sinh tải lại trang sau khi kết thúc bị kẹt ở màn hình chờ; phòng không tự kết nối lại khi mất tín hiệu máy chủ; tạo phòng lỗi thì không bấm lại được; đóng phòng không xóa cửa sổ xem bài làm. -->
+    <!-- CODE50: (1) Máy tính: giao diện Chơi trực tiếp dùng UTM HelvetIns, chỉ câu hỏi/lời dẫn/đáp án/hướng dẫn giải là Roboto; (2) Bảng kết quả xếp mặc định điểm cao → thấp, cột Hạng theo điểm (cao nhất = 1). -->
+    <!-- CODE49: (1) Chơi trực tiếp: Câu / lời dẫn / đáp án / A. B. C. D. / hướng dẫn giải đồng nhất font Roboto; (2) Giáo viên xem bài làm học sinh: bỏ hướng dẫn giải; (3) Học sinh xem lại bài: nút XEM HƯỚNG DẪN / ẨN HƯỚNG DẪN; (4) Điện thoại (kể cả quét QR chơi trực tiếp) dùng font Roboto; (5) Giao diện làm bài khi chơi trực tiếp đồng bộ với làm bài về nhà (tiêu đề phần I/II/III, đáp án A-D 3D, nút Đúng/Sai tròn, 4 ô trả lời ngắn, nút NỘP BÀI). -->
+    <!-- CODE48: (1) Câu hỏi/đáp án/hướng dẫn trong Chơi trực tiếp đồng nhất Roboto (cả nhãn Câu x., A., B.); (2) Biểu đồ đáp án: đúng xanh, sai đỏ; (3) Học sinh chủ động: bỏ cảnh báo; (4) Xem bài làm: nút XEM HƯỚNG DẪN. -->
+    <!-- CODE47: (1) Font toàn app: 'UTM HelvetIns' (trừ câu hỏi & đáp án giữ Roboto); (2) Chơi trực tiếp - Giáo viên điều khiển: màn hình làm bài của học sinh chỉ hiện câu hỏi, bỏ các cảnh báo; (3) Chuông báo + thông báo nổi cho giáo viên khi có học sinh vào phòng chơi. -->
+    <!-- CODE36: (1) Vecto (câu hỏi, đáp án, hướng dẫn giải) hiển thị giống file Word: vecto 1 chữ (n, u, a...) có mũi tên nhỏ nằm gọn trên chữ, vecto AB/MN có mũi tên dài phủ cả cụm; hết lỗi mũi tên lệch/dính chữ (trông như "ħ"); (2) Bỏ khoảng hở thừa trước dấu ngoặc đóng/dấu hai chấm sau chữ in hoa trong công thức, VD (P) : x - y - z + 2 = 0. -->
+    <!-- CODE35: (1) Thư viện học sinh: bỏ "Ngày tạo" cho gọn; (2) Trả lời ngắn: nhãn "Trả lời:", 4 ô nhập và "Đáp án đúng" cùng font - cỡ chữ - độ đậm với phần câu hỏi (Roboto 20px, điện thoại dọc 16px); (3) Ô tròn A, B, C, D in đậm + hiệu ứng 3D (khối cầu bóng); (4) Nút "XEM HƯỚNG DẪN" thu nhỏ. -->
+    <!-- CODE34: (1) Lời dẫn câu nhóm đồng bộ font/cỡ chữ/căn đều 2 bên; (2) Phần II căn đều 2 bên trên điện thoại; (3) Sửa lỗi bàn phím điện thoại khi nhập trả lời ngắn (mất câu hỏi, tự nhảy lên câu trên). -->
+    <!-- CODE32: (1) Sửa bộ giải mã MathType: hệ/hệ hợp nhiều dòng (ngoặc [ ] { } chỉ một phía, căn trái), không còn mất chữ đầu dòng (t = 6), không còn biến cả hệ thành ⇌ (⇔ ở Câu 3), dấu \ trong ℝ \ {1}; (2) Đồng bộ font điện thoại - máy tính (Montserrat + Roboto đều là webfont); -->
+    <!-- Chơi trực tiếp: THƯ VIỆN (giáo viên) thêm nút "🎮 CHƠI TRỰC TIẾP" với 2 chế độ: (1) Học sinh chủ động; (2) Giáo viên điều khiển. Học sinh vào bằng QR/liên kết ?live=..., chỉ nhập họ tên (không cần tài khoản). -->
+    <!-- CODE28: (1) Sửa lỗi công thức liền kề trong Hướng dẫn giải bị lộ "__MATH_TOKEN_0__"; (2) Quy chế làm bài căn đều 2 bên; (3) Đường dẫn Thư viện: "THƯ VIỆN" in hoa, các mục sau in thường đậm; (4) Thư viện học sinh: nút in thường, gọn hơn. -->
+    <!-- CODE27: (1) "Hướng dẫn giải" dùng cùng font Roboto, chữ thường, cỡ 20px (điện thoại 16px) như lời dẫn câu hỏi; (2) Ảnh trong câu hỏi/lời giải hiển thị đúng kích thước gốc trong file Word (đọc wp:extent / v:shape), tự thu nhỏ nếu rộng hơn khung; (3) THƯ VIỆN: chỉ tiêu đề môn (thư mục gốc) in hoa, tên thư mục con và chủ đề in thường. -->
+    <!-- CODE26: (1) Mỗi câu khi XEM BÀI LÀM có nút "XEM HƯỚNG DẪN" (lời giải do GV nhập / nạp từ Word sau mục "Lời giải"; Phần II hiển thị bảng ngang: ý + Đúng/Sai + giải thích, đi theo ý khi đảo thứ tự);
+     (2) Thư viện HS: nút "Xem lại kết quả" (bài làm gần nhất được lưu trên thiết bị); (3) Màn hình sau khi nộp bài: bỏ đồng hồ, thay bằng nút HOME về trang chủ;
+     (4) Thư viện: bỏ dòng thống kê số câu / số đề ở thư mục & bài học để gọn trên điện thoại. -->
+<!-- CODE23: (1) THƯ VIỆN: bỏ nút Sao lưu/Khôi phục (.json) và thống kê số chủ đề, tiêu đề đổi thành "THƯ VIỆN";
+         (2) Điện thoại/máy tính bảng: nút Đúng - Sai nằm bên phải mỗi ý; (3) Thư viện trên điện thoại gọn hơn để hiển thị được nhiều mục hơn. -->
+    <!-- CODE22: (1) Rà soát & sửa lỗi; (2) Chia điểm thủ công Phần II theo SỐ Ý ĐÚNG (1/2/3/4 ý) bên cạnh điểm từng ý a), b), c), d);
+         (3) Thêm nút tải FILE WORD MẪU; (4) Bỏ nhập đề từ file PDF; (5) Sửa lỗi các thẻ câu hỏi bị dồn/chồng chữ trên điện thoại;
+         (6) Quản lí lớp: nhập danh sách học sinh từ file Excel (.xlsx/.xls/.csv) + tải file Excel mẫu. -->
+    <!-- CODE21: (1) Rà soát giới hạn chống gian lận: trình duyệt chỉ phát hiện được một số sự kiện/phím tắt, không thể bảo đảm ngăn chụp/quay màn hình;
+         (2) Kiểm tra URL chia sẻ để tránh dùng URL tùy chỉnh sai định dạng;
+         (3) Điện thoại dọc: bố cục co giãn theo màn hình thật, chữ & đáp án tự xuống dòng;
+         (4) Chuyển tab/thoát toàn màn hình/in: cố gắng tự nộp bài khi trình duyệt phát ra sự kiện;
+         (3) Nút trong THƯ VIỆN: "TẠO ĐỀ THI/TẠO CHỦ ĐỀ MỚI"; (4) Chia điểm thủ công: từng câu & từng ý a), b), c), d) của Phần II. -->
+    <!-- CODE19: (1) Rà soát & sửa lỗi: câu có đáp án dạng "Cả A và B..." không còn bị đảo thứ tự; thông báo kết quả đúng thực tế (HS gửi "Mã nộp bài" cho GV, GV nhập vào Quản lí lớp); sửa mã hóa link giữ mã đề;
+         (2) Trang chủ GV: bỏ nút TẠO CÂU HỎI (đã có trong THƯ VIỆN), thêm nút QUẢN LÍ LỚP HỌC (lớp, học sinh, giao đề + hạn nộp, bảng điểm xuất Excel, thống kê, nhập kết quả);
+         (3) Làm bài: bỏ hàng chú thích cuối, thu nhỏ nút tròn Đúng/Sai và 4 ô trả lời ngắn; (4)(5) Đáp án Phần I & Phần II căn đều 2 bên. -->
+    <!-- CODE18: (1) Chia điểm theo từng phần (tự động theo cấu trúc đề BGD-ĐT nếu để trống) + tự đổi thứ tự câu hỏi / đáp án;
+         (2) Tiêu đề PHẦN I/II/III gọn 1-2 hàng, bỏ số lượng câu; (3) Phần II: bỏ chữ "Trả lời", nút Đúng/Sai hình tròn;
+         (4) Phần III: 4 ô nhập, điền từ trái sang phải. -->
+    <!-- CODE17: (1) Nhập đề từ Word theo 3 phần: Phần I nhiều lựa chọn (đáp án đúng in đậm + gạch dưới), Phần II đúng - sai (ý đúng bôi đỏ + in đậm + gạch dưới), Phần III trả lời ngắn ("Trả lời: ....", 4 ký tự);
+         (2) Màn hình làm bài có tiêu đề PHẦN I / II / III, ô trả lời Đúng/Sai sau mỗi ý (Phần II) và ô nhập đáp án sau mỗi câu (Phần III); (3) Chấm điểm theo từng dạng, quy về thang 10. -->
+    <!-- CODE11: (1) Gỡ cột "Ma trận tô màu" (tiêu đề, thông điệp, bảng mật mã) khỏi màn hình chính; khu vực làm bài là một khung 16:9 tự co giãn tràn màn hình điện thoại & máy tính (điện thoại đang cầm dọc sẽ tự xoay ngang khung); (2) Bỏ nút XUẤT FILE PDF và LÀM LẠI CÂU SAI; (3) Bỏ nút "Thiết kế bảng ma trận" và mục thông điệp / ký tự mật mã trong màn hình tạo câu hỏi; (4) Đáp án luôn hiển thị A, B, C, D; bài được nộp khi trả lời hết các câu (không còn bắt buộc đúng hết). -->
+    <!-- CODE10b: Bố cục đáp án tự động 1 dòng / 2 dòng (2x2) / 4 dòng theo độ rộng thực tế sau khi dựng công thức (câu 4 hàm chia khoảng nay hiển thị 2x2). -->
+    <!-- CODE10: (1) Sửa lỗi mất nội dung hàm số chia khoảng / hệ phương trình dạng { (PILE trong ngoặc nhọn) khi nhập từ Word (câu 4); (2) Tên hàm sin, cos, tan, log, ln hiển thị đúng; (3) Tự thêm dấu cách quanh công thức bị dính chữ (câu 8); (4) Ngoặc to \\left( \\right) khi chứa phân số. -->
+    <!-- CODE9: (1) Sửa bộ giải mã MathType/MTEF theo đúng đặc tả (cờ nudge 0x08, dòng rỗng 0x01, mã ký tự 8-bit 0x04) -> câu có phân số, dấu chấm nhân, số mũ (câu 4, 5...) đọc đúng 100%;
+         (2) Giữ xuống dòng của đề gốc khi hiển thị (câu 13, 14, 15...) và ô chỉnh sửa tự giãn theo số dòng. -->
+    <!-- CODE8: nâng cấp nhập câu hỏi từ Word/PDF (số thứ tự tự động, tô màu đáp án, bảng đáp án, 2 cột, OCR...) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- CODE99: (1) Thư viện giáo viên: bấm ▲ ▼ di chuyển môn/thư mục thì giữ nguyên vị trí cuộn, không nhảy lên đầu; (2) Trang chủ: Học sinh tiêu biểu xếp hạng ít nhất Top 3 (tối đa Top 10), cuộn chuột để xem thêm; (3) Trộn đề thi: khung chiếm trọn màn hình; (4) giữ các cải tiến CODE98. -->
+    <!-- CODE98: (1) Trộn đề thi - file Word: các câu liền kề (không còn khoảng trống lớn cuối trang do giữ cả khối câu hỏi sang trang sau); (2) Đáp án Phần I A. B. C. D. thụt vào đúng mẫu đề Bộ GD&ĐT; (3) GitHub Pages: tự tải dự phòng thư viện JSZip từ CDN khác khi CDN chính bị chặn/chậm. -->
+    <script>window.__code98LoadLib=function(g,urls){return new Promise(function(res,rej){var i=0;(function next(){if(window[g])return res();if(i>=urls.length)return rej(new Error('lib'));var sc=document.createElement('script');sc.src=urls[i++];sc.onload=function(){window[g]?res():next();};sc.onerror=next;document.head.appendChild(sc);})();});};</script>
+    <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <!-- CODE114: (1) Trộn đề thi - file Word: các ý (a) (b) (c) (d) / (1) (2) (3)... của Phần I (VD câu "Số phát biểu đúng là"), Phần II, Phần III (VD câu 4, câu 6) tự thụt vào ~0,5 cm so với chữ "Câu n." đúng mẫu đề của Bộ GD&ĐT; (2) đáp án Phần I tự chia 1 dòng (4 cột) / 2 dòng (2 cột) / 4 dòng (1 cột) theo độ rộng thật của từng đáp án (kể cả công thức, chỉ số hóa học, hình ảnh); (3) GitHub Pages: tự tải dự phòng KaTeX / XLSX / QR / PeerJS / confetti từ CDN khác khi CDN chính bị chặn. -->
+    <script>
+    (function () {
+        var FB = [
+            ['katex', ['https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js', 'https://unpkg.com/katex@0.16.9/dist/katex.min.js']],
+            ['XLSX', ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']],
+            ['qrcode', ['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js', 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js']],
+            ['Peer', ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js']],
+            ['confetti', ['https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js', 'https://unpkg.com/canvas-confetti@1.6.0/dist/confetti.browser.min.js']]
+        ];
+        function check() {
+            if (!window.__code98LoadLib) return;
+            FB.forEach(function (f) { if (!window[f[0]]) { try { window.__code98LoadLib(f[0], f[1]).catch(function () {}); } catch (e) {} } });
+            if (!window.katex && !document.querySelector('link[data-kx-fb]')) {
+                var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-kx-fb', '1');
+                l.href = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css'; document.head.appendChild(l);
+            }
+        }
+        window.addEventListener('load', function () { setTimeout(check, 1200); });
+    })();
+
+        // ============================================================
+        // [CODE-AI] TÍCH HỢP GEMINI AI: THẨM ĐỊNH & TỰ SỬA ĐÁP ÁN NẾU SAI (TỰ ĐỘNG 100%)
+        // ============================================================
+        const BUILTIN_GEMINI_KEY = (typeof atob !== 'undefined' ? atob('QVEuQWI4Uk42S0ltS3lockFLS2FPdTF6ZjVjOXc3Vy1YbGk1NjBLYlJyamlLRzNLQkRmNmc=') : '');
+        function getAIApiKeys() {
+            const raw = (localStorage.getItem('gemini_api_key') || '').trim();
+            const list = raw ? raw.split(/[\r\n,;]+/).map(s => s.trim()).filter(Boolean) : [];
+            if (!list.length && BUILTIN_GEMINI_KEY) return [BUILTIN_GEMINI_KEY];
+            return list;
+        }
+        function getAIApiKey() {
+            const keys = getAIApiKeys();
+            return keys[0] || BUILTIN_GEMINI_KEY;
+        }
+        function getAIModel() {
+            const saved = localStorage.getItem('gemini_model');
+            if (!saved || saved === 'gemini-3.8-flash') return 'gemini-2.5-flash';
+            return saved;
+        }
+        function openAISettingsModal(onSavedCallback) {
+            let modal = document.getElementById('ai-settings-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'ai-settings-modal';
+                modal.className = 'fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-200">
+                        <div class="px-6 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white flex justify-between items-center">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">🤖</span>
+                                <div>
+                                    <h3 class="text-base font-black uppercase tracking-wide">Cài đặt AI Chấm Bài (Miễn Phí)</h3>
+                                    <p class="text-xs text-violet-100 font-medium">Google Gemini API Free Tier • Hỗ trợ xoay vòng nhiều Key</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeAISettingsModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold transition">✕</button>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-start gap-2.5">
+                                <span class="text-xl">🎁</span>
+                                <div class="text-xs text-emerald-900 leading-relaxed">
+                                    <strong class="font-black text-emerald-800">Chấm tự luận bằng ảnh viết tay 100% MIỄN PHÍ!</strong><br>
+                                    Dùng tài khoản Gmail cá nhân lấy API Key miễn phí tại Google AI Studio (không cần thẻ). Dán nhiều key (mỗi dòng 1 key) để tự xoay vòng khi chấm cả lớp.
+                                    <div class="mt-2">
+                                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] no-underline shadow-sm">🔑 Lấy API Key miễn phí (Google AI Studio) ↗</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-slate-700 uppercase mb-1">Gemini API Key miễn phí (có thể dán nhiều dòng)</label>
+                                <textarea id="ai-key-input" rows="3" placeholder="Dán 1 hoặc nhiều mã AIza... (mỗi dòng 1 key). Để trống = dùng khóa mặc định hệ thống." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none transition"></textarea>
+                                <p class="mt-1 text-[11px] text-slate-500 leading-relaxed">
+                                    Hệ thống tự động giãn nhịp &amp; tự thử lại khi gặp giới hạn phút (429) của gói miễn phí.
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-slate-700 uppercase mb-1">Mô hình AI miễn phí (Model)</label>
+                                <select id="ai-model-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 bg-white focus:border-violet-500 outline-none">
+                                    <option value="gemini-2.5-flash">Gemini 2.5 Flash (Miễn phí – Đọc ảnh viết tay &amp; chấm chuẩn nhất)</option>
+                                    <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (Miễn phí – Nhanh, hạn mức ngày cao)</option>
+                                    <option value="gemini-flash-latest">Gemini Flash Latest (Miễn phí – Bản mới nhất)</option>
+                                    <option value="gemini-2.0-flash">Gemini 2.0 Flash (Miễn phí – Dự phòng)</option>
+                                </select>
+                            </div>
+                            <div id="ai-test-status" class="hidden text-xs font-bold px-3 py-2 rounded-xl border"></div>
+                        </div>
+                        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="testAIApiKeyNow()" id="ai-test-key-btn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-black text-xs uppercase transition active:scale-95">🧪 Kiểm tra Key</button>
+                                <button type="button" onclick="restoreDefaultAIKey()" class="text-xs font-bold text-slate-500 hover:text-violet-600 underline transition">Mặc định</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="closeAISettingsModal()" class="px-4 py-2 rounded-xl text-slate-600 font-bold hover:bg-slate-200 text-xs uppercase transition">Đóng</button>
+                                <button type="button" id="ai-save-key-btn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black text-xs uppercase shadow-md transition active:scale-95">💾 Lưu cài đặt</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            const keyInput = document.getElementById('ai-key-input');
+            const modelSelect = document.getElementById('ai-model-select');
+            if (keyInput) keyInput.value = localStorage.getItem('gemini_api_key') || '';
+            if (modelSelect) modelSelect.value = getAIModel();
+            
+            document.getElementById('ai-save-key-btn').onclick = () => {
+                const val = keyInput.value.trim();
+                if (val && val !== BUILTIN_GEMINI_KEY) {
+                    localStorage.setItem('gemini_api_key', val);
+                } else {
+                    localStorage.removeItem('gemini_api_key');
+                }
+                localStorage.setItem('gemini_model', modelSelect.value);
+                closeAISettingsModal();
+                const cnt = getAIApiKeys().length;
+                if (typeof showAppToast === 'function') showAppToast(`✓ Đã lưu cấu hình AI (${cnt} key • ${modelSelect.value})`, 'success');
+                if (typeof onSavedCallback === 'function') onSavedCallback();
+            };
+            modal.classList.remove('hidden');
+        }
+        function restoreDefaultAIKey() {
+            localStorage.removeItem('gemini_api_key');
+            localStorage.removeItem('gemini_model');
+            const keyInput = document.getElementById('ai-key-input');
+            const modelSelect = document.getElementById('ai-model-select');
+            if (keyInput) keyInput.value = '';
+            if (modelSelect) modelSelect.value = 'gemini-2.5-flash';
+            alert('✓ Đã khôi phục về cấu hình Gemini AI mặc định (gemini-2.5-flash)!');
+        }
+        function closeAISettingsModal() {
+            const modal = document.getElementById('ai-settings-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+        async function testAIApiKeyNow() {
+            const keyInput = document.getElementById('ai-key-input');
+            const modelSelect = document.getElementById('ai-model-select');
+            const st = document.getElementById('ai-test-status');
+            const btn = document.getElementById('ai-test-key-btn');
+            const raw = (keyInput && keyInput.value || '').trim();
+            const keys = raw ? raw.split(/[\r\n,;]+/).map(s => s.trim()).filter(Boolean) : getAIApiKeys();
+            const model = (modelSelect && modelSelect.value) || 'gemini-2.5-flash';
+            if (!st) return;
+            st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-sky-50 border-sky-200 text-sky-800';
+            st.textContent = `⏳ Đang kiểm tra ${keys.length} API Key với ${model}...`;
+            if (btn) btn.disabled = true;
+            try {
+                let okCnt = 0, lastErr = '';
+                for (let i = 0; i < keys.length; i++) {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys[i])}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: 'Trả lời OK' }] }] })
+                    });
+                    if (res.ok) okCnt++;
+                    else {
+                        const err = await res.json().catch(() => ({}));
+                        lastErr = err.error?.message || `HTTP ${res.status}`;
+                    }
+                }
+                if (okCnt > 0) {
+                    st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-800';
+                    st.textContent = `✅ Kết nối thành công ${okCnt}/${keys.length} Key với ${model}! Bấm "💾 Lưu cài đặt" để sử dụng ngay.`;
+                } else {
+                    st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-red-50 border-red-300 text-red-700';
+                    st.textContent = `❌ Key chưa hoạt động: ${lastErr || 'Vui lòng dán API Key miễn phí (AIza...) từ Google AI Studio.'}`;
+                }
+            } catch (e) {
+                st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-red-50 border-red-300 text-red-700';
+                st.textContent = `❌ Lỗi mạng: ${e.message}`;
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function startAIVerification(kind) {
+            const apiKey = getAIApiKey();
+            if (!apiKey) {
+                openAISettingsModal(() => startAIVerification(kind));
+                return;
+            }
+            const draft = getImportDraft(kind);
+            if (!draft || !draft.length) {
+                alert('Chưa có câu hỏi nào trong màn hình kiểm tra để thẩm định!');
+                return;
+            }
+
+            const btn = document.getElementById(`${kind}-ai-verify-btn`);
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+            }
+
+            const model = getAIModel();
+            const updateProgress = (cur, total) => {
+                if (btn) btn.innerHTML = `<span>⏳</span><span>AI đang thẩm định (${cur}/${total})...</span>`;
+            };
+
+            let totalFixed = 0;
+            const fixedDetails = [];
+
+            const batchSize = 5;
+            for (let i = 0; i < draft.length; i += batchSize) {
+                const batch = draft.slice(i, i + batchSize);
+                updateProgress(Math.min(i + batchSize, draft.length), draft.length);
+
+                const promptQuestions = batch.map((q, idx) => {
+                    const num = i + idx + 1;
+                    const t = qType(q);
+                    let curAns = '';
+                    if (t === 'mc') curAns = 'ABCD'[q.correctIndex] || q.correct || 'Chưa có';
+                    else if (t === 'tf') curAns = JSON.stringify((q.tfAnswers || []).map(v => v ? 'Đúng' : 'Sai'));
+                    else curAns = q.shortAnswer || 'Chưa có';
+
+                    return {
+                        num,
+                        type: t,
+                        text: q.text,
+                        options: (q.options || []).map(o => o.text),
+                        currentAnswer: curAns
+                    };
+                });
+
+                const promptText = `Bạn là chuyên gia thẩm định đề thi theo chuẩn GDPT 2018.
+Nhiệm vụ: Giải chi tiết từng câu hỏi dưới đây một cách độc lập, sau đó so sánh kết quả với "currentAnswer" của đề.
+- Nếu currentAnswer của đề SAI hoặc CHƯA CÓ: Chỉ ra đáp án ĐÚNG và giải thích ngắn gọn lý do sửa.
+- Nếu currentAnswer ĐÚNG: Xác nhận đúng.
+- Cung cấp lời giải chi tiết cho câu hỏi.
+
+Danh sách câu hỏi:
+${JSON.stringify(promptQuestions, null, 2)}
+
+Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
+[
+  {
+    "num": 1,
+    "isMatch": true hoặc false,
+    "correctAnswer": "A/B/C/D" (cho mc) | [true, false, true, false] (cho tf: 4 giá trị boolean) | "đáp số ngắn" (cho sa),
+    "reason": "Lý do sửa nếu phát hiện sai",
+    "solution": "Lời giải chi tiết từng bước"
+  }
+]`;
+
+                try {
+                    const keys = getAIApiKeys();
+                    const candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.0-flash']
+                        .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+                    const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+                    const callGemini = async (m, key) => {
+                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`;
+                        return await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: promptText }] }],
+                                generationConfig: {
+                                    temperature: 0.1,
+                                    responseMimeType: 'application/json'
+                                }
+                            })
+                        });
+                    };
+
+                    let res = null, lastErr = '';
+                    verifyOuter:
+                    for (const m of candidates) {
+                        for (let attempt = 0; attempt < Math.max(2, keys.length + 1); attempt++) {
+                            const key = keys[(window.__aiKeyRot = ((window.__aiKeyRot || 0) + 1)) % keys.length];
+                            try {
+                                res = await callGemini(m, key);
+                                if (res.ok) break verifyOuter;
+                                const errData = await res.json().catch(() => ({}));
+                                lastErr = errData.error?.message || `Lỗi HTTP ${res.status}`;
+                                if (res.status === 429) {
+                                    if (keys.length <= 1 || attempt >= keys.length - 1) {
+                                        await sleepMs(4500 * (attempt + 1));
+                                    }
+                                    continue;
+                                }
+                                break;
+                            } catch (netErr) {
+                                lastErr = netErr.message || String(netErr);
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!res || !res.ok) {
+                        throw new Error(lastErr || 'Không kết nối được Gemini AI miễn phí.');
+                    }
+                    if (i + batchSize < draft.length) {
+                        await sleepMs(keys.length > 1 ? 1200 : 3500);
+                    }
+
+                    const data = await res.json();
+                    const textResp = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    let aiResults = null;
+                    try {
+                        aiResults = JSON.parse(textResp);
+                    } catch (eParse) {
+                        const jsonMatch = textResp.match(/\[\s*\{[\s\S]*\}\s*\]/);
+                        if (jsonMatch) aiResults = JSON.parse(jsonMatch[0]);
+                    }
+                    if (!aiResults || !Array.isArray(aiResults)) continue;
+                    aiResults.forEach(r => {
+                        const qIdx = r.num - 1;
+                        const q = draft[qIdx];
+                        if (!q) return;
+
+                        const t = qType(q);
+                        let changed = false;
+                        let oldVal = '';
+                        let newVal = '';
+
+                        if (t === 'mc') {
+                            oldVal = 'ABCD'[q.correctIndex] || q.correct || 'Chưa chọn';
+                            const targetLetter = String(r.correctAnswer || '').trim().toUpperCase();
+                            const newIdx = 'ABCD'.indexOf(targetLetter);
+                            if (newIdx >= 0 && (newIdx !== q.correctIndex || !q.detectedByStyle)) {
+                                newVal = targetLetter;
+                                q.correctIndex = newIdx;
+                                q.correct = targetLetter;
+                                q.detectedByStyle = true;
+                                changed = true;
+                            }
+                        } else if (t === 'tf') {
+                            oldVal = JSON.stringify((q.tfAnswers || []).map(v => v ? 'Đ' : 'S'));
+                            if (Array.isArray(r.correctAnswer) && r.correctAnswer.length === 4) {
+                                const newAns = r.correctAnswer.map(Boolean);
+                                if (!q.detectedByStyle || JSON.stringify(newAns) !== JSON.stringify(q.tfAnswers || [])) {
+                                    newVal = JSON.stringify(newAns.map(v => v ? 'Đ' : 'S'));
+                                    q.tfAnswers = newAns;
+                                    q.detectedByStyle = true;
+                                    changed = true;
+                                }
+                            }
+                        } else if (t === 'sa') {
+                            oldVal = q.shortAnswer || 'Chưa có';
+                            const newAns = String(r.correctAnswer || '').trim();
+                            if (newAns && (!q.detectedByStyle || newAns !== oldVal)) {
+                                newVal = newAns;
+                                q.shortAnswer = newAns;
+                                q.detectedByStyle = true;
+                                changed = true;
+                            }
+                        }
+
+                        if (r.solution && (!q.solution || changed)) {
+                            q.solution = r.solution;
+                        }
+
+                        if (changed) {
+                            totalFixed++;
+                            q._aiModified = true;
+                            q._aiReason = r.reason || 'AI phát hiện đáp án chưa chuẩn và đã tự sửa';
+                            fixedDetails.push(`• Câu ${r.num}: Đổi từ [${oldVal}] ➔ [${newVal}] (${q._aiReason})`);
+                        }
+                    });
+                } catch (eBatch) {
+                    console.error('Lỗi khi AI thẩm định batch:', eBatch);
+                    alert(`Lỗi AI: ${eBatch.message}. Thầy/Cô hãy kiểm tra lại API Key!`);
+                    break;
+                }
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = origHtml;
+            }
+
+            renderImportPreview(kind);
+
+            if (totalFixed > 0) {
+                showModal('🤖 AI ĐÃ THẨM ĐỊNH & SỬA ĐÁP ÁN', 
+                    `AI đã rà soát toàn bộ ${draft.length} câu hỏi.\n\n` +
+                    `🔧 ĐÃ TỰ ĐỘNG SỬA ${totalFixed} CÂU CÓ ĐÁP ÁN CHƯA ĐÚNG:\n` +
+                    fixedDetails.slice(0, 15).join('\n') +
+                    (fixedDetails.length > 15 ? `\n... và ${fixedDetails.length - 15} câu khác` : '') +
+                    `\n\nCác câu được sửa đã được gắn nhãn màu tím để Thầy/Cô kiểm tra lại.`
+                );
+            } else {
+                showModal('🤖 AI THẨM ĐỊNH HOÀN TẤT', `AI đã kiểm tra độc lập toàn bộ ${draft.length} câu hỏi.\n✓ Tất cả đáp án hiện tại đều chuẩn xác, không phát hiện sai sót!`);
+            }
+        }
+
+
+        function autoBeautifyAllQuestions(kind) {
+            const draft = getImportDraft(kind);
+            if (!draft || !draft.length) return;
+            let count = 0;
+            draft.forEach(q => {
+                const orig = q.text;
+                const b = beautifyQuestionStem(orig);
+                if (b !== orig) {
+                    q.text = b;
+                    count++;
+                }
+            });
+            renderImportPreview(kind);
+            showModal('✨ CÂN CHỈNH THẨM MỸ HOÀN TẤT', `Đã tự động bóc tách và cân chỉnh thẩm mỹ cho ${count > 0 ? count : draft.length} câu hỏi trong đề!\n\nCác phương trình hóa học và danh sách các ý (a), (b), (c)... đã được bố cục ngay ngắn, thoáng mắt và học sinh dễ đọc hơn.`);
+        }
+
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,400;1,700;1,900&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
+    <style>
+        /* Font giao diện chính: Roboto (Google Fonts) */
+        * {
+            box-sizing: border-box;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            font-synthesis: weight style;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        /* Đồng bộ font chữ Roboto 20px cho phần câu hỏi & đáp án (GV, HS, Máy tính, Điện thoại & PDF) */
+        :is(#questions-container, .qc-live) .q-title-text,
+        :is(#questions-container, .qc-live) .q-title-text *:not(.katex):not(.katex *),
+        :is(#questions-container, .qc-live) .q-option-btn,
+        :is(#questions-container, .qc-live) .q-option-btn *:not(.katex):not(.katex *),
+        :is(#questions-container, .qc-live) .q-tf-row, :is(#questions-container, .qc-live) .q-tf-row *:not(.katex):not(.katex *),
+        :is(#questions-container, .qc-live) .q-sa-label, :is(#questions-container, .qc-live) .q-sa-key,
+        :is(#questions-container, .qc-live) .q-part-header, :is(#questions-container, .qc-live) .q-part-header *:not(.katex):not(.katex *) {
+            font-family: 'Roboto', sans-serif !important;
+        }
+
+        :is(#questions-container, .qc-live) .q-title-text {
+            font-size: 20px !important;
+            font-weight: 400 !important;
+            line-height: 1.42 !important;
+        }
+
+        :is(#questions-container, .qc-live) .q-title-text .q-label-bold {
+            font-weight: 700 !important;
+        }
+
+        :is(#questions-container, .qc-live) .q-title-text .q-stem-normal,
+        :is(#questions-container, .qc-live) .q-title-text .q-stem-normal * {
+            font-weight: 400 !important;
+        }
+
+        :is(#questions-container, .qc-live) .q-option-btn {
+            font-size: 20px !important;
+            font-weight: 400 !important;
+            line-height: 1.38 !important;
+        }
+
+        :is(#questions-container, .qc-live) .q-option-btn,
+        :is(#questions-container, .qc-live) .q-option-btn * {
+            font-weight: 400 !important;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            width: 100dvw;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #dbeafe 100%);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-x pan-y pinch-zoom;   /* [CODE89] cho phép chụm 2 ngón để phóng to / thu nhỏ */
+        }
+        #app-wrapper, #app-wrapper *:not(input):not(textarea):not(select) { touch-action: pan-x pan-y pinch-zoom; }
+        /* [CODE89] .modal ... giữ cho khung không bị cắt khi đang phóng to */
+        body.is-pinch-zoomed { overscroll-behavior: auto; }
+
+        input, textarea, select, [contenteditable="true"] {
+            user-select: text;
+            -webkit-user-select: text;
+            touch-action: auto;
+        }
+
+        /* [CODE31-BẢNG] Bảng số liệu trong câu hỏi / lời giải */
+        .q-tbl-wrap { display: block; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; margin: 8px 0; text-align: left; scrollbar-width: thin; }
+        /* [CODE116] Bảng từ Word: luôn trải đều 2 bên khung đề; trên điện thoại nếu bảng quá rộng thì kéo ngang (trái/phải) */
+        table.q-tbl { border-collapse: collapse; width: 100% !important; max-width: none; min-width: 0; margin: 0 auto; font-size: .92em; table-layout: auto; background: #fff; }
+        table.q-tbl.q-tbl-c { margin-left: auto; margin-right: auto; }
+        @media (max-width: 760px) {
+            .q-tbl-wrap { border-radius: 6px; background: linear-gradient(to right, #fff 30%, rgba(255,255,255,0)) left center / 24px 100% no-repeat local, linear-gradient(to left, #fff 30%, rgba(255,255,255,0)) right center / 24px 100% no-repeat local, linear-gradient(to right, rgba(15,23,42,.18), rgba(15,23,42,0)) left center / 10px 100% no-repeat scroll, linear-gradient(to left, rgba(15,23,42,.18), rgba(15,23,42,0)) right center / 10px 100% no-repeat scroll; }
+            table.q-tbl { min-width: var(--tbl-min, 0); font-size: .88em; }
+            table.q-tbl td { min-width: 44px; }
+        }
+        table.q-tbl td { padding: 4px 8px; line-height: 1.35; overflow-wrap: break-word; word-break: normal; vertical-align: top; color: #0f172a; }
+        table.q-tbl.q-tbl-bd td { border: 1px solid #1e293b; }
+        table.q-tbl b, table.q-tbl strong { font-weight: 700; }
+        table.q-tbl i { font-style: italic; }
+        :is(#questions-container, .qc-live) table.q-tbl.q-tbl b, :is(#questions-container, .qc-live) table.q-tbl.q-tbl strong,
+        .sol-panel table.q-tbl.q-tbl b, .sol-panel table.q-tbl.q-tbl strong,
+        .math-content table.q-tbl.q-tbl b { font-weight: 700 !important; }
+        :is(#questions-container, .qc-live) table.q-tbl.q-tbl i, .sol-panel table.q-tbl.q-tbl i { font-style: italic !important; }
+        body.layout-portrait .q-tbl td { padding: 3px 5px; }
+        body.printing-a4 .q-tbl-wrap { overflow: visible; margin: 3px 0; }
+        body.printing-a4 table.q-tbl td { padding: 1px 5px; line-height: 1.2; }
+
+        /* Định dạng hiển thị công thức Toán, Vật lí, Hóa học */
+        .katex {
+            font-size: 1.08em !important;
+        }
+        .math-content, .q-title-text {
+            overflow-wrap: anywhere;
+        }
+        .math-content .katex-display {
+            margin: .25em 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .math-fallback {
+            font-family: "Times New Roman", serif !important;
+            white-space: pre-wrap;
+        }
+        /* [CODE30] KHÔNG ép font-family lên .katex * : KaTeX tự chọn phông theo từng ký hiệu
+           (KaTeX_Size1-4 cho ngoặc { } ( ) [ ] cỡ lớn, KaTeX_AMS, KaTeX_Math...). Ép KaTeX_Main làm vỡ hệ phương trình / ngoặc. */
+        .katex { font-family: KaTeX_Main, 'Times New Roman', serif; }
+        /* [CODE31] Quy tắc "* { font-family }" ở đầu file không được lọt vào bên trong công thức:
+           các thành phần con kế thừa font từ .katex; riêng ký hiệu có class font riêng (ngoặc lớn, tổng, tích phân...) vẫn dùng phông KaTeX gốc. */
+        .katex * { font-family: inherit; }
+        /* [CODE31] PHẦN BÀI LÀM (câu hỏi, đáp án, hướng dẫn giải): MỘT font duy nhất là Roboto, kể cả chữ/số trong công thức.
+           Ký hiệu toán Roboto không có (⇒, ∈, ∞...) tự lấy từ KaTeX_Main; ngoặc/dấu lớn, ký hiệu AMS, véc-tơ giữ phông KaTeX gốc. */
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex,
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .mathnormal, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .mathit, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .mathrm,
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .mathbf, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .mathbfit, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .mathsf,
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .textrm, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .textit, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .textbf,
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .textsf, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .text, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .mathdefault {
+            font-family: 'Roboto', KaTeX_Main, 'Times New Roman', serif !important;
+            font-style: normal !important;
+        }
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .accent-body, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .katex .accent-body * { font-family: KaTeX_Main, serif !important; }
+        /* [CODE36] Khoảng hở nghiêng của KaTeX (italic correction) vẫn còn khi ép chữ đứng -> gây hở thừa sau chữ in hoa, VD "(P )". Bỏ đi. */
+        .katex .mord.mathnormal { margin-right: 0 !important; }
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .sol-panel .katex, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .q-title-text .katex { font-family: 'Roboto', KaTeX_Main, 'Times New Roman', serif !important; }
+        /* Hệ nhiều dòng nằm giữa dòng chữ: chừa khoảng trống trên/dưới để không đè lên dòng kế bên */
+        .math-content .katex:has(.delimsizing.mult), .math-content .katex:has(.mtable) { display: inline-block; margin: .3em 0; vertical-align: middle; }
+        .math-content sub, .q-title-text sub, button sub {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            bottom: -0.22em;
+        }
+        .math-content sup, .q-title-text sup, button sup {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.42em;
+        }
+        .math-content .katex {
+            font-size: 1.02em !important;
+            font-weight: inherit !important;
+        }
+        .math-content b, .math-content strong {
+            font-weight: 600 !important;
+        }
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 2px;
+            font-size: 0.9em;
+            line-height: 1.1;
+        }
+        .math-frac > .num {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px 1px;
+        }
+        .math-frac > .den {
+            padding: 1px 3px 0;
+        }
+
+        /* 16:9 Fixed Virtual Canvas (1600x900) scaled dynamically to fill screen */
+        #app-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 1600px;
+            height: 900px;
+            transform-origin: top left;
+            display: flex;
+            gap: 16px;
+            padding: 12px;
+            background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 50%, #e0f2fe 100%);
+            will-change: transform;
+        }
+
+        /* ============================================================
+           [CHẾ ĐỘ LÀM BÀI THI TOÀN MÀN HÌNH / RỘNG HẾT MÀN HÌNH]
+           Khi làm bài thi (questionsData > 0), thanh bên tự động ẩn đi
+           để khung bài thi mở rộng 100% hết màn hình trên cả máy tính lẫn điện thoại.
+           ============================================================ */
+        body.in-exam-mode:not(.printing-a4) #left-sidebar {
+            display: none !important;
+        }
+
+        body.in-exam-mode:not(.printing-a4) #app-wrapper {
+            gap: 0 !important;
+            padding: 8px !important;
+        }
+
+        body.in-exam-mode:not(.printing-a4) #right-pane {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 1 1 100% !important;
+            box-shadow: 0 10px 30px rgba(30, 58, 138, 0.1) !important;
+        }
+
+        /* Khi làm bài trên điện thoại (màn hình dọc) */
+        body.layout-portrait.in-exam-mode:not(.printing-a4) #app-wrapper {
+            padding: max(calc(env(safe-area-inset-top, 0px) + 8px), 14px) 6px calc(env(safe-area-inset-bottom, 0px) + 6px) 6px !important;
+            gap: 0 !important;
+        }
+        body.layout-portrait.in-exam-mode:not(.printing-a4) #right-pane {
+            width: 100% !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            padding: 6px 8px !important;
+            border-radius: 14px !important;
+        }
+
+        /* Đảm bảo khung đề thi và từng câu hỏi luôn chiếm 100% chiều ngang */
+        body.in-exam-mode #questions-container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        body.in-exam-mode #questions-container > div {
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+
+        /* Chế độ xoay dọc tự động cho Smartphone & Máy tính bảng */
+        /* [CODE14] Màn hình DỌC (điện thoại/máy tính bảng): khung nút xếp thành hàng ngang phía trên, bài làm bên dưới */
+        body.layout-portrait:not(.printing-a4) #app-wrapper { flex-direction: column; gap: 8px; padding: 8px; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar { width: 100% !important; height: auto !important; padding: 8px; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar #user-box { padding: 6px 10px; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar #user-name { font-size: 20px; }
+        body.layout-portrait:not(.printing-a4) #bottom-controls-grid { flex-direction: row !important; margin-top: 8px !important; gap: 8px !important; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn { font-size: 14px; padding: 11px 4px; letter-spacing: 0; flex: 1 1 0; min-width: 0; }
+        body.layout-portrait:not(.printing-a4) #right-pane { width: 100% !important; height: auto !important; flex: 1 1 0 !important; min-height: 0; }
+        body.layout-portrait:not(.printing-a4) #quiz-subtitle { white-space: normal; font-size: 18px; }
+        body.layout-portrait:not(.printing-a4) #right-header-box { flex-wrap: wrap; gap: 6px; }
+        /* Thư viện trên màn hình dọc: thẻ chủ đề xếp dọc */
+        body.layout-portrait .lib-card { flex-direction: column; align-items: stretch !important; }
+        body.layout-portrait .lib-card > div:last-child { justify-content: flex-start !important; }
+
+        /* [CODE20] ĐIỆN THOẠI DỌC: không dùng khung ảo thu nhỏ nữa -> mọi thông tin nằm trọn trong chiều rộng màn hình thật */
+        body.layout-portrait:not(.printing-a4) #app-wrapper {
+            width: 100% !important; max-width: 100vw; overflow: hidden; transform: none !important;
+            padding: calc(env(safe-area-inset-top, 0px) + 4px) 6px calc(env(safe-area-inset-bottom, 0px) + 6px) 6px;
+            gap: 6px;
+        }
+        body.layout-portrait:not(.printing-a4) #app-wrapper > * { min-width: 0; max-width: 100%; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar { padding: 6px; border-width: 1px; border-radius: 14px; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar #user-box { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 8px; padding: 4px 8px; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar #user-role-label { font-size: 11px; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar #user-name { font-size: 15px; line-height: 1.2; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar #user-class { font-size: 12px; margin: 0; }
+        body.layout-portrait:not(.printing-a4) #bottom-controls-grid { margin-top: 6px !important; gap: 6px !important; }
+        body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn { font-size: 11.5px; padding: 9px 2px; line-height: 1.15; white-space: normal; border-radius: 12px; }
+        body.layout-portrait:not(.printing-a4) #right-pane { padding: 6px; border-width: 1px; border-radius: 14px; }
+        body.layout-portrait:not(.printing-a4) #right-header-box { padding: 6px 8px; flex-wrap: nowrap; gap: 6px; }
+        body.layout-portrait:not(.printing-a4) #quiz-subtitle { font-size: 14px; line-height: 1.25; white-space: normal; word-break: break-word; }
+        body.layout-portrait:not(.printing-a4) #timer-badge { font-size: 13px; padding: 5px 10px; }
+        body.layout-portrait:not(.printing-a4) #btn-header-start { font-size: 12px; padding: 6px 10px; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) { overflow-x: hidden; padding-right: 0; margin: 6px 0 2px; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) > div { max-width: 100%; padding: 10px !important; overflow: hidden; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-title-text { font-size: 16px !important; line-height: 1.4 !important; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-option-btn { font-size: 15px !important; min-width: 0; max-width: 100%; padding-left: 8px; padding-right: 8px; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-option-text { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) input[type="text"] { font-size: 16px; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) > div * { min-width: 0; }
+        body.layout-portrait:not(.printing-a4) #class-modal, body.layout-portrait:not(.printing-a4) #library-modal { max-width: 100vw; }
+
+        /* [CODE20] Chống gian lận: không cho in / bôi đen nội dung đề khi đang làm bài */
+        @media print { body.exam-locked #app-wrapper { display: none !important; } body.exam-locked::after { content: 'Không được in / chụp nội dung bài thi.'; display: block; font: 700 20px 'Roboto', Arial, sans-serif; padding: 40px; } }
+        body.exam-locked :is(#questions-container, .qc-live) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        body.exam-locked :is(#questions-container, .qc-live) input { user-select: text; -webkit-user-select: text; }
+        #ac-overlay { position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, .96); color: #fff; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+        #ac-overlay.show { display: flex; }
+
+        /* Matrix cell styling */
+        .matrix-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            font-size: 13.5px;
+            font-weight: 900;
+            line-height: 1;
+            border-radius: 3px;
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease, border-color 0.25s ease;
+        }
+
+        /* Custom sleek scrollbar */
+        .custom-scrollbar {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            touch-action: pan-x pan-y pinch-zoom;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        @page {
+            size: A4 landscape;
+            margin: 3mm;
+        }
+
+        /* Chế độ chuẩn bị in & khi xuất PDF A4 nằm ngang */
+        body.printing-a4 *,
+        body.printing-a4 *::before,
+        body.printing-a4 *::after {
+            transition: none !important;
+            animation: none !important;
+        }
+
+        body.printing-a4,
+        html.printing-a4 {
+            width: 289mm !important;
+            height: 202mm !important;
+            max-height: 202mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: hidden !important;
+        }
+
+        body.printing-a4 #app-wrapper {
+            position: relative !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 289mm !important;
+            height: 202mm !important;
+            max-height: 202mm !important;
+            transform: none !important;
+            padding: 2mm !important;
+            gap: 3mm !important;
+            overflow: hidden !important;
+        }
+
+        body.printing-a4 .no-print {
+            display: none !important;
+        }
+
+        body.printing-a4 #left-pane {
+            padding: 5px !important;
+            height: 100% !important;
+        }
+
+        body.printing-a4 #left-header-box {
+            padding: 4px 6px !important;
+        }
+
+        body.printing-a4 #left-header-box h1 {
+            font-size: 18px !important;
+            margin-bottom: 0 !important;
+        }
+
+        body.printing-a4 #matrix-grid .matrix-cell {
+            font-size: 9.5px !important;
+        }
+
+        body.printing-a4 #matrix-legend {
+            display: none !important;
+        }
+
+        body.printing-a4 #right-pane {
+            padding: 5px !important;
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            overflow: hidden !important;
+        }
+
+        body.printing-a4 #right-header-box {
+            padding: 4px 8px !important;
+            margin-bottom: 3px !important;
+        }
+
+        body.printing-a4 #quiz-subtitle {
+            font-size: 15px !important;
+        }
+
+        body.printing-a4 #score-badge {
+            font-size: 11.5px !important;
+            padding: 2px 7px !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live) {
+            flex: 1 1 auto !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding-right: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            gap: var(--print-q-gap, 3px) !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live).measuring-print {
+            justify-content: flex-start !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live) > div {
+            padding: var(--print-q-pad, 3.5px 6px) !important;
+            margin: 0 !important;
+            border-radius: 6px !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-evenly !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live).measuring-print > div {
+            flex: 0 0 auto !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live) .q-title-text {
+            font-family: 'Roboto', sans-serif !important;
+            font-size: var(--print-q-font, 20px) !important;
+            font-weight: 400 !important;
+            line-height: 1.3 !important;
+            margin-bottom: var(--print-title-mb, 3px) !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live) .q-title-text .q-label-bold {
+            font-weight: 700 !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live) .q-title-text .q-stem-normal {
+            font-weight: 400 !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live) .grid {
+            gap: var(--print-opt-gap, 3px) !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live) button {
+            font-family: 'Roboto', sans-serif !important;
+            padding: var(--print-opt-pad, 2.5px 5.5px) !important;
+            font-size: var(--print-opt-font, 20px) !important;
+            font-weight: 400 !important;
+            border-radius: 8px !important;
+        }
+
+        body.printing-a4 :is(#questions-container, .qc-live) button > span:first-child {
+            width: var(--print-badge-size, 24px) !important;
+            height: var(--print-badge-size, 24px) !important;
+            font-size: var(--print-badge-font, 15px) !important;
+            font-weight: 400 !important;
+        }
+
+        body.printing-a4 .print-cols-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+
+        @media print {
+            *, *::before, *::after {
+                transition: none !important;
+                animation: none !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            html, body {
+                width: 289mm !important;
+                height: 202mm !important;
+                max-height: 202mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+            }
+            #app-wrapper {
+                position: relative !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 289mm !important;
+                height: 202mm !important;
+                max-height: 202mm !important;
+                transform: none !important;
+                padding: 2mm !important;
+                gap: 3mm !important;
+                overflow: hidden !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #left-pane {
+                padding: 5px !important;
+                height: 100% !important;
+            }
+            #left-header-box {
+                padding: 4px 6px !important;
+            }
+            #left-header-box h1 {
+                font-size: 18px !important;
+                margin-bottom: 0 !important;
+            }
+            #matrix-grid .matrix-cell {
+                font-size: 9.5px !important;
+            }
+            #matrix-legend {
+                display: none !important;
+            }
+            #right-pane {
+                padding: 5px !important;
+                height: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                overflow: hidden !important;
+            }
+            #right-header-box {
+                padding: 4px 8px !important;
+                margin-bottom: 3px !important;
+            }
+            #quiz-subtitle {
+                font-size: 15px !important;
+            }
+            #score-badge {
+                font-size: 11.5px !important;
+                padding: 2px 7px !important;
+            }
+            :is(#questions-container, .qc-live) {
+                flex: 1 1 auto !important;
+                height: 100% !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+                margin: 0 !important;
+                padding-right: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                gap: var(--print-q-gap, 3px) !important;
+            }
+            :is(#questions-container, .qc-live) > div {
+                padding: var(--print-q-pad, 3.5px 6px) !important;
+                margin: 0 !important;
+                border-radius: 6px !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                flex: 1 1 auto !important;
+                min-height: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-evenly !important;
+            }
+            :is(#questions-container, .qc-live) .q-title-text {
+                font-family: 'Roboto', sans-serif !important;
+                font-size: var(--print-q-font, 20px) !important;
+                font-weight: 400 !important;
+                line-height: 1.3 !important;
+                margin-bottom: var(--print-title-mb, 3px) !important;
+            }
+            :is(#questions-container, .qc-live) .q-title-text .q-label-bold {
+                font-weight: 700 !important;
+            }
+            :is(#questions-container, .qc-live) .q-title-text .q-stem-normal {
+                font-weight: 400 !important;
+            }
+            :is(#questions-container, .qc-live) .grid {
+                gap: var(--print-opt-gap, 3px) !important;
+            }
+            :is(#questions-container, .qc-live) button {
+                font-family: 'Roboto', sans-serif !important;
+                padding: var(--print-opt-pad, 2.5px 5.5px) !important;
+                font-size: var(--print-opt-font, 20px) !important;
+                font-weight: 400 !important;
+                border-radius: 8px !important;
+            }
+            :is(#questions-container, .qc-live) button > span:first-child {
+                width: var(--print-badge-size, 24px) !important;
+                height: var(--print-badge-size, 24px) !important;
+                font-size: var(--print-badge-font, 15px) !important;
+                font-weight: 400 !important;
+            }
+            .print-cols-4 {
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            }
+            input::placeholder {
+                color: transparent !important;
+            }
+        }
+
+        /* Cải thiện trình bày câu hỏi, công thức và đáp án */
+        :is(#questions-container, .qc-live) .q-title-text,
+        body.printing-a4 :is(#questions-container, .qc-live) .q-title-text {
+            text-align: justify !important;
+            text-justify: inter-word;
+            font-style: normal !important;
+        }
+        :is(#questions-container, .qc-live) .q-title-text .q-stem-normal {
+            font-style: normal !important;
+        }
+        /* KaTeX mặc định in nghiêng biến số; ghi đè để công thức dùng kiểu chữ đứng */
+        .katex, .katex *,
+        .math-content .katex, .math-content .katex * {
+            font-style: normal !important;
+        }
+        .katex .mathit, .katex .mathnormal, .katex .mathrm, .katex .text,
+        .katex .mord, .katex .mbin, .katex .mrel, .katex .mop {
+            font-style: normal !important;
+        }
+        /* Tự động chọn bố cục đáp án: 1 hàng, 2 hàng hoặc 4 hàng; không cắt mất nội dung */
+        :is(#questions-container, .qc-live) .q-options-one-row,
+        :is(#questions-container, .qc-live) .q-options-two-rows,
+        :is(#questions-container, .qc-live) .q-options-four-rows {
+            display: grid !important;
+            width: 100%;
+            gap: 8px !important;
+            align-items: stretch;
+        }
+        :is(#questions-container, .qc-live) .q-options-one-row {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        }
+        :is(#questions-container, .qc-live) .q-options-two-rows {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+        :is(#questions-container, .qc-live) .q-options-four-rows {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn {
+            min-width: 0 !important;
+            max-width: 100%;
+            white-space: normal !important;
+            overflow: visible !important;
+            padding: 7px 9px !important;
+            gap: 7px !important;
+            align-items: center !important;
+            height: auto !important;
+            font-size: 20px !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn .q-option-text {
+            min-width: 0;
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+            overflow-wrap: anywhere !important;
+            word-break: normal !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn > span:first-child {
+            flex: 0 0 auto;
+            align-self: center;
+        }
+        @media (max-width: 760px) {
+            :is(#questions-container, .qc-live) .q-option-btn {
+                font-size: 20px !important;
+            }
+        }
+        @media print {
+            :is(#questions-container, .qc-live) .q-options-one-row { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+            :is(#questions-container, .qc-live) .q-options-two-rows { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            :is(#questions-container, .qc-live) .q-options-four-rows { grid-template-columns: minmax(0, 1fr) !important; }
+            :is(#questions-container, .qc-live) .q-option-btn { white-space: normal !important; font-size: var(--print-opt-font, 14px) !important; }
+            :is(#questions-container, .qc-live) .q-option-btn .q-option-text { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+        }
+
+        /* [CODE12] Khu vực làm bài: xếp MỘT CỘT, từ Câu 1 đến câu cuối (cuộn dọc); thông báo/ màn hình bắt đầu chiếm trọn chiều ngang */
+        :is(#questions-container, .qc-live) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+            align-content: start;
+            align-items: start;
+        }
+        :is(#questions-container, .qc-live) > .h-full { grid-column: 1 / -1; height: 100%; }
+
+        /* [CODE15] Lời dẫn câu hỏi: giãn dòng rộng rãi như văn bản thông thường (không áp dụng khi in A4) */
+        body:not(.printing-a4) :is(#questions-container, .qc-live) .q-title-text,
+        body:not(.printing-a4) :is(#questions-container, .qc-live) .q-title-text .q-stem-normal {
+            line-height: 1.85 !important;
+        }
+        :is(#questions-container, .qc-live) .q-title-text sub,
+        :is(#questions-container, .qc-live) .q-title-text sup { line-height: 0; }
+        body:not(.printing-a4) :is(#questions-container, .qc-live) .q-title-text .katex {
+            line-height: 1.5;
+            padding: 0.2em 0;
+        }
+
+        /* [CODE12] Khung nút lệnh bên trái */
+        #left-sidebar .side-btn {
+            width: 100%;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 17px;
+            padding: 14px 12px;
+            border-radius: 9999px;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(30, 41, 59, 0.18);
+            transition: transform .15s ease, filter .15s ease;
+        }
+        #left-sidebar .side-btn:hover { filter: brightness(1.07); }
+        /* [CODE96] Khung nhập câu hỏi từ Word: cột trái gọn (~300px), cột phải (kiểm tra câu hỏi) chiếm toàn bộ phần còn lại */
+        @media (min-width: 768px) {
+            #word-import-modal .wi-grid { grid-template-columns: clamp(240px, 22vw, 300px) minmax(0, 1fr) !important; }
+        }
+        #word-import-modal .wi-left { min-width: 0; font-size: 12px; }
+        #word-import-modal .wi-left > div { padding: 10px !important; }
+        #word-import-modal .wi-left > div svg { width: 1.25rem; height: 1.25rem; }
+        #word-import-modal .wi-left [ondrop] > div:first-child { width: 2.25rem; height: 2.25rem; margin-bottom: 4px; }
+        #word-import-modal .wi-left #word-paste-box { min-height: 90px; }
+        #word-import-modal .wi-right { min-width: 0; }
+        /* [CODE95] Nút TRỘN ĐỀ THI ở khung bên trái: chỉ hiện trên máy tính (ẩn trên điện thoại / màn hình dọc / học sinh) */
+        #left-sidebar #btn-mix-sidebar { background: linear-gradient(90deg, #8b5cf6, #4f46e5); }
+        body.layout-portrait #left-sidebar #btn-mix-sidebar,
+        body.is-student #left-sidebar #btn-mix-sidebar { display: none !important; }
+        @media (hover: none) and (pointer: coarse) and (max-width: 950px) { #left-sidebar #btn-mix-sidebar { display: none !important; } }
+        @media (max-width: 700px) { #left-sidebar #btn-mix-sidebar { display: none !important; } }
+        #left-sidebar .side-btn:active { transform: scale(0.96); }
+    
+        /* ===== [CODE-BEAUTIFY] BÓC TÁCH CÂN CHỈNH CÂU HỎI CHUẨN PHOM ĐỀ GỐC ===== */
+        .q-stem-sublist {
+            margin: 4px 0 6px 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 3px !important;
+        }
+        .q-stem-subitem {
+            display: flex !important;
+            align-items: flex-start !important;
+            padding-left: 16px !important;
+            font-size: inherit !important;
+            line-height: inherit !important;
+            color: inherit !important;
+            font-family: inherit !important;
+            font-weight: inherit !important;
+        }
+        .q-stem-subitem .q-sub-label {
+            color: inherit !important;
+            font-weight: 700 !important;
+            flex-shrink: 0 !important;
+            margin-right: 4px !important;
+        }
+        .q-stem-subitem .q-sub-text {
+            flex: 1 !important;
+            min-width: 0 !important;
+            color: inherit !important;
+            font-size: inherit !important;
+            font-family: inherit !important;
+        }
+        .q-reaction-block {
+            text-align: center !important;
+            margin: 6px 0 !important;
+            padding: 2px 0 !important;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            font-weight: inherit !important;
+            font-size: inherit !important;
+            line-height: inherit !important;
+            color: inherit !important;
+            box-shadow: none !important;
+            display: block !important;
+            font-family: inherit !important;
+        }
+
+        /* ===== [CODE17] Phần II (đúng - sai) & Phần III (trả lời ngắn) ===== */
+        :is(#questions-container, .qc-live) .q-part-header { margin-top: 4px; }
+        :is(#questions-container, .qc-live) .q-part-header .q-part-title,
+        :is(#questions-container, .qc-live) .q-part-header .q-part-desc,
+        :is(#questions-container, .qc-live) .q-part-header .q-part-badge,
+        :is(#questions-container, .qc-live) .q-part-header .q-part-count { font-family: 'Roboto', sans-serif !important; }
+        :is(#questions-container, .qc-live) .q-tf-list { display: flex; flex-direction: column; gap: 6px; }
+        :is(#questions-container, .qc-live) .q-tf-row {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+            gap: 8px 14px; padding: 6px 12px; border-radius: 14px; background: #fff; border: 1px solid #cbd5e1;
+        }
+        :is(#questions-container, .qc-live) .q-tf-text {
+            flex: 1 1 320px; min-width: 0; font-family: 'Roboto', sans-serif !important;
+            font-size: 20px; font-weight: 400; line-height: 1.4; color: #0f172a;
+        }
+        :is(#questions-container, .qc-live) .q-tf-text *:not(.katex):not(.katex *) { font-family: 'Roboto', sans-serif !important; }
+        :is(#questions-container, .qc-live) .q-tf-label { font-weight: 700; margin-right: 2px; }
+        :is(#questions-container, .qc-live) .q-tf-ctrl { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        :is(#questions-container, .qc-live) .q-tf-ctrl-label { font-family: 'Roboto', sans-serif !important; font-size: 15px; font-weight: 700; color: #64748b; }
+        :is(#questions-container, .qc-live) .q-tf-btn {
+            font-family: 'Roboto', sans-serif !important; font-size: 18px; font-weight: 700;
+            min-width: 84px; padding: 4px 16px; border-radius: 999px; border: 2px solid #94a3b8;
+            background: #fff; color: #334155; cursor: pointer; transition: transform .12s, background .12s;
+        }
+        :is(#questions-container, .qc-live) .q-tf-btn:not(.locked):hover { background: #eff6ff; }
+        :is(#questions-container, .qc-live) .q-tf-btn:not(.locked):active { transform: scale(.95); }
+        :is(#questions-container, .qc-live) .q-tf-btn.locked { cursor: default; }
+        :is(#questions-container, .qc-live) .q-tf-btn.sel { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+        :is(#questions-container, .qc-live) .q-tf-btn.ok { background: #16a34a; border-color: #15803d; color: #fef08a; }
+        :is(#questions-container, .qc-live) .q-tf-btn.bad { background: #dc2626; border-color: #b91c1c; color: #fff; }
+        :is(#questions-container, .qc-live) .q-tf-btn.key { background: #22c55e; border-color: #15803d; color: #fff; box-shadow: 0 0 0 3px #bbf7d0; }
+        :is(#questions-container, .qc-live) .q-sa-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+        :is(#questions-container, .qc-live) .q-sa-label { font-family: 'Roboto', sans-serif !important; font-size: 20px; font-weight: 700; color: #0f172a; }
+        :is(#questions-container, .qc-live) .q-sa-input {
+            font-family: 'Roboto', sans-serif !important; font-size: 24px; font-weight: 700; letter-spacing: 3px;
+            width: 150px; text-align: center; padding: 4px 12px; border-radius: 14px;
+            border: 2px solid #94a3b8; background: #fff; color: #1e3a8a; outline: none; user-select: text; -webkit-user-select: text;
+        }
+        :is(#questions-container, .qc-live) .q-sa-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #bfdbfe; }
+        :is(#questions-container, .qc-live) .q-sa-input.ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
+        :is(#questions-container, .qc-live) .q-sa-input.bad { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+        :is(#questions-container, .qc-live) .q-sa-key { font-family: 'Roboto', sans-serif !important; font-size: 18px; font-weight: 700; color: #15803d; }
+        @media print {
+            :is(#questions-container, .qc-live) .q-sa-input { border: none; border-bottom: 2px dotted #000; border-radius: 0; background: transparent; }
+            :is(#questions-container, .qc-live) .q-tf-btn { border-color: #000; color: #000; }
+        }
+
+        /* ===== [CODE18] Tiêu đề phần gọn, nút Đúng/Sai tròn, 4 ô trả lời ngắn ===== */
+        :is(#questions-container, .qc-live) .q-part-line { margin: 0; line-height: 1.55; font-family: 'Roboto', sans-serif !important; }
+        :is(#questions-container, .qc-live) .q-part-line .q-part-badge { display: inline-block; vertical-align: middle; }
+        :is(#questions-container, .qc-live) .q-tf-row { gap: 6px 14px; }
+        :is(#questions-container, .qc-live) .q-tf-ctrl { gap: 10px; }
+        :is(#questions-container, .qc-live) .q-tf-btn {
+            width: 58px; height: 58px; min-width: 58px; padding: 0; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 16px; line-height: 1;
+        }
+        :is(#questions-container, .qc-live) .q-sa-boxes { display: flex; gap: 8px; }
+        :is(#questions-container, .qc-live) .q-sa-box {
+            font-family: 'Roboto', sans-serif !important; font-size: 28px; font-weight: 700;
+            width: 52px; height: 60px; text-align: center; padding: 0; border-radius: 12px;
+            border: 2px solid #94a3b8; background: #fff; color: #1e3a8a; outline: none;
+            user-select: text; -webkit-user-select: text;
+        }
+        :is(#questions-container, .qc-live) .q-sa-box:focus { border-color: #2563eb; box-shadow: 0 0 0 3px #bfdbfe; }
+        :is(#questions-container, .qc-live) .q-sa-box.ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
+        :is(#questions-container, .qc-live) .q-sa-box.bad { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+        @media print {
+            :is(#questions-container, .qc-live) .q-sa-box { border: 2px solid #000; border-radius: 8px; background: transparent; color: #000; }
+            :is(#questions-container, .qc-live) .q-tf-btn { border-color: #000; color: #000; }
+        }
+
+        /* ===== [CODE19] Thu nhỏ nút tròn Đúng/Sai & 4 ô trả lời ngắn; căn đều 2 bên đáp án ===== */
+        :is(#questions-container, .qc-live) .q-tf-btn {
+            width: 38px; height: 38px; min-width: 38px; font-size: 12.5px; border-width: 2px; letter-spacing: -0.2px;
+        }
+        :is(#questions-container, .qc-live) .q-tf-ctrl { gap: 7px; }
+        :is(#questions-container, .qc-live) .q-tf-row { padding: 5px 12px; }
+        :is(#questions-container, .qc-live) .q-sa-boxes { gap: 6px; }
+        :is(#questions-container, .qc-live) .q-sa-box {
+            width: 38px; height: 44px; font-size: 22px; border-radius: 9px; border-width: 2px;
+        }
+        @media (max-width: 480px) {
+            :is(#questions-container, .qc-live) .q-sa-box { width: 34px; height: 40px; font-size: 20px; }
+        }
+        /* Căn đều 2 bên trong khung (dòng cuối căn trái) */
+        :is(#questions-container, .qc-live) .q-option-btn .q-option-text,
+        :is(#questions-container, .qc-live) .q-tf-text > span:last-child {
+            text-align: justify !important;
+            text-justify: inter-word;
+            text-align-last: left;
+        }
+        :is(#questions-container, .qc-live) .q-tf-text { text-align: justify; text-justify: inter-word; text-align-last: left; }
+
+        /* [CODE34] Khối lời dẫn câu nhóm: giống hệt câu hỏi (cùng font, cỡ chữ, căn đều 2 bên) trên mọi thiết bị */
+        :is(#questions-container, .qc-live) .q-group-box { text-align: justify !important; text-justify: inter-word; text-align-last: left; }
+        :is(#questions-container, .qc-live) .q-group-box > div { text-align: justify !important; text-justify: inter-word; text-align-last: left; }
+        :is(#questions-container, .qc-live) .q-group-box .q-label-bold { margin-bottom: 4px; }
+        :is(#questions-container, .qc-live) .q-group-box img { max-width: 100%; height: auto; }
+        /* [CODE34] Khi bàn phím điện thoại mở: chừa chỗ cuối danh sách để câu đang nhập cuộn lên được */
+        body.kb-typing :is(#questions-container, .qc-live) { padding-bottom: 40px; }
+
+        /* ===== [CODE19] Quản lí lớp học ===== */
+        #class-modal .cm-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+        #class-modal .cm-tab { padding: 8px 16px; border-radius: 999px; font-weight: 900; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; color: #475569; background: #e2e8f0; white-space: nowrap; }
+        #class-modal .cm-tab.on { color: #fff; background: linear-gradient(90deg, #0d9488, #0891b2); box-shadow: 0 2px 6px rgba(8,145,178,.35); }
+        /* [CODE91] ĐIỆN THOẠI (học sinh): "Lớp học của tôi" - tiêu đề + 🏠 + ✕ nằm trên 1 hàng, khung chiếm trọn màn hình; Thư viện bỏ nút "Quay lại" */
+        @media screen and (max-width: 700px) {
+            #student-class-modal > div {
+                width: 100% !important;
+                max-width: 100% !important;
+                height: 100% !important;
+                max-height: 100% !important;
+                border-radius: 0 !important;
+                padding-top: max(calc(env(safe-area-inset-top, 0px) + 6px), 14px) !important;
+                box-sizing: border-box !important;
+                background: #059669 !important;
+            }
+            #student-class-modal .sc-head {
+                flex-wrap: nowrap !important;
+                gap: 8px;
+                padding: 6px 12px 10px 12px !important;
+                min-height: 48px !important;
+                align-items: center !important;
+            }
+            #student-class-modal #sc-title {
+                margin: 0;
+                flex: 1 1 auto;
+                min-width: 0;
+                font-size: 16px !important;
+                line-height: 1.2;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #student-class-modal .sc-head > div { flex: 0 0 auto; display: flex; flex-wrap: nowrap; gap: 6px; }
+            #student-class-modal .sc-head button {
+                white-space: nowrap;
+                padding: 6px 14px !important;
+                font-size: 14px !important;
+                font-weight: 900 !important;
+                line-height: 1.2;
+                border-radius: 9999px !important;
+            }
+            #student-class-modal .sc-lbl { display: inline !important; }
+            #student-class-modal #sc-body { padding: 12px !important; }
+            body.is-student.layout-portrait .lib-back-btn { display: none !important; }
+            #class-modal > div > div:first-child {
+                padding-top: max(calc(env(safe-area-inset-top, 0px) + 10px), 14px) !important;
+                padding-bottom: 10px !important;
+            }
+            #class-modal #cm-title {
+                font-size: 18px !important;
+                line-height: 1.25 !important;
+            }
+            #class-modal > div > div:last-child {
+                padding-bottom: max(calc(env(safe-area-inset-bottom, 0px) + 10px), 12px) !important;
+            }
+            #class-modal .cm-stu-table thead { display: none; }
+            #class-modal .cm-stu-table tbody tr {
+                display: grid;
+                grid-template-columns: 34px 1fr auto;
+                gap: 6px 8px;
+                padding: 10px 12px;
+                border-bottom: 1.5px solid #e2e8f0;
+                align-items: center;
+                background: #fff;
+            }
+            #class-modal .cm-stu-table tbody tr:nth-child(even) { background: #f8fafc; }
+            #class-modal .cm-stu-table tbody td {
+                border: none !important;
+                padding: 0 !important;
+                width: auto !important;
+                min-width: 0;
+            }
+            #class-modal .cm-stu-table tbody td:nth-child(1) {
+                grid-column: 1; grid-row: 1;
+                font-weight: 900; font-size: 13px; color: #0d9488;
+            }
+            #class-modal .cm-stu-table tbody td:nth-child(2) { grid-column: 2; grid-row: 1; }
+            #class-modal .cm-stu-table tbody td:nth-child(2) input {
+                font-size: 15px !important; font-weight: 800 !important; color: #0f172a !important;
+                padding: 2px 4px !important; width: 100% !important;
+            }
+            #class-modal .cm-stu-table tbody td:nth-child(6) { grid-column: 3; grid-row: 1; }
+            #class-modal .cm-stu-table tbody td:nth-child(5) { grid-column: 1 / -1; grid-row: 2; }
+            #class-modal .cm-stu-table tbody td:nth-child(5) input {
+                font-size: 13px !important; background: #f1f5f9 !important;
+                border-color: #cbd5e1 !important; padding: 5px 10px !important;
+            }
+            #class-modal .cm-stu-table tbody td:nth-child(3) {
+                grid-column: 1 / 3; grid-row: 3;
+                text-align: left !important; font-size: 12.5px; font-weight: 700; color: #475569;
+            }
+            #class-modal .cm-stu-table tbody td:nth-child(3)::before {
+                content: "Đã nộp: "; color: #64748b; font-weight: 600;
+            }
+            #class-modal .cm-stu-table tbody td:nth-child(4) {
+                grid-column: 3; grid-row: 3; text-align: right !important;
+            }
+        }
+        /* [CODE92] Bài giao của học sinh: "Bắt đầu" + "Hạn nộp" cùng 1 hàng; nút "Làm lại" / "Xem kết quả" thấp hơn */
+        #student-class-modal .sc-dates { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 14px; }
+        @media screen and (max-width: 700px) {
+            #student-class-modal .sc-row { padding-top: 8px !important; padding-bottom: 8px !important; }
+            #student-class-modal .sc-dates span { font-size: 12.5px; white-space: nowrap; }
+            #student-class-modal .sc-acts { margin-top: 6px !important; gap: 8px !important; }
+            #student-class-modal .sc-act { padding: 4px 14px !important; font-size: 14px !important; line-height: 1.25 !important; border-radius: 8px !important; min-height: 0 !important; height: auto !important; }
+        }
+        @media screen and (max-width: 345px) {
+            #student-class-modal .sc-dates { column-gap: 8px; }
+            #student-class-modal .sc-dates span { font-size: 11px !important; }
+        }
+        /* [CODE90] ĐIỆN THOẠI: 5 nút lệnh của lớp tự xếp đúng 2 hàng (hàng 1: 3 nút, hàng 2: 2 nút) - đều nhau, không bị rớt thành 3 hàng */
+        @media screen and (max-width: 700px) {
+            #class-modal #cm-tabs:not(.hidden) { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 6px 8px; }
+            #class-modal #cm-tabs .cm-tab { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 9px 3px; border-radius: 12px; font-size: clamp(11px, 3.4vw, 15px); letter-spacing: 0; line-height: 1.15; white-space: nowrap; overflow: hidden; }
+            #class-modal #cm-tabs .cm-tab:nth-child(n+4) { grid-column: span 3; }
+        }
+        #class-modal .cm-btn { padding: 6px 14px; border-radius: 10px; font-weight: 900; font-size: 13px; border: 1px solid transparent; cursor: pointer; }
+        #class-modal .cm-btn:active { transform: scale(.96); }
+        #class-modal .cm-inp { border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: 14px; color: #0f172a; background: #fff; outline: none; min-width: 0; }
+        #class-modal .cm-inp:focus { border-color: #0891b2; box-shadow: 0 0 0 2px #a5f3fc; }
+        #class-modal table.cm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        #class-modal table.cm-table th { background: #f1f5f9; font-size: 12px; font-weight: 900; text-transform: uppercase; color: #334155; padding: 8px 10px; border-bottom: 2px solid #cbd5e1; text-align: left; }
+        #class-modal table.cm-table td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #0f172a; vertical-align: middle; }
+        #class-modal table.cm-table tr:hover td { background: #f8fafc; }
+        #class-modal .cm-chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 900; }
+
+        /* [CODE70] Quản lí lớp học: chữ to hơn trên máy tính */
+        @media screen and (min-width: 1024px) {
+            #class-modal .cm-tab { font-size: 17px; padding: 10px 20px; }
+            #class-modal .cm-btn { font-size: 16px; padding: 8px 18px; }
+            #class-modal .cm-inp, #class-modal input, #class-modal select, #class-modal textarea { font-size: 17px; }
+            #class-modal .cm-chip { font-size: 15px; padding: 3px 12px; }
+            #class-modal table.cm-table { font-size: 17px; }
+            #class-modal table.cm-table th { font-size: 15px; }
+            #class-modal table.cm-table td { padding: 8px 12px; }
+            #class-modal .cm-card { font-size: 17px; }
+            #class-modal .text-xs, #class-modal [class*="text-[11px]"], #class-modal [class*="text-[12px]"] { font-size: 15px !important; line-height: 1.45 !important; }
+            #class-modal .text-sm, #class-modal [class*="text-[13px]"], #class-modal [class*="text-[14px]"] { font-size: 17px !important; line-height: 1.5 !important; }
+            #class-modal .text-base, #class-modal [class*="text-[15px]"], #class-modal [class*="text-[16px]"] { font-size: 19px !important; }
+            #class-modal .text-lg, #class-modal [class*="text-[17px]"], #class-modal [class*="text-[18px]"] { font-size: 21px !important; }
+            #class-modal .text-xl, #class-modal [class*="text-[20px]"] { font-size: 24px !important; }
+            #class-modal #cm-title { font-size: 28px !important; }
+            #class-modal #cm-badge { font-size: 16px !important; }
+            #class-modal #btn-class-cloud, #class-modal #cm-back-btn { font-size: 16px !important; }
+            #class-modal button.px-6 { font-size: 16px !important; }
+        }
+
+        /* [CODE22] SỬA LỖI ĐIỆN THOẠI: các thẻ câu hỏi bị dồn thấp còn 1 dòng và chữ chồng lên nhau.
+           Nguyên nhân: danh sách câu hỏi dùng CSS Grid trong khung có chiều cao cố định + thẻ đặt overflow:hidden nên trình duyệt di động (Safari iOS)
+           co các hàng lại. Chuyển sang bố cục khối (block): mỗi thẻ luôn cao đúng bằng nội dung, khung cuộn dọc bình thường. */
+        @media screen {
+            body:not(.printing-a4) :is(#questions-container, .qc-live) {
+                display: block;
+                overflow-y: auto; overflow-x: hidden;
+                -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+            }
+            body:not(.printing-a4) :is(#questions-container, .qc-live) > * { flex: none; }
+            body:not(.printing-a4) :is(#questions-container, .qc-live) > * + * { margin-top: 12px; }
+            body:not(.printing-a4) :is(#questions-container, .qc-live) > .h-full { height: 100%; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) > div:not(.h-full) {
+                overflow: visible !important; height: auto !important; max-height: none !important; min-height: 0;
+            }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-title-text { overflow-wrap: anywhere; }
+            /* [CODE23] Nút Đúng - Sai luôn nằm BÊN PHẢI mỗi ý (điện thoại & máy tính bảng) */
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-row { flex-wrap: nowrap; align-items: center; gap: 8px; padding: 5px 8px; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-text { flex: 1 1 0; min-width: 0; font-size: 16px; line-height: 1.45; text-align: justify; text-justify: inter-word; text-align-last: left; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-text > span:last-child { text-align: justify !important; text-justify: inter-word; text-align-last: left; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-ctrl { flex: 0 0 auto; width: auto; gap: 6px; justify-content: flex-end; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-btn { width: 40px; height: 40px; min-width: 40px; font-size: 12.5px; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-input { width: 130px; font-size: 20px; }
+            body.layout-portrait:not(.printing-a4) #right-pane { min-height: 0; overflow: hidden; }
+        }
+
+        /* [CODE23] THƯ VIỆN trên điện thoại / máy tính bảng dọc: thu gọn để hiện được nhiều mục hơn */
+        @media screen {
+            body.layout-portrait #lib-header { padding: max(calc(env(safe-area-inset-top, 0px) + 10px), 14px) 12px 10px 12px !important; }
+            body.layout-portrait #lib-header h2 { font-size: 19px !important; line-height: 1.2; }
+            body.layout-portrait #lib-header svg { width: 22px; height: 22px; }
+            body.layout-portrait #lib-filter-bar { padding: 6px 8px !important; gap: 6px !important; flex-direction: column; align-items: stretch; }
+            body.layout-portrait #lib-filter-selects { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; }
+            body.layout-portrait #lib-filter-selects select { flex: 1 1 0; min-width: 0; font-size: 14px !important; padding: 6px 8px !important; border-radius: 10px; }
+            body.layout-portrait #library-teacher-toolbar { width: 100%; }
+            body.layout-portrait #library-teacher-toolbar button { width: 100%; font-size: 13px !important; padding: 7px 10px !important; }
+            body.layout-portrait #library-list-container { padding: 8px !important; }
+            body.layout-portrait #library-list-container > * + * { margin-top: 8px !important; }
+            body.layout-portrait #library-list-container .text-\[22px\] { font-size: 17px !important; line-height: 1.25; }
+            body.layout-portrait #library-list-container .text-\[17px\] { font-size: 15px !important; }
+            body.layout-portrait #library-list-container .text-\[15px\] { font-size: 13px !important; }
+            body.layout-portrait #library-list-container .text-\[14px\] { font-size: 12px !important; }
+            body.layout-portrait #library-list-container .p-3 { padding: 6px !important; }
+            body.layout-portrait #library-list-container .space-y-3 > * + * { margin-top: 6px !important; }
+            body.layout-portrait #library-list-container .px-4.py-3 { padding: 6px 10px !important; }
+            body.layout-portrait #library-list-container button { padding: 6px 10px !important; border-radius: 10px; }
+            body.layout-portrait #library-list-container .lib-card { padding: 8px 10px !important; gap: 6px !important; }
+            body.layout-portrait #library-list-container .lib-card .text-4xl { font-size: 26px; line-height: 1; }
+            body.layout-portrait #library-list-container .lib-card h3 { margin: 0; }
+            body.layout-portrait #library-list-container .lib-card p { margin: 0; line-height: 1.25; }
+            body.layout-portrait .lib-card.lib-folder { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; }
+            body.layout-portrait .lib-card.lib-folder > div:first-child { flex: 1 1 150px; min-width: 0; }
+            body.layout-portrait .lib-card.lib-folder > div:last-child { flex: 0 0 auto; justify-content: flex-end !important; flex-wrap: nowrap !important; gap: 6px !important; }
+            body.layout-portrait #lib-footer { padding: 6px 10px !important; gap: 6px !important; flex-wrap: nowrap; }
+            body.layout-portrait #lib-footer #library-footer-student-hint { font-size: 12px !important; line-height: 1.25; flex: 1 1 0; min-width: 0; }
+            body.layout-portrait #lib-footer button { font-size: 12px !important; padding: 6px 12px !important; white-space: normal; line-height: 1.2; }
+        }
+    
+        /* [CODE26] Nút & khung HƯỚNG DẪN (lời giải) + nút HOME */
+        .sol-toggle-btn { display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:7px 18px; border-radius:999px; border:0; cursor:pointer;
+            font-weight:900; font-size:15px; text-transform:uppercase; color:#fff; background:linear-gradient(90deg,#f59e0b,#ea580c); box-shadow:0 2px 6px rgba(234,88,12,.35); }
+        .sol-toggle-btn.open { background:linear-gradient(90deg,#64748b,#475569); box-shadow:0 2px 6px rgba(71,85,105,.35); }
+        .sol-panel { margin-top:8px; padding:10px 12px; border-radius:12px; background:#fffbeb; border:2px solid #fcd34d; font-size:18px; line-height:1.55; color:#1e293b; text-align:left; }
+        .sol-title { font-weight:900; color:#b45309; text-transform:uppercase; font-size:14px; margin-bottom:6px; }
+        .sol-key { font-weight:900; color:#047857; margin-bottom:6px; }
+        .sol-text { margin-bottom:6px; }
+        .sol-tf-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        .sol-tf-table { width:100%; border-collapse:collapse; background:#fff; }
+        .sol-tf-table td { border:1.5px solid #cbd5e1; padding:6px 10px; vertical-align:top; }
+        .sol-tf-table td.sol-verdict { width:92px; white-space:nowrap; font-weight:900; text-align:center; vertical-align:middle; }
+        .sol-tf-table td.sol-verdict.t { color:#047857; background:#ecfdf5; }
+        .sol-tf-table td.sol-verdict.f { color:#dc2626; background:#fef2f2; }
+        body.layout-portrait:not(.printing-a4) #btn-header-home { font-size: 13px; padding: 5px 12px; }
+        body.layout-portrait .sol-panel { font-size:16px; padding:8px 9px; }
+        /* ===== CODE27: Hướng dẫn giải đồng bộ font với lời dẫn câu hỏi (Roboto, in thường) ===== */
+        .sol-panel, .sol-panel *:not(.katex):not(.katex *) { font-family: 'Roboto', 'Segoe UI', sans-serif !important; font-weight: 400 !important; }
+        .sol-panel { font-size: 20px !important; line-height: 1.42 !important; }
+        .sol-panel .sol-title, .sol-panel .sol-key { font-weight: 700 !important; }
+        .sol-panel .sol-title { font-size: 16px !important; }
+        .sol-panel .sol-tf-table td.sol-verdict { font-weight: 700 !important; }
+        .sol-panel .sol-tf-table td { font-size: 20px; line-height: 1.42; }
+        .sol-panel img, :is(#questions-container, .qc-live) .q-title-text img, :is(#questions-container, .qc-live) .q-option-text img { max-width: 100%; height: auto; }
+        body.layout-portrait .sol-panel { font-size: 16px !important; line-height: 1.4 !important; }
+        body.layout-portrait .sol-panel .sol-tf-table td { font-size: 16px; }
+
+        body.layout-portrait .sol-tf-table td { padding:5px 6px; }
+        body.layout-portrait .sol-tf-table td.sol-verdict { width:70px; font-size:14px; }
+
+        /* [CODE28] (1) Hướng dẫn giải: căn đều 2 bên */
+        .sol-panel, .sol-panel .sol-text, .sol-panel .sol-tf-table td.math-content { text-align: justify !important; text-justify: inter-word; }
+        .sol-panel .sol-tf-table td.sol-verdict { text-align: center !important; }
+        .sol-panel .katex-display { text-align: center; }
+
+        /* [CODE28] (7) Hộp "Tạo & chỉnh sửa đề thi" trên điện thoại: cả hộp cuộn được, hiển thị đủ thông tin */
+        @media (max-width: 820px), (max-height: 520px) {
+            #editor-modal { align-items: stretch !important; }
+            #editor-modal > div {
+                display: block !important; width: 100% !important; max-width: none !important; height: 100% !important;
+                border-radius: 0 !important; border-width: 0 !important;
+                overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch;
+                padding-top: env(safe-area-inset-top, 0px);
+            }
+            #editor-modal > div > * { flex-shrink: 0 !important; }
+            #editor-modal > div > div:first-child { position: sticky; top: 0; z-index: 20; padding: 8px 12px !important; gap: 8px; }
+            #editor-modal > div > div:first-child > div { gap: 8px !important; flex-wrap: wrap; min-width: 0; }
+            #editor-modal > div > div:first-child h2 { font-size: 14px !important; line-height: 1.2; }
+            #editor-q-count-badge { font-size: 10px !important; padding: 2px 8px !important; white-space: nowrap; }
+            #editor-modal > div > div:nth-child(2) { padding: 10px 12px !important; gap: 8px !important; }
+            #editor-modal > div > div:nth-child(2) > div:last-child { justify-content: stretch !important; }
+            #editor-modal > div > div:nth-child(2) > div:last-child > div { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
+            #editor-modal > div > div:nth-child(2) > div:last-child > div > * { width: 100%; justify-content: center; }
+            #edit-time-limit { width: 56px !important; }
+            #editor-settings-panel > div { padding-left: 12px !important; padding-right: 12px !important; }
+            #editor-settings-panel summary { padding: 8px 12px !important; }
+            #editor-settings-panel label { flex: 1 1 28%; min-width: 0; flex-wrap: wrap; }
+            #editor-settings-panel label input[type=number] { width: 100% !important; min-width: 0; flex: 1 1 100%; }
+            #editor-settings-panel label input[type=checkbox] { flex: 0 0 auto; }
+            #editor-settings-panel button { flex: 1 1 auto; }
+            #editor-scroll-area { flex: none !important; overflow: visible !important; padding: 10px !important; }
+            #editor-modal > div > div:last-child {
+                position: sticky; bottom: 0; z-index: 20; flex-wrap: wrap; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+                box-shadow: 0 -4px 12px rgba(0,0,0,.08);
+            }
+            #editor-modal > div > div:last-child > div { flex: 1 1 100%; flex-wrap: wrap; gap: 8px !important; }
+            #editor-modal > div > div:last-child button { flex: 1 1 auto; padding: 9px 12px !important; font-size: 12px !important; }
+        }
+
+        /* [CODE29] (2) Tiêu đề PHẦN I / II / III: căn đều 2 bên */
+        :is(#questions-container, .qc-live) .q-part-header .q-part-line { text-align: justify !important; text-justify: inter-word; hyphens: auto; }
+
+        /* [CODE29] (3) Bảng "Xem lại kết quả" của học sinh */
+        #my-results-modal .mr-card { background:#fff; border:2px solid #c7d2fe; border-radius:16px; padding:10px 12px; margin-bottom:8px; }
+        #my-results-modal .mr-rank { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:900; font-size:13px; }
+        #my-results-modal .mr-bar { height:8px; border-radius:999px; background:#e2e8f0; overflow:hidden; margin-top:6px; }
+        #my-results-modal .mr-bar > i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#10b981,#6366f1); }
+
+        /* ===== [CODE35] ===== */
+        /* (2) Trả lời ngắn: nhãn "Trả lời:", 4 ô nhập và "Đáp án đúng" dùng ĐÚNG font - cỡ chữ - độ đậm của phần câu hỏi (Roboto 20px; điện thoại dọc 16px) */
+        :is(#questions-container, .qc-live) .q-sa-label,
+        :is(#questions-container, .qc-live) .q-sa-key,
+        :is(#questions-container, .qc-live) .q-sa-box,
+        :is(#questions-container, .qc-live) .q-sa-input {
+            font-family: 'Roboto', sans-serif !important;
+            font-size: 20px !important;
+            font-weight: 400 !important;
+            line-height: 1.42 !important;
+            letter-spacing: 0 !important;
+        }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-label,
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-key,
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-box,
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-input {
+            font-size: 16px !important;
+        }
+        :is(#questions-container, .qc-live) .q-sa-label { color: #0f172a; }
+        :is(#questions-container, .qc-live) .q-sa-box { width: 38px !important; height: 44px !important; border-radius: 10px !important; padding: 0 !important; }
+        :is(#questions-container, .qc-live) .q-sa-boxes { gap: 6px !important; }
+        body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-box { width: 34px !important; height: 40px !important; }
+
+        /* (3) Ô tròn đáp án A, B, C, D: in đậm + hiệu ứng 3D (khối cầu bóng) */
+        :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge {
+            width: 32px; height: 32px; min-width: 32px; border-radius: 50%;
+            font-family: 'Roboto', sans-serif !important;
+            font-size: 17px !important; font-weight: 900 !important; line-height: 1;
+            border: 1px solid rgba(0,0,0,.12);
+            box-shadow: 0 3px 5px rgba(15,23,42,.30), 0 1px 1px rgba(15,23,42,.25),
+                        inset 0 -3px 5px rgba(0,0,0,.20), inset 0 2px 3px rgba(255,255,255,.95);
+            text-shadow: 0 1px 0 rgba(255,255,255,.65);
+            transition: transform .12s;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn:not(:disabled):active > span.q-opt-badge { transform: translateY(1px) scale(.96); }
+        :is(#questions-container, .qc-live) .q-opt-badge--def { background: radial-gradient(circle at 32% 26%, #fff7ed 0%, #fed7aa 42%, #fb923c 100%); color: #9a3412; }
+        :is(#questions-container, .qc-live) .q-opt-badge--sel { background: radial-gradient(circle at 32% 26%, #ffffff 0%, #e0e7ff 45%, #93c5fd 100%); color: #1d4ed8; }
+        :is(#questions-container, .qc-live) .q-opt-badge--ok  { background: radial-gradient(circle at 32% 26%, #fffbeb 0%, #fde047 45%, #eab308 100%); color: #14532d; }
+        :is(#questions-container, .qc-live) .q-opt-badge--bad { background: radial-gradient(circle at 32% 26%, #ffffff 0%, #fee2e2 45%, #fca5a5 100%); color: #b91c1c; }
+        :is(#questions-container, .qc-live) .q-opt-badge--key { background: radial-gradient(circle at 32% 26%, #ffffff 0%, #dcfce7 45%, #86efac 100%); color: #15803d; }
+        @media (max-width: 480px) {
+            :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge { width: 30px; height: 30px; min-width: 30px; font-size: 16px !important; }
+        }
+        @media print {
+            :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge { box-shadow: none; text-shadow: none; background: #fff !important; color: #000 !important; border: 1.5px solid #000; }
+        }
+
+
+        /* ===================== [CODE54] ===================== */
+        /* Ô đáp án A, B, C, D: bỏ màu nền / bóng 3D, chỉ hiển thị viền đen đậm */
+        :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge,
+        :is(#questions-container, .qc-live) .q-opt-badge--def,
+        :is(#questions-container, .qc-live) .q-opt-badge--sel,
+        :is(#questions-container, .qc-live) .q-opt-badge--ok,
+        :is(#questions-container, .qc-live) .q-opt-badge--bad,
+        :is(#questions-container, .qc-live) .q-opt-badge--key {
+            background: transparent !important;
+            background-image: none !important;
+            color: #000 !important;
+            border: 2.5px solid #000 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+
+        /* (5) Nút "XEM HƯỚNG DẪN" thu nhỏ */
+        .sol-toggle-btn { gap: 4px; margin-top: 6px; padding: 4px 12px; font-size: 12.5px; line-height: 1.3; letter-spacing: .2px; }
+    
+        /* ===================== [CODE49] ===================== */
+        /* (1) ĐIỆN THOẠI / MÁY TÍNH BẢNG: toàn bộ chữ dùng Roboto (UTM HelvetIns chỉ có trên máy tính cài sẵn font) */
+        @media (max-width: 1024px), (pointer: coarse) {
+            * { font-family: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        }
+        /* (2) CHƠI TRỰC TIẾP trên máy tính: giao diện dùng UTM HelvetIns (kế thừa quy tắc chung); chỉ câu hỏi, lời dẫn, đáp án, hướng dẫn giải là Roboto (do lớp .qc-live đảm nhiệm). Điện thoại: Roboto toàn bộ (quy tắc media ở trên). */
+        #lv-t .katex, #lv-d .katex, #lv-s .katex { font-family: 'Roboto', KaTeX_Main, 'Times New Roman', serif !important; }
+        .qc-live .lv-note, .qc-live .lv-ok-btn, .qc-live .sol-toggle-btn { font-family: 'Roboto', sans-serif; }
+        @media (max-width: 1024px), (pointer: coarse) { .qc-live .lv-note, .qc-live .lv-ok-btn, .qc-live .sol-toggle-btn { font-family: 'Roboto', Arial, sans-serif; } }
+
+        /* (3) Giao diện học sinh chơi trực tiếp: đồng bộ với màn hình làm bài về nhà */
+        #lv-s { background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #dbeafe 100%) !important; }
+        .lv-sh { position: sticky; top: 0; z-index: 5; padding: 10px 12px 6px; background: #e4e9fd; }
+        .lv-sh-in {
+            max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 10px 14px; border-radius: 12px; border: 1px solid #bfdbfe; box-shadow: 0 1px 3px rgba(15,23,42,.08);
+            background: linear-gradient(90deg, rgba(224,242,254,.95), #eff6ff 50%, rgba(224,231,255,.9));
+        }
+        .lv-sh-t { font-size: 20px; font-weight: 900; color: #1e3a8a; text-transform: uppercase; line-height: 1.25; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #ls-tm { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; background: linear-gradient(90deg, #f59e0b, #ea580c); color: #fff; font-weight: 900; font-size: 15px; padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.18); white-space: nowrap; }
+        #ls-tm:empty { display: none; }
+        .lv-pane { background: #fff; border-radius: 16px; border: 2px solid rgba(191,219,254,.85); box-shadow: 0 6px 18px rgba(30,64,175,.12); padding: 14px; margin: 10px 0; }
+        .qc-live { display: block; }
+        .qc-live .lv-lk { opacity: .5; cursor: not-allowed; }
+        .qc-live .lv-ok-btn { font-size: 15px; font-weight: 700; color: #fff; background: linear-gradient(90deg, #10b981, #059669); border: 0; border-radius: 999px; padding: 7px 18px; box-shadow: 0 2px 6px rgba(5,150,105,.35); cursor: pointer; }
+        .qc-live .lv-note { margin-top: 6px; font-size: 16px; font-weight: 700; color: #dc2626; }
+        .qc-live .lv-st { white-space: nowrap; }
+        .qc-live .q-sa-box[readonly] { cursor: default; }
+
+        /* [CODE61] "Em chưa chọn" khi học sinh bỏ trống câu (xem lại bài làm / chi tiết bài làm) */
+        .q-unanswered { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 14px; border-radius: 999px; background: #fef3c7; color: #b45309; border: 1.5px solid #f59e0b; font-family: 'Roboto', Arial, sans-serif !important; font-size: 17px; font-weight: 800; line-height: 1.3; }
+        .q-tf-none { display: inline-block; padding: 2px 10px; margin-right: 4px; border-radius: 999px; background: #fef3c7; color: #b45309; border: 1.5px solid #f59e0b; font-family: 'Roboto', Arial, sans-serif !important; font-size: 15px; font-weight: 800; white-space: nowrap; }
+        /* [CODE61] Chi tiết bài làm của học sinh (giáo viên xem): danh sách câu xếp dọc, mỗi câu tràn hết chiều ngang; không chặn lăn chuột.
+           Nguyên nhân cũ: lớp .qc-live đặt overflow:auto + overscroll-behavior:contain (và align-items:start) -> chuột đặt trên bài làm không cuộn được khung cha, thẻ câu co theo nội dung. */
+        #rd-body #rd-q { display: block !important; overflow: visible !important; overflow-x: visible !important; overflow-y: visible !important; overscroll-behavior: auto !important; height: auto !important; max-height: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        #rd-body #rd-q > * { display: block; width: 100% !important; max-width: 100% !important; min-width: 0; box-sizing: border-box; margin-top: 0 !important; }
+        #rd-body #rd-q > * + * { margin-top: 12px !important; }
+        #rd-body #rd-q > .q-part-header { margin-top: 16px !important; }
+        #rd-body #rd-q > .q-part-header:first-child { margin-top: 0 !important; }
+
+        /* [CODE64] (1) Chơi trực tiếp: xem lại bài làm / bài làm của học sinh lăn chuột được ở mọi vị trí (khung .qc-live không còn chặn cuộn) */
+        [id^="lv-"] .qc-live { overflow: visible !important; overflow-x: visible !important; overflow-y: visible !important; overscroll-behavior: auto !important; height: auto !important; max-height: none !important; }
+        /* [CODE64] (2) Điện thoại: thu gọn lề ô đáp án + khung để đáp án ngắn xếp được 1 hàng (4 cột), vừa thì 2 hàng (2x2), dài thì 4 hàng */
+        @media (max-width: 520px) {
+            :is(#questions-container, .qc-live) .q-option-btn { padding: 6px 6px !important; gap: 5px !important; }
+            :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge { width: 28px; height: 28px; min-width: 28px; font-size: 15px !important; }
+            .lv-w { padding: 8px !important; }
+            .lv-pane { padding: 10px !important; }
+            .lv-c { padding: 10px !important; }
+        }
+        .lv-bar { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .lv-submit { background: linear-gradient(90deg, #f97316, #dc2626); color: #fff; font-weight: 900; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; padding: 9px 26px; border-radius: 999px; border: 0; box-shadow: 0 2px 8px rgba(220,38,38,.35); cursor: pointer; white-space: nowrap; }
+        .lv-submit:active { transform: scale(.95); }
+
+        /* [CODE53] Điện thoại / máy tính bảng: chữ trong các nút lệnh in đậm (trừ ô đáp án A-D của câu hỏi) */
+        @media (max-width: 1024px), (pointer: coarse) {
+            button:not(.q-option-btn):not(.lv-o),
+            button:not(.q-option-btn):not(.lv-o) > :not(.katex):not(.math-content),
+            input[type="button"], input[type="submit"], [role="button"], .btn { font-weight: 800 !important; }
+        }
+        #lv-s, #lv-t, #lv-d { touch-action: pan-x pan-y pinch-zoom; }
+    

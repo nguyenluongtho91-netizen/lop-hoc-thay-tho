@@ -1,0 +1,682 @@
+
+/* ============================================================
+   [LUXURY EDTECH THEME 2026]
+   Thiết kế giao diện hiện đại, sang trọng, chuẩn EdTech SaaS
+   ============================================================ */
+body {
+    background: radial-gradient(circle at 10% 10%, #eff6ff 0%, #f8fafc 60%, #f1f5f9 100%) !important;
+}
+
+#right-pane {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.05), 0 4px 12px -2px rgba(15, 23, 42, 0.02) !important;
+    border-radius: 24px !important;
+}
+
+#right-header-box {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+    padding: 8px 16px !important;
+}
+
+#left-sidebar {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.05) !important;
+    border-radius: 24px !important;
+}
+
+#user-box {
+    background: linear-gradient(145deg, #f8fafc 0%, #eff6ff 100%) !important;
+    border: 1.5px solid #dbeafe !important;
+    border-radius: 18px !important;
+    padding: 14px 12px !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06) !important;
+}
+
+#c99-ring {
+    box-shadow: 0 0 0 3px #ffffff, 0 6px 16px rgba(37, 99, 235, 0.25) !important;
+    border: none !important;
+}
+
+#user-role-label {
+    color: #2563eb !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    margin-top: 6px !important;
+}
+
+#user-name {
+    color: #0f172a !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+    margin-top: 2px !important;
+}
+
+/* Sidebar Navigation Buttons - Clean Modern Cards with Colored Left Icons */
+#left-sidebar .sb-ico {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 20px !important;
+    height: 20px !important;
+    flex-shrink: 0 !important;
+}
+
+#left-sidebar .side-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 0 14px !important;
+    height: 42px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+    background: #ffffff !important;
+    border: 1.5px solid #e2e8f0 !important;
+    color: #334155 !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+#left-sidebar .side-btn:hover {
+    transform: translateY(-1.5px) !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08) !important;
+}
+
+#left-sidebar #btn-go-home {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+}
+#left-sidebar #btn-go-home .sb-ico { color: #ffffff !important; }
+
+#left-sidebar #btn-app-back {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+    color: #92400e !important;
+    border-color: #fde68a !important;
+}
+#left-sidebar #btn-app-back:hover {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #ffffff !important;
+}
+
+#left-sidebar #btn-open-library .sb-ico { color: #7c3aed !important; }
+#left-sidebar #btn-bank .sb-ico { color: #d97706 !important; }
+#left-sidebar #btn-class-manager .sb-ico { color: #0d9488 !important; }
+#left-sidebar #btn-mix-sidebar .sb-ico { color: #4f46e5 !important; }
+
+#left-sidebar #btn-install-app {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+    color: #065f46 !important;
+    border-color: #a7f3d0 !important;
+}
+#left-sidebar #btn-install-app:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    color: #ffffff !important;
+}
+
+#left-sidebar #btn-logout {
+    background: #fff1f2 !important;
+    color: #be123c !important;
+    border-color: #fecdd3 !important;
+}
+#left-sidebar #btn-logout:hover {
+    background: #e11d48 !important;
+    color: #ffffff !important;
+}
+
+/* Ẩn hoàn toàn nút Cài đặt App khi ứng dụng đã được cài đặt trên thiết bị */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+    #btn-install-app, #btn-header-install {
+        display: none !important;
+    }
+}
+body.pwa-installed #btn-install-app,
+body.pwa-installed #btn-header-install {
+    display: none !important;
+}
+
+/* =====================================================================
+   LUXURY MOBILE APP DESIGN SYSTEM (body.layout-portrait)
+   Giao diện App di động chuyên nghiệp, thanh lịch, chuẩn iOS / Android
+   ===================================================================== */
+#btn-floating-back {
+    display: none !important;
+}
+
+#left-sidebar .side-btn.hidden,
+#left-sidebar .side-btn[hidden],
+body.is-student #left-sidebar .teacher-only-btn,
+body:not(.is-student) #left-sidebar #btn-student-class {
+    display: none !important;
+}
+
+body.layout-portrait:not(.printing-a4) {
+    background: #f1f5f9 !important;
+}
+
+body.layout-portrait:not(.printing-a4) #app-wrapper {
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100% !important;
+    max-height: 100dvh !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px calc(env(safe-area-inset-bottom, 0px) + 64px) 8px !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    flex-direction: column !important;
+}
+
+/* 1. Header / Profile Bar on Mobile */
+body.layout-portrait:not(.printing-a4) #left-sidebar {
+    width: 100% !important;
+    height: auto !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-box {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05) !important;
+    padding: 7px 12px !important;
+    min-height: 46px !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #c99-wrap {
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #c99-ring {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 14.5px !important;
+    font-weight: 800 !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    color: #ffffff !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-role-label {
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-role-label .rl-full {
+    display: none !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-role-label .rl-short {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2.5px 7px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    border-radius: 6px !important;
+    background: #e0e7ff !important;
+    color: #4338ca !important;
+    letter-spacing: 0.02em !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-name {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    font-size: 14.5px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: left !important;
+    margin: 0 !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #user-class {
+    flex-shrink: 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-logout-ico {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: #fee2e2 !important;
+    color: #ef4444 !important;
+    border: none !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: transform 0.15s ease !important;
+}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-logout-ico:active {
+    transform: scale(0.9) !important;
+}
+
+/* 2. LUXURY MOBILE BOTTOM NAVIGATION BAR (Fixed at bottom) */
+body.layout-portrait:not(.printing-a4) #bottom-controls-grid {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100% !important;
+    height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 3px 6px calc(env(safe-area-inset-bottom, 0px) + 3px) 6px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    backdrop-filter: blur(16px) !important;
+    border-top: 1px solid #e2e8f0 !important;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 2px !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    z-index: 45 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: 48px !important;
+    padding: 3px 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    text-transform: none !important;
+    border-radius: 10px !important;
+    border: none !important;
+    background: transparent !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    transition: transform 0.12s ease, color 0.15s ease, background 0.12s ease !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn:active {
+    transform: scale(0.92) !important;
+    background: #f1f5f9 !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn .sb-ico {
+    display: block !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 auto !important;
+    stroke-width: 2.2 !important;
+    transition: transform 0.12s ease !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn .sb-txt {
+    display: block !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+#left-sidebar .mob-short { display: none; }
+body.layout-portrait:not(.printing-a4) #left-sidebar .mob-full { display: none !important; }
+body.layout-portrait:not(.printing-a4) #left-sidebar .mob-short { display: inline !important; }
+
+/* Tab Order & Styling on Mobile */
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home {
+    order: 1 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #2563eb !important;
+}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home .sb-ico {
+    color: #2563eb !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-open-library {
+    order: 2 !important;
+    color: #7c3aed !important;
+}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-open-library .sb-ico {
+    color: #7c3aed !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-bank {
+    order: 3 !important;
+    color: #d97706 !important;
+}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-bank .sb-ico {
+    color: #d97706 !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-student-class,
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager {
+    order: 4 !important;
+    color: #0d9488 !important;
+}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-student-class .sb-ico,
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager .sb-ico {
+    color: #0d9488 !important;
+}
+
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back {
+    order: 5 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #ea580c !important;
+}
+body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back .sb-ico {
+    color: #ea580c !important;
+}
+
+/* Hide desktop-only buttons in mobile bottom bar */
+body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-mix-sidebar, #btn-ai-settings-sidebar, #btn-tuition-manager, #btn-logout) {
+    display: none !important;
+}
+body.layout-portrait:not(.printing-a4) #user-box {
+    display: none !important;
+}
+body.layout-portrait:not(.printing-a4) #right-header-box:has(#quiz-subtitle.hidden) {
+    display: none !important;
+}
+.mob-hero-logout { display: none; }
+body.layout-portrait:not(.printing-a4) .mob-hero-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fca5a5;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    z-index: 5;
+}
+
+/* Strictly enforce role visibility in mobile bottom bar (must override .side-btn display:flex) */
+body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn.hidden,
+body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn[hidden],
+body.is-student #left-sidebar .teacher-only-btn,
+body.is-student #left-sidebar #btn-class-manager,
+body.is-student #btn-class-manager,
+body.layout-portrait.is-student:not(.printing-a4) #left-sidebar .teacher-only-btn,
+body.layout-portrait.is-student:not(.printing-a4) #left-sidebar #btn-class-manager,
+body.layout-portrait:not(.is-student):not(.printing-a4) #left-sidebar #btn-student-class,
+body.is-student.lib-locked #left-sidebar #btn-open-library,
+body.layout-portrait.is-student.lib-locked:not(.printing-a4) #left-sidebar #btn-open-library,
+body.is-student.bank-locked #left-sidebar #btn-bank,
+body.layout-portrait.is-student.bank-locked:not(.printing-a4) #left-sidebar #btn-bank {
+    display: none !important;
+}
+
+/* 3. Hero / Brand Banner on Mobile (`#right-header-box`) */
+body.layout-portrait:not(.printing-a4) #right-header-box {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 12px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #eff6ff 100%) !important;
+    border: 1px solid #bae6fd !important;
+    box-shadow: 0 2px 6px -1px rgba(14, 165, 233, 0.08) !important;
+    margin-bottom: 2px !important;
+    flex-shrink: 0 !important;
+}
+
+/* Đảm bảo nút QUAY LẠI luôn hiển thị khi làm bài thi hoặc khi thanh bên bị ẩn */
+body.in-exam-mode #right-header-box #btn-header-back,
+body.layout-portrait.in-exam-mode #right-header-box #btn-header-back {
+    display: inline-flex !important;
+}
+
+/* Ẩn nút cài app trên header khi làm bài thi để chống phân tâm và tiết kiệm diện tích */
+body.in-exam-mode #right-header-box #btn-header-install,
+body.layout-portrait:not(.printing-a4) #right-header-box #btn-header-install {
+    display: none !important;
+}
+
+/* Trên mobile khi ở trang chủ bình thường (có sidebar dưới đáy) thì ẩn nút back trên header, còn khi vào thi thì LUÔN HIỆN */
+body.layout-portrait:not(.in-exam-mode):not(.printing-a4) #right-header-box #btn-header-back {
+    display: none !important;
+}
+
+body.layout-portrait:not(.printing-a4) #header-brand-box {
+    gap: 8px !important;
+    width: auto !important;
+    max-width: 100% !important;
+}
+
+body.layout-portrait:not(.printing-a4) #brand-main-title {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    color: #0c4a6e !important;
+    line-height: 1.2 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.01em !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+
+body.layout-portrait:not(.printing-a4) #quiz-subtitle {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #1d4ed8 !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+}
+
+/* Ẩn dòng chữ quảng bá dài dòng trên màn hình điện thoại & khi làm bài thi để tránh che khuất/cắt chữ header */
+body.layout-portrait #header-brand-desc,
+body.in-exam-mode #header-brand-desc,
+body.is-student #header-brand-desc {
+    display: none !important;
+}
+
+/* Tối ưu header trên mobile: không cắt nội dung, không giới hạn cứng chiều cao */
+body.layout-portrait:not(.printing-a4) #right-header-box {
+    min-height: 48px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 6px 8px !important;
+}
+/* Giao diện làm bài của học sinh: thoáng đãng, chỉ giữ đề và giờ + nút điều hướng, ẩn tên HS */
+body.is-student #header-student-badge,
+body.layout-portrait.in-exam-mode #header-student-badge {
+    display: none !important;
+}
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box {
+    min-height: 40px !important;
+    max-height: 48px !important;
+    height: auto !important;
+    padding: 4px 8px !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+}
+body.layout-portrait.in-exam-mode:not(.printing-a4) #header-brand-box > div:first-child,
+body.layout-portrait.in-exam-mode:not(.printing-a4) #brand-main-title {
+    display: none !important;
+}
+body.layout-portrait.in-exam-mode:not(.printing-a4) #quiz-subtitle {
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box #btn-header-back,
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box #btn-header-home,
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box #btn-header-palette,
+body.layout-portrait.in-exam-mode:not(.printing-a4) #right-header-box #timer-badge {
+    padding: 4px 9px !important;
+    font-size: 12px !important;
+}
+
+/* 4. Content Area on Mobile */
+body.layout-portrait:not(.printing-a4) #right-pane {
+    width: 100% !important;
+    height: auto !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05) !important;
+    padding: 8px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+}
+
+body.layout-portrait:not(.printing-a4) #questions-container {
+    padding-right: 0 !important;
+    margin: 4px 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+}
+
+/* 5. Mobile Dashboard Cards */
+body.layout-portrait #code83-home {
+    padding: 4px 0 !important;
+    gap: 12px !important;
+}
+
+body.layout-portrait #code83-home .c83-top {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+
+body.layout-portrait #code83-home .c83-card {
+    padding: 14px 16px !important;
+    border-radius: 16px !important;
+    border: 1px solid #e2e8f0 !important;
+}
+
+body.layout-portrait #code83-home .c83-bars {
+    min-height: 75px !important;
+    padding-bottom: 8px !important;
+}
+
+body.layout-portrait #code83-home .c83-recs {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+}
+
+body.layout-portrait #code83-home .c85-quick {
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+}
+
+body.layout-portrait #code83-home .c85-quick-tx b {
+    font-size: 15.5px !important;
+}
+
+body.layout-portrait #code83-home .c85-quick-tx small {
+    font-size: 12px !important;
+}
+
+body.layout-portrait:not(.printing-a4) .c83-orbit {
+    zoom: 0.82 !important;
+}
+
+/* Dashboard Cards Elegance */
+#code83-home {
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 20px !important;
+    padding: 20px !important;
+}
+
+.c83-card, .c83-col {
+    background: #ffffff !important;
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.c83-card:hover, .c83-col:hover {
+    box-shadow: 0 10px 25px -3px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03) !important;
+}
+
+.c83-card h3, .c83-col h3 {
+    font-size: 15.5px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.01em !important;
+}
+
+.c83-num {
+    font-size: 36px !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.02em !important;
+}
+
+.c83-orbit .c83-ring {
+    border-color: #cbd5e1 !important;
+}
+
+.c83-orbit .c83-plus {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
+    box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.15), 0 8px 20px rgba(37, 99, 235, 0.35) !important;
+}
+
+.c83-rec {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    transition: all 0.2s ease !important;
+}
+.c83-rec:hover {
+    transform: translateY(-2px) !important;
+    border-color: #93c5fd !important;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12) !important;
+}

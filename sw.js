@@ -1,8 +1,15 @@
 // Service Worker cho Lớp Học Thầy Thọ PWA (v1.0)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.92';
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.93';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './app-main.css',
+  './code83-home.css',
+  './app-tailwind.css',
+  './luxury-theme.css',
+  './students-db.js',
+  './word-template.js',
+  './bank-module.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -38,6 +45,24 @@ self.addEventListener('fetch', (event) => {
   // Ignore Firebase realtime requests or chrome-extension
   const url = event.request.url;
   if (url.includes('firebasedatabase.app') || url.startsWith('chrome-extension:')) {
+    return;
+  }
+
+  const isStaticAsset = /\.(css|js)(\?|$)/i.test(url) && !url.endsWith('/sw.js');
+  if (isStaticAsset) {
+    // Stale-while-revalidate cho CSS/JS: mở tức thì từ cache, cập nhật ngầm
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        const net = fetch(event.request).then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          }
+          return res;
+        }).catch(() => cached);
+        return cached || net;
+      })
+    );
     return;
   }
 
