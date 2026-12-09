@@ -299,6 +299,12 @@
         } catch (e) {}
         if (!myCode) {
             try {
+                var sess = JSON.parse(localStorage.getItem('hs_active_session_v1') || 'null');
+                if (sess && sess.code) myCode = String(sess.code).trim().toLowerCase();
+            } catch (e) {}
+        }
+        if (!myCode) {
+            try {
                 var rawU = localStorage.getItem('user_profiles_v1');
                 if (rawU) {
                     var pu = JSON.parse(rawU);
@@ -308,9 +314,10 @@
         }
         try {
             var myMap = JSON.parse(localStorage.getItem('matrix_my_classes_v1') || '{}');
-            var cache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '{}');
-            var cArr = Array.isArray(cache.classes) ? cache.classes : [];
-            cArr.forEach(function (c) {
+            var cacheRaw = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '[]');
+            var cArr = Array.isArray(cacheRaw) ? cacheRaw : (Array.isArray(cacheRaw && cacheRaw.classes) ? cacheRaw.classes : []);
+            var liveArr = (window.ClassNet && typeof window.ClassNet._classes === 'function') ? window.ClassNet._classes() : [];
+            cArr.concat(liveArr).forEach(function (c) {
                 if (!c) return;
                 var hit = !!(c.id && myMap && myMap[c.id]);
                 if (!hit && Array.isArray(c.sc)) {
@@ -1118,10 +1125,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var grList = gradesForSubject(path[0]);
             var pm1 = stu ? getEffectivePerms() : null;
             if (stu) {
-                var sg = getStudentGradeNum();
-                if (pm1.gradeMode === 'my_grade_only' && sg > 0) {
+                var sgs = getStudentAllGrades();
+                if (pm1.gradeMode === 'my_grade_only' && sgs.length) {
                     h += '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:8px 12px;margin-bottom:12px;color:#1e40af;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">' +
-                         '<span>🎯</span> Lớp của em: <b>Khối ' + sg + '</b> (Tự động hiển thị theo phân quyền Giáo viên)</div>';
+                         '<span>🎯</span> Lớp của em: <b>' + sgs.map(function (g) { return 'Khối ' + g; }).join(', ') + '</b> (Tự động hiển thị theo phân quyền Giáo viên)</div>';
                 }
                 if (pm1.lessonMode === 'custom_lessons') {
                     grList = grList.filter(function (g) { return visibleLessonsForStudent(path[0], g).some(function (x) { return !x.h; }); });
