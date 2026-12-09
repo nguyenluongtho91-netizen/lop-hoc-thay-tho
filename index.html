@@ -22096,7 +22096,7 @@ function parseExamRichLines(richLines) {
             const effPm = (window.CODE129Bank && typeof CODE129Bank.getEffectivePerms === 'function') ? CODE129Bank.getEffectivePerms() : null;
             const pc = effPm && effPm.practiceConfig ? effPm.practiceConfig : null;
             const stuModeNow = (typeof isStudentMode !== 'undefined' && isStudentMode) || document.body.classList.contains('is-student');
-            const teacherLocked = false;   /* Luôn cho phép HS tự điều chỉnh số câu & độ khó (NB/TH/VD) */
+            const teacherLocked = Boolean(stuModeNow && pc && pc.mode && pc.mode !== 'student_choice');
             if (teacherLocked && !hasCh) {
                 const picked = pickTeacherPractice(all, pc, struct);
                 if (!picked.length) { prNotice('Chưa có câu hỏi', 'Thầy đã cài đặt cấu hình bài làm nhưng phần này chưa có câu hỏi phù hợp.'); return; }
