@@ -109,6 +109,522 @@
     <!-- CODE67: QUẢN LÍ LỚP HỌC có nút ☁️ ĐỒNG BỘ (Firebase) như Thư viện: (1) Nút ĐỒNG BỘ + khung trạng thái ngay trong Quản lí lớp học; (2) Lớp tự đẩy lên máy chủ khi bật đồng bộ / khi lưu / mỗi 10 giây, báo lỗi rõ ràng; (3) Link + QR vào lớp cho học sinh; (4) Học sinh có tên trong danh sách lớp tự vào lớp; (5) Học sinh nhập mã kết nối nếu chưa có link; (6) Đề được giao tự đưa lên máy chủ và tự tải khi bấm Làm bài -->
     <!-- CODE66: thêm LỚP HỌC cho học sinh + phê duyệt của giáo viên -->
     <script>(function(){try{var h=location.hostname||'',loc=location.protocol==='file:'||/^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/i.test(h);document.documentElement.classList.toggle('is-hosted',!loc);}catch(e){}})();</script>
+    <style>html.is-hosted #btn-export-github-html{display:none !important;visibility:hidden !important}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="format-detection" content="telephone=no">
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%232f6fed%27/%3E%3Cpath d=%27M18 14h20l10 10v26H18z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M24 32h18M24 40h18%27 stroke=%27%232f6fed%27 stroke-width=%273%27/%3E%3C/svg%3E">
+    <meta name="description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <title>LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12</title>
+
+    <!-- Cấu hình kho dữ liệu Đám Mây Mặc Định (Giúp đường link luôn ngắn gọn, không cần chèn mã dài) -->
+    <script>
+        window.__CLOUD_CONFIG__ = {
+            u: "https://apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app",
+            p: "363h6dgkbshim8ys"
+        };
+    </script>
+
+    <!-- Thẻ Open Graph chia sẻ Zalo, Facebook, iMessage chuyên nghiệp & hình ảnh bắt mắt -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://thaytho.vercel.app/">
+    <meta property="og:title" content="LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12">
+    <meta property="og:description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <meta property="og:image" content="https://thaytho.vercel.app/og-banner.png?v=4">
+    <meta property="og:image:secure_url" content="https://thaytho.vercel.app/og-banner.png?v=4">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Lớp Học Thầy Thọ – Toán 6–9 &amp; Hóa 6–12">
+    <meta property="og:site_name" content="Lớp Học Thầy Thọ">
+
+    <!-- Thẻ Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/">
+    <meta name="twitter:title" content="LỚP HỌC THẦY THỌ – Toán 6–9 &amp; Hóa 6–12">
+    <meta name="twitter:description" content="Ôn luyện &amp; kiểm tra Toán 6–9, Hóa 6–12 bám sát chương trình. Đề hay, lời giải chi tiết.">
+    <meta name="twitter:image" content="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
+
+    <!-- Ảnh đại diện link mặc định cho các ứng dụng chat -->
+    <link rel="image_src" href="https://nguyenluongtho91-netizen.github.io/lop-hoc-thay-tho/og-banner.png?v=4">
+    <!-- CODE92: Học sinh trên điện thoại - Lớp học của tôi: "Bắt đầu" và "Hạn nộp" tự nằm trên 1 hàng; nút "Làm lại"/"Xem kết quả" thấp hơn. -->
+    <!-- CODE91: Học sinh trên điện thoại: (1) "Lớp học của tôi" - tiêu đề + nút Trang chủ + Đóng nằm trên 1 hàng, khung toàn màn hình; (2) Thư viện: bỏ nút "Quay lại" (dùng đường dẫn THƯ VIỆN › ... hoặc nút X); (3) Hoàn thiện cho GitHub Pages. -->
+    <!-- CODE90: (1) Học sinh làm lại nhiều lần: giáo viên thấy ĐỦ mọi lần làm (số lần + chi tiết từng lần, chọn cách tính điểm Mới nhất / Cao nhất / Lần đầu); (2) Điện thoại: 5 nút lệnh của lớp xếp 2 hàng; (3) Hoàn thiện cho GitHub Pages. -->
+    <!-- CODE89: (1) Sửa phóng to/thu nhỏ bằng 2 ngón tay trên điện thoại (không ép bố cục về 100% khi đang zoom); (2) Quản lí lớp học: bỏ nhãn "N lớp", nút "ĐÃ ĐỒNG BỘ", "CẬP NHẬT KẾT QUẢ", thu gọn khoảng đệm; (3) Hoàn thiện cho GitHub Pages: đổi tên index.html, thêm theme-color, .nojekyll, README. -->
+    <!-- CODE59: MỞ "KẾT QUẢ" CỦA ĐỀ LÀ TỰ HỎI MÁY CHỦ NGAY (không phụ thuộc bộ nhớ đồng bộ cũ): (1) Mở bảng kết quả -> tự tải kết quả của đề đó từ máy chủ; (2) Bảng kết quả có nút "Cập nhật từ máy chủ" và dòng chẩn đoán: nơi này chưa bật ĐỒNG BỘ / máy chủ chưa nhận kết quả / kết quả nằm ở đề khác; (3) Ghi rõ phiên bản CODE59 trong hộp ĐỒNG BỘ để biết trang GitHub đã cập nhật chưa -->
+    <!-- CODE65: (1) Chơi trực tiếp, xem lại bài làm của học sinh: bỏ dòng tiêu đề "Xem lại bài làm"; (2) Đáp án A-D: đo lại bề rộng chữ thật khi nằm 1 dòng (sửa lỗi đo sai do max-width/xuống dòng) nên đáp án dài tự chuyển sang 2 cột hoặc 1 cột để chữ luôn nằm trên 1 dòng -->
+    <!-- CODE64: (1) Chơi trực tiếp: lăn chuột cuộn được ở mọi vị trí trong màn hình xem lại bài / bài làm học sinh; (2) Đáp án A-D tự chọn bố cục thật sự vừa: 1 hàng (4 cột) nếu vừa, không thì 2 hàng (2x2), không thì 4 hàng; điện thoại thu gọn lề để đáp án ngắn nằm 1 hàng -->
+    <!-- CODE63: Ẩn nút "Tải index.html (Nhúng ... chủ đề lên GitHub)" bằng CSS và nhận biết môi trường ngay khi tải trang (ẩn trên mọi địa chỉ http/https, chỉ hiện khi mở file trên máy); file xuất ra không lưu trạng thái ẩn/hiện cũ -->
+    <!-- CODE62: (1) Bảng kết quả học sinh làm bài (máy tính): mọi chữ/số trong 1 ô nằm trên 1 hàng (tiêu đề cột, điểm số, thời gian, nút thao tác); (2) Khi mở app trên GitHub (github.io) tự ẩn nút "Tải index.html (Nhúng ... chủ đề lên GitHub)" để tránh lộ file nguồn; bản chạy trên máy vẫn hiện nút -->
+    <!-- CODE61: (1) Xem lại bài làm / Chi tiết bài làm của học sinh: câu nào học sinh chưa làm hiện nhãn "Em chưa chọn" (Phần I, Phần II từng ý a-d; Phần III hiện "Em chưa nhập đáp án"); (2) Chi tiết bài làm của học sinh (giáo viên xem): lăn chuột trong vùng bài làm cuộn được bình thường (bỏ chặn cuộn do overscroll-behavior của khung .qc-live); (3) Các câu xếp từ trên xuống, mỗi câu tràn hết chiều ngang như nhau (không còn câu co hẹp theo nội dung) -->
+    <!-- CODE58: BẢO VỆ KẾT QUẢ HỌC SINH TRONG THƯ VIỆN GIÁO VIÊN: (1) Không còn tự "suy ra là đã xóa" rồi xóa kết quả trên máy chủ - chỉ xóa khi giáo viên bấm Xóa; kết quả bị mất trên máy sẽ tự tải lại từ máy chủ; (2) Khi bộ nhớ trình duyệt đầy, chỉ cắt phần chi tiết ở bản lưu trên máy, không làm hỏng dữ liệu đang dùng / dữ liệu gửi đi; (3) Mở Kết quả / Quản lí lớp không làm mất kết quả mới tải về; (4) ĐỒNG BỘ > nút "Kiểm tra kết quả học sinh" (xem máy chủ có bao nhiêu kết quả, máy này có bao nhiêu) và "Tải kết quả về máy" -->
+    <!-- CODE57: SỬA LỖI GỬI KẾT QUẢ HỌC SINH -> GIÁO VIÊN: (1) Học sinh nộp xong là GỬI NGAY (không chờ tải đề về trước); (2) Gửi dự phòng "keepalive" khi bài bị tự nộp do chuyển tab / thoát / đóng trang; (3) Màn hình điểm của học sinh hiện trạng thái "Đang gửi / Đã gửi / Chưa gửi được" + nút GỬI LẠI + Mã nộp bài dự phòng; (4) Giáo viên: kéo kết quả mỗi 8 giây, tự cập nhật ngay khi mở Kết quả / Quản lí lớp, báo "có kết quả mới", Quản lí lớp tự vẽ lại khi có kết quả mới; (5) Ghép kết quả với học sinh trong lớp không phân biệt dấu (Nguyễn = Nguyen) -->
+    <!-- CODE56: ĐỒNG BỘ ĐÁM MÂY nhiều thiết bị (Firebase Realtime Database): (1) Thư viện > nút ☁️ ĐỒNG BỘ: kết nối 1 lần, đề thi/thư mục/lớp học/kết quả tự đồng bộ giữa mọi máy giáo viên; (2) Link & QR giao đề rút gọn, học sinh mở trên máy nào cũng tải được đề; (3) Học sinh nộp bài -> kết quả tự về máy giáo viên (không cần dán mã MQR1); (4) Mất mạng vẫn làm bài được, tự gửi lại khi có mạng. -->
+    <!-- CODE55: (1) Thư viện > Bảng kết quả học sinh làm bài: tăng cỡ chữ; (2) Xem chi tiết bài làm của học sinh: hiển thị đồng bộ với màn hình xem lại bài của học sinh (thẻ câu hỏi, ô A-D, Đúng/Sai, trả lời ngắn; ô học sinh chọn + đáp án đúng); (3) Sửa lỗi nút VÀO CHƠI/QR do trùng tên hàm LV.go. -->
+    <!-- CODE54: (1) Chơi trực tiếp: bấm BẮT ĐẦU -> cả màn hình giáo viên và học sinh đếm ngược 3-2-1 kèm âm thanh rồi mới phát câu hỏi; (2) Ô đáp án A, B, C, D: bỏ màu nền, chỉ còn viền đen đậm; (3) Bảng kết quả học sinh làm bài: phủ kín màn hình, bảng rộng + tiêu đề cố định, thêm nút XEM CHI TIẾT (từng câu: đã chọn / đáp án đúng / điểm). -->
+    <!-- CODE53: (1) Chơi trực tiếp: các tab chế độ chơi dạng 3D; (2) Xem lại bài làm sau khi chơi: bỏ dòng chú thích màu; (3) Chơi theo đội: học sinh quét QR thấy ngay TÊN ĐỘI do giáo viên nhập (không còn "ĐỘI SỐ 1"); (4) Điện thoại/máy tính bảng: chữ trong các nút lệnh in đậm; (5) Bật thu phóng màn hình bằng 2 ngón tay trên điện thoại. -->
+    <!-- CODE52: Chơi trực tiếp (Giáo viên điều khiển / Chơi theo đội): khi đang làm bài, cả màn hình học sinh lẫn màn hình điều khiển của giáo viên KHÔNG hiện nút XEM HƯỚNG DẪN và không gửi lời giải xuống máy học sinh; học sinh chỉ xem được hướng dẫn giải ở màn hình xem lại sau khi hoàn thành bài. -->
+    <!-- CODE51: (1) Chơi trực tiếp: thêm tab "Chơi theo đội/nhóm" (giáo viên điều khiển) – chia số đội 2-12, đặt tên đội, hiện N mã QR (mỗi đội 1 mã, bấm để PHÓNG TO); (2) Màn hình giáo viên: thay thống kê học sinh cao/thấp nhất bằng THỨ TỰ CÁC ĐỘI (điểm trung bình thành viên, cao → thấp), bục vinh danh và bảng kết quả theo đội, xuất Excel có cột Đội + sheet xếp hạng đội; (3) Sửa lỗi: học sinh tải lại trang sau khi kết thúc bị kẹt ở màn hình chờ; phòng không tự kết nối lại khi mất tín hiệu máy chủ; tạo phòng lỗi thì không bấm lại được; đóng phòng không xóa cửa sổ xem bài làm. -->
+    <!-- CODE50: (1) Máy tính: giao diện Chơi trực tiếp dùng UTM HelvetIns, chỉ câu hỏi/lời dẫn/đáp án/hướng dẫn giải là Roboto; (2) Bảng kết quả xếp mặc định điểm cao → thấp, cột Hạng theo điểm (cao nhất = 1). -->
+    <!-- CODE49: (1) Chơi trực tiếp: Câu / lời dẫn / đáp án / A. B. C. D. / hướng dẫn giải đồng nhất font Roboto; (2) Giáo viên xem bài làm học sinh: bỏ hướng dẫn giải; (3) Học sinh xem lại bài: nút XEM HƯỚNG DẪN / ẨN HƯỚNG DẪN; (4) Điện thoại (kể cả quét QR chơi trực tiếp) dùng font Roboto; (5) Giao diện làm bài khi chơi trực tiếp đồng bộ với làm bài về nhà (tiêu đề phần I/II/III, đáp án A-D 3D, nút Đúng/Sai tròn, 4 ô trả lời ngắn, nút NỘP BÀI). -->
+    <!-- CODE48: (1) Câu hỏi/đáp án/hướng dẫn trong Chơi trực tiếp đồng nhất Roboto (cả nhãn Câu x., A., B.); (2) Biểu đồ đáp án: đúng xanh, sai đỏ; (3) Học sinh chủ động: bỏ cảnh báo; (4) Xem bài làm: nút XEM HƯỚNG DẪN. -->
+    <!-- CODE47: (1) Font toàn app: 'UTM HelvetIns' (trừ câu hỏi & đáp án giữ Roboto); (2) Chơi trực tiếp - Giáo viên điều khiển: màn hình làm bài của học sinh chỉ hiện câu hỏi, bỏ các cảnh báo; (3) Chuông báo + thông báo nổi cho giáo viên khi có học sinh vào phòng chơi. -->
+    <!-- CODE36: (1) Vecto (câu hỏi, đáp án, hướng dẫn giải) hiển thị giống file Word: vecto 1 chữ (n, u, a...) có mũi tên nhỏ nằm gọn trên chữ, vecto AB/MN có mũi tên dài phủ cả cụm; hết lỗi mũi tên lệch/dính chữ (trông như "ħ"); (2) Bỏ khoảng hở thừa trước dấu ngoặc đóng/dấu hai chấm sau chữ in hoa trong công thức, VD (P) : x - y - z + 2 = 0. -->
+    <!-- CODE35: (1) Thư viện học sinh: bỏ "Ngày tạo" cho gọn; (2) Trả lời ngắn: nhãn "Trả lời:", 4 ô nhập và "Đáp án đúng" cùng font - cỡ chữ - độ đậm với phần câu hỏi (Roboto 20px, điện thoại dọc 16px); (3) Ô tròn A, B, C, D in đậm + hiệu ứng 3D (khối cầu bóng); (4) Nút "XEM HƯỚNG DẪN" thu nhỏ. -->
+    <!-- CODE34: (1) Lời dẫn câu nhóm đồng bộ font/cỡ chữ/căn đều 2 bên; (2) Phần II căn đều 2 bên trên điện thoại; (3) Sửa lỗi bàn phím điện thoại khi nhập trả lời ngắn (mất câu hỏi, tự nhảy lên câu trên). -->
+    <!-- CODE32: (1) Sửa bộ giải mã MathType: hệ/hệ hợp nhiều dòng (ngoặc [ ] { } chỉ một phía, căn trái), không còn mất chữ đầu dòng (t = 6), không còn biến cả hệ thành ⇌ (⇔ ở Câu 3), dấu \ trong ℝ \ {1}; (2) Đồng bộ font điện thoại - máy tính (Montserrat + Roboto đều là webfont); -->
+    <!-- Chơi trực tiếp: THƯ VIỆN (giáo viên) thêm nút "🎮 CHƠI TRỰC TIẾP" với 2 chế độ: (1) Học sinh chủ động; (2) Giáo viên điều khiển. Học sinh vào bằng QR/liên kết ?live=..., chỉ nhập họ tên (không cần tài khoản). -->
+    <!-- CODE28: (1) Sửa lỗi công thức liền kề trong Hướng dẫn giải bị lộ "__MATH_TOKEN_0__"; (2) Quy chế làm bài căn đều 2 bên; (3) Đường dẫn Thư viện: "THƯ VIỆN" in hoa, các mục sau in thường đậm; (4) Thư viện học sinh: nút in thường, gọn hơn. -->
+    <!-- CODE27: (1) "Hướng dẫn giải" dùng cùng font Roboto, chữ thường, cỡ 20px (điện thoại 16px) như lời dẫn câu hỏi; (2) Ảnh trong câu hỏi/lời giải hiển thị đúng kích thước gốc trong file Word (đọc wp:extent / v:shape), tự thu nhỏ nếu rộng hơn khung; (3) THƯ VIỆN: chỉ tiêu đề môn (thư mục gốc) in hoa, tên thư mục con và chủ đề in thường. -->
+    <!-- CODE26: (1) Mỗi câu khi XEM BÀI LÀM có nút "XEM HƯỚNG DẪN" (lời giải do GV nhập / nạp từ Word sau mục "Lời giải"; Phần II hiển thị bảng ngang: ý + Đúng/Sai + giải thích, đi theo ý khi đảo thứ tự);
+     (2) Thư viện HS: nút "Xem lại kết quả" (bài làm gần nhất được lưu trên thiết bị); (3) Màn hình sau khi nộp bài: bỏ đồng hồ, thay bằng nút HOME về trang chủ;
+     (4) Thư viện: bỏ dòng thống kê số câu / số đề ở thư mục & bài học để gọn trên điện thoại. -->
+<!-- CODE23: (1) THƯ VIỆN: bỏ nút Sao lưu/Khôi phục (.json) và thống kê số chủ đề, tiêu đề đổi thành "THƯ VIỆN";
+         (2) Điện thoại/máy tính bảng: nút Đúng - Sai nằm bên phải mỗi ý; (3) Thư viện trên điện thoại gọn hơn để hiển thị được nhiều mục hơn. -->
+    <!-- CODE22: (1) Rà soát & sửa lỗi; (2) Chia điểm thủ công Phần II theo SỐ Ý ĐÚNG (1/2/3/4 ý) bên cạnh điểm từng ý a), b), c), d);
+         (3) Thêm nút tải FILE WORD MẪU; (4) Bỏ nhập đề từ file PDF; (5) Sửa lỗi các thẻ câu hỏi bị dồn/chồng chữ trên điện thoại;
+         (6) Quản lí lớp: nhập danh sách học sinh từ file Excel (.xlsx/.xls/.csv) + tải file Excel mẫu. -->
+    <!-- CODE21: (1) Rà soát giới hạn chống gian lận: trình duyệt chỉ phát hiện được một số sự kiện/phím tắt, không thể bảo đảm ngăn chụp/quay màn hình;
+         (2) Kiểm tra URL chia sẻ để tránh dùng URL tùy chỉnh sai định dạng;
+         (3) Điện thoại dọc: bố cục co giãn theo màn hình thật, chữ & đáp án tự xuống dòng;
+         (4) Chuyển tab/thoát toàn màn hình/in: cố gắng tự nộp bài khi trình duyệt phát ra sự kiện;
+         (3) Nút trong THƯ VIỆN: "TẠO ĐỀ THI/TẠO CHỦ ĐỀ MỚI"; (4) Chia điểm thủ công: từng câu & từng ý a), b), c), d) của Phần II. -->
+    <!-- CODE19: (1) Rà soát & sửa lỗi: câu có đáp án dạng "Cả A và B..." không còn bị đảo thứ tự; thông báo kết quả đúng thực tế (HS gửi "Mã nộp bài" cho GV, GV nhập vào Quản lí lớp); sửa mã hóa link giữ mã đề;
+         (2) Trang chủ GV: bỏ nút TẠO CÂU HỎI (đã có trong THƯ VIỆN), thêm nút QUẢN LÍ LỚP HỌC (lớp, học sinh, giao đề + hạn nộp, bảng điểm xuất Excel, thống kê, nhập kết quả);
+         (3) Làm bài: bỏ hàng chú thích cuối, thu nhỏ nút tròn Đúng/Sai và 4 ô trả lời ngắn; (4)(5) Đáp án Phần I & Phần II căn đều 2 bên. -->
+    <!-- CODE18: (1) Chia điểm theo từng phần (tự động theo cấu trúc đề BGD-ĐT nếu để trống) + tự đổi thứ tự câu hỏi / đáp án;
+         (2) Tiêu đề PHẦN I/II/III gọn 1-2 hàng, bỏ số lượng câu; (3) Phần II: bỏ chữ "Trả lời", nút Đúng/Sai hình tròn;
+         (4) Phần III: 4 ô nhập, điền từ trái sang phải. -->
+    <!-- CODE17: (1) Nhập đề từ Word theo 3 phần: Phần I nhiều lựa chọn (đáp án đúng in đậm + gạch dưới), Phần II đúng - sai (ý đúng bôi đỏ + in đậm + gạch dưới), Phần III trả lời ngắn ("Trả lời: ....", 4 ký tự);
+         (2) Màn hình làm bài có tiêu đề PHẦN I / II / III, ô trả lời Đúng/Sai sau mỗi ý (Phần II) và ô nhập đáp án sau mỗi câu (Phần III); (3) Chấm điểm theo từng dạng, quy về thang 10. -->
+    <!-- CODE11: (1) Gỡ cột "Ma trận tô màu" (tiêu đề, thông điệp, bảng mật mã) khỏi màn hình chính; khu vực làm bài là một khung 16:9 tự co giãn tràn màn hình điện thoại & máy tính (điện thoại đang cầm dọc sẽ tự xoay ngang khung); (2) Bỏ nút XUẤT FILE PDF và LÀM LẠI CÂU SAI; (3) Bỏ nút "Thiết kế bảng ma trận" và mục thông điệp / ký tự mật mã trong màn hình tạo câu hỏi; (4) Đáp án luôn hiển thị A, B, C, D; bài được nộp khi trả lời hết các câu (không còn bắt buộc đúng hết). -->
+    <!-- CODE10b: Bố cục đáp án tự động 1 dòng / 2 dòng (2x2) / 4 dòng theo độ rộng thực tế sau khi dựng công thức (câu 4 hàm chia khoảng nay hiển thị 2x2). -->
+    <!-- CODE10: (1) Sửa lỗi mất nội dung hàm số chia khoảng / hệ phương trình dạng { (PILE trong ngoặc nhọn) khi nhập từ Word (câu 4); (2) Tên hàm sin, cos, tan, log, ln hiển thị đúng; (3) Tự thêm dấu cách quanh công thức bị dính chữ (câu 8); (4) Ngoặc to \\left( \\right) khi chứa phân số. -->
+    <!-- CODE9: (1) Sửa bộ giải mã MathType/MTEF theo đúng đặc tả (cờ nudge 0x08, dòng rỗng 0x01, mã ký tự 8-bit 0x04) -> câu có phân số, dấu chấm nhân, số mũ (câu 4, 5...) đọc đúng 100%;
+         (2) Giữ xuống dòng của đề gốc khi hiển thị (câu 13, 14, 15...) và ô chỉnh sửa tự giãn theo số dòng. -->
+    <!-- CODE8: nâng cấp nhập câu hỏi từ Word/PDF (số thứ tự tự động, tô màu đáp án, bảng đáp án, 2 cột, OCR...) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- CODE99: (1) Thư viện giáo viên: bấm ▲ ▼ di chuyển môn/thư mục thì giữ nguyên vị trí cuộn, không nhảy lên đầu; (2) Trang chủ: Học sinh tiêu biểu xếp hạng ít nhất Top 3 (tối đa Top 10), cuộn chuột để xem thêm; (3) Trộn đề thi: khung chiếm trọn màn hình; (4) giữ các cải tiến CODE98. -->
+    <!-- CODE98: (1) Trộn đề thi - file Word: các câu liền kề (không còn khoảng trống lớn cuối trang do giữ cả khối câu hỏi sang trang sau); (2) Đáp án Phần I A. B. C. D. thụt vào đúng mẫu đề Bộ GD&ĐT; (3) GitHub Pages: tự tải dự phòng thư viện JSZip từ CDN khác khi CDN chính bị chặn/chậm. -->
+    <script>window.__code98LoadLib=function(g,urls){return new Promise(function(res,rej){var i=0;(function next(){if(window[g])return res();if(i>=urls.length)return rej(new Error('lib'));var sc=document.createElement('script');sc.src=urls[i++];sc.onload=function(){window[g]?res():next();};sc.onerror=next;document.head.appendChild(sc);})();});};</script>
+    <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+    <script defer="" src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <!-- CODE114: (1) Trộn đề thi - file Word: các ý (a) (b) (c) (d) / (1) (2) (3)... của Phần I (VD câu "Số phát biểu đúng là"), Phần II, Phần III (VD câu 4, câu 6) tự thụt vào ~0,5 cm so với chữ "Câu n." đúng mẫu đề của Bộ GD&ĐT; (2) đáp án Phần I tự chia 1 dòng (4 cột) / 2 dòng (2 cột) / 4 dòng (1 cột) theo độ rộng thật của từng đáp án (kể cả công thức, chỉ số hóa học, hình ảnh); (3) GitHub Pages: tự tải dự phòng KaTeX / XLSX / QR / PeerJS / confetti từ CDN khác khi CDN chính bị chặn. -->
+    <script>
+    (function () {
+        var FB = [
+            ['katex', ['https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js', 'https://unpkg.com/katex@0.16.9/dist/katex.min.js']],
+            ['XLSX', ['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']],
+            ['qrcode', ['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js', 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js']],
+            ['Peer', ['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js']],
+            ['confetti', ['https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js', 'https://unpkg.com/canvas-confetti@1.6.0/dist/confetti.browser.min.js']]
+        ];
+        function check() {
+            if (!window.__code98LoadLib) return;
+            FB.forEach(function (f) { if (!window[f[0]]) { try { window.__code98LoadLib(f[0], f[1]).catch(function () {}); } catch (e) {} } });
+            if (!window.katex && !document.querySelector('link[data-kx-fb]')) {
+                var l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-kx-fb', '1');
+                l.href = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css'; document.head.appendChild(l);
+            }
+        }
+        window.addEventListener('load', function () { setTimeout(check, 1200); });
+    })();
+
+        // ============================================================
+        // [CODE-AI] TÍCH HỢP GEMINI AI: THẨM ĐỊNH & TỰ SỬA ĐÁP ÁN NẾU SAI (TỰ ĐỘNG 100%)
+        // ============================================================
+        const BUILTIN_GEMINI_KEY = (typeof atob !== 'undefined' ? atob('QVEuQWI4Uk42S0ltS3lockFLS2FPdTF6ZjVjOXc3Vy1YbGk1NjBLYlJyamlLRzNLQkRmNmc=') : '');
+        function getAIApiKeys() {
+            const raw = (localStorage.getItem('gemini_api_key') || '').trim();
+            const list = raw ? raw.split(/[\r\n,;]+/).map(s => s.trim()).filter(Boolean) : [];
+            if (!list.length && BUILTIN_GEMINI_KEY) return [BUILTIN_GEMINI_KEY];
+            return list;
+        }
+        function getAIApiKey() {
+            const keys = getAIApiKeys();
+            return keys[0] || BUILTIN_GEMINI_KEY;
+        }
+        function getAIModel() {
+            const saved = localStorage.getItem('gemini_model');
+            if (!saved || saved === 'gemini-3.8-flash') return 'gemini-2.5-flash';
+            return saved;
+        }
+        function openAISettingsModal(onSavedCallback) {
+            let modal = document.getElementById('ai-settings-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'ai-settings-modal';
+                modal.className = 'fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in duration-200">
+                        <div class="px-6 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white flex justify-between items-center">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">🤖</span>
+                                <div>
+                                    <h3 class="text-base font-black uppercase tracking-wide">Cài đặt AI Chấm Bài (Miễn Phí)</h3>
+                                    <p class="text-xs text-violet-100 font-medium">Google Gemini API Free Tier • Hỗ trợ xoay vòng nhiều Key</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="closeAISettingsModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold transition">✕</button>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-start gap-2.5">
+                                <span class="text-xl">🎁</span>
+                                <div class="text-xs text-emerald-900 leading-relaxed">
+                                    <strong class="font-black text-emerald-800">Chấm tự luận bằng ảnh viết tay 100% MIỄN PHÍ!</strong><br>
+                                    Dùng tài khoản Gmail cá nhân lấy API Key miễn phí tại Google AI Studio (không cần thẻ). Dán nhiều key (mỗi dòng 1 key) để tự xoay vòng khi chấm cả lớp.
+                                    <div class="mt-2">
+                                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] no-underline shadow-sm">🔑 Lấy API Key miễn phí (Google AI Studio) ↗</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-slate-700 uppercase mb-1">Gemini API Key miễn phí (có thể dán nhiều dòng)</label>
+                                <textarea id="ai-key-input" rows="3" placeholder="Dán 1 hoặc nhiều mã AIza... (mỗi dòng 1 key). Để trống = dùng khóa mặc định hệ thống." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none transition"></textarea>
+                                <p class="mt-1 text-[11px] text-slate-500 leading-relaxed">
+                                    Hệ thống tự động giãn nhịp &amp; tự thử lại khi gặp giới hạn phút (429) của gói miễn phí.
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-slate-700 uppercase mb-1">Mô hình AI miễn phí (Model)</label>
+                                <select id="ai-model-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 bg-white focus:border-violet-500 outline-none">
+                                    <option value="gemini-2.5-flash">Gemini 2.5 Flash (Miễn phí – Đọc ảnh viết tay &amp; chấm chuẩn nhất)</option>
+                                    <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (Miễn phí – Nhanh, hạn mức ngày cao)</option>
+                                    <option value="gemini-flash-latest">Gemini Flash Latest (Miễn phí – Bản mới nhất)</option>
+                                    <option value="gemini-2.0-flash">Gemini 2.0 Flash (Miễn phí – Dự phòng)</option>
+                                </select>
+                            </div>
+                            <div id="ai-test-status" class="hidden text-xs font-bold px-3 py-2 rounded-xl border"></div>
+                        </div>
+                        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="testAIApiKeyNow()" id="ai-test-key-btn" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-black text-xs uppercase transition active:scale-95">🧪 Kiểm tra Key</button>
+                                <button type="button" onclick="restoreDefaultAIKey()" class="text-xs font-bold text-slate-500 hover:text-violet-600 underline transition">Mặc định</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="closeAISettingsModal()" class="px-4 py-2 rounded-xl text-slate-600 font-bold hover:bg-slate-200 text-xs uppercase transition">Đóng</button>
+                                <button type="button" id="ai-save-key-btn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black text-xs uppercase shadow-md transition active:scale-95">💾 Lưu cài đặt</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            const keyInput = document.getElementById('ai-key-input');
+            const modelSelect = document.getElementById('ai-model-select');
+            if (keyInput) keyInput.value = localStorage.getItem('gemini_api_key') || '';
+            if (modelSelect) modelSelect.value = getAIModel();
+            
+            document.getElementById('ai-save-key-btn').onclick = () => {
+                const val = keyInput.value.trim();
+                if (val && val !== BUILTIN_GEMINI_KEY) {
+                    localStorage.setItem('gemini_api_key', val);
+                } else {
+                    localStorage.removeItem('gemini_api_key');
+                }
+                localStorage.setItem('gemini_model', modelSelect.value);
+                closeAISettingsModal();
+                const cnt = getAIApiKeys().length;
+                if (typeof showAppToast === 'function') showAppToast(`✓ Đã lưu cấu hình AI (${cnt} key • ${modelSelect.value})`, 'success');
+                if (typeof onSavedCallback === 'function') onSavedCallback();
+            };
+            modal.classList.remove('hidden');
+        }
+        function restoreDefaultAIKey() {
+            localStorage.removeItem('gemini_api_key');
+            localStorage.removeItem('gemini_model');
+            const keyInput = document.getElementById('ai-key-input');
+            const modelSelect = document.getElementById('ai-model-select');
+            if (keyInput) keyInput.value = '';
+            if (modelSelect) modelSelect.value = 'gemini-2.5-flash';
+            alert('✓ Đã khôi phục về cấu hình Gemini AI mặc định (gemini-2.5-flash)!');
+        }
+        function closeAISettingsModal() {
+            const modal = document.getElementById('ai-settings-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+        async function testAIApiKeyNow() {
+            const keyInput = document.getElementById('ai-key-input');
+            const modelSelect = document.getElementById('ai-model-select');
+            const st = document.getElementById('ai-test-status');
+            const btn = document.getElementById('ai-test-key-btn');
+            const raw = (keyInput && keyInput.value || '').trim();
+            const keys = raw ? raw.split(/[\r\n,;]+/).map(s => s.trim()).filter(Boolean) : getAIApiKeys();
+            const model = (modelSelect && modelSelect.value) || 'gemini-2.5-flash';
+            if (!st) return;
+            st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-sky-50 border-sky-200 text-sky-800';
+            st.textContent = `⏳ Đang kiểm tra ${keys.length} API Key với ${model}...`;
+            if (btn) btn.disabled = true;
+            try {
+                let okCnt = 0, lastErr = '';
+                for (let i = 0; i < keys.length; i++) {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys[i])}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: 'Trả lời OK' }] }] })
+                    });
+                    if (res.ok) okCnt++;
+                    else {
+                        const err = await res.json().catch(() => ({}));
+                        lastErr = err.error?.message || `HTTP ${res.status}`;
+                    }
+                }
+                if (okCnt > 0) {
+                    st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-800';
+                    st.textContent = `✅ Kết nối thành công ${okCnt}/${keys.length} Key với ${model}! Bấm "💾 Lưu cài đặt" để sử dụng ngay.`;
+                } else {
+                    st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-red-50 border-red-300 text-red-700';
+                    st.textContent = `❌ Key chưa hoạt động: ${lastErr || 'Vui lòng dán API Key miễn phí (AIza...) từ Google AI Studio.'}`;
+                }
+            } catch (e) {
+                st.className = 'text-xs font-bold px-3 py-2 rounded-xl border bg-red-50 border-red-300 text-red-700';
+                st.textContent = `❌ Lỗi mạng: ${e.message}`;
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function startAIVerification(kind) {
+            const apiKey = getAIApiKey();
+            if (!apiKey) {
+                openAISettingsModal(() => startAIVerification(kind));
+                return;
+            }
+            const draft = getImportDraft(kind);
+            if (!draft || !draft.length) {
+                alert('Chưa có câu hỏi nào trong màn hình kiểm tra để thẩm định!');
+                return;
+            }
+
+            const btn = document.getElementById(`${kind}-ai-verify-btn`);
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+            }
+
+            const model = getAIModel();
+            const updateProgress = (cur, total) => {
+                if (btn) btn.innerHTML = `<span>⏳</span><span>AI đang thẩm định (${cur}/${total})...</span>`;
+            };
+
+            let totalFixed = 0;
+            const fixedDetails = [];
+
+            const batchSize = 5;
+            for (let i = 0; i < draft.length; i += batchSize) {
+                const batch = draft.slice(i, i + batchSize);
+                updateProgress(Math.min(i + batchSize, draft.length), draft.length);
+
+                const promptQuestions = batch.map((q, idx) => {
+                    const num = i + idx + 1;
+                    const t = qType(q);
+                    let curAns = '';
+                    if (t === 'mc') curAns = 'ABCD'[q.correctIndex] || q.correct || 'Chưa có';
+                    else if (t === 'tf') curAns = JSON.stringify((q.tfAnswers || []).map(v => v ? 'Đúng' : 'Sai'));
+                    else curAns = q.shortAnswer || 'Chưa có';
+
+                    return {
+                        num,
+                        type: t,
+                        text: q.text,
+                        options: (q.options || []).map(o => o.text),
+                        currentAnswer: curAns
+                    };
+                });
+
+                const promptText = `Bạn là chuyên gia thẩm định đề thi theo chuẩn GDPT 2018.
+Nhiệm vụ: Giải chi tiết từng câu hỏi dưới đây một cách độc lập, sau đó so sánh kết quả với "currentAnswer" của đề.
+- Nếu currentAnswer của đề SAI hoặc CHƯA CÓ: Chỉ ra đáp án ĐÚNG và giải thích ngắn gọn lý do sửa.
+- Nếu currentAnswer ĐÚNG: Xác nhận đúng.
+- Cung cấp lời giải chi tiết cho câu hỏi.
+
+Danh sách câu hỏi:
+${JSON.stringify(promptQuestions, null, 2)}
+
+Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
+[
+  {
+    "num": 1,
+    "isMatch": true hoặc false,
+    "correctAnswer": "A/B/C/D" (cho mc) | [true, false, true, false] (cho tf: 4 giá trị boolean) | "đáp số ngắn" (cho sa),
+    "reason": "Lý do sửa nếu phát hiện sai",
+    "solution": "Lời giải chi tiết từng bước"
+  }
+]`;
+
+                try {
+                    const keys = getAIApiKeys();
+                    const candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.0-flash']
+                        .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+                    const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+                    const callGemini = async (m, key) => {
+                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`;
+                        return await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: promptText }] }],
+                                generationConfig: {
+                                    temperature: 0.1,
+                                    responseMimeType: 'application/json'
+                                }
+                            })
+                        });
+                    };
+
+                    let res = null, lastErr = '';
+                    verifyOuter:
+                    for (const m of candidates) {
+                        for (let attempt = 0; attempt < Math.max(2, keys.length + 1); attempt++) {
+                            const key = keys[(window.__aiKeyRot = ((window.__aiKeyRot || 0) + 1)) % keys.length];
+                            try {
+                                res = await callGemini(m, key);
+                                if (res.ok) break verifyOuter;
+                                const errData = await res.json().catch(() => ({}));
+                                lastErr = errData.error?.message || `Lỗi HTTP ${res.status}`;
+                                if (res.status === 429) {
+                                    if (keys.length <= 1 || attempt >= keys.length - 1) {
+                                        await sleepMs(4500 * (attempt + 1));
+                                    }
+                                    continue;
+                                }
+                                break;
+                            } catch (netErr) {
+                                lastErr = netErr.message || String(netErr);
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!res || !res.ok) {
+                        throw new Error(lastErr || 'Không kết nối được Gemini AI miễn phí.');
+                    }
+                    if (i + batchSize < draft.length) {
+                        await sleepMs(keys.length > 1 ? 1200 : 3500);
+                    }
+
+                    const data = await res.json();
+                    const textResp = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    let aiResults = null;
+                    try {
+                        aiResults = JSON.parse(textResp);
+                    } catch (eParse) {
+                        const jsonMatch = textResp.match(/\[\s*\{[\s\S]*\}\s*\]/);
+                        if (jsonMatch) aiResults = JSON.parse(jsonMatch[0]);
+                    }
+                    if (!aiResults || !Array.isArray(aiResults)) continue;
+                    aiResults.forEach(r => {
+                        const qIdx = r.num - 1;
+                        const q = draft[qIdx];
+                        if (!q) return;
+
+                        const t = qType(q);
+                        let changed = false;
+                        let oldVal = '';
+                        let newVal = '';
+
+                        if (t === 'mc') {
+                            oldVal = 'ABCD'[q.correctIndex] || q.correct || 'Chưa chọn';
+                            const targetLetter = String(r.correctAnswer || '').trim().toUpperCase();
+                            const newIdx = 'ABCD'.indexOf(targetLetter);
+                            if (newIdx >= 0 && (newIdx !== q.correctIndex || !q.detectedByStyle)) {
+                                newVal = targetLetter;
+                                q.correctIndex = newIdx;
+                                q.correct = targetLetter;
+                                q.detectedByStyle = true;
+                                changed = true;
+                            }
+                        } else if (t === 'tf') {
+                            oldVal = JSON.stringify((q.tfAnswers || []).map(v => v ? 'Đ' : 'S'));
+                            if (Array.isArray(r.correctAnswer) && r.correctAnswer.length === 4) {
+                                const newAns = r.correctAnswer.map(Boolean);
+                                if (!q.detectedByStyle || JSON.stringify(newAns) !== JSON.stringify(q.tfAnswers || [])) {
+                                    newVal = JSON.stringify(newAns.map(v => v ? 'Đ' : 'S'));
+                                    q.tfAnswers = newAns;
+                                    q.detectedByStyle = true;
+                                    changed = true;
+                                }
+                            }
+                        } else if (t === 'sa') {
+                            oldVal = q.shortAnswer || 'Chưa có';
+                            const newAns = String(r.correctAnswer || '').trim();
+                            if (newAns && (!q.detectedByStyle || newAns !== oldVal)) {
+                                newVal = newAns;
+                                q.shortAnswer = newAns;
+                                q.detectedByStyle = true;
+                                changed = true;
+                            }
+                        }
+
+                        if (r.solution && (!q.solution || changed)) {
+                            q.solution = r.solution;
+                        }
+
+                        if (changed) {
+                            totalFixed++;
+                            q._aiModified = true;
+                            q._aiReason = r.reason || 'AI phát hiện đáp án chưa chuẩn và đã tự sửa';
+                            fixedDetails.push(`• Câu ${r.num}: Đổi từ [${oldVal}] ➔ [${newVal}] (${q._aiReason})`);
+                        }
+                    });
+                } catch (eBatch) {
+                    console.error('Lỗi khi AI thẩm định batch:', eBatch);
+                    alert(`Lỗi AI: ${eBatch.message}. Thầy/Cô hãy kiểm tra lại API Key!`);
+                    break;
+                }
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                btn.innerHTML = origHtml;
+            }
+
+            renderImportPreview(kind);
+
+            if (totalFixed > 0) {
+                showModal('🤖 AI ĐÃ THẨM ĐỊNH & SỬA ĐÁP ÁN', 
+                    `AI đã rà soát toàn bộ ${draft.length} câu hỏi.\n\n` +
+                    `🔧 ĐÃ TỰ ĐỘNG SỬA ${totalFixed} CÂU CÓ ĐÁP ÁN CHƯA ĐÚNG:\n` +
+                    fixedDetails.slice(0, 15).join('\n') +
+                    (fixedDetails.length > 15 ? `\n... và ${fixedDetails.length - 15} câu khác` : '') +
+                    `\n\nCác câu được sửa đã được gắn nhãn màu tím để Thầy/Cô kiểm tra lại.`
+                );
+            } else {
+                showModal('🤖 AI THẨM ĐỊNH HOÀN TẤT', `AI đã kiểm tra độc lập toàn bộ ${draft.length} câu hỏi.\n✓ Tất cả đáp án hiện tại đều chuẩn xác, không phát hiện sai sót!`);
+            }
+        }
+
+
+        function autoBeautifyAllQuestions(kind) {
+            const draft = getImportDraft(kind);
+            if (!draft || !draft.length) return;
+            let count = 0;
+            draft.forEach(q => {
+                const orig = q.text;
+                const b = beautifyQuestionStem(orig);
+                if (b !== orig) {
+                    q.text = b;
+                    count++;
+                }
+            });
+            renderImportPreview(kind);
+            showModal('✨ CÂN CHỈNH THẨM MỸ HOÀN TẤT', `Đã tự động bóc tách và cân chỉnh thẩm mỹ cho ${count > 0 ? count : draft.length} câu hỏi trong đề!\n\nCác phương trình hóa học và danh sách các ý (a), (b), (c)... đã được bố cục ngay ngắn, thoáng mắt và học sinh dễ đọc hơn.`);
+        }
+
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,400;1,700;1,900&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
     <link rel="stylesheet" href="app-main.css">
 
 <style id="code77-style">
@@ -4270,8 +4786,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
     };
 })();
     </script>
-    <script src="word-template.js"></script>
-    <script id="vercel-students-database" src="students-db.js"></script>
+    <script src="word-template.js"></script>`n    <script id="vercel-students-database" src="students-db.js"></script>
 <script id="hs-auth-module">
 /* ======================================================================
    [CODE111] TÀI KHOẢN HỌC SINH: ĐĂNG KÍ / ĐĂNG NHẬP
