@@ -2961,8 +2961,27 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back .sb-ico {
 body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-mix-sidebar, #btn-ai-settings-sidebar, #btn-tuition-manager, #btn-logout) {
     display: none !important;
 }
+body.layout-portrait:not(.printing-a4) #user-box {
+    display: none !important;
+}
 body.layout-portrait:not(.printing-a4) #right-header-box:has(#quiz-subtitle.hidden) {
     display: none !important;
+}
+.mob-hero-logout { display: none; }
+body.layout-portrait:not(.printing-a4) .mob-hero-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fca5a5;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    z-index: 5;
 }
 
 /* Strictly enforce role visibility in mobile bottom bar (must override .side-btn display:flex) */
@@ -26806,6 +26825,7 @@ function parseExamRichLines(richLines) {
         var s = '<div class="sp-wrap">';
         // 1. Hero banner chuyên nghiệp Toán 6-9 & Hóa 6-12
         s += '<section class="sp-hero" aria-label="Chào mừng học sinh">' +
+             '<button type="button" class="mob-hero-logout" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
              '<svg class="sp-hero-art" width="150" height="150" viewBox="0 0 160 160" fill="none">' +
                '<polygon points="100,20 128,36 128,68 100,84 72,68 72,36" stroke="#6ee7b7" stroke-width="3"/>' +
                '<circle cx="100" cy="52" r="16" stroke="#6ee7b7" stroke-width="2.2"/>' +
@@ -26892,6 +26912,7 @@ function parseExamRichLines(richLines) {
         var s = '';
         // 1. Hero Command Center Giáo viên
         s += '<section class="tp-hero" aria-label="Bảng điều khiển giáo viên">' +
+             '<button type="button" class="mob-hero-logout" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
              '<svg class="tp-hero-art" width="140" height="140" viewBox="0 0 160 160" fill="none">' +
                '<polygon points="100,20 128,36 128,68 100,84 72,68 72,36" stroke="#6ee7b7" stroke-width="3"/>' +
                '<circle cx="100" cy="52" r="16" stroke="#6ee7b7" stroke-width="2.2"/>' +
