@@ -2961,23 +2961,6 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-app-back .sb-ico {
 body.layout-portrait:not(.printing-a4) #left-sidebar :is(#btn-install-app, #btn-mix-sidebar, #btn-ai-settings-sidebar, #btn-tuition-manager, #btn-logout) {
     display: none !important;
 }
-#btn-user-tuition { display: none; }
-body.layout-portrait:not(.printing-a4):not(.is-student) #btn-user-tuition {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-    margin-right: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
-    font-size: 12px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-body.is-student #btn-user-tuition { display: none !important; }
 
 /* Strictly enforce role visibility in mobile bottom bar (must override .side-btn display:flex) */
 body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn.hidden,
@@ -3387,10 +3370,6 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                 <button type="button" id="btn-user-install" onclick="installAppPwa()" title="Cài ứng dụng lên điện thoại" aria-label="Cài đặt App" class="no-print hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-300 px-2.5 py-1 rounded-full text-[12px] font-extrabold active:scale-95 transition-all shadow-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     <span>CÀI APP</span>
-                </button>
-                <!-- [Mobile Header: Nút Học phí cho Giáo viên] -->
-                <button type="button" id="btn-user-tuition" onclick="openTuitionManager()" title="Quản lý học phí" aria-label="Quản lý học phí" class="no-print teacher-only-btn">
-                    <span>💰 Học phí</span>
                 </button>
                 <!-- [CODE126] Điện thoại: nút ĐĂNG XUẤT dạng biểu tượng nằm cạnh thông tin GV / HS -->
                 <button type="button" id="btn-logout-ico" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất" class="no-print">
@@ -12026,6 +12005,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         <p class="text-sm font-bold text-slate-500 max-w-md">
                             ${emptyGuideHtml}
                         </p>
+                        ${!isStudentMode ? `<button type="button" onclick="openTuitionManager()" class="mt-4 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-sm shadow-md active:scale-95 transition-all">💰 Mở Quản Lý Học Phí</button>` : ''}
                     </div>
                 `;
                 updateScoreBadge();
