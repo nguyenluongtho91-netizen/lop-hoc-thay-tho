@@ -4313,6 +4313,15 @@ body.layout-portrait:not(.printing-a4) .c83-orbit {
                             <option value="Lớp 2">Lớp 2</option>
                             <option value="Lớp 1">Lớp 1</option>
                         </select>
+                        <select id="lib-filter-term" onchange="renderLibraryList()" class="bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[16px] font-black text-slate-700 outline-none cursor-pointer">
+                            <option value="ALL">📝 Tất cả kỳ thi</option>
+                            <option value="GK1">Giữa kì 1 (GK1)</option>
+                            <option value="CK1">Cuối kì 1 (CK1)</option>
+                            <option value="GK2">Giữa kì 2 (GK2)</option>
+                            <option value="CK2">Cuối kì 2 (CK2)</option>
+                            <option value="VAO10">Thi vào lớp 10</option>
+                            <option value="THPT">Tốt nghiệp THPT</option>
+                        </select>
                     </div>
 
                     <div id="library-teacher-toolbar" class="flex flex-wrap items-center gap-2">
@@ -22970,7 +22979,20 @@ function parseExamRichLines(richLines) {
 
             const filterSubj = document.getElementById('lib-filter-subject')?.value || 'ALL';
             const filterGrade = document.getElementById('lib-filter-grade')?.value || 'ALL';
+            const filterTerm = document.getElementById('lib-filter-term')?.value || 'ALL';
             const createTopicBtn = document.getElementById('lib-btn-create-topic');
+
+            const matchTerm = t => {
+                if (filterTerm === 'ALL') return true;
+                const hay = [t.title, t.subtitle, t.category, t.term].filter(Boolean).join(' ').toLowerCase();
+                if (filterTerm === 'GK1') return /giữa\s*k[ìi]\s*1|\bgk\s*1\b/.test(hay);
+                if (filterTerm === 'CK1') return /cuối\s*k[ìi]\s*1|\bck\s*1\b|học\s*k[ìi]\s*1|\bhk\s*1\b/.test(hay);
+                if (filterTerm === 'GK2') return /giữa\s*k[ìi]\s*2|\bgk\s*2\b/.test(hay);
+                if (filterTerm === 'CK2') return /cuối\s*k[ìi]\s*2|\bck\s*2\b|học\s*k[ìi]\s*2|\bhk\s*2\b/.test(hay);
+                if (filterTerm === 'VAO10') return /vào\s*10|vào\s*lớp\s*10|tuyển\s*sinh\s*10|\bts\s*10\b/.test(hay);
+                if (filterTerm === 'THPT') return /thpt|tốt\s*nghiệp|đề\s*bộ|minh\s*họa|quốc\s*gia/.test(hay);
+                return true;
+            };
 
             const topicVisible = t => {
                 if (isStudentMode && !Boolean(t.isPublished)) return false;
@@ -23000,7 +23022,7 @@ function parseExamRichLines(richLines) {
                         }
                     } catch (e) {}
                 }
-                return filterGrade === 'ALL' || t.grade === filterGrade;
+                return (filterGrade === 'ALL' || t.grade === filterGrade) && matchTerm(t);
             };
 
             const appendTopicCard = (host, topic) => {
@@ -27145,6 +27167,8 @@ function parseExamRichLines(richLines) {
         try { if (typeof getStudentIdentity === 'function') stuId = getStudentIdentity(); } catch (e) {}
         var stuName = (stuId.name || '').trim() || 'Học sinh';
         var stuCls = (stuId.cls || '').trim();
+        var stuGradeMatch = stuCls.match(/\d+/);
+        var stuGradeNum = stuGradeMatch ? parseInt(stuGradeMatch[0], 10) : ((window.CODE129Bank && typeof CODE129Bank.getStudentGrade === 'function') ? CODE129Bank.getStudentGrade() : 0);
         var libOk = Boolean(window.LibAccess && window.LibAccess.canStudentAccess());
         var bankOk = Boolean(window.CODE129Bank && CODE129Bank.getEffectivePerms && (CODE129Bank.getEffectivePerms().allowedSubjects || []).length > 0);
         var assignedList = (d.picked || []).filter(function (p) { return p && p.tag === 'asg'; });
@@ -27197,10 +27221,22 @@ function parseExamRichLines(richLines) {
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
-        if (libOk) {
+        if (stuGradeNum === 9 && (libOk || bankOk)) {
+            s += '<button type="button" class="sp-act lib" data-c83="exam9">' +
+                 '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>' +
+                 '<span class="sp-act-tx"><b>Luyện đề thi vào lớp 10</b><small>Toán 9 • Đề Sở, đề minh họa &amp; ôn thi Cuối kì 1</small></span>' +
+                 '<span class="sp-act-go">›</span>' +
+               '</button>';
+        } else if (stuGradeNum === 12 && (libOk || bankOk)) {
+            s += '<button type="button" class="sp-act lib" data-c83="exam12">' +
+                 '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>' +
+                 '<span class="sp-act-tx"><b>Luyện đề Tốt nghiệp THPT</b><small>Hóa 12 • Đề chuẩn 28 câu, đề Sở &amp; ôn thi Cuối kì 1</small></span>' +
+                 '<span class="sp-act-go">›</span>' +
+               '</button>';
+        } else if (libOk) {
             s += '<button type="button" class="sp-act lib" data-c83="lib">' +
                  '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>' +
-                 '<span class="sp-act-tx"><b>Thư viện đề thi</b><small>Kho đề ôn tập thầy cấp riêng cho em</small></span>' +
+                 '<span class="sp-act-tx"><b>Thư viện đề thi</b><small>Kho đề ôn tập theo kỳ thi (GK1, CK1, GK2, CK2)</small></span>' +
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
@@ -27338,6 +27374,16 @@ function parseExamRichLines(richLines) {
             if (a === 'myclasses') openStudentClasses();
             else if (a === 'bw' || a === 'ba') { boardMode = a === 'bw' ? 'week' : 'all'; lastSig = ''; refresh(); }
             else if (a === 'lib') openLibrary();
+            else if (a === 'exam9' || a === 'exam12') {
+                var libAllowed = Boolean(window.LibAccess && window.LibAccess.canStudentAccess());
+                if (libAllowed) {
+                    var fg = document.getElementById('lib-filter-grade');
+                    if (fg) fg.value = (a === 'exam9') ? 'Lớp 9' : 'Lớp 12';
+                    openLibrary();
+                } else if (window.CODE126Bank) {
+                    CODE126Bank.open();
+                }
+            }
             else if (a === 'bank') { if (window.CODE126Bank) CODE126Bank.open(); }   /* [CODE165] */
             else if (a === 'classes') openClassManager();
             else if (a === 'new') openEditor(null);
@@ -30831,6 +30877,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             { id: 'kt_gkii', n: '📝 Kiểm tra Giữa kì II', re: /kiểm\s*tra\s+giữa\s*k[ìi]\s*(?:ii|2)\b/i },
             { id: 'kt_ckii', n: '📝 Kiểm tra Cuối kì II', re: /kiểm\s*tra\s+cuối\s*k[ìi]\s*(?:ii|2)\b/i }
         ];
+        if (Number(g) === 9) stdExams.push({ id: 'kt_vao10', n: '🎓 Luyện đề thi vào lớp 10', re: /vào\s*(?:lớp\s*)?10|tuyển\s*sinh\s*10/i });
+        if (Number(g) === 12) stdExams.push({ id: 'kt_thpt', n: '🎓 Luyện đề Tốt nghiệp THPT', re: /tốt\s*nghiệp\s*thpt|luyện\s*đề\s*thpt/i });
         var need = stdExams.filter(function (ex) {
             if (dismissed[ex.id]) return false;
             return !out.some(function (x) { return !x.h && (x.id === ex.id || ex.re.test(String(x.n || ''))); });
