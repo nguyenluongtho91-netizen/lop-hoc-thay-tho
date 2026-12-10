@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.118 — Phím tắt Ctrl+Shift+G hoặc chạm 5 lần logo để mở cổng GV trong App máy tính)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.118';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.119 — Cho phép tối đa 3 thiết bị Giáo viên đăng nhập đồng thời với mật khẩu)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.119';
 const STATIC_ASSETS = [
   './',
   './index.html',

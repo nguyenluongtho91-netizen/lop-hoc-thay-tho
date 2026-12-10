@@ -11775,10 +11775,11 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             }
         }
 
-        // [GV-MASTER-LOCK] Chỉ cho phép máy chủ hiện tại giữ đăng nhập Giáo viên; tự động đăng xuất mọi máy khác
+        // [GV-MASTER-LOCK] Cho phép tối đa 3 thiết bị Giáo viên đăng nhập cùng lúc (đều phải nhập đúng mật khẩu); máy thứ 4 sẽ tự đẩy máy cũ nhất ra
         (function () {
             const DEV_KEY = 'matrix_gv_dev_id_v1';
             const CLOUD_EP_KEY = 'matrix_gv_cloud_epoch_v1';
+            const MAX_GV_DEVICES = 3;
             function getGvDevId() {
                 try {
                     let d = localStorage.getItem(DEV_KEY);
@@ -11793,30 +11794,44 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 const c = (window.CloudSync && CloudSync.api && CloudSync.api.effStu && CloudSync.api.effStu()) || window.__CLOUD_CONFIG__;
                 return (c && c.u && c.p) ? { u: String(c.u).replace(/\/+$/, ''), p: String(c.p) } : null;
             }
-            window.claimMasterTeacherDevice = function (notifyUser) {
+            window.claimMasterTeacherDevice = function (exclusiveKick) {
                 const cfg = getCfg();
                 if (!cfg) return Promise.resolve(false);
                 const ep = Date.now();
                 const dev = getGvDevId();
                 try { localStorage.setItem(CLOUD_EP_KEY, String(ep)); } catch (e) {}
-                return fetch(cfg.u + '/s/' + cfg.p + '/gv_session_lock.json', {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ epoch: ep, masterDev: dev, at: ep })
+                const lockUrl = cfg.u + '/s/' + cfg.p + '/gv_session_lock.json';
+                const prep = exclusiveKick
+                    ? Promise.resolve([{ id: dev, at: ep }])
+                    : fetch(lockUrl + '?_t=' + ep, { cache: 'no-store' })
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (cur) {
+                            let list = (cur && Array.isArray(cur.devices)) ? cur.devices.filter(function (x) { return x && x.id && x.id !== dev; }) : [];
+                            list.push({ id: dev, at: ep });
+                            if (list.length > MAX_GV_DEVICES) list = list.slice(-MAX_GV_DEVICES);
+                            return list;
+                        }).catch(function () { return [{ id: dev, at: ep }]; });
+
+                return prep.then(function (nextDevs) {
+                    return fetch(lockUrl, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ epoch: ep, devices: nextDevs, at: ep })
+                    });
                 }).then(function (r) {
-                    if (notifyUser && typeof showAppToast === 'function') {
+                    if (exclusiveKick && typeof showAppToast === 'function') {
                         if (r.ok) showAppToast('🔒 Đã đăng xuất tài khoản Giáo viên khỏi tất cả máy khác (chỉ giữ lại máy này)!', 'success');
                         else showAppToast('⚠️ Không kết nối được máy chủ để gửi lệnh đăng xuất.', 'warning');
                     }
                     return r.ok;
                 }).catch(function () {
-                    if (notifyUser && typeof showAppToast === 'function') showAppToast('⚠️ Lỗi mạng, chưa gửi được lệnh đăng xuất.', 'warning');
+                    if (exclusiveKick && typeof showAppToast === 'function') showAppToast('⚠️ Lỗi mạng, chưa gửi được lệnh đăng xuất.', 'warning');
                     return false;
                 });
             };
             window.kickOtherTeacherDevices = function () {
                 if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
-                if (!confirm('Đăng xuất tài khoản Giáo viên khỏi TẤT CẢ các máy/điện thoại khác?\n\nChỉ giữ lại máy này đang đăng nhập. Các máy khác sẽ phải nhập lại mật khẩu mới.')) return;
+                if (!confirm('Đăng xuất tài khoản Giáo viên khỏi TẤT CẢ các máy/điện thoại khác?\n\nChỉ giữ lại máy này đang đăng nhập. Các máy khác sẽ phải nhập lại mật khẩu.')) return;
                 window.claimMasterTeacherDevice(true);
             };
             function checkRemoteKick() {
@@ -11828,14 +11843,21 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 fetch(cfg.u + '/s/' + cfg.p + '/gv_session_lock.json?_t=' + Date.now(), { cache: 'no-store' })
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .then(function (d) {
-                        if (!d || !d.epoch || !d.masterDev) return;
+                        if (!d || !d.epoch) return;
                         const myDev = getGvDevId();
                         const localEp = Number(localStorage.getItem(CLOUD_EP_KEY) || '0');
-                        if (d.masterDev !== myDev && Number(d.epoch) > localEp) {
+                        let kicked = false;
+                        if (Array.isArray(d.devices)) {
+                            const inList = d.devices.some(function (x) { return x && x.id === myDev; });
+                            if (!inList && Number(d.epoch) > localEp) kicked = true;
+                        } else if (d.masterDev && d.masterDev !== myDev && Number(d.epoch) > localEp) {
+                            kicked = true;
+                        }
+                        if (kicked) {
                             try { localStorage.removeItem('matrix_gv_epoch_v1'); } catch (e) {}
                             if (typeof logoutApp === 'function') logoutApp();
                             if (typeof showAppToast === 'function') {
-                                showAppToast('🔒 Tài khoản Giáo viên đã bị đăng xuất từ máy chủ.', 'warning');
+                                showAppToast('🔒 Tài khoản Giáo viên trên máy này đã bị đăng xuất (vượt quá 3 máy hoặc bị thoát từ máy chủ).', 'warning');
                             }
                         }
                     }).catch(function () {});
