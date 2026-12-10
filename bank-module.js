@@ -440,6 +440,11 @@
             var mergedLessons = {};
             var names = [];
             var firstCustom = customRules.length ? customRules[0].rule : globalRule;
+            var pickedPrac = firstCustom.practiceConfig;
+            for (var pi = 0; pi < matchedClassRules.length; pi++) {
+                var pr = matchedClassRules[pi].rule && matchedClassRules[pi].rule.practiceConfig;
+                if (pr && pr.mode === 'student_choice') { pickedPrac = pr; break; }
+            }
             matchedClassRules.forEach(function (item) {
                 var r = item.rule;
                 if (item.hasCustom) names.push(r.targetName);
@@ -463,7 +468,7 @@
                 customGrades: gradeSet.length ? gradeSet : globalRule.customGrades,
                 lessonMode: anyAllLessons ? 'all_lessons' : 'custom_lessons',
                 allowedLessons: anyAllLessons ? {} : mergedLessons,
-                practiceConfig: firstCustom.practiceConfig
+                practiceConfig: pickedPrac
             };
         }
 
