@@ -22059,6 +22059,10 @@ function parseExamRichLines(richLines) {
                     added++;
                 });
                 cmSave(); cmRender();
+                if (added) {
+                    try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
+                    try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true); } catch (e) {}
+                }
                 showModal(added ? 'Đã nhập từ Excel' : 'Lưu ý',
                     added ? `Đã thêm ${added} học sinh vào ${cmFormatClassName(cls.name)}${dup ? ` (bỏ qua ${dup} tên trùng)` : ''}.` : `Cả ${dup} tên trong file đã có trong lớp.`,
                     added ? 'success' : 'info');
@@ -23859,8 +23863,11 @@ function parseExamRichLines(richLines) {
             if (!a || isStudentMode) return Promise.resolve(false);
             var loginEl = document.getElementById('login-modal');
             var isLoginOpen = !!(loginEl && !loginEl.classList.contains('hidden'));
-            if (!(a.teacherFull && a.teacherFull()) || (!force && (isLoginOpen || !(a.status && a.status().lastOk)))) {
+            if (isLoginOpen || !a.teacherReady()) {
                 if (!a.teacherReady() && state.pub.st !== 'off') { state.pub = { st: 'off', ts: 0, msg: '', n: 0 }; paintBanner(); }
+                return Promise.resolve(false);
+            }
+            if (!force && (!(a.teacherFull && a.teacherFull()) || !(a.status && a.status().lastOk))) {
                 return Promise.resolve(false);
             }
             var out = buildPayload(), n = Object.keys(out).length, h = a.hash(JSON.stringify(out)), tok = a.token(), last = ls(LS_PUB, {});
