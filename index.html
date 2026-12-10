@@ -21638,11 +21638,82 @@ function parseExamRichLines(richLines) {
             cmClassId = null;
             cmRender();
             try { if (window.PdfDrop && PdfDrop.syncTeacherDrops) PdfDrop.syncTeacherDrops(function () { if (!cmById('class-modal').classList.contains('hidden')) cmRender(); }); } catch (e) {}
+            try { if (typeof cmSyncFromCloudRoster === 'function') cmSyncFromCloudRoster(true); } catch (e) {}
             const m = cmById('class-modal');
             if (!m) return;
             m.classList.remove('hidden');
             setTimeout(() => m.classList.remove('opacity-0'), 10);
         }
+        function cmSyncFromCloudRoster(silent) {
+            if (isStudentMode) return Promise.resolve(false);
+            const cfg = (window.CloudSync && CloudSync.api && CloudSync.api.effStu && CloudSync.api.effStu()) || window.__CLOUD_CONFIG__;
+            if (!cfg || !cfg.u || !cfg.p) return Promise.resolve(false);
+            const url = String(cfg.u).replace(/\/+$/, '') + '/s/' + String(cfg.p) + '/classes.json?_t=' + Date.now();
+            return fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(remote => {
+                if (!remote || typeof remote !== 'object') return false;
+                let changed = false;
+                Object.keys(remote).forEach(k => {
+                    const cl = remote[k];
+                    if (!cl || !cl.name) return;
+                    const clNorm = cmNormLoose(cl.name);
+                    let localCls = classesData.find(c => c.id === cl.id || cmNormLoose(c.name) === clNorm);
+                    if (!localCls) {
+                        localCls = { id: cl.id || cmUid('c'), name: cl.name, grade: cl.grade || '', year: cl.year || '2026-2027', note: cl.note || '', students: [], assignments: [] };
+                        classesData.push(localCls);
+                        changed = true;
+                    }
+                    const removed = Array.isArray(localCls.removed) ? localCls.removed : [];
+                    const isRemoved = (nm) => removed.some(r => r && r.nm === cmNormLoose(nm));
+                    const scList = Array.isArray(cl.sc) ? cl.sc : (cl.sc ? Object.values(cl.sc) : []);
+                    scList.forEach(st => {
+                        if (!st || !st.c || !st.n || isRemoved(st.n)) return;
+                        const codeU = String(st.c).trim().toUpperCase();
+                        const hit = (localCls.students || []).find(ls => String(cmParseStudentCreds(ls).code || ls.code || '').trim().toUpperCase() === codeU);
+                        if (hit) {
+                            if (hit.name !== st.n) { hit.name = st.n; changed = true; }
+                        } else if (!localCls.students.some(ls => cmNormLoose(ls.name) === cmNormLoose(st.n))) {
+                            localCls.students.push({
+                                id: cmUid('st'),
+                                addedAt: Date.now(),
+                                code: st.c,
+                                name: st.n,
+                                note: `Mã HS: ${st.c} | Mật khẩu: ${st.p || '222'}`
+                            });
+                            changed = true;
+                        }
+                    });
+                    const asList = Array.isArray(cl.as) ? cl.as : (cl.as ? Object.values(cl.as) : []);
+                    asList.forEach(a => {
+                        if (!a || !a.t) return;
+                        if (!(localCls.assignments || []).some(la => la.topicId === a.t)) {
+                            localCls.assignments.push({
+                                id: cmUid('as'),
+                                topicId: a.t,
+                                topicTitle: a.n || '',
+                                assignedAt: a.at || Date.now(),
+                                startAt: a.s || null,
+                                dueAt: a.d || null,
+                                note: a.m || ''
+                            });
+                            changed = true;
+                        }
+                    });
+                });
+                if (changed) {
+                    cmSave();
+                    const m = cmById('class-modal');
+                    if (m && !m.classList.contains('hidden')) cmRender();
+                    if (typeof showAppToast === 'function') showAppToast('✅ Đã cập nhật danh sách lớp & học sinh mới nhất từ máy chủ!', 'success');
+                } else if (!silent && typeof showAppToast === 'function') {
+                    showAppToast('✓ Danh sách lớp trên máy đã đồng bộ đầy đủ với máy chủ.', 'info');
+                }
+                return changed;
+            }).catch(() => {
+                if (!silent && typeof showAppToast === 'function') showAppToast('⚠️ Không kết nối được máy chủ để tải danh sách.', 'warning');
+                return false;
+            });
+        }
+
         function closeClassManager() {
             const m = cmById('class-modal');
             if (!m) return;
@@ -21700,7 +21771,7 @@ function parseExamRichLines(richLines) {
         function cmListHtml() {
             let top = (window.ClassNet ? ClassNet.bannerHtml() : '') + `<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <div class="text-[15px] font-bold text-slate-600">Tạo lớp, thêm học sinh, giao đề thi kèm hạn nộp và theo dõi điểm của cả lớp.</div>
-                    <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white shadow-sm font-bold" title="Cấp lại mật khẩu cho học sinh theo Mã HS (không cần tìm lớp)">🔑 Cấp lại MK</button><button type="button" onclick="cmCleanupAndRefresh()" class="cm-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold" title="Dọn dẹp các lớp trống không có học sinh và đồng bộ chuẩn hóa tên lớp">🧹 Tối ưu danh sách</button><button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-bold" style="font-size:15px;padding:9px 20px">+ Thêm lớp mới</button></div>
+                    <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="cmSyncFromCloudRoster(false)" class="cm-btn bg-sky-600 hover:bg-sky-700 text-white shadow-sm font-bold" title="Tải danh sách học sinh và đề giao mới nhất từ máy chủ Firebase về máy này">🔄 Tải từ máy chủ</button><button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white shadow-sm font-bold" title="Cấp lại mật khẩu cho học sinh theo Mã HS (không cần tìm lớp)">🔑 Cấp lại MK</button><button type="button" onclick="cmCleanupAndRefresh()" class="cm-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold" title="Dọn dẹp các lớp trống không có học sinh và đồng bộ chuẩn hóa tên lớp">🧹 Tối ưu danh sách</button><button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-bold" style="font-size:15px;padding:9px 20px">+ Thêm lớp mới</button></div>
                 </div>`;
             const searchInputHtml = `<div class="mb-4">
                     <input type="text" id="cm-class-search" value="${_escHtml(window._cmSearchQuery || '')}" oninput="window.cmSearchClasses(this.value)" placeholder="🔍 Tìm kiếm lớp học (VD: 10, 11, 12, 6A, 7A, 8A, 9A...)" class="w-full bg-white border-2 border-teal-200 focus:border-teal-500 rounded-xl px-4 py-2.5 text-base font-bold text-slate-700 outline-none shadow-sm transition">

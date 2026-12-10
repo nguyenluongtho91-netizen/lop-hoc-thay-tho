@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.119 — Cho phép tối đa 3 thiết bị Giáo viên đăng nhập đồng thời với mật khẩu)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.119';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.120 — Tự động tải & hợp nhất danh sách 167 học sinh mới nhất từ Firebase khi mở Quản lí lớp học)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.120';
 const STATIC_ASSETS = [
   './',
   './index.html',
