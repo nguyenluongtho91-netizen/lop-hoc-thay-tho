@@ -21275,6 +21275,10 @@ function parseExamRichLines(richLines) {
                 const arr = raw ? JSON.parse(raw) : [];
                 classesData = Array.isArray(arr) ? arr : [];
             } catch (e) { classesData = []; }
+
+            if (!classesData.length && window.VERCEL_DEFAULT_CLASSES && Array.isArray(window.VERCEL_DEFAULT_CLASSES) && window.VERCEL_DEFAULT_CLASSES.length) {
+                classesData = JSON.parse(JSON.stringify(window.VERCEL_DEFAULT_CLASSES));
+            }
             
             // Tự động chuẩn hóa tên lớp, loại bỏ lớp trống mẫu cũ và hợp nhất lớp trùng lặp
             classesData = cmDeduplicateClasses(classesData);
