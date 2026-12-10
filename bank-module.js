@@ -334,6 +334,9 @@
                         return false;
                     });
                 }
+                if (!hit && window.ClassNet && typeof window.ClassNet._rosterHas === 'function' && window.ClassNet._rosterHas(c)) {
+                    hit = true;
+                }
                 if (!hit && myName && Array.isArray(c.rk)) {
                     hit = c.rk.some(function (r) { return normKeyLoose(r) === myName; });
                 }
@@ -2870,7 +2873,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
     })();
 
     var API = { sync: BS, path: function () { return path.slice(); },
-        getPerms: getPerms, savePerms: savePerms, getStudentGrade: getStudentGradeNum, openPermModal: openPermModal,
+        getPerms: getPerms, savePerms: savePerms, getStudentGrade: getStudentGradeNum, getStudentAllGrades: getStudentAllGrades, openPermModal: openPermModal,
         /* [CODE153] đọc danh sách môn / khối / bài + câu hỏi cho trình soạn đề */
         subjectNames: function () { return subjects(); },
         gradesOf: function (sj) { var i = info(sj); return i ? i[2].slice() : []; },

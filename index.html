@@ -20646,10 +20646,14 @@ function parseExamRichLines(richLines) {
                             var allowS = Array.isArray(pm.allowedSubjects) ? pm.allowedSubjects.map(normLibSubj) : [];
                             if (t.subject && allowS.indexOf(normLibSubj(t.subject)) === -1) return false;
                             if (pm.gradeMode === 'my_grade_only') {
-                                var sg = (window.CODE129Bank && typeof CODE129Bank.getStudentGrade === 'function') ? CODE129Bank.getStudentGrade() : 0;
-                                if (sg > 0) {
+                                var sgs = (window.CODE129Bank && typeof CODE129Bank.getStudentAllGrades === 'function') ? CODE129Bank.getStudentAllGrades() : [];
+                                if (!sgs || !sgs.length) {
+                                    var sg = (window.CODE129Bank && typeof CODE129Bank.getStudentGrade === 'function') ? CODE129Bank.getStudentGrade() : 0;
+                                    if (sg > 0) sgs = [sg];
+                                }
+                                if (sgs && sgs.length) {
                                     var tg = String(t.grade || '').match(/\d+/);
-                                    if (tg && parseInt(tg[0], 10) !== sg) return false;
+                                    if (tg && sgs.indexOf(parseInt(tg[0], 10)) === -1) return false;
                                 }
                             } else if (pm.gradeMode === 'custom_grades' && Array.isArray(pm.customGrades)) {
                                 var tg2 = String(t.grade || '').match(/\d+/);
@@ -24071,13 +24075,13 @@ function parseExamRichLines(richLines) {
         /* [CODE79] Tên học sinh có trong danh sách lớp giáo viên đã đưa lên máy chủ (không xét tên lớp) */
         function rosterHas(cl) {
             var a = API(), i = getStudentIdentity();
-            return !!(a && i.name && Array.isArray(cl.rk) && cl.rk.indexOf(rosterKey(i.name)) >= 0);
+            if (!a || !cl) return false;
+            var myCode = String(i.code || i.studentCode || '').trim().toLowerCase();
+            if (myCode && Array.isArray(cl.sc) && cl.sc.some(function (s) { return s && s.c && String(s.c).trim().toLowerCase() === myCode; })) return true;
+            return !!(i.name && Array.isArray(cl.rk) && cl.rk.indexOf(rosterKey(i.name)) >= 0);
         }
         function rosterMatch(cl) {
-            var a = API(), i = getStudentIdentity();
-            if (!a || !i.name || !Array.isArray(cl.rk)) return false;
-            if (cl.rk.indexOf(rosterKey(i.name)) < 0) return false;
-            return !i.cls || cmClassEq(i.cls, cl.name);   /* [CODE78] so khớp tên lớp linh hoạt */
+            return rosterHas(cl);
         }
         function statusOf(cl) { var my = myMap(); return my[cl.id]; }
         function getLocalClassesFallback() {
@@ -24448,6 +24452,7 @@ function parseExamRichLines(richLines) {
             bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, useCode: useCode,
             leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep,   /* [CODE78] */
             studentRemoved: studentRemoved, classDeleted: classDeleted,   /* [CODE79] */
+            _rosterHas: rosterHas,
             setView: function (v) {
                 if (v === 'find' && (typeof isStudentMode !== 'undefined' && isStudentMode)) {
                     if (typeof showAppToast === 'function') showAppToast('⚠️ Học sinh chỉ tham gia lớp qua link hoặc mã QR do Thầy gửi', 'warning');
@@ -28059,7 +28064,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     if (typeof gh === 'function') window.goHome = function () { close(); return gh.apply(this, arguments); };
 })();
 </script>
-<script id="code129-bank" src="bank-module.js?v=4.96"></script>
+<script id="code129-bank" src="bank-module.js?v=4.98"></script>
 <script id="code153-bank-import">
 /* [CODE153] TẠO VÀ CHỈNH SỬA ĐỀ THI <-> NGÂN HÀNG ĐỀ
    (1) Nút "NHẬP TỪ NGÂN HÀNG ĐỀ": chọn Môn > Khối > Chương / Bài, lấy toàn bộ hoặc theo số câu từng mức độ (NB/TH/VD/VDC).
@@ -29383,6 +29388,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         if (myName && s.n && normName(s.n) === myName) return true;
                         return false;
                     });
+                }
+                if (!hit && window.ClassNet && typeof window.ClassNet._rosterHas === 'function' && window.ClassNet._rosterHas(c)) {
+                    hit = true;
                 }
                 if (!hit && myName && Array.isArray(c.rk)) {
                     hit = c.rk.some(function (r) { return normName(r) === myName; });
