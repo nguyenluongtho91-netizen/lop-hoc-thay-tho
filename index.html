@@ -11846,6 +11846,15 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
         }
 
         function applyRolePermissionsUI(role) {
+            if (role !== 'HS') {
+                let gvOk = false;
+                try {
+                    const epOk = localStorage.getItem('matrix_gv_epoch_v1') === 'ep_20261210_1';
+                    const sess = (typeof TeacherAuth !== 'undefined' && TeacherAuth.getSession) ? TeacherAuth.getSession() : null;
+                    gvOk = Boolean(epOk && sess);
+                } catch (e) {}
+                if (!gvOk) role = 'HS';
+            }
             const createBtn = document.getElementById('btn-class-manager');
             const pdfBtn = document.getElementById('btn-export-pdf');
             const libBtn = document.getElementById('btn-open-library');
