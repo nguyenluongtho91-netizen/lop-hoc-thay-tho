@@ -29692,12 +29692,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
             setTimeout(function() { window.location.reload(); }, 700);
         });
         window.addEventListener('load', function() {
-            navigator.serviceWorker.register('./sw.js').then(function(reg) {
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg) {
                 console.log('[PWA] Service Worker registered:', reg.scope);
-                reg.update();
+                reg.update().catch(function(){});
                 var __lastSwChk = Date.now();
-                var __chkSw = function() { if (!document.hidden && Date.now() - __lastSwChk > 120000) { __lastSwChk = Date.now(); reg.update().catch(function(){}); } };
-                setInterval(__chkSw, 300000);
+                var __chkSw = function() { if (!document.hidden && Date.now() - __lastSwChk > 15000) { __lastSwChk = Date.now(); reg.update().catch(function(){}); } };
+                setInterval(__chkSw, 30000);
                 document.addEventListener('visibilitychange', __chkSw);
                 window.addEventListener('focus', __chkSw);
             }).catch(function(err) {
