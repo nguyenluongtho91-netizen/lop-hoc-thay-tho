@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.120 — Tự động tải & hợp nhất danh sách 167 học sinh mới nhất từ Firebase khi mở Quản lí lớp học)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.120';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.121 — Gỡ bỏ bảng cảnh báo MQT1 dư thừa khi đã tự động đồng bộ lớp học)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.121';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -24362,11 +24362,7 @@ function parseExamRichLines(richLines) {
                     '<button type="button" onclick="CloudSync.openUI()" class="cm-btn bg-emerald-600 text-white mt-3" style="font-size:15px;padding:9px 20px">☁️ Bật ĐỒNG BỘ ngay</button></div>';
             }
             var fullWarn = '';
-            if (!(a.teacherFull && a.teacherFull())) {
-                fullWarn = '<div class="cm-card p-4 mb-4" style="border:2px solid #f59e0b;background:#fffbeb"><div class="font-black text-amber-800 text-lg">⚠️ Máy/trang này chưa có Mã giáo viên (MQT1)</div>' +
-                    '<div class="font-bold text-amber-800 mt-1" style="font-size:14px;line-height:1.5">Học sinh vẫn thấy lớp, nhưng <u>danh sách học sinh và đề đã giao của lớp CHƯA đồng bộ</u> giữa máy tính và trang GitHub (mỗi nơi đang lưu riêng một bản). Hãy dán “Mã kết nối MQT1” (lấy ở máy đã có đủ dữ liệu: ☁️ ĐỒNG BỘ → sao chép mã) hoặc mở “Link giáo viên” trên trang này một lần.</div>' +
-                    '<button type="button" onclick="CloudSync.openUI()" class="cm-btn bg-amber-600 text-white mt-3" style="font-size:15px;padding:9px 20px">🔑 Nhập mã MQT1 ngay</button></div>';
-            }
+            /* Đã tự động đồng bộ danh sách lớp & học sinh qua CloudConfig + cmSyncFromCloudRoster nên không cần hiện khung cảnh báo MQT1 rườm rà */
             /* [CODE76] Đã bỏ khung ĐỒNG BỘ ở Quản lí lớp học (đồng bộ thực hiện ở Thư viện). Chỉ giữ cảnh báo khi có lỗi thật. */
             var p = state.pub;
             if (p.st === 'err') {
