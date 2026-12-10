@@ -30627,9 +30627,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
             listHtml += '<div style="display:flex;flex-direction:column;gap:10px">';
             T.drops.forEach(function (d) {
                 var stuCount = Array.isArray(d.students) ? d.students.length : 0;
+                var isExp = Boolean(d.deadline && Date.now() > d.deadline);
                 var badge = d.closed
                     ? '<span class="pdfd-badge pdfd-badge-closed">🔒 Đã khóa</span>'
-                    : '<span class="pdfd-badge pdfd-badge-open">🟢 Đang mở</span>';
+                    : (isExp
+                        ? '<span class="pdfd-badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca">⏰ Hết hạn</span>'
+                        : '<span class="pdfd-badge pdfd-badge-open">🟢 Đang mở</span>');
                 listHtml +=
                     '<div class="pdfd-drop-item">' +
                         '<div style="min-width:0;flex:1">' +
@@ -30638,9 +30641,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                                 badge +
                                 '<span style="font-weight:800;color:#0f172a;font-size:15px">' + esc(d.title) + '</span>' +
                             '</div>' +
-                            '<div style="font-size:12.5px;color:#64748b;margin-top:6px;font-weight:500">🕒 ' + esc(fmtTime(d.createdAt)) + (stuCount ? ' &nbsp;•&nbsp; 👥 ' + stuCount + ' HS' : ' &nbsp;•&nbsp; ✍️ Tự nhập tên') + ' &nbsp;•&nbsp; 📎 Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
+                            '<div style="font-size:12.5px;color:#64748b;margin-top:6px;font-weight:500">🕒 ' + esc(fmtTime(d.createdAt)) + (d.deadline ? ' &nbsp;•&nbsp; <span style="color:' + (isExp ? '#dc2626;font-weight:700' : '#475569') + '">⏰ Hạn: ' + esc(fmtDeadline(d.deadline)) + (isExp ? ' (Hết hạn)' : '') + '</span>' : '') + (stuCount ? ' &nbsp;•&nbsp; 👥 ' + stuCount + ' HS' : ' &nbsp;•&nbsp; ✍️ Tự nhập tên') + ' &nbsp;•&nbsp; 📎 Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
                         '</div>' +
                         '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
+                            '<button type="button" onclick="PdfDrop.quickEditDrop(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#fef3c7;color:#92400e">✏️ Sửa phiếu</button>' +
                             '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue">📋 Copy link</button>' +
                             '<button type="button" onclick="PdfDrop.openDrop(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-primary">📂 Xem &amp; Tải ZIP</button>' +
                             '<button type="button" onclick="PdfDrop.deleteDrop(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-red" title="Xóa đợt này">🗑️</button>' +
@@ -31953,9 +31957,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
             return h + '<div class="cm-card p-8 text-center text-slate-500 font-bold">Lớp này chưa có đợt thu phiếu PDF/Ảnh nào.<div class="mt-3"><button type="button" onclick="PdfDrop.openManager({classId:\'' + esc(cls.id) + '\'})" class="pdfd-btn pdfd-btn-primary">➕ Tạo link thu phiếu cho lớp ' + esc(cls.name) + '</button></div></div>';
         }
         return h + '<div style="display:flex;flex-direction:column;gap:10px">' + list.map(function (d) {
+            var isExp = Boolean(d.deadline && Date.now() > d.deadline);
             var badge = d.closed
                 ? '<span class="pdfd-badge pdfd-badge-closed">🔒 Đã khóa</span>'
-                : '<span class="pdfd-badge pdfd-badge-open">🟢 Đang mở</span>';
+                : (isExp
+                    ? '<span class="pdfd-badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca">⏰ Hết hạn</span>'
+                    : '<span class="pdfd-badge pdfd-badge-open">🟢 Đang mở</span>');
             var idx = _dropsIndexCache[d.id] || {};
             var subKeys = Object.keys(idx).filter(function (k) { return !!idx[k]; });
             var totalCls = (cls && Array.isArray(cls.students) && cls.students.length) ? cls.students.length : (Array.isArray(d.students) ? d.students.length : 0);
@@ -31997,9 +32004,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             (d.subject ? '<span class="pdfd-badge pdfd-badge-cls">' + esc(d.subject) + '</span>' : '') +
                             '<span class="font-black text-slate-800 text-base">' + esc(d.title) + '</span>' +
                         '</div>' +
-                        '<div class="text-xs text-slate-500 mt-1 font-semibold">Tạo lúc: ' + esc(fmtTime(d.createdAt)) + (d.deadline ? ' • Hạn nộp: ' + esc(fmtDeadline(d.deadline)) : '') + ' • Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
+                        '<div class="text-xs text-slate-500 mt-1 font-semibold">Tạo lúc: ' + esc(fmtTime(d.createdAt)) + (d.deadline ? ' • <span style="color:' + (isExp ? '#dc2626;font-weight:800' : '#475569') + '">Hạn nộp: ' + esc(fmtDeadline(d.deadline)) + (isExp ? ' (Hết hạn)' : '') + '</span>' : '') + ' • Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
                     '</div>' +
                     '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
+                        '<button type="button" onclick="PdfDrop.quickEditDrop(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#fef3c7;color:#92400e">✏️ Sửa phiếu</button>' +
                         '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue">📋 Copy link</button>' +
                         '<button type="button" onclick="PdfDrop.copyZaloReport(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857" title="Copy danh sách Đã nộp & Chưa nộp gửi phụ huynh">📋 Báo cáo Zalo</button>' +
                         '<button type="button" onclick="PdfDrop.exportCsvReport(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-slate" title="Tải danh sách Đã nộp & Chưa nộp (Excel)">📊 Tải DS</button>' +
@@ -32011,8 +32019,72 @@ function enHeader(doc, cfg, ver, withAns, total) {
         }).join('') + '</div>';
     }
 
+    function quickEditDrop(dropId) {
+        var list = (T.drops && T.drops.length) ? T.drops : _dropsCache;
+        var d = list.find(function (x) { return x && x.id === dropId; });
+        if (!d) return;
+        var old = document.getElementById('pdf-quick-edit-modal');
+        if (old) old.remove();
+        var dlVal = d.deadline ? new Date(d.deadline - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+        var m = document.createElement('div');
+        m.id = 'pdf-quick-edit-modal';
+        m.style.cssText = 'position:fixed;inset:0;z-index:100005;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:14px';
+        m.innerHTML =
+            '<div style="background:#fff;border-radius:20px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3)">' +
+                '<div style="padding:14px 18px;background:linear-gradient(90deg,#0f766e,#0284c7);color:#fff;font-weight:900;font-size:16px;display:flex;justify-content:space-between;align-items:center">' +
+                    '<span>✏️ Sửa Phiếu thu — Lớp ' + esc(d.className) + '</span>' +
+                    '<button type="button" id="pqe-close" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:4px 10px;font-weight:900;cursor:pointer">✕</button>' +
+                '</div>' +
+                '<div style="padding:18px;display:flex;flex-direction:column;gap:12px">' +
+                    '<div><label class="pdfd-label">Tên phiếu thu</label><input id="pqe-title" type="text" value="' + esc(d.title || '') + '" class="pdfd-input"></div>' +
+                    '<div><label class="pdfd-label">⏰ Hạn nộp (gia hạn / chỉnh lại)</label>' +
+                        '<div style="display:flex;gap:8px;align-items:center">' +
+                            '<input id="pqe-dl" type="datetime-local" value="' + dlVal + '" class="pdfd-input" style="flex:1">' +
+                            '<button type="button" id="pqe-clear-dl" class="pdfd-btn pdfd-btn-soft-slate" style="white-space:nowrap">∞ Bỏ hạn</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#334155;cursor:pointer">' +
+                        '<input id="pqe-closed" type="checkbox" ' + (d.closed ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:#dc2626">' +
+                        '<span>🔒 Khóa không cho học sinh nộp bài</span>' +
+                    '</label>' +
+                    '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">' +
+                        '<button type="button" id="pqe-cancel" class="pdfd-btn pdfd-btn-soft-slate">Hủy</button>' +
+                        '<button type="button" id="pqe-save" class="pdfd-btn pdfd-btn-primary">💾 Lưu thay đổi</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(m);
+        document.getElementById('pqe-close').onclick = function () { m.remove(); };
+        document.getElementById('pqe-cancel').onclick = function () { m.remove(); };
+        document.getElementById('pqe-clear-dl').onclick = function () { document.getElementById('pqe-dl').value = ''; };
+        document.getElementById('pqe-save').onclick = function () {
+            var newTitle = (document.getElementById('pqe-title').value || '').trim() || d.title;
+            var dlRaw = document.getElementById('pqe-dl').value || '';
+            var newDl = dlRaw ? new Date(dlRaw).getTime() : 0;
+            if (isNaN(newDl)) newDl = 0;
+            var newClosed = !!document.getElementById('pqe-closed').checked;
+            var btn = document.getElementById('pqe-save');
+            btn.disabled = true; btn.textContent = '⏳ Đang lưu...';
+            Promise.all([
+                fbReq('PATCH', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta', { title: newTitle, deadline: newDl, closed: newClosed }),
+                fbReq('PATCH', 'pdf_drops_list/' + encodeURIComponent(dropId), { title: newTitle, deadline: newDl, closed: newClosed })
+            ]).then(function () {
+                d.title = newTitle; d.deadline = newDl; d.closed = newClosed;
+                if (T.meta && T.meta.id === dropId) { T.meta.title = newTitle; T.meta.deadline = newDl; T.meta.closed = newClosed; }
+                m.remove();
+                toast('✅ Đã cập nhật phiếu thu!', 'success');
+                if (typeof cmRender === 'function') cmRender();
+                if (T.view === 'list') renderListView();
+            }).catch(function (err) {
+                btn.disabled = false; btn.textContent = '💾 Lưu thay đổi';
+                toast('Lỗi: ' + (err && err.message || err), 'error');
+            });
+        };
+    }
+
     window.PdfDrop = {
         openManager: openManager,
+        quickEditDrop: quickEditDrop,
         syncTeacherDrops: syncTeacherDrops,
         countForClass: countForClass,
         cmTabHtml: cmTabHtml,
