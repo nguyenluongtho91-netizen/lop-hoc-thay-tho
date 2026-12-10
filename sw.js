@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.121 — Gỡ bỏ bảng cảnh báo MQT1 dư thừa khi đã tự động đồng bộ lớp học)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.121';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.122 — Khóa nộp phiếu thu khi hết hạn & cho phép Giáo viên gia hạn hạn nộp)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.122';
 const STATIC_ASSETS = [
   './',
   './index.html',
