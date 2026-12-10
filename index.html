@@ -1461,7 +1461,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 </div>
 
                 <div class="p-6 space-y-4 bg-gradient-to-b from-white to-slate-50">
-                    <div>
+                    <div id="login-role-group" class="hidden">
                         <label class="block text-sm font-black text-indigo-900 uppercase mb-1.5">1. Chọn vai trò của bạn:</label>
                         <select id="login-role-select" onchange="handleLoginRoleChange()" class="w-full border-2 border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-xl px-4 py-2.5 text-base font-black text-indigo-900 bg-indigo-50/50 outline-none cursor-pointer transition-all">
                             <option value="HS" selected>🎓 Tôi là HS</option>
@@ -11266,6 +11266,14 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             handleLoginRoleChange();
         }
 
+        window.isTeacherLoginPortal = function () {
+            try {
+                const p = new URLSearchParams(location.search);
+                if (p.has('gv') || p.has('ct')) return true;
+                return !TeacherAuth.isHosted();
+            } catch (e) { return false; }
+        };
+
         function handleLoginRoleChange() {
             const $ = id => document.getElementById(id);
             const show = (id, on) => { const el = $(id); if (el) el.classList.toggle('hidden', !on); };
@@ -11274,6 +11282,11 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const btn = $('login-submit-btn');
             clearLoginError();
             if (!roleSelect || !$('login-class-group')) return;
+            const allowGv = window.isTeacherLoginPortal();
+            show('login-role-group', allowGv);
+            if (!allowGv) {
+                roleSelect.value = 'HS';
+            }
 
             ['login-pass-group', 'login-pass2-group', 'login-showpass-wrap', 'login-gv-greet',
              'login-gv-blocked', 'login-gv-hint', 'login-reset-wrap', 'login-hs-menu', 'login-user-group', 'login-hs-back'].forEach(id => show(id, false));
@@ -11443,11 +11456,15 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
 
             clearLoginError();
 
-            const role = roleSelect ? roleSelect.value : 'GV';
+            const role = (window.isTeacherLoginPortal && window.isTeacherLoginPortal() && roleSelect) ? roleSelect.value : 'HS';
             let fullName = nameInput ? nameInput.value.trim() : '';
             const className = (role === 'HS' && classInput) ? classInput.value.trim() : '';
 
             if (role === 'GV') {
+                if (!(window.isTeacherLoginPortal && window.isTeacherLoginPortal())) {
+                    showLoginError('🔒 Cổng này chỉ dành cho Học sinh.');
+                    return;
+                }
                 const mode = TeacherAuth.mode();
                 const pass = passInput ? passInput.value : '';
 
@@ -23820,8 +23837,9 @@ function parseExamRichLines(richLines) {
         const savedProfilesInit = getSavedUserProfiles();
         const roleSelectInit = document.getElementById('login-role-select');
         if (roleSelectInit) {
-            const hasGvEpoch = (function () { try { return localStorage.getItem('matrix_gv_epoch_v1') === 'ep_20261210_1'; } catch (e) { return false; } })();
-            roleSelectInit.value = (savedProfilesInit.lastRole === 'GV' && hasGvEpoch) ? 'GV' : 'HS';
+            const sp = new URLSearchParams(location.search);
+            const allowGv = window.isTeacherLoginPortal && window.isTeacherLoginPortal();
+            roleSelectInit.value = (allowGv && sp.has('gv')) ? 'GV' : 'HS';
         }
         /* [CODE111] Link dành cho học sinh (?mode=hs, ?d=..., ?<mã>, ?hs) luôn mở sẵn cổng ĐĂNG NHẬP / ĐĂNG KÍ của học sinh */
         try { const _sp = new URLSearchParams(location.search); if (roleSelectInit && (_sp.get('mode') === 'hs' || _sp.get('d') || (window.getBareShortCode && window.getBareShortCode(location.search)) || (_sp.has('hs') && !_sp.get('hs')))) roleSelectInit.value = 'HS'; } catch (e) {}
