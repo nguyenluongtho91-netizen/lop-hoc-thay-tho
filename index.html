@@ -5212,25 +5212,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         var path = 'hs_sec/' + api().enc(codeKey);
         return api().req('GET', 's', path + '?cb=' + Date.now()).then(function (sec) {
             sec = (sec && typeof sec === 'object') ? sec : {};
-            if (sec.locked) {
-                return { ok: false, msg: '⛔ Tài khoản đã bị vô hiệu hóa do đăng nhập quá 2 thiết bị. Vui lòng liên hệ Thầy để được cấp lại!' };
-            }
             var devs = Array.isArray(sec.devices) ? sec.devices.filter(Boolean) : [];
             if (devs.indexOf(myDev) < 0) {
-                if (devs.length >= 2) {
-                    var lockData = {
-                        devices: devs,
-                        activeDevice: sec.activeDevice || '',
-                        activeSession: sec.activeSession || '',
-                        locked: true,
-                        lockedAt: Date.now(),
-                        lastAttemptDevice: myDev,
-                        updatedAt: Date.now()
-                    };
-                    return api().req('PUT', 's', path, lockData).catch(function () {}).then(function () {
-                        return { ok: false, msg: '⛔ Phát hiện đăng nhập trên thiết bị thứ 3! Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ Thầy để được cấp lại!' };
-                    });
-                }
+                if (devs.length >= 5) devs = devs.slice(-4);
                 devs.push(myDev);
             }
             var newSid = 'sess_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
@@ -5278,12 +5262,6 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         api().req('GET', 's', 'hs_sec/' + api().enc(sess.code) + '?cb=' + Date.now()).then(function (sec) {
             _sessCheckBusy = false;
             if (!sec || typeof sec !== 'object') return;
-            if (sec.locked) {
-                try { localStorage.removeItem(LS_SESS_ID); } catch (e) {}
-                if (typeof logoutApp === 'function') logoutApp();
-                alert('⛔ Tài khoản của em đã bị vô hiệu hóa do đăng nhập quá 2 thiết bị. Vui lòng liên hệ Thầy để được cấp lại!');
-                return;
-            }
             if (sec.activeSession && sec.activeSession !== sess.sid) {
                 try { localStorage.removeItem(LS_SESS_ID); } catch (e) {}
                 if (typeof logoutApp === 'function') logoutApp();
