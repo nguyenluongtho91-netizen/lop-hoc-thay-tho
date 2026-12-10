@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.106 — Cập nhật danh sách lớp 7B)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.106';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.107 — Đồng bộ đầy đủ 159 học sinh & 14 lớp)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.107';
 const STATIC_ASSETS = [
   './',
   './index.html',
