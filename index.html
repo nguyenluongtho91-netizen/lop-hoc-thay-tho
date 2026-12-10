@@ -1434,7 +1434,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
 
                     <!-- Nội dung chính nổi bật phía trên -->
                     <div class="relative z-10">
-                        <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md mx-auto flex items-center justify-center mb-2.5 shadow-lg border border-white/35">
+                        <div id="login-hero-logo" onclick="window._gvLogoTap && window._gvLogoTap()" class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md mx-auto flex items-center justify-center mb-2.5 shadow-lg border border-white/35 cursor-default">
                             <!-- Biểu tượng kết hợp Toán học & Hóa học -->
                             <svg class="w-10 h-10 drop-shadow" viewBox="0 0 48 48" fill="none" aria-hidden="true">
                                 <!-- Vòng quỹ đạo nguyên tử -->
@@ -11327,13 +11327,44 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             handleLoginRoleChange();
         }
 
+        window._gvPortalUnlocked = false;
         window.isTeacherLoginPortal = function () {
             try {
+                if (window._gvPortalUnlocked) return true;
                 const p = new URLSearchParams(location.search);
                 if (p.has('gv') || p.has('ct')) return true;
                 return !TeacherAuth.isHosted();
             } catch (e) { return false; }
         };
+        (function () {
+            let taps = 0, tapTimer = 0;
+            function unlockGvLogin() {
+                window._gvPortalUnlocked = true;
+                const rs = document.getElementById('login-role-select');
+                if (rs) rs.value = 'GV';
+                if (typeof handleLoginRoleChange === 'function') handleLoginRoleChange();
+                const pi = document.getElementById('login-pass-input');
+                if (pi) setTimeout(function () { try { pi.focus(); } catch (e) {} }, 60);
+            }
+            window._gvLogoTap = function () {
+                taps++;
+                clearTimeout(tapTimer);
+                tapTimer = setTimeout(function () { taps = 0; }, 1800);
+                if (taps >= 5) {
+                    taps = 0;
+                    unlockGvLogin();
+                }
+            };
+            document.addEventListener('keydown', function (e) {
+                if (e.ctrlKey && e.shiftKey && (e.key === 'G' || e.key === 'g')) {
+                    const lm = document.getElementById('login-modal');
+                    if (lm && !lm.classList.contains('hidden')) {
+                        e.preventDefault();
+                        unlockGvLogin();
+                    }
+                }
+            });
+        })();
 
         function handleLoginRoleChange() {
             const $ = id => document.getElementById(id);

@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.117 — Đổi tên học sinh trong lớp tự động đồng bộ toàn hệ thống)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.117';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.118 — Phím tắt Ctrl+Shift+G hoặc chạm 5 lần logo để mở cổng GV trong App máy tính)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.118';
 const STATIC_ASSETS = [
   './',
   './index.html',
