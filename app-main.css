@@ -1355,4 +1355,22 @@
             }
         }
 
+        /* [v4.104] Tăng tối đa độ nhạy chạm/click cho cả máy giáo viên và điện thoại học sinh */
+        button, a, select, input, textarea, label, [role="button"], [onclick] {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .q-option-btn, .q-tf-btn, .bk-b, .bk-fc, .bk-card, .bk-ls, .sol-toggle-btn {
+            transition-duration: 80ms !important;
+        }
+        #editor-modal, #library-modal, #word-import-modal, #bank-modal, #class-modal,
+        #student-class-modal, #results-modal, #result-detail-modal, #share-link-modal,
+        #publink-modal, #login-modal, #ib-modal, #ib-pick-modal, #tuition-modal {
+            transition-duration: 100ms !important;
+        }
+        #questions-container, #word-preview-list, #bank-modal .bk-body {
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: auto;
+        }
+
     

@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.103 — Tối ưu tải tức thì & chịu tải cao)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.103';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.104 — Tối ưu tải tức thì, độ nhạy cao & chịu tải)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.104';
 const STATIC_ASSETS = [
   './',
   './index.html',
