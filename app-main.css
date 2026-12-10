@@ -1311,4 +1311,35 @@
             input[type="button"], input[type="submit"], [role="button"], .btn { font-weight: 800 !important; }
         }
         #lv-s, #lv-t, #lv-d { touch-action: pan-x pan-y pinch-zoom; }
+
+        /* [v4.102] Fix missing Tailwind bg-green-500/600 & bg-blue-600 causing white-on-white correct options in Ngân hàng đề & Làm bài */
+        :is(#questions-container, .qc-live) .q-option-btn.bg-green-500 {
+            background-color: #22c55e !important;
+            border-color: #15803d !important;
+            color: #ffffff !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.bg-green-600 {
+            background-color: #16a34a !important;
+            border-color: #15803d !important;
+            color: #fde047 !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.bg-blue-600 {
+            background-color: #2563eb !important;
+            border-color: #1d4ed8 !important;
+            color: #ffffff !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.bg-red-600 {
+            background-color: #dc2626 !important;
+            border-color: #b91c1c !important;
+            color: #ffffff !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.bg-green-500 .q-option-text,
+        :is(#questions-container, .qc-live) .q-option-btn.bg-blue-600 .q-option-text,
+        :is(#questions-container, .qc-live) .q-option-btn.bg-red-600 .q-option-text {
+            color: #ffffff !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.bg-green-600 .q-option-text {
+            color: #fde047 !important;
+        }
+
     
