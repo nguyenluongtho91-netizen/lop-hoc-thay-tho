@@ -5064,12 +5064,52 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             }, function () { return { __netErr: true }; });
         }
 
-        // 1. Kiểm tra đăng nhập với danh bạ học sinh (VERCEL_STUDENTS / lớp cục bộ)
-        var vStu = (typeof findVercelStudent === 'function') ? findVercelStudent(userRaw) : null;
-        if (vStu) {
-            loginWithRosterStudent(vStu, pass, pi, bad);
-            return;
-        }
+        // 1. Ưu tiên tra cứu danh sách lớp trực tuyến (Firebase) trước để luôn nhận tên/lớp mới nhất thầy vừa sửa; nếu không có/lỗi mạng mới dùng danh bạ cục bộ
+        findCloudRosterStudent(userRaw).then(function (cStu) {
+            if (cStu && !cStu.__netErr) {
+                return loginWithRosterStudent(cStu, pass, pi, bad);
+            }
+            var vStu = (typeof findVercelStudent === 'function') ? findVercelStudent(userRaw) : null;
+            if (vStu) {
+                return loginWithRosterStudent(vStu, pass, pi, bad);
+            }
+            return findAccount(user).then(function (acc) {
+                if (acc) {
+                    if (acc.pwReset && acc.pwChanged === false) {
+                        if (pass !== '222') {
+                            if (pi) pi.value = '';
+                            return bad('❌ Mật khẩu chưa đúng! Tài khoản vừa được thầy cấp lại mật khẩu mặc định là 222, em nhập 222 nhé!', pi, $('login-pass-box'));
+                        }
+                        return claimStudentDeviceSession(acc.u).then(function (secRes) {
+                            if (!secRes.ok) {
+                                if (pi) pi.value = '';
+                                return bad(secRes.msg, pi, $('login-pass-box'));
+                            }
+                            busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
+                            if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
+                            setTimeout(function () { openForceChange4CharPassModal({ code: acc.u, name: acc.name, cls: acc.cls }); }, 250);
+                        });
+                    }
+                    return hashPw(acc.salt, pass).then(function (ph) {
+                        if (ph !== acc.ph) { if (pi) pi.value = ''; return bad('❌ Mật khẩu chưa đúng. Em nhập lại nhé!', pi, $('login-pass-box')); }
+                        return claimStudentDeviceSession(acc.u).then(function (secRes) {
+                            if (!secRes.ok) {
+                                if (pi) pi.value = '';
+                                return bad(secRes.msg, pi, $('login-pass-box'));
+                            }
+                            busy = false; setBtn('🔑 ĐĂNG NHẬP ➜', true);
+                            if (typeof finishLoginModal === 'function') finishLoginModal('HS', acc.name, acc.cls, acc.u);
+                            if (typeof showAppToast === 'function') {
+                                showAppToast('🎉 Xin chào em ' + acc.name + ' (' + acc.cls + ')!', 'success');
+                            }
+                        });
+                    });
+                }
+                if (cStu && cStu.__netErr) return bad('⚠️ Không kết nối được máy chủ để kiểm tra Mã HS. Em kiểm tra mạng rồi bấm ĐĂNG NHẬP lại nhé!');
+                return bad('❌ Không tìm thấy Mã HS hoặc Tên đăng nhập "' + userRaw + '". Em kiểm tra lại Mã HS (VD: 1001, 6001...) hoặc bấm ĐĂNG KÍ nhé!', ui, $('login-user-box'));
+            });
+        }).catch(function () { bad('⚠️ Có lỗi khi đăng nhập, em thử lại nhé!'); });
+        return;
 
         function openForceChange4CharPassModal(vStu) {
             var old = document.getElementById('force-pw4-modal');
@@ -5311,7 +5351,28 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             return load().users[normUser(u)] || null;
         },
         resetPassword: resetStudentPassword,
-        unlockDevices: unlockStudentDevices
+        unlockDevices: unlockStudentDevices,
+        syncRosterName: function (code, newName, clsName) {
+            var codeKey = normUser(code);
+            var nm = cleanText(newName);
+            if (!codeKey || !nm) return Promise.resolve(false);
+            try {
+                var db = load();
+                if (db.users && db.users[codeKey]) {
+                    db.users[codeKey].name = nm;
+                    if (clsName) db.users[codeKey].cls = clsName;
+                    db.users[codeKey].ts = Date.now();
+                    save(db);
+                }
+            } catch (e) {}
+            if (!cloudOn()) return Promise.resolve(false);
+            return cloudGet(codeKey).then(function (existing) {
+                if (!existing) return false;
+                var patch = { name: nm, ts: Date.now() };
+                if (clsName) patch.cls = clsName;
+                return api().req('PATCH', 's', cloudKey(codeKey), patch).then(function () { return true; }, function () { return false; });
+            }).catch(function () { return false; });
+        }
     };
     window.hsAuthShow = showView;
 })();
@@ -22167,16 +22228,52 @@ function parseExamRichLines(richLines) {
             }
         }
 
+        function cmSyncStudentRosterChange(cls, s) {
+            if (!cls || !s) return;
+            try {
+                const cr = cmParseStudentCreds(s);
+                const code = String(cr.code || s.code || '').trim();
+                const pass = String(cr.pass || s.pass || '222').trim();
+                if (code && Array.isArray(window.VERCEL_STUDENTS)) {
+                    const idx = window.VERCEL_STUDENTS.findIndex(v => String(v.code || '').trim().toUpperCase() === code.toUpperCase());
+                    if (idx >= 0) {
+                        window.VERCEL_STUDENTS[idx].name = s.name;
+                        window.VERCEL_STUDENTS[idx].cls = cls.name;
+                        window.VERCEL_STUDENTS[idx].pass = pass;
+                    } else {
+                        window.VERCEL_STUDENTS.push({ code: code, name: s.name, cls: cls.name, grade: cls.grade || '', pass: pass });
+                    }
+                }
+                if (code && window.HSAuth && typeof window.HSAuth.syncRosterName === 'function') {
+                    window.HSAuth.syncRosterName(code, s.name, cls.name);
+                }
+            } catch (e) {}
+            try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
+            if (window.ClassNet && typeof ClassNet.publish === 'function') {
+                ClassNet.publish(true).then(function (ok) {
+                    if (ok && typeof showAppToast === 'function') showAppToast(`✅ Đã đồng bộ tên "${s.name}" lên toàn hệ thống!`, 'success');
+                }).catch(function () {});
+            }
+        }
         function cmRenameStudent(id, v) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const s = cls.students.find(x => x.id === id); if (!s) return;
             const name = String(v || '').replace(/\s+/g, ' ').trim();
             if (!name) { cmRender(); return; }
             s.name = name; cmSave(); cmRender();
+            cmSyncStudentRosterChange(cls, s);
         }
         function cmSetStudentNote(id, v) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
-            const s = cls.students.find(x => x.id === id); if (s) { s.note = String(v || '').trim(); cmSave(); }
+            const s = cls.students.find(x => x.id === id);
+            if (s) {
+                s.note = String(v || '').trim();
+                const cr = cmParseStudentCreds(s);
+                if (cr.code) s.code = cr.code;
+                if (cr.pass) s.pass = cr.pass;
+                cmSave();
+                cmSyncStudentRosterChange(cls, s);
+            }
         }
         // [CODE79] Ghi "dấu vết xóa" để học sinh đã bị xóa/rời lớp không bị gộp ngược lại khi đồng bộ giữa các máy
         function cmTombStudent(cls, s) {
@@ -24278,6 +24375,27 @@ function parseExamRichLines(richLines) {
                     gr.n = Math.max(gr.n || 0, cl.n || 0);
                 });
                 state.classes = order.map(function (gk) { return groups[gk]; });
+                // Đồng bộ tự động nếu giáo viên vừa đổi tên/lớp của học sinh đang đăng nhập
+                try {
+                    if (isStudentMode) {
+                        var sess = JSON.parse(localStorage.getItem('matrix_active_session_v1') || 'null');
+                        var myCode = sess && sess.role === 'HS' && sess.username ? String(sess.username).trim().toUpperCase() : '';
+                        if (myCode) {
+                            state.classes.some(function (cl) {
+                                var hit = Array.isArray(cl.sc) && cl.sc.find(function (st) { return st && String(st.c || '').trim().toUpperCase() === myCode; });
+                                if (hit && hit.n && (hit.n !== sess.fullName || cl.name !== sess.className)) {
+                                    sess.fullName = hit.n;
+                                    sess.className = cl.name || sess.className;
+                                    localStorage.setItem('matrix_active_session_v1', JSON.stringify(sess));
+                                    if (typeof saveUserProfileInfo === 'function') saveUserProfileInfo('HS', sess.fullName, sess.className);
+                                    if (typeof syncUserInfoToHome === 'function') syncUserInfoToHome(sess.fullName, sess.className, 'HS');
+                                    return true;
+                                }
+                                return false;
+                            });
+                        }
+                    }
+                } catch (e) {}
                 var k = sKey(), my = myMap(), left = ls(LS_LEFT, {}), idOk = !!(getStudentIdentity().name), removedNames = [], prevCache = ls(LS_CACHE, []);   /* [CODE79] */
                 return Promise.all(state.classes.map(function (cl) {
                     var wasLeft = (cl.ids || [cl.id]).some(function (i) { return left[i]; });   /* [CODE78] lớp đã chủ động rời -> không tự vào lại */

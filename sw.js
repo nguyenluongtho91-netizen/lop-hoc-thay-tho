@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.116 — Đồng bộ đầy đủ 167 học sinh gồm 1031–1035, 6014–6017, 8013, 9024–9028)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.116';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.117 — Đổi tên học sinh trong lớp tự động đồng bộ toàn hệ thống)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.117';
 const STATIC_ASSETS = [
   './',
   './index.html',
