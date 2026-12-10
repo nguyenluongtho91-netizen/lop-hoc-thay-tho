@@ -32026,31 +32026,55 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var old = document.getElementById('pdf-quick-edit-modal');
         if (old) old.remove();
         var dlVal = d.deadline ? new Date(d.deadline - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+        var curSubj = String(d.subject || '').trim();
+        var isExpNow = Boolean(d.deadline && Date.now() > d.deadline);
+        var statusPill = d.closed
+            ? '<span style="background:rgba(255,255,255,.2);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800">🔒 Đã khóa</span>'
+            : (isExpNow
+                ? '<span style="background:#fee2e2;color:#b91c1c;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900">⏰ Hết hạn</span>'
+                : '<span style="background:#dcfce7;color:#15803d;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900">🟢 Đang mở</span>');
+        var subjOpts = [['Toán','Toán'],['Hóa học','Hóa học'],['KHTN','Khoa học tự nhiên'],['Vật lí','Vật lí'],['','Khác']].map(function (pair) {
+            var sel = curSubj.toLowerCase() === pair[0].toLowerCase() ? ' selected' : '';
+            return '<option value="' + esc(pair[0]) + '"' + sel + '>' + esc(pair[1]) + '</option>';
+        }).join('');
         var m = document.createElement('div');
         m.id = 'pdf-quick-edit-modal';
-        m.style.cssText = 'position:fixed;inset:0;z-index:100005;background:#f8fafc;display:flex;flex-direction:column';
+        m.style.cssText = 'position:fixed;inset:0;z-index:100005;background:#f1f5f9;display:flex;flex-direction:column;font-family:Roboto,Arial,sans-serif';
         m.innerHTML =
-            '<div style="width:100%;height:100%;display:flex;flex-direction:column;background:#f8fafc">' +
-                '<div style="padding:16px 24px;background:linear-gradient(90deg,#0f766e,#0284c7);color:#fff;font-weight:900;font-size:20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">' +
-                    '<span>✏️ Sửa Phiếu thu — Lớp ' + esc(d.className) + '</span>' +
-                    '<button type="button" id="pqe-close" style="background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:10px;padding:6px 14px;font-weight:900;font-size:15px;cursor:pointer">✕ Đóng</button>' +
+            '<div style="width:100%;height:100%;display:flex;flex-direction:column">' +
+                '<div style="padding:16px 28px;background:linear-gradient(135deg,#0f766e 0%,#0284c7 100%);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 4px 16px rgba(15,23,42,.12)">' +
+                    '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0">' +
+                        '<span style="font-weight:900;font-size:20px;letter-spacing:.01em">✏️ Sửa Phiếu thu — Lớp ' + esc(d.className) + '</span>' +
+                        statusPill +
+                    '</div>' +
+                    '<button type="button" id="pqe-close" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:12px;padding:8px 16px;font-weight:900;font-size:14px;cursor:pointer;white-space:nowrap">✕ Đóng</button>' +
                 '</div>' +
-                '<div style="flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:18px;width:100%;box-sizing:border-box">' +
-                    '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px;width:100%;box-sizing:border-box">' +
-                        '<div><label class="pdfd-label" style="font-size:14px">Tên phiếu thu</label><input id="pqe-title" type="text" value="' + esc(d.title || '') + '" class="pdfd-input" style="font-size:16px;padding:12px 14px"></div>' +
-                        '<div><label class="pdfd-label" style="font-size:14px">⏰ Hạn nộp (gia hạn / chỉnh lại)</label>' +
-                            '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
-                                '<input id="pqe-dl" type="datetime-local" value="' + dlVal + '" class="pdfd-input" style="flex:1;min-width:240px;font-size:16px;padding:12px 14px">' +
-                                '<button type="button" id="pqe-clear-dl" class="pdfd-btn pdfd-btn-soft-slate" style="white-space:nowrap;padding:12px 18px;font-size:14px">∞ Bỏ hạn</button>' +
+                '<div style="flex:1;overflow-y:auto;padding:28px 20px;box-sizing:border-box">' +
+                    '<div style="max-width:860px;width:100%;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:28px;box-shadow:0 12px 36px rgba(15,23,42,.07);display:flex;flex-direction:column;gap:20px;box-sizing:border-box">' +
+                        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">' +
+                            '<div>' +
+                                '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:6px;display:block">📄 Tên phiếu thu</label>' +
+                                '<input id="pqe-title" type="text" value="' + esc(d.title || '') + '" class="pdfd-input" style="font-size:15px;padding:11px 14px;border-radius:12px">' +
+                            '</div>' +
+                            '<div>' +
+                                '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:6px;display:block">📚 Môn học</label>' +
+                                '<select id="pqe-subj" class="pdfd-select" style="font-size:15px;padding:11px 14px;border-radius:12px;width:100%">' + subjOpts + '</select>' +
                             '</div>' +
                         '</div>' +
-                        '<label style="display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#334155;cursor:pointer;padding:6px 0">' +
+                        '<div style="padding-top:16px;border-top:1px solid #f1f5f9">' +
+                            '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:8px;display:block">⏰ Hạn nộp (gia hạn hoặc chỉnh lại thời gian)</label>' +
+                            '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+                                '<input id="pqe-dl" type="datetime-local" value="' + dlVal + '" class="pdfd-input" style="flex:1;min-width:240px;font-size:15px;padding:11px 14px;border-radius:12px">' +
+                                '<button type="button" id="pqe-clear-dl" class="pdfd-btn pdfd-btn-soft-slate" style="white-space:nowrap;padding:11px 18px;font-size:14px;border-radius:12px">∞ Bỏ hạn</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<label style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;color:#1e293b;cursor:pointer;padding:14px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:14px">' +
                             '<input id="pqe-closed" type="checkbox" ' + (d.closed ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:#dc2626">' +
-                            '<span>🔒 Khóa không cho học sinh nộp bài</span>' +
+                            '<span>🔒 Khóa không cho học sinh nộp bài (dù vẫn còn hạn)</span>' +
                         '</label>' +
-                        '<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:8px">' +
-                            '<button type="button" id="pqe-cancel" class="pdfd-btn pdfd-btn-soft-slate" style="padding:12px 24px;font-size:15px">Hủy</button>' +
-                            '<button type="button" id="pqe-save" class="pdfd-btn pdfd-btn-primary" style="padding:12px 28px;font-size:15px">💾 Lưu thay đổi</button>' +
+                        '<div style="display:flex;justify-content:flex-end;gap:12px;padding-top:16px;border-top:1px solid #f1f5f9">' +
+                            '<button type="button" id="pqe-cancel" class="pdfd-btn pdfd-btn-soft-slate" style="padding:12px 24px;font-size:15px;border-radius:12px">Hủy</button>' +
+                            '<button type="button" id="pqe-save" class="pdfd-btn pdfd-btn-primary" style="padding:12px 28px;font-size:15px;border-radius:12px">💾 Lưu thay đổi</button>' +
                         '</div>' +
                     '</div>' +
                 '</div>' +
@@ -32061,6 +32085,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         document.getElementById('pqe-clear-dl').onclick = function () { document.getElementById('pqe-dl').value = ''; };
         document.getElementById('pqe-save').onclick = function () {
             var newTitle = (document.getElementById('pqe-title').value || '').trim() || d.title;
+            var newSubj = (document.getElementById('pqe-subj').value || '').trim();
             var dlRaw = document.getElementById('pqe-dl').value || '';
             var newDl = dlRaw ? new Date(dlRaw).getTime() : 0;
             if (isNaN(newDl)) newDl = 0;
@@ -32068,11 +32093,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var btn = document.getElementById('pqe-save');
             btn.disabled = true; btn.textContent = '⏳ Đang lưu...';
             Promise.all([
-                fbReq('PATCH', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta', { title: newTitle, deadline: newDl, closed: newClosed }),
-                fbReq('PATCH', 'pdf_drops_list/' + encodeURIComponent(dropId), { title: newTitle, deadline: newDl, closed: newClosed })
+                fbReq('PATCH', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta', { title: newTitle, subject: newSubj, deadline: newDl, closed: newClosed }),
+                fbReq('PATCH', 'pdf_drops_list/' + encodeURIComponent(dropId), { title: newTitle, subject: newSubj, deadline: newDl, closed: newClosed })
             ]).then(function () {
-                d.title = newTitle; d.deadline = newDl; d.closed = newClosed;
-                if (T.meta && T.meta.id === dropId) { T.meta.title = newTitle; T.meta.deadline = newDl; T.meta.closed = newClosed; }
+                d.title = newTitle; d.subject = newSubj; d.deadline = newDl; d.closed = newClosed;
+                if (T.meta && T.meta.id === dropId) { T.meta.title = newTitle; T.meta.subject = newSubj; T.meta.deadline = newDl; T.meta.closed = newClosed; }
                 m.remove();
                 toast('✅ Đã cập nhật phiếu thu!', 'success');
                 if (typeof cmRender === 'function') cmRender();
