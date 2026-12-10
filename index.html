@@ -1464,8 +1464,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <div>
                         <label class="block text-sm font-black text-indigo-900 uppercase mb-1.5">1. Chọn vai trò của bạn:</label>
                         <select id="login-role-select" onchange="handleLoginRoleChange()" class="w-full border-2 border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-xl px-4 py-2.5 text-base font-black text-indigo-900 bg-indigo-50/50 outline-none cursor-pointer transition-all">
+                            <option value="HS" selected>🎓 Tôi là HS</option>
                             <option value="GV">👨‍🏫 Tôi là GV</option>
-                            <option value="HS">🎓 Tôi là HS</option>
                         </select>
                     </div>
 
@@ -11391,8 +11391,11 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 console.warn('checkSavedLoginSession error:', e);
             }
 
-            // Nếu thiết bị này chưa từng đăng nhập -> hiện cửa sổ Đăng nhập
+            // Nếu thiết bị này chưa từng đăng nhập -> khóa quyền GV (mặc định giao diện HS an toàn) & hiện cửa sổ Đăng nhập
             try {
+                applyRolePermissionsUI('HS');
+                const rs = document.getElementById('login-role-select');
+                if (rs && !localStorage.getItem('matrix_gv_epoch_v1')) rs.value = 'HS';
                 const loginModal = document.getElementById('login-modal');
                 if (loginModal) {
                     loginModal.classList.remove('hidden');
@@ -11614,6 +11617,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 localStorage.removeItem('matrix_teacher_session_v1');
             } catch (e) {}
             try { TeacherAuth.clearSession(); } catch (e) {}
+            try { applyRolePermissionsUI('HS'); } catch (e) {}
 
             ['editor-modal', 'matrix-builder-modal', 'word-import-modal', 'mix-modal', 'library-modal', 'results-modal', 'share-link-modal', 'qr-zoom-modal', 'custom-modal'].forEach(id => {
                 const el = document.getElementById(id);
@@ -23793,8 +23797,9 @@ function parseExamRichLines(richLines) {
         setupTwoWayProfileSync();
         const savedProfilesInit = getSavedUserProfiles();
         const roleSelectInit = document.getElementById('login-role-select');
-        if (roleSelectInit && savedProfilesInit.lastRole) {
-            roleSelectInit.value = savedProfilesInit.lastRole;
+        if (roleSelectInit) {
+            const hasGvEpoch = (function () { try { return localStorage.getItem('matrix_gv_epoch_v1') === 'ep_20261210_1'; } catch (e) { return false; } })();
+            roleSelectInit.value = (savedProfilesInit.lastRole === 'GV' && hasGvEpoch) ? 'GV' : 'HS';
         }
         /* [CODE111] Link dành cho học sinh (?mode=hs, ?d=..., ?<mã>, ?hs) luôn mở sẵn cổng ĐĂNG NHẬP / ĐĂNG KÍ của học sinh */
         try { const _sp = new URLSearchParams(location.search); if (roleSelectInit && (_sp.get('mode') === 'hs' || _sp.get('d') || (window.getBareShortCode && window.getBareShortCode(location.search)) || (_sp.has('hs') && !_sp.get('hs')))) roleSelectInit.value = 'HS'; } catch (e) {}

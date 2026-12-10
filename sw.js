@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.111 — Đăng xuất tài khoản Giáo viên trên mọi máy khác)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.111';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.112 — Mặc định Cổng Học Sinh khi chưa đăng nhập & Network-first cho index.html)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.112';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -83,15 +83,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Điều hướng trang chính (index.html):
-  // - Nếu có tham số ?v=... (cố tình ép tải bản mới): Network-first
-  // - Mặc định học sinh vào thi hàng loạt: Stale-while-revalidate (mở tức thì <100ms, cập nhật ngầm cho lần sau)
+  // Điều hướng trang chính (index.html): Network-first để luôn nhận bản cập nhật bảo mật/đăng nhập mới nhất
   const isNav = event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/');
-  const forceFresh = /[?&]v=/.test(url);
-  if (isNav && !forceFresh) {
+  if (isNav) {
     event.respondWith(
-      caches.match('./index.html').then((cached) => {
-        const net = fetch(event.request, { cache: 'no-store' }).then((res) => {
+      fetch(event.request, { cache: 'no-store' })
+        .then((res) => {
           if (res && res.status === 200) {
             const clone = res.clone();
             caches.open(CACHE_NAME).then((c) => {
@@ -100,9 +97,8 @@ self.addEventListener('fetch', (event) => {
             });
           }
           return res;
-        }).catch(() => cached);
-        return cached || net;
-      })
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
     );
     return;
   }
