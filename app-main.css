@@ -28,6 +28,7 @@
         }
 
         :is(#questions-container, .qc-live) .q-title-text .q-label-bold {
+            font-family: 'Times New Roman', Times, serif !important;
             font-weight: 700 !important;
         }
 
@@ -591,6 +592,7 @@
                 margin-bottom: var(--print-title-mb, 3px) !important;
             }
             :is(#questions-container, .qc-live) .q-title-text .q-label-bold {
+                font-family: 'Times New Roman', Times, serif !important;
                 font-weight: 700 !important;
             }
             :is(#questions-container, .qc-live) .q-title-text .q-stem-normal {

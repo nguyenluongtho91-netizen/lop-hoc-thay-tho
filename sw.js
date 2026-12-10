@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.127 — Tự động kiểm tra & cập nhật ngay lập tức khi có bản sửa mới)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.127';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.128 — Phông chữ Times New Roman in đậm chuẩn Bộ GD&ĐT cho nhãn "Câu ...")
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.128';
 const STATIC_ASSETS = [
   './',
   './index.html',
