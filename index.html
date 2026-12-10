@@ -3408,17 +3408,37 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         var url;
         try { url = base(b) + (path ? '/' + path : '') + '.json' + q; }
         catch (err) { return Promise.reject(err); }
-        var opt = { method: method, cache: 'no-store' };
-        if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { 'Content-Type': 'application/json' }; }
-        return fetch(url, opt).then(function (r) {
-            if (r.ok) return r.status === 204 ? null : r.json();   /* [CODE157] print=silent -> 204 không có nội dung */
-            return r.text().then(function (t) {
-                var msg = 'Lỗi máy chủ ' + r.status;
-                if (r.status === 401 || r.status === 403) msg = 'Máy chủ từ chối truy cập (kiểm tra lại Rules của Firebase).';
-                else if (r.status === 404) msg = 'Không tìm thấy Database (kiểm tra lại URL).';
-                throw new Error(msg + (t ? ' ' + t.slice(0, 80) : ''));
+        var bodyStr = body !== undefined ? JSON.stringify(body) : undefined;
+        var maxRetries = 2;
+        function attempt(n) {
+            var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000) : null;
+            var opt = { method: method, cache: 'no-store' };
+            if (ctrl) opt.signal = ctrl.signal;
+            if (bodyStr !== undefined) { opt.body = bodyStr; opt.headers = { 'Content-Type': 'application/json' }; }
+            return fetch(url, opt).then(function (r) {
+                if (timer) clearTimeout(timer);
+                if (r.ok) return r.status === 204 ? null : r.json();   /* [CODE157] print=silent -> 204 không có nội dung */
+                if ((r.status === 429 || r.status >= 500) && n < maxRetries) {
+                    var wait = (600 * (n + 1)) + Math.floor(Math.random() * 600);
+                    return new Promise(function (res) { setTimeout(res, wait); }).then(function () { return attempt(n + 1); });
+                }
+                return r.text().then(function (t) {
+                    var msg = 'Lỗi máy chủ ' + r.status;
+                    if (r.status === 401 || r.status === 403) msg = 'Máy chủ từ chối truy cập (kiểm tra lại Rules của Firebase).';
+                    else if (r.status === 404) msg = 'Không tìm thấy Database (kiểm tra lại URL).';
+                    throw new Error(msg + (t ? ' ' + t.slice(0, 80) : ''));
+                });
+            }, function () {
+                if (timer) clearTimeout(timer);
+                if (n < maxRetries) {
+                    var wait = (500 * (n + 1)) + Math.floor(Math.random() * 500);
+                    return new Promise(function (res) { setTimeout(res, wait); }).then(function () { return attempt(n + 1); });
+                }
+                throw new Error('Không kết nối được mạng/máy chủ.');
             });
-        }, function () { throw new Error('Không kết nối được mạng/máy chủ.'); });
+        }
+        return attempt(0);
     }
 
     /* ---------------- dữ liệu cục bộ & gắn nhãn tên đề vào kết quả ---------------- */
@@ -4673,14 +4693,15 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         }
         installBtn(); updateBtn();
         window.addEventListener('online', function () { schedule(true, true); });
-        document.addEventListener('visibilitychange', function () { if (!document.hidden) schedule(true, true); });
-        window.addEventListener('focus', function () { if (Date.now() - S.lastPullTs > 4000) { S.lastPullTs = Date.now(); schedule(true, true); } });
+        document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - S.lastPullTs > 20000) { S.lastPullTs = Date.now(); schedule(true, true); } });
+        window.addEventListener('focus', function () { if (Date.now() - S.lastPullTs > 20000) { S.lastPullTs = Date.now(); schedule(true, true); } });
         if (teacherReady()) { startPolling(); }
         S.dirty = true;
-        setTimeout(function () { schedule(true); }, 900);
+        setTimeout(function () { schedule(true); }, 700 + Math.floor(Math.random() * 1200));
+        var _stuPollMs = 90000 + Math.floor(Math.random() * 20000);
         setInterval(function () {
-            if (studentReady() && !S.busy && (S.dirty || !S.lastOk || (!document.hidden && Date.now() - S.lastPullTs > 30000))) { S.lastPullTs = Date.now(); schedule(true, true); }   /* [CODE158] học sinh: 30 giây/lần (vẫn tải ngay khi mở lại tab / có mạng) */
-        }, 8000);
+            if (studentReady() && !S.busy && (S.dirty || !S.lastOk || (!document.hidden && Date.now() - S.lastPullTs > _stuPollMs))) { S.lastPullTs = Date.now(); schedule(true, true); }   /* [v4.103] giảm tải đồng thời: 90-110s/lần (vẫn đồng bộ ngay khi nộp bài) */
+        }, 12000);
     }
 
     function bootStudentLink() {
@@ -5253,13 +5274,16 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             return { ok: false, cloudOk: false };
         });
     }
-    var _sessCheckBusy = false;
-    function checkActiveStudentSession() {
+    var _sessCheckBusy = false, _lastSessCheckTs = 0;
+    function checkActiveStudentSession(force) {
         if (_sessCheckBusy || typeof isStudentMode === 'undefined' || !isStudentMode || !cloudOn()) return;
+        var now = Date.now();
+        if (!force && now - _lastSessCheckTs < 15000) return;
         var sess = readLocalSession();
         if (!sess || !sess.code || !sess.sid || sess.code === 'thaytho') return;
         _sessCheckBusy = true;
-        api().req('GET', 's', 'hs_sec/' + api().enc(sess.code) + '?cb=' + Date.now()).then(function (sec) {
+        _lastSessCheckTs = now;
+        api().req('GET', 's', 'hs_sec/' + api().enc(sess.code) + '?cb=' + now).then(function (sec) {
             _sessCheckBusy = false;
             if (!sec || typeof sec !== 'object') return;
             if (sec.activeSession && sec.activeSession !== sess.sid) {
@@ -5269,9 +5293,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             }
         }, function () { _sessCheckBusy = false; });
     }
-    setInterval(function () { if (!document.hidden) checkActiveStudentSession(); }, 12000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkActiveStudentSession(); });
-    window.addEventListener('focus', checkActiveStudentSession);
+    setInterval(function () { if (!document.hidden) checkActiveStudentSession(true); }, 45000 + Math.floor(Math.random() * 15000));
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkActiveStudentSession(false); });
+    window.addEventListener('focus', function () { checkActiveStudentSession(false); });
 
     function resetStudentPassword(codeOrUser, name, clsName, customNewPass) {
         var codeKey = normUser(codeOrUser);
@@ -24465,10 +24489,10 @@ function parseExamRichLines(richLines) {
             if (!isStudentMode || document.hidden || state.noConn || state.loading) return;
             var m = document.getElementById('student-class-modal');
             var open = m && !m.classList.contains('hidden');
-            if (open || Date.now() - (state.lastLoad || 0) > 90000) loadClasses(true);
-        }, 20000);   /* [CODE80] nhẹ hơn: 20s khi mở LỚP HỌC, 90s khi đóng */
+            if (open || Date.now() - (state.lastLoad || 0) > 180000) loadClasses(true);
+        }, 45000 + Math.floor(Math.random() * 10000));   /* [v4.103] giảm tải khi nhiều HS vào cùng lúc */
         document.addEventListener('visibilitychange', function () {
-            if (!document.hidden && isStudentMode && !state.noConn && Date.now() - (state.lastLoad || 0) > 5000) loadClasses(true);
+            if (!document.hidden && isStudentMode && !state.noConn && Date.now() - (state.lastLoad || 0) > 25000) loadClasses(true);
         });
 
         /* Link vào lớp (?mode=hs&cl=...) tự chọn sẵn vai “Tôi là HS” */
@@ -29740,10 +29764,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     window.addEventListener('load', function () {
         applyUI();
-        setTimeout(pullFromCloud, 400);
+        setTimeout(pullFromCloud, 400 + Math.floor(Math.random() * 1200));
         setInterval(function () {
             if (!document.hidden && typeof isStudentMode !== 'undefined' && isStudentMode) pullFromCloud();
-        }, 30000);
+        }, 90000 + Math.floor(Math.random() * 20000));
     });
 })();
 </script>

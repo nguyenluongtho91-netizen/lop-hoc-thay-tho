@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v1.0)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.102';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.103 — Tối ưu tải tức thì & chịu tải cao)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.103';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -39,18 +39,35 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-first strategy with cache fallback
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Ignore Firebase realtime requests or chrome-extension
   const url = event.request.url;
-  if (url.includes('firebasedatabase.app') || url.startsWith('chrome-extension:')) {
+  // Không can thiệp Firebase / extension / API ngoài
+  if (url.includes('firebasedatabase.app') || url.includes('generativelanguage.googleapis.com') || url.startsWith('chrome-extension:')) {
     return;
   }
 
-  const isStaticAsset = /\.(css|js)(\?|$)/i.test(url) && !url.endsWith('/sw.js');
+  // Cache-first cho font/CSS/JS CDN (KaTeX, Google Fonts) -> hiển thị công thức tức thì
+  const isCdnAsset = url.includes('cdn.jsdelivr.net') || url.includes('cdnjs.cloudflare.com') || url.includes('fonts.gstatic.com') || url.includes('fonts.googleapis.com');
+  if (isCdnAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
+
+  // Stale-while-revalidate cho CSS/JS/ảnh/icon cục bộ: mở ngay lập tức từ cache, cập nhật ngầm
+  const isStaticAsset = /\.(css|js|png|jpg|jpeg|svg|woff2?|json)(\?|$)/i.test(url) && !url.endsWith('/sw.js');
   if (isStaticAsset) {
-    // Stale-while-revalidate cho CSS/JS: mở tức thì từ cache, cập nhật ngầm
     event.respondWith(
       caches.match(event.request).then((cached) => {
         const net = fetch(event.request).then((res) => {
@@ -66,7 +83,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const reqInit = (event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/')) ? { cache: 'no-store' } : undefined;
+  // Điều hướng trang chính (index.html):
+  // - Nếu có tham số ?v=... (cố tình ép tải bản mới): Network-first
+  // - Mặc định học sinh vào thi hàng loạt: Stale-while-revalidate (mở tức thì <100ms, cập nhật ngầm cho lần sau)
+  const isNav = event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/');
+  const forceFresh = /[?&]v=/.test(url);
+  if (isNav && !forceFresh) {
+    event.respondWith(
+      caches.match('./index.html').then((cached) => {
+        const net = fetch(event.request, { cache: 'no-store' }).then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => {
+              c.put('./index.html', clone.clone());
+              c.put(event.request, clone);
+            });
+          }
+          return res;
+        }).catch(() => cached);
+        return cached || net;
+      })
+    );
+    return;
+  }
+
+  // Fallback Network-first
+  const reqInit = isNav ? { cache: 'no-store' } : undefined;
   event.respondWith(
     fetch(event.request, reqInit)
       .then((networkResponse) => {

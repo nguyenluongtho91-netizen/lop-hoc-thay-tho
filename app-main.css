@@ -1342,4 +1342,17 @@
             color: #fde047 !important;
         }
 
+        /* [v4.103] Tối ưu cuộn mượt 60fps trên máy yếu / đề nhiều câu & giảm tải GPU di động */
+        #questions-container > div,
+        .qc-live > div[data-qid] {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 240px;
+        }
+        @media (max-width: 1024px), (pointer: coarse) {
+            [style*="backdrop-filter"], .backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md, .backdrop-blur-lg {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+        }
+
     
