@@ -3056,6 +3056,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
     window.liveBootIfNeeded = function () {
         const p = new URLSearchParams(location.search).get('live'); if (!p) return false;
         const l = $('login-modal'); if (l) l.classList.add('hidden');
+        try { if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI('HS'); } catch (e) {}
         document.body.classList.add('live-student'); LS.host = p; { const _tr = new URLSearchParams(location.search); LS.tr = _tr.get('tr') === 'fb'; try { LS.cfg = LS.tr && window.CloudSync && CloudSync.parseToken ? CloudSync.parseToken(_tr.get('cl')) : null; } catch (e) { LS.cfg = null; } } { const tp = new URLSearchParams(location.search).get('team'); LS.team = tp !== null && /^\d{1,2}$/.test(tp) ? parseInt(tp, 10) : null; LS.tname = LS.team !== null ? String(new URLSearchParams(location.search).get('tn') || '').slice(0, 30) : ''; LS.tidx = LS.team || 0; } LS.cid = sessionStorage.lscid || (sessionStorage.lscid = rid(10)); LS.joinUI(sessionStorage.lsname || ''); return true;
     };
     const hdrF = () => '<div class="lv-sh"><div class="lv-sh-in"><div class="lv-sh-t">🎮 ' + E(LS.title || 'CHƠI TRỰC TIẾP') + (LS.tname ? ' <span class="lv-tag" style="background:' + TC[(LS.tidx || 0) % TC.length] + '">👥 ' + E(LS.tname) + '</span>' : '') + '</div><div id="ls-tm"></div></div></div>';
@@ -11028,7 +11029,19 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const SS_KEY = 'matrix_gv_unlocked_v1';
             const ITER = 8000;
             const MIN_LEN = 4;
-            let fails = 0, lockUntil = 0;
+            const LS_BF = 'matrix_gv_bruteforce_v1';
+            let fails = 0, lockUntil = 0, strikes = 0;
+            try {
+                const bf = JSON.parse(localStorage.getItem(LS_BF) || 'null');
+                if (bf && typeof bf === 'object') {
+                    fails = Number(bf.fails) || 0;
+                    lockUntil = Number(bf.lockUntil) || 0;
+                    strikes = Number(bf.strikes) || 0;
+                }
+            } catch (e) {}
+            function saveBf() {
+                try { localStorage.setItem(LS_BF, JSON.stringify({ fails, lockUntil, strikes })); } catch (e) {}
+            }
 
             const K = new Uint32Array([
                 0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -11154,10 +11167,19 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 const a = get();
                 if (!a) return { ok: false, locked: false };
                 const ok = derive(pass, a.salt, a.iter) === a.hash;
-                if (ok) { fails = 0; return { ok: true }; }
+                if (ok) { fails = 0; lockUntil = 0; strikes = 0; saveBf(); return { ok: true }; }
                 fails++;
-                if (fails >= 5) { fails = 0; lockUntil = now + 30000; return { ok: false, locked: true, wait: 30 }; }
-                return { ok: false, locked: false, left: 5 - fails };
+                const maxFails = strikes > 0 ? 3 : 5;
+                if (fails >= maxFails) {
+                    fails = 0;
+                    strikes++;
+                    const waitSec = strikes === 1 ? 60 : (strikes === 2 ? 300 : 900);
+                    lockUntil = now + waitSec * 1000;
+                    saveBf();
+                    return { ok: false, locked: true, wait: waitSec };
+                }
+                saveBf();
+                return { ok: false, locked: false, left: maxFails - fails };
             }
 
             function reset() {
@@ -31047,6 +31069,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         S.prefillName = String(opts.prefillName || '').trim();
         var lm = $('login-modal');
         if (lm) lm.classList.add('hidden');
+        try { if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI('HS'); } catch (e) {}
         var ov = $('pdf-drop-student-overlay');
         if (!ov) {
             ov = document.createElement('div');
