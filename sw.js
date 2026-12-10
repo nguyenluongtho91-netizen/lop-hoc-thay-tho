@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.115 — Khóa tuyệt đối quyền Giáo viên qua applyRolePermissionsUI & SW Network-first)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.115';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.116 — Đồng bộ đầy đủ 167 học sinh gồm 1031–1035, 6014–6017, 8013, 9024–9028)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.116';
 const STATIC_ASSETS = [
   './',
   './index.html',
