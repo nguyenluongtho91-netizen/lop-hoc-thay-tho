@@ -1141,6 +1141,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                     <span class="sb-txt">CÀI ĐẶT APP</span>
                 </button>
+                <!-- [Desktop Teacher Only: Đăng xuất tất cả máy khác] -->
+                <button type="button" id="btn-logout-other-gv" onclick="if (window.kickOtherTeacherDevices) kickOtherTeacherDevices()" title="Đăng xuất tài khoản Giáo viên khỏi mọi máy khác, chỉ giữ lại máy này" class="side-btn teacher-only-btn bg-amber-600">
+                    🔒 THOÁT MÁY KHÁC
+                </button>
                 <!-- [Desktop Nút Đăng Xuất] -->
                 <button type="button" id="btn-logout" onclick="logoutApp()" title="Đăng xuất khỏi hệ thống" class="side-btn bg-red-600">
                     ĐĂNG XUẤT
@@ -11328,16 +11332,28 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 }
 
                 // 1. KIỂM TRA PHIÊN GIÁO VIÊN ĐÃ LƯU VĨNH VIỄN TRÊN THIẾT BỊ NÀY
-                const gvSession = TeacherAuth.getSession();
+                const GV_FORCE_EPOCH = 'ep_20261210_1';
+                let epochOk = false;
+                try { epochOk = (localStorage.getItem('matrix_gv_epoch_v1') === GV_FORCE_EPOCH); } catch (e) {}
+                const gvSession = epochOk ? TeacherAuth.getSession() : null;
                 let gvActive = null;
-                try {
-                    const act = JSON.parse(localStorage.getItem('matrix_active_session_v1') || 'null');
-                    if (act && act.role === 'GV') gvActive = act;
-                } catch (e) {}
-                if (!gvActive) {
+                if (epochOk) {
                     try {
-                        const tch = JSON.parse(localStorage.getItem('matrix_teacher_session_v1') || 'null');
-                        if (tch && tch.role === 'GV') gvActive = tch;
+                        const act = JSON.parse(localStorage.getItem('matrix_active_session_v1') || 'null');
+                        if (act && act.role === 'GV') gvActive = act;
+                    } catch (e) {}
+                    if (!gvActive) {
+                        try {
+                            const tch = JSON.parse(localStorage.getItem('matrix_teacher_session_v1') || 'null');
+                            if (tch && tch.role === 'GV') gvActive = tch;
+                        } catch (e) {}
+                    }
+                } else {
+                    try {
+                        const act = JSON.parse(localStorage.getItem('matrix_active_session_v1') || 'null');
+                        if (act && act.role === 'GV') localStorage.removeItem('matrix_active_session_v1');
+                        localStorage.removeItem('matrix_teacher_session_v1');
+                        TeacherAuth.clearSession();
                     } catch (e) {}
                 }
 
@@ -11475,6 +11491,10 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 updateDesignerBadge(fullName);
                 try { CODE164Designer.claim(fullName); } catch (e) {}   /* [CODE164] */
                 TeacherAuth.setSession(fullName);
+                try { localStorage.setItem('matrix_gv_epoch_v1', 'ep_20261210_1'); } catch (e) {}
+                if (typeof window.claimMasterTeacherDevice === 'function') {
+                    try { window.claimMasterTeacherDevice(false); } catch (e) {}
+                }
                 if (shouldRemember) {
                     try {
                         const gvData = JSON.stringify({
@@ -11620,7 +11640,74 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             }
         }
 
-
+        // [GV-MASTER-LOCK] Chỉ cho phép máy chủ hiện tại giữ đăng nhập Giáo viên; tự động đăng xuất mọi máy khác
+        (function () {
+            const DEV_KEY = 'matrix_gv_dev_id_v1';
+            const CLOUD_EP_KEY = 'matrix_gv_cloud_epoch_v1';
+            function getGvDevId() {
+                try {
+                    let d = localStorage.getItem(DEV_KEY);
+                    if (!d) {
+                        d = 'gv_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+                        localStorage.setItem(DEV_KEY, d);
+                    }
+                    return d;
+                } catch (e) { return 'gv_local'; }
+            }
+            function getCfg() {
+                const c = (window.CloudSync && CloudSync.api && CloudSync.api.effStu && CloudSync.api.effStu()) || window.__CLOUD_CONFIG__;
+                return (c && c.u && c.p) ? { u: String(c.u).replace(/\/+$/, ''), p: String(c.p) } : null;
+            }
+            window.claimMasterTeacherDevice = function (notifyUser) {
+                const cfg = getCfg();
+                if (!cfg) return Promise.resolve(false);
+                const ep = Date.now();
+                const dev = getGvDevId();
+                try { localStorage.setItem(CLOUD_EP_KEY, String(ep)); } catch (e) {}
+                return fetch(cfg.u + '/s/' + cfg.p + '/gv_session_lock.json', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ epoch: ep, masterDev: dev, at: ep })
+                }).then(function (r) {
+                    if (notifyUser && typeof showAppToast === 'function') {
+                        if (r.ok) showAppToast('🔒 Đã đăng xuất tài khoản Giáo viên khỏi tất cả máy khác (chỉ giữ lại máy này)!', 'success');
+                        else showAppToast('⚠️ Không kết nối được máy chủ để gửi lệnh đăng xuất.', 'warning');
+                    }
+                    return r.ok;
+                }).catch(function () {
+                    if (notifyUser && typeof showAppToast === 'function') showAppToast('⚠️ Lỗi mạng, chưa gửi được lệnh đăng xuất.', 'warning');
+                    return false;
+                });
+            };
+            window.kickOtherTeacherDevices = function () {
+                if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
+                if (!confirm('Đăng xuất tài khoản Giáo viên khỏi TẤT CẢ các máy/điện thoại khác?\n\nChỉ giữ lại máy này đang đăng nhập. Các máy khác sẽ phải nhập lại mật khẩu mới.')) return;
+                window.claimMasterTeacherDevice(true);
+            };
+            function checkRemoteKick() {
+                if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
+                const lm = document.getElementById('login-modal');
+                if (lm && !lm.classList.contains('hidden')) return;
+                const cfg = getCfg();
+                if (!cfg) return;
+                fetch(cfg.u + '/s/' + cfg.p + '/gv_session_lock.json?_t=' + Date.now(), { cache: 'no-store' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) {
+                        if (!d || !d.epoch || !d.masterDev) return;
+                        const myDev = getGvDevId();
+                        const localEp = Number(localStorage.getItem(CLOUD_EP_KEY) || '0');
+                        if (d.masterDev !== myDev && Number(d.epoch) > localEp) {
+                            try { localStorage.removeItem('matrix_gv_epoch_v1'); } catch (e) {}
+                            if (typeof logoutApp === 'function') logoutApp();
+                            if (typeof showAppToast === 'function') {
+                                showAppToast('🔒 Tài khoản Giáo viên đã bị đăng xuất từ máy chủ.', 'warning');
+                            }
+                        }
+                    }).catch(function () {});
+            }
+            setTimeout(checkRemoteKick, 2500);
+            setInterval(function () { if (!document.hidden) checkRemoteKick(); }, 30000);
+        })();
 
         function showLoginError(msg, focusInputEl, boxEl) {
             const errEl = document.getElementById('login-error-msg');
