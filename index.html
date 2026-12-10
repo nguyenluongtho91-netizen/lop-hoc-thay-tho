@@ -5068,18 +5068,29 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         }
 
         function findCloudRosterStudent(query) {
-            if (!cloudOn() || !query) return Promise.resolve(null);
+            if (!query) return Promise.resolve(null);
             var raw = String(query).trim();
             var qUpper = raw.toUpperCase();
             var qNorm = raw.normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
-            return api().req('GET', 's', 'classes?cb=' + Date.now()).then(function (c) {
+            var fetchClasses;
+            if (cloudOn()) {
+                fetchClasses = api().req('GET', 's', 'classes?cb=' + Date.now());
+            } else if (window.__CLOUD_CONFIG__ && window.__CLOUD_CONFIG__.u && window.__CLOUD_CONFIG__.p) {
+                var u = String(window.__CLOUD_CONFIG__.u).replace(/\/+$/, '');
+                fetchClasses = fetch(u + '/s/' + window.__CLOUD_CONFIG__.p + '/classes.json?cb=' + Date.now(), { cache: 'no-store' })
+                    .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); });
+            } else {
+                return Promise.resolve(null);
+            }
+            return fetchClasses.then(function (c) {
                 if (!c || typeof c !== 'object') return null;
                 var keys = Object.keys(c);
                 for (var i = 0; i < keys.length; i++) {
                     var cl = c[keys[i]];
-                    if (!cl || !Array.isArray(cl.sc)) continue;
-                    for (var j = 0; j < cl.sc.length; j++) {
-                        var st = cl.sc[j];
+                    if (!cl || !cl.sc) continue;
+                    var scList = Array.isArray(cl.sc) ? cl.sc : Object.keys(cl.sc).map(function (k) { return cl.sc[k]; });
+                    for (var j = 0; j < scList.length; j++) {
+                        var st = scList[j];
                         if (!st) continue;
                         var sCode = String(st.c || '').trim().toUpperCase();
                         var sName = String(st.n || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
@@ -5089,7 +5100,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     }
                 }
                 return null;
-            }, function () { return null; });
+            }, function () { return { __netErr: true }; });
         }
 
         // 1. Kiểm tra đăng nhập với danh bạ học sinh (VERCEL_STUDENTS / lớp cục bộ)
@@ -5200,6 +5211,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 });
             }
             return findCloudRosterStudent(userRaw).then(function (cStu) {
+                if (cStu && cStu.__netErr) return bad('⚠️ Không kết nối được máy chủ để kiểm tra Mã HS. Em kiểm tra mạng rồi bấm ĐĂNG NHẬP lại nhé!');
                 if (!cStu) return bad('❌ Không tìm thấy Mã HS hoặc Tên đăng nhập "' + userRaw + '". Em kiểm tra lại Mã HS (VD: 1001, 6001...) hoặc bấm ĐĂNG KÍ nhé!', ui, $('login-user-box'));
                 return loginWithRosterStudent(cStu, pass, pi, bad);
             });
@@ -23845,7 +23857,12 @@ function parseExamRichLines(richLines) {
         function publishClasses(force) {
             var a = API();
             if (!a || isStudentMode) return Promise.resolve(false);
-            if (!a.teacherReady()) { if (state.pub.st !== 'off') { state.pub = { st: 'off', ts: 0, msg: '', n: 0 }; paintBanner(); } return Promise.resolve(false); }
+            var loginEl = document.getElementById('login-modal');
+            var isLoginOpen = !!(loginEl && !loginEl.classList.contains('hidden'));
+            if (!(a.teacherFull && a.teacherFull()) || (!force && (isLoginOpen || !(a.status && a.status().lastOk)))) {
+                if (!a.teacherReady() && state.pub.st !== 'off') { state.pub = { st: 'off', ts: 0, msg: '', n: 0 }; paintBanner(); }
+                return Promise.resolve(false);
+            }
             var out = buildPayload(), n = Object.keys(out).length, h = a.hash(JSON.stringify(out)), tok = a.token(), last = ls(LS_PUB, {});
             /* [CODE74-CRITICAL] Danh sách lớp local rỗng KHÔNG đồng nghĩa giáo viên muốn xóa hết lớp.
                Bản cũ vẫn gửi PATCH null cho mọi ID trong LS_PUB khi n=0 và last.h còn tồn tại,
