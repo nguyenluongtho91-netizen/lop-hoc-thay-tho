@@ -899,8 +899,9 @@ body.layout-portrait #bank-modal .bk-title,body.layout-portrait #practice-setup-
 body.layout-portrait #bank-modal .bk-ib,body.layout-portrait #practice-setup-modal .bk-ib{flex:0 0 auto;width:46px;height:38px;border-radius:10px;background:rgba(255,255,255,.25)}
 body.is-student.layout-portrait #lib-title{background:#fff !important;color:#6d28d9 !important;border:3px solid #ddd6fe !important;text-shadow:none !important;font-size:16px !important;padding:3px 14px !important;border-radius:14px !important;box-shadow:0 3px 10px rgba(76,29,149,.35) !important;letter-spacing:.03em}
 body.is-student.layout-portrait #lib-header{justify-content:space-between}
-body.layout-portrait #student-class-modal #sc-title{flex:0 1 auto !important;margin-right:auto !important;display:block;max-width:calc(100% - 112px);padding:3px 14px !important;background:#fff;color:#047857;border:3px solid #a7f3d0;border-radius:14px;box-shadow:0 3px 10px rgba(4,120,87,.35);font-size:16px !important;letter-spacing:.03em}
-body.layout-portrait #student-class-modal .sc-head{justify-content:space-between}
+body.layout-portrait #student-class-modal #sc-title{flex:0 1 auto !important;margin-right:auto !important;display:block;max-width:calc(100% - 104px);padding:3px 12px !important;background:#fff;color:#047857;border:3px solid #a7f3d0;border-radius:14px;box-shadow:0 3px 10px rgba(4,120,87,.35);font-size:15px !important;letter-spacing:.02em;white-space:nowrap}
+body.layout-portrait #student-class-modal .sc-head{justify-content:space-between;padding-left:12px !important;padding-right:12px !important;gap:8px}
+body.layout-portrait #student-class-modal .sc-head .sc-lbl{display:none}
 /* [CODE159] ĐIỆN THOẠI - trang chủ: THƯ VIỆN / LỚP HỌC viền giống TỰ LUYỆN (viền trắng + vòng màu theo nút) */
 body.layout-portrait:not(.printing-a4) #left-sidebar #btn-open-library,body.layout-portrait:not(.printing-a4) #left-sidebar #btn-student-class,body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{border:3px solid #fff;font-weight:900;letter-spacing:.04em}
 body.layout-portrait:not(.printing-a4) #left-sidebar #btn-open-library{box-shadow:0 0 0 3px #7c3aed,0 6px 14px rgba(109,40,217,.45)}
@@ -7741,10 +7742,18 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
         function getStudentIdentity() {
-            return {
-                name: (document.getElementById('main-fullname-input')?.value || '').trim(),
-                cls: (document.getElementById('main-class-input')?.value || '').trim()
-            };
+            var name = (document.getElementById('main-fullname-input')?.value || '').trim();
+            var cls = (document.getElementById('main-class-input')?.value || '').trim();
+            var code = '';
+            try {
+                var sess = JSON.parse(localStorage.getItem('matrix_active_session_v1') || 'null');
+                if (sess && sess.role === 'HS') {
+                    code = String(sess.username || '').trim();
+                    if (!name && sess.fullName) name = String(sess.fullName).trim();
+                    if (!cls && sess.className) cls = String(sess.className).trim();
+                }
+            } catch (e) {}
+            return { name: name, cls: cls, code: code, studentCode: code };
         }
         
         window.cmCleanClassName = function(raw) {
@@ -11762,6 +11771,9 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
 
             syncUserInfoToHome(fullName, className, role);
             applyRolePermissionsUI(role);
+            if (role === 'HS' && window.ClassNet && typeof window.ClassNet.refreshS === 'function') {
+                try { window.ClassNet.refreshS(); } catch (e) {}
+            }
 
             if (loginModal) {
                 loginModal.classList.add('opacity-0');
@@ -22720,7 +22732,7 @@ function parseExamRichLines(richLines) {
                 const nextNote = String(v || '').trim();
                 if ((s.note || '') === nextNote) return;
                 s.note = nextNote;
-                const cr = cmParseStudentCreds(s);
+                const cr = cmParseStudentCreds({ note: nextNote });
                 if (cr.code) s.code = cr.code;
                 if (cr.pass) s.pass = cr.pass;
                 s.updatedAt = Date.now();
@@ -24845,7 +24857,8 @@ function parseExamRichLines(richLines) {
                         }
                     }
                 } catch (e) {}
-                var k = sKey(), my = myMap(), left = ls(LS_LEFT, {}), idOk = !!(getStudentIdentity().name), removedNames = [], prevCache = ls(LS_CACHE, []);   /* [CODE79] */
+                var _idObj = getStudentIdentity();
+                var k = sKey(), my = myMap(), left = ls(LS_LEFT, {}), idOk = !!(_idObj.name || _idObj.code), removedNames = [], prevCache = ls(LS_CACHE, []);   /* [CODE79] */
                 return Promise.all(state.classes.map(function (cl) {
                     var wasLeft = (cl.ids || [cl.id]).some(function (i) { return left[i]; });   /* [CODE78] lớp đã chủ động rời -> không tự vào lại */
                     if (!idOk) return null;   /* [CODE79] chưa đăng nhập học sinh: giữ nguyên, không đổi trạng thái lớp */
