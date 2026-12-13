@@ -10115,7 +10115,31 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const numbering = getNumbering();
             const totalsByType = countByType(questionsData);
 
-            // Đề thi hiển thị trực tiếp từ đầu, không chèn khung che bài
+            // Tiêu đề đề thi gọn gàng, chuẩn phong cách đề thi thật
+            if (!isPrintingMode && !reviewing) {
+                const _epRawTitle = String((document.getElementById('quiz-subtitle')?.textContent) || '').trim();
+                const _epCleanTitle = _epRawTitle.replace(/^chủ\s*đề\s*mới\s*[-–:]?\s*/i, '').trim() || _epRawTitle || 'ĐỀ KIỂM TRA';
+                const _epSubj = (typeof activeTopicMeta !== 'undefined' && activeTopicMeta && activeTopicMeta.subject) ? activeTopicMeta.subject : '';
+                const _epGrade = (typeof activeTopicMeta !== 'undefined' && activeTopicMeta && activeTopicMeta.grade) ? activeTopicMeta.grade : '';
+                const _epTime = Number((typeof examTimeLimitMinutes !== 'undefined' && examTimeLimitMinutes) || (typeof activeTopicMeta !== 'undefined' && activeTopicMeta && activeTopicMeta.timeLimit) || 45);
+                const _epStu = (typeof getStudentIdentity === 'function' ? getStudentIdentity() : {});
+                const _epMetaTag = [_epSubj, _epGrade].filter(Boolean).join(' • ');
+                const paperHd = document.createElement('div');
+                paperHd.className = 'no-print mb-3 rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden';
+                paperHd.style.cssText = 'border-top:4px solid #2563eb;';
+                paperHd.innerHTML = `<div style="padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%);">` +
+                    `<div style="min-width:0;flex:1;">` +
+                        `<div style="font-size:11px;font-weight:900;letter-spacing:.06em;color:#2563eb;text-transform:uppercase;">LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ${_epMetaTag ? ' · ' + _escHtml(_epMetaTag) : ''}</div>` +
+                        `<div style="font-size:19px;font-weight:900;color:#0f172a;line-height:1.25;margin-top:2px;text-transform:uppercase;">${_escHtml(/^[0-9]+$/.test(_epCleanTitle) ? 'ĐỀ SỐ ' + _epCleanTitle : _epCleanTitle)}</div>` +
+                    `</div>` +
+                    `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:#334155;">` +
+                        `<span style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:4px 11px;">⏱ ${_epTime} phút</span>` +
+                        `<span style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:4px 11px;">📝 ${questionsData.length} câu</span>` +
+                        `${(isStudentMode && (_epStu.name || _epStu.code)) ? `<span style="background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1;border-radius:999px;padding:4px 11px;">👤 ${_escHtml(_epStu.name || _epStu.code)}${_epStu.cls ? ' (' + _escHtml(_epStu.cls) + ')' : ''}</span>` : ''}` +
+                    `</div>` +
+                `</div>`;
+                container.appendChild(paperHd);
+            }
             let lastPartType = null;
             questionsData.forEach((q, idx) => {
                 const t = qType(q);
