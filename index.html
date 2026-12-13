@@ -34084,4 +34084,29 @@ body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap fo
     background: rgba(255, 255, 255, 0.97) !important;
 }
 </style>
+<style id="exam-safe-area-css">
+body.in-exam-mode #exam-mini-answer-bar {
+    margin-top: max(6px, env(safe-area-inset-top, 6px)) !important;
+    margin-bottom: 8px !important;
+    padding: 8px 14px !important;
+    border-radius: 14px !important;
+    gap: 10px !important;
+}
+body.layout-portrait.in-exam-mode #app-wrapper {
+    padding-top: max(22px, calc(env(safe-area-inset-top, 0px) + 12px)) !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 10px)) !important;
+    box-sizing: border-box !important;
+}
+body.in-exam-mode #exam-mini-answer-bar #mini-bar-count-badge {
+    padding: 3px 9px !important;
+    font-size: 12px !important;
+}
+body.in-exam-mode #exam-mini-answer-bar button {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+}
+</style>
 </body></html>
