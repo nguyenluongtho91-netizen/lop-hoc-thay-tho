@@ -9964,9 +9964,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             settleLayoutAfterRender();   // [CODE77]
 
             if (cheatReason) playSadSound();
-            else if (parseFloat(score10) >= 8) { playVictoryEffect(); if (typeof window.showHighScoreCelebration === 'function') window.showHighScoreCelebration(score10, res.full, total); }
+            else if (parseFloat(score10) >= 8) playVictoryEffect();
             else if (res.percent >= 50 && !timedOut) playVictoryEffect();
             else if (timedOut) playSadSound();
+            if (!cheatReason && typeof window.showHighScoreCelebration === 'function') {
+                window.showHighScoreCelebration(score10, res.full, total);
+            }
 
             const statusEl = document.getElementById('status-message');
             if (statusEl) {
@@ -33735,10 +33738,11 @@ body.is-student #questions-container {
 <script id="high-score-celebration-js">
 window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) {
     var score = parseFloat(String(rawScore || '0').replace(',', '.'));
-    if (!isFinite(score) || score < 8) return;
+    if (!isFinite(score)) return;
     var old = document.getElementById('hsc-overlay');
     if (old) old.remove();
 
+    var isHigh = score >= 8;
     var stuName = '';
     try {
         var id = (typeof getStudentIdentity === 'function') ? getStudentIdentity() : {};
@@ -33750,152 +33754,152 @@ window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) 
     var _hasStat = isFinite(_c) && isFinite(_t) && _t > 0;
     var _w = _hasStat ? Math.max(0, _t - _c) : 0;
     var _statTxt = _hasStat ? ('Em làm đúng ' + _c + '/' + _t + ' câu' + (_w > 0 ? ' (sai ' + _w + ' câu)' : '') + '. ') : '';
-    var wish = '';
+
+    var wish = '', titleTxt = '', iconTxt = '🎆';
+    var cardBg = 'linear-gradient(160deg,#ffffff 0%,#f0f9ff 55%,#fefce8 100%)';
+    var cardBd = '#facc15';
+    var titleGrad = 'linear-gradient(90deg,#dc2626,#ea580c,#2563eb)';
+    var scoreBg = 'linear-gradient(135deg,#f59e0b,#ef4444)';
+    var okBtnTxt = 'Đã hiểu';
+    var okBtnBg = 'linear-gradient(90deg,#059669,#10b981)';
+    var modeId = 'fireworks';
+
     if (score >= 10) {
+        titleTxt = 'HOÀN THÀNH ĐỀ 10/10';
         wish = _statTxt + 'Kiến thức bài này em nắm vững. Cố gắng giữ thói quen đọc kỹ đề và kiểm tra lại như vậy ở các đề tiếp theo.';
+        okBtnTxt = 'Tiếp tục phát huy';
     } else if (score >= 9) {
+        titleTxt = 'KẾT QUẢ RẤT TỐT';
         wish = _statTxt + 'Em làm chắc hầu hết các dạng bài. Nên xem lại ' + (_w > 0 ? _w + ' câu chưa đúng' : 'lời giải') + ' để hiểu rõ chỗ còn nhầm lẫn.';
-    } else {
+    } else if (score >= 8) {
+        titleTxt = 'KẾT QUẢ TỐT';
         wish = _statTxt + 'Kết quả đạt yêu cầu tốt. Em bấm “Xem bài làm” kiểm tra lại ' + (_w > 0 ? _w + ' câu sai' : 'những câu còn vướng') + ' để chắc kiến thức hơn ở lần sau.';
+    } else if (score >= 6.5) {
+        titleTxt = 'KẾT QUẢ KHÁ';
+        iconTxt = '📘';
+        cardBg = 'linear-gradient(160deg,#ffffff 0%,#f0f9ff 100%)';
+        cardBd = '#60a5fa';
+        titleGrad = 'linear-gradient(90deg,#1d4ed8,#0284c7)';
+        scoreBg = 'linear-gradient(135deg,#2563eb,#0ea5e9)';
+        okBtnBg = 'linear-gradient(90deg,#2563eb,#0284c7)';
+        wish = _statTxt + 'Em đã nắm được phần cơ bản nhưng vẫn còn vài chỗ chưa chắc. Em mở xem lại ' + (_w > 0 ? _w + ' câu sai' : 'bài làm') + ' rồi làm lại để nâng điểm nhé.';
+    } else if (score >= 5) {
+        titleTxt = 'CẦN CỐ GẮNG HƠN';
+        iconTxt = '💪';
+        cardBg = 'linear-gradient(160deg,#ffffff 0%,#fffbeb 100%)';
+        cardBd = '#f59e0b';
+        titleGrad = 'linear-gradient(90deg,#b45309,#ea580c)';
+        scoreBg = 'linear-gradient(135deg,#f59e0b,#ea580c)';
+        okBtnBg = 'linear-gradient(90deg,#d97706,#ea580c)';
+        wish = _statTxt + 'Điểm đã qua mức trung bình nhưng vẫn còn nhiều câu nhầm. Em nên xem kỹ lời giải từng câu sai và ôn lại lý thuyết phần đó.';
+    } else {
+        titleTxt = 'CHƯA ĐẠT — ĐỪNG NẢN NHÉ';
+        iconTxt = '📝';
+        cardBg = 'linear-gradient(160deg,#ffffff 0%,#fef2f2 100%)';
+        cardBd = '#fca5a5';
+        titleGrad = 'linear-gradient(90deg,#b91c1c,#e11d48)';
+        scoreBg = 'linear-gradient(135deg,#dc2626,#e11d48)';
+        okBtnBg = 'linear-gradient(90deg,#475569,#334155)';
+        wish = _statTxt + 'Bài này em còn hổng khá nhiều kiến thức. Đừng vội nản: hãy xem kỹ lời giải từng câu sai, chỗ nào chưa hiểu thì nhắn hỏi thầy Thọ (0345.833.133) để thầy hướng dẫn lại rồi làm lại nhé.';
     }
 
-    var _titleTxt = score >= 10 ? 'HOÀN THÀNH ĐỀ 10/10' : (score >= 9 ? 'KẾT QUẢ RẤT TỐT' : 'KẾT QUẢ TỐT');
-    var modes = [
-        { id: 'fireworks', title: _titleTxt, icon: '🎆' },
-        { id: 'confetti', title: _titleTxt, icon: '🎊' },
-        { id: 'stars', title: _titleTxt, icon: '⭐' },
-        { id: 'balloons', title: _titleTxt, icon: '🎈' }
-    ];
-    var mode = modes[Math.floor(Math.random() * modes.length)];
+    if (isHigh) {
+        var modes = [
+            { id: 'fireworks', icon: '🎆' },
+            { id: 'confetti', icon: '🎊' },
+            { id: 'stars', icon: '⭐' },
+            { id: 'balloons', icon: '🎈' }
+        ];
+        var picked = modes[Math.floor(Math.random() * modes.length)];
+        modeId = picked.id;
+        iconTxt = picked.icon;
+        try {
+            if (typeof confetti === 'function') {
+                var fire = function (opts) { confetti(Object.assign({ zIndex: 100025 }, opts)); };
+                fire({ particleCount: 90, spread: 75, origin: { x: 0.2, y: 0.65 } });
+                fire({ particleCount: 90, spread: 75, origin: { x: 0.8, y: 0.65 } });
+                setTimeout(function () { fire({ particleCount: 120, spread: 100, origin: { x: 0.5, y: 0.35 } }); }, 450);
+            }
+        } catch (e) {}
+    }
+
     var scoreStr = Number.isInteger(score) ? String(score) : score.toFixed(1).replace(/\.0$/, '');
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
-
-    // Extra confetti bursts if confetti lib exists
-    try {
-        if (typeof confetti === 'function') {
-            var fire = function (opts) { confetti(Object.assign({ zIndex: 100025 }, opts)); };
-            fire({ particleCount: 90, spread: 75, origin: { x: 0.2, y: 0.65 } });
-            fire({ particleCount: 90, spread: 75, origin: { x: 0.8, y: 0.65 } });
-            setTimeout(function () { fire({ particleCount: 120, spread: 100, origin: { x: 0.5, y: 0.35 } }); }, 450);
-            setTimeout(function () { fire({ particleCount: 80, spread: 85, origin: { x: 0.3, y: 0.5 } }); fire({ particleCount: 80, spread: 85, origin: { x: 0.7, y: 0.5 } }); }, 950);
-        }
-    } catch (e) {}
 
     var ov = document.createElement('div');
     ov.id = 'hsc-overlay';
     ov.style.cssText = 'position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.52);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Roboto,Arial,sans-serif;overflow:hidden;';
     ov.innerHTML =
-        '<canvas id="hsc-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>' +
-        '<div id="hsc-card" style="position:relative;z-index:2;max-width:460px;width:100%;background:linear-gradient(160deg,#ffffff 0%,#f0f9ff 55%,#fefce8 100%);border:3px solid #facc15;border-radius:28px;padding:30px 26px 26px;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,.38);animation:hscPop .45s cubic-bezier(.22,1.4,.36,1) forwards;">' +
-            '<div style="font-size:56px;line-height:1;margin-bottom:8px;animation:hscBounce 1.1s ease-in-out infinite;">' + mode.icon + '</div>' +
-            '<div style="font-size:24px;font-weight:900;background:linear-gradient(90deg,#dc2626,#ea580c,#2563eb);-webkit-background-clip:text;color:transparent;letter-spacing:.02em;text-transform:uppercase;">' + esc(mode.title) + '</div>' +
-            (stuName ? '<div style="font-size:15px;font-weight:800;color:#475569;margin-top:4px;">Xin chúc mừng <b style="color:#0f172a;">' + esc(stuName) + '</b>!</div>' : '') +
-            '<div style="display:inline-flex;align-items:baseline;justify-content:center;gap:4px;margin:14px auto;padding:10px 28px;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;box-shadow:0 10px 24px rgba(245,158,11,.4);">' +
-                '<span style="font-size:48px;font-weight:900;line-height:1;">' + esc(scoreStr) + '</span>' +
-                '<span style="font-size:22px;font-weight:800;opacity:.92;">/10</span>' +
+        (isHigh ? '<canvas id="hsc-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>' : '') +
+        '<div id="hsc-card" style="position:relative;z-index:2;max-width:460px;width:100%;background:' + cardBg + ';border:3px solid ' + cardBd + ';border-radius:26px;padding:28px 24px 24px;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,.35);animation:hscPop .38s cubic-bezier(.22,1.25,.36,1) forwards;">' +
+            '<div style="font-size:52px;line-height:1;margin-bottom:8px;' + (isHigh ? 'animation:hscBounce 1.1s ease-in-out infinite;' : '') + '">' + iconTxt + '</div>' +
+            '<div style="font-size:22px;font-weight:900;background:' + titleGrad + ';-webkit-background-clip:text;color:transparent;letter-spacing:.02em;text-transform:uppercase;">' + esc(titleTxt) + '</div>' +
+            (stuName ? '<div style="font-size:14.5px;font-weight:800;color:#475569;margin-top:4px;">Học sinh: <b style="color:#0f172a;">' + esc(stuName) + '</b></div>' : '') +
+            '<div style="display:inline-flex;align-items:baseline;justify-content:center;gap:4px;margin:14px auto;padding:10px 28px;border-radius:999px;background:' + scoreBg + ';color:#fff;box-shadow:0 8px 20px rgba(15,23,42,.18);">' +
+                '<span style="font-size:46px;font-weight:900;line-height:1;">' + esc(scoreStr) + '</span>' +
+                '<span style="font-size:21px;font-weight:800;opacity:.92;">/10</span>' +
             '</div>' +
-            '<div style="font-size:15.5px;font-weight:700;color:#1e293b;line-height:1.55;margin:4px 0 20px;">' + esc(wish) + '</div>' +
+            '<div style="font-size:15.5px;font-weight:600;color:#1e293b;line-height:1.58;margin:4px 0 20px;text-align:center;">' + esc(wish) + '</div>' +
             '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
-                '<button type="button" id="hsc-ok" style="flex:1;min-width:140px;padding:12px 20px;border-radius:14px;border:0;background:linear-gradient(90deg,#059669,#10b981);color:#fff;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 6px 16px rgba(16,185,129,.35);">🥳 Cảm ơn Thầy!</button>' +
-                '<button type="button" id="hsc-review" style="padding:12px 18px;border-radius:14px;border:1.5px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-weight:900;font-size:14.5px;cursor:pointer;">📖 Xem bài làm</button>' +
+                '<button type="button" id="hsc-review" style="flex:1;min-width:150px;padding:12px 18px;border-radius:14px;border:0;background:linear-gradient(90deg,#2563eb,#4f46e5);color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.28);">📖 Xem bài làm &amp; lời giải</button>' +
+                '<button type="button" id="hsc-ok" style="padding:12px 20px;border-radius:14px;border:0;background:' + okBtnBg + ';color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;">' + esc(okBtnTxt) + '</button>' +
             '</div>' +
         '</div>';
     document.body.appendChild(ov);
 
-    // Canvas fireworks / confetti / stars / balloons animation
-    var cv = ov.querySelector('#hsc-canvas');
-    var ctx = cv.getContext('2d');
-    var W = cv.width = window.innerWidth;
-    var H = cv.height = window.innerHeight;
-    var colors = ['#facc15', '#ef4444', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6', '#f97316', '#06b6d4'];
-    var parts = [];
     var alive = true;
-
-    function spawnFirework() {
-        var cx = W * (0.15 + Math.random() * 0.7);
-        var cy = H * (0.15 + Math.random() * 0.45);
-        var col = colors[Math.floor(Math.random() * colors.length)];
-        var n = 34;
-        for (var i = 0; i < n; i++) {
-            var ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.2;
-            var spd = 2.2 + Math.random() * 4.2;
-            parts.push({ kind: 'fw', x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2.5 + Math.random() * 2.5, c: Math.random() > 0.25 ? col : '#fff', life: 1, dec: 0.014 + Math.random() * 0.012 });
-        }
-    }
-    function spawnConfettiBurst(n) {
-        for (var i = 0; i < n; i++) {
-            parts.push({ kind: 'cf', x: Math.random() * W, y: -20 - Math.random() * H * 0.4, vx: (Math.random() - 0.5) * 3, vy: 2.5 + Math.random() * 3.8, w: 7 + Math.random() * 6, h: 4 + Math.random() * 5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.2, c: colors[Math.floor(Math.random() * colors.length)], life: 1, dec: 0.004 });
-        }
-    }
-    function spawnBalloons(n) {
-        for (var i = 0; i < n; i++) {
-            parts.push({ kind: 'bl', x: W * (0.06 + Math.random() * 0.88), y: H + 40 + Math.random() * 180, vx: (Math.random() - 0.5) * 1.2, vy: -(2.2 + Math.random() * 2), r: 18 + Math.random() * 14, c: colors[Math.floor(Math.random() * colors.length)], life: 1, dec: 0.0022 });
-        }
-    }
-    function spawnStars(n) {
-        var em = ['⭐', '🌟', '✨', '🏆', '🎉'];
-        for (var i = 0; i < n; i++) {
-            parts.push({ kind: 'em', x: Math.random() * W, y: -20 - Math.random() * H * 0.5, vx: (Math.random() - 0.5) * 1.8, vy: 2 + Math.random() * 3, s: 20 + Math.random() * 18, ch: em[Math.floor(Math.random() * em.length)], life: 1, dec: 0.004 });
-        }
-    }
-
-    if (mode.id === 'fireworks') {
-        spawnFirework(); spawnFirework();
-        var fwIv = setInterval(function () { if (!alive) { clearInterval(fwIv); return; } spawnFirework(); }, 650);
-    } else if (mode.id === 'confetti') {
-        spawnConfettiBurst(110);
-    } else if (mode.id === 'balloons') {
-        spawnBalloons(22);
-        spawnConfettiBurst(45);
-    } else {
-        spawnStars(34);
-    }
-
-    var startTs = Date.now();
-    function tick() {
-        if (!alive) return;
-        ctx.clearRect(0, 0, W, H);
-        for (var i = parts.length - 1; i >= 0; i--) {
-            var q = parts[i];
-            q.life -= q.dec;
-            if (q.life <= 0) { parts.splice(i, 1); continue; }
-            if (q.kind === 'fw') {
-                q.x += q.vx; q.y += q.vy; q.vy += 0.05; q.vx *= 0.98;
-                ctx.globalAlpha = Math.max(0, q.life);
-                ctx.fillStyle = q.c;
-                ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill();
-            } else if (q.kind === 'cf') {
-                q.x += q.vx; q.y += q.vy; q.rot += q.vr;
-                ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
-                ctx.globalAlpha = Math.max(0, q.life);
-                ctx.fillStyle = q.c; ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h);
-                ctx.restore();
-            } else if (q.kind === 'bl') {
-                q.x += Math.sin(Date.now() / 400 + i) * 0.7 + q.vx; q.y += q.vy;
-                ctx.globalAlpha = Math.min(0.9, q.life);
-                ctx.fillStyle = q.c;
-                ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r * 0.85, q.r, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5;
-                ctx.beginPath(); ctx.moveTo(q.x, q.y + q.r); ctx.lineTo(q.x, q.y + q.r + 22); ctx.stroke();
-            } else if (q.kind === 'em') {
-                q.x += q.vx; q.y += q.vy;
-                ctx.globalAlpha = Math.max(0, q.life);
-                ctx.font = q.s + 'px sans-serif';
-                ctx.fillText(q.ch, q.x, q.y);
+    var cv = ov.querySelector('#hsc-canvas');
+    if (isHigh && cv) {
+        var ctx = cv.getContext('2d');
+        var W = cv.width = window.innerWidth;
+        var H = cv.height = window.innerHeight;
+        var colors = ['#facc15', '#ef4444', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6', '#f97316', '#06b6d4'];
+        var parts = [];
+        function spawnFirework() {
+            var cx = W * (0.15 + Math.random() * 0.7), cy = H * (0.15 + Math.random() * 0.45);
+            var col = colors[Math.floor(Math.random() * colors.length)];
+            for (var i = 0; i < 34; i++) {
+                var ang = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.2, spd = 2.2 + Math.random() * 4.2;
+                parts.push({ kind: 'fw', x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2.5 + Math.random() * 2.5, c: Math.random() > 0.25 ? col : '#fff', life: 1, dec: 0.014 + Math.random() * 0.012 });
             }
         }
-        ctx.globalAlpha = 1;
-        if (Date.now() - startTs < 6500 && parts.length) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+        function spawnConfettiBurst(n) {
+            for (var i = 0; i < n; i++) parts.push({ kind: 'cf', x: Math.random() * W, y: -20 - Math.random() * H * 0.4, vx: (Math.random() - 0.5) * 3, vy: 2.5 + Math.random() * 3.8, w: 7 + Math.random() * 6, h: 4 + Math.random() * 5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.2, c: colors[Math.floor(Math.random() * colors.length)], life: 1, dec: 0.004 });
+        }
+        function spawnBalloons(n) {
+            for (var i = 0; i < n; i++) parts.push({ kind: 'bl', x: W * (0.06 + Math.random() * 0.88), y: H + 40 + Math.random() * 180, vx: (Math.random() - 0.5) * 1.2, vy: -(2.2 + Math.random() * 2), r: 18 + Math.random() * 14, c: colors[Math.floor(Math.random() * colors.length)], life: 1, dec: 0.0022 });
+        }
+        function spawnStars(n) {
+            var em = ['⭐', '🌟', '✨', '🏆', '🎉'];
+            for (var i = 0; i < n; i++) parts.push({ kind: 'em', x: Math.random() * W, y: -20 - Math.random() * H * 0.5, vx: (Math.random() - 0.5) * 1.8, vy: 2 + Math.random() * 3, s: 20 + Math.random() * 18, ch: em[Math.floor(Math.random() * em.length)], life: 1, dec: 0.004 });
+        }
+        if (modeId === 'fireworks') { spawnFirework(); spawnFirework(); var fwIv = setInterval(function () { if (!alive) { clearInterval(fwIv); return; } spawnFirework(); }, 650); }
+        else if (modeId === 'confetti') spawnConfettiBurst(110);
+        else if (modeId === 'balloons') { spawnBalloons(22); spawnConfettiBurst(45); }
+        else spawnStars(34);
 
-    function close() {
-        alive = false;
-        ov.remove();
+        var startTs = Date.now();
+        function tick() {
+            if (!alive) return;
+            ctx.clearRect(0, 0, W, H);
+            for (var i = parts.length - 1; i >= 0; i--) {
+                var q = parts[i]; q.life -= q.dec;
+                if (q.life <= 0) { parts.splice(i, 1); continue; }
+                if (q.kind === 'fw') { q.x += q.vx; q.y += q.vy; q.vy += 0.05; q.vx *= 0.98; ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill(); }
+                else if (q.kind === 'cf') { q.x += q.vx; q.y += q.vy; q.rot += q.vr; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.globalAlpha = Math.max(0, q.life); ctx.fillStyle = q.c; ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); ctx.restore(); }
+                else if (q.kind === 'bl') { q.x += Math.sin(Date.now() / 400 + i) * 0.7 + q.vx; q.y += q.vy; ctx.globalAlpha = Math.min(0.9, q.life); ctx.fillStyle = q.c; ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r * 0.85, q.r, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(q.x, q.y + q.r); ctx.lineTo(q.x, q.y + q.r + 22); ctx.stroke(); }
+                else if (q.kind === 'em') { q.x += q.vx; q.y += q.vy; ctx.globalAlpha = Math.max(0, q.life); ctx.font = q.s + 'px sans-serif'; ctx.fillText(q.ch, q.x, q.y); }
+            }
+            ctx.globalAlpha = 1;
+            if (Date.now() - startTs < 6500 && parts.length) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
     }
+
+    function close() { alive = false; ov.remove(); }
     ov.querySelector('#hsc-ok').onclick = close;
     ov.querySelector('#hsc-review').onclick = function () { close(); if (typeof showQuizReview === 'function') showQuizReview(); };
-    ov.onclick = function (e) { if (e.target === ov || e.target === cv) close(); };
+    ov.onclick = function (e) { if (e.target === ov || (cv && e.target === cv)) close(); };
 };
 </script>
 <style id="hsc-css">
