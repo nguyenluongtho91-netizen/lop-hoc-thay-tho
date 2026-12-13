@@ -1128,6 +1128,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 <button id="btn-tuition-manager" type="button" onclick="openTuitionManager()" title="Quản lý học phí" class="side-btn teacher-only-btn">
                     💰 QUẢN LÝ HỌC PHÍ
                 </button>
+                <!-- [Teacher Only: Rèn luyện các kì thi] -->
+                <button id="btn-exam-practice-sidebar" type="button" onclick="if (window.openExamPracticeModal) openExamPracticeModal()" title="Quản lý &amp; đưa đề vào mục Rèn luyện các kì thi (GK1, CK1, GK2, CK2)" class="side-btn teacher-only-btn">
+                    🎯 RÈN LUYỆN KÌ THI
+                </button>
                 <!-- [Desktop Teacher Only: Trộn đề thi] -->
                 <button id="btn-mix-sidebar" type="button" onclick="if (window.CODE93Mix) CODE93Mix.open()" title="Trộn đề thi thành nhiều mã đề" class="side-btn teacher-only-btn">
                     🔀 TRỘN ĐỀ THI
@@ -25714,7 +25718,8 @@ function parseExamRichLines(richLines) {
                '<button type="button" class="tp-btn b-word" data-c83="word">' + IC.word + '<span>Nhập từ Word</span></button>' +
                '<button type="button" class="tp-btn b-bank" data-c83="bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Ngân hàng đề</span></button>' +
                '<button type="button" class="tp-btn b-mix" data-c83="mix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>Trộn đề thi</span></button>' +
-               '<button type="button" class="tp-btn" onclick="openTuitionManager()" style="grid-column:1 / -1;background:linear-gradient(90deg,#f59e0b,#d97706);color:#fff;"><span>💰 Quản lý học phí</span></button>' +
+               '<button type="button" class="tp-btn" onclick="openTuitionManager()" style="background:linear-gradient(90deg,#f59e0b,#d97706);color:#fff;"><span>💰 Quản lý học phí</span></button>' +
+               '<button type="button" class="tp-btn" onclick="if (window.openExamPracticeModal) openExamPracticeModal()" style="background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;"><span>🎯 Rèn luyện kì thi</span></button>' +
              '</div></section>';
 
         // 2. Hàng KPI tổng quan (4 ô cân đối)
