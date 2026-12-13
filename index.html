@@ -22023,7 +22023,9 @@ function parseExamRichLines(richLines) {
                         ${hasStu ? `<button type="button" onclick="var p=document.getElementById('cm-stu-export-panel');if(p)p.classList.toggle('hidden')" class="cm-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 font-black" style="padding:7px 14px">📤 Xuất DS / MK ▾</button>` : ''}
                     </div>
                 </div>`;
-            const addPanel = `<div id="cm-stu-add-panel" class="${hasStu ? 'hidden ' : ''}grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+            const otherClasses = classesData.filter(c => c && c.id !== cls.id && Array.isArray(c.students) && c.students.length > 0);
+            const otherClsOpts = otherClasses.map(c => `<option value="${_escHtml(c.id)}">${_escHtml(cmFormatClassName(c.name))} (${c.students.length} em)</option>`).join('');
+            const addPanel = `<div id="cm-stu-add-panel" class="${hasStu ? 'hidden ' : ''}grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
                     <div class="cm-card p-4" style="border-color:#5eead4;background:#f0fdfa">
                         <div class="text-sm font-black text-teal-800 uppercase mb-2">📥 Nhập từ file Excel (.xlsx, .xls, .csv)</div>
                         <div class="flex flex-wrap gap-2 items-center">
@@ -22043,6 +22045,28 @@ function parseExamRichLines(richLines) {
                             </div>
                             <div id="cm-existing-stu-hint" class="text-[11px] font-bold text-emerald-700 hidden"></div>
                             <div id="cm-existing-stu-list" class="hidden max-h-48 overflow-y-auto rounded-lg border border-teal-200 bg-white divide-y divide-slate-100 shadow-sm"></div>
+                        </div>
+                    </div>
+                    <div class="cm-card p-4" style="border-color:#93c5fd;background:#eff6ff">
+                        <div class="text-sm font-black text-blue-800 uppercase mb-2">👥 Thêm HS từ lớp khác</div>
+                        <div class="flex flex-col gap-2">
+                            <div class="flex flex-wrap gap-2">
+                                <select id="cm-from-cls-select" class="cm-inp flex-1" onchange="cmRenderFromClassList()">
+                                    <option value="">-- Tất cả các lớp khác --</option>
+                                    ${otherClsOpts}
+                                </select>
+                                <input id="cm-from-cls-search" type="text" placeholder="Tìm tên hoặc mã HS..." class="cm-inp flex-1" oninput="cmRenderFromClassList()">
+                            </div>
+                            <div id="cm-from-cls-list" class="max-h-44 overflow-y-auto rounded-lg border border-blue-200 bg-white divide-y divide-slate-100 text-xs p-1">
+                                <div class="p-2 text-center text-slate-400 font-bold">Chọn lớp hoặc gõ tên/mã HS để tìm...</div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="cmToggleAllFromClass(true)" class="cm-btn bg-white text-blue-700 border-blue-300" style="padding:4px 10px;font-size:11px">Chọn hết</button>
+                                    <button type="button" onclick="cmToggleAllFromClass(false)" class="cm-btn bg-white text-slate-600 border-slate-300" style="padding:4px 10px;font-size:11px">Bỏ chọn</button>
+                                </div>
+                                <button type="button" onclick="cmAddSelectedFromClass()" class="cm-btn bg-blue-600 hover:bg-blue-700 text-white font-black" style="padding:5px 14px">+ Thêm HS đã chọn</button>
+                            </div>
                         </div>
                     </div>
                     <div class="cm-card p-4">
@@ -22364,6 +22388,87 @@ function parseExamRichLines(richLines) {
             const listEl = cmById('cm-existing-stu-list');
             if (listEl) { listEl.innerHTML = ''; listEl.classList.add('hidden'); }
             cmAddStudent();
+        }
+        function cmRenderFromClassList() {
+            const sel = cmById('cm-from-cls-select');
+            const srch = cmById('cm-from-cls-search');
+            const box = cmById('cm-from-cls-list');
+            if (!box) return;
+            const curCls = cmGetClass(cmClassId);
+            if (!curCls) return;
+            const targetCid = sel ? sel.value : '';
+            const rawQ = srch ? String(srch.value || '').trim() : '';
+            const qLow = rawQ.toLowerCase();
+            const qNorm = cmNormLoose(rawQ);
+            const inCurCodes = new Set();
+            const inCurNames = new Set();
+            (curCls.students || []).forEach(s => {
+                const cc = String(cmParseStudentCreds(s).code || s.code || '').trim().toUpperCase();
+                if (cc) inCurCodes.add(cc);
+                if (s.name) inCurNames.add(cmNorm(s.name));
+            });
+            let pool = [];
+            if (targetCid) {
+                const oc = cmGetClass(targetCid);
+                if (oc && Array.isArray(oc.students)) {
+                    pool = oc.students.map(s => {
+                        const cr = cmParseStudentCreds(s);
+                        const code = String(cr.code || s.code || '').trim();
+                        return { code, name: s.name || '', pass: cr.pass || '222', classes: [oc.name || ''] };
+                    });
+                }
+            } else if (rawQ) {
+                pool = cmCollectAllExistingStudents();
+            } else {
+                box.innerHTML = '<div class="p-2 text-center text-slate-400 font-bold">Chọn lớp hoặc gõ tên/mã HS để tìm...</div>';
+                return;
+            }
+            const items = pool.filter(st => {
+                if (!st || !st.name) return false;
+                if (!rawQ) return true;
+                return (st.code && st.code.toLowerCase().includes(qLow)) || cmNormLoose(st.name).includes(qNorm);
+            }).sort((a, b) => a.code.localeCompare(b.code, 'vi', { numeric: true }));
+            if (!items.length) {
+                box.innerHTML = '<div class="p-2 text-center text-slate-400 font-bold">Không tìm thấy học sinh phù hợp.</div>';
+                return;
+            }
+            box.innerHTML = items.map(st => {
+                const already = (st.code && inCurCodes.has(st.code.toUpperCase())) || inCurNames.has(cmNorm(st.name));
+                const clsTxt = (st.classes || []).filter(Boolean).join(', ');
+                return `<label class="flex items-center gap-2 px-2 py-1.5 rounded ${already ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 cursor-pointer'}">
+                    <input type="checkbox" class="cm-from-cls-cb rounded" value="${_escHtml(st.code)}" data-name="${_escHtml(st.name)}" data-pass="${_escHtml(st.pass || '222')}" ${already ? 'disabled' : ''}>
+                    <span class="font-bold text-slate-800 flex-1 truncate">${_escHtml(st.name)}</span>
+                    <span class="text-[10px] font-bold text-blue-700 whitespace-nowrap">${_escHtml(st.code || '—')}${clsTxt ? ' · ' + _escHtml(clsTxt) : ''}</span>
+                    ${already ? '<span class="text-[10px] font-bold text-slate-400">Đã có</span>' : ''}
+                </label>`;
+            }).join('');
+        }
+        function cmToggleAllFromClass(checked) {
+            document.querySelectorAll('.cm-from-cls-cb:not(:disabled)').forEach(cb => { cb.checked = !!checked; });
+        }
+        function cmAddSelectedFromClass() {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const cbs = Array.from(document.querySelectorAll('.cm-from-cls-cb:checked:not(:disabled)'));
+            if (!cbs.length) return;
+            const cs = cmNextCodeState();
+            let added = 0;
+            cbs.forEach(cb => {
+                const name = String(cb.dataset.name || '').replace(/\s+/g, ' ').trim();
+                let code = String(cb.value || '').trim();
+                const pass = String(cb.dataset.pass || '222').trim() || '222';
+                if (!name) return;
+                if (cls.students.some(s => cmNorm(s.name) === cmNorm(name))) return;
+                if (code && cls.students.some(s => String(cmParseStudentCreds(s).code || s.code || '').trim().toUpperCase() === code.toUpperCase())) return;
+                if (!code) code = cs.next();
+                cls.students.push({ id: cmUid('st'), addedAt: Date.now(), updatedAt: Date.now(), code, name, note: `Mã HS: ${code} | Mật khẩu: ${pass}` });
+                added++;
+            });
+            if (added) {
+                cmSave(); cmRender();
+                try { if (window.PdfDrop && typeof window.PdfDrop.syncClassRoster === 'function') window.PdfDrop.syncClassRoster(cls); } catch (e) {}
+                try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
+                try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true).catch(function () {}); } catch (e) {}
+            }
         }
         function cmPreviewExistingCode(source) {
             const codeEl = cmById('cm-new-student-code');
