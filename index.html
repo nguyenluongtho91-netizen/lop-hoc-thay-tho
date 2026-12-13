@@ -32810,10 +32810,11 @@ window.openExamPracticeModal = function (defaultTerm) {
         { id: 'thithu', label: 'Đề thi thử', short: 'THI THỬ', grades: ['9', '12'], re: /\b(thi\s*thử|vào\s*(?:lớp\s*)?10|tuyển\s*sinh\s*10|tốt\s*nghiệp|thpt|đề\s*sở|minh\s*họa)\b/i }
     ];
     var curTerm = defaultTerm || 'gk1';
+    var autoPickedTab = Boolean(defaultTerm);
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
     var stuCls = '';
     try { stuCls = String((typeof getStudentIdentity === 'function' ? getStudentIdentity().cls : '') || ''); } catch (e) {}
-    var gm = stuCls.match(/\b(6|7|8|9|10|11|12)\b/);
+    var gm = stuCls.match(/(?:^|\D)(6|7|8|9|10|11|12)(?:\D|$)/);
     var stuGrade = gm ? gm[1] : '';
     var curGrade = isTeacher ? 'all' : (stuGrade || 'all');
     var curSubj = 'all';
@@ -32859,7 +32860,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         return String(s || 'Khác').trim() || 'Khác';
     }
     function normGrade(g) {
-        var m = String(g || '').match(/\b(6|7|8|9|10|11|12)\b/);
+        var m = String(g || '').match(/(?:^|\D)(6|7|8|9|10|11|12)(?:\D|$)/);
         return m ? m[1] : '';
     }
     function itemsForTerm(termObj, ignoreSubj) {
@@ -32985,6 +32986,10 @@ window.openExamPracticeModal = function (defaultTerm) {
         var list = itemsForTerm(tObj, false);
         var visibleTerms = terms.filter(function (t) { return !t.grades || isTeacher || t.grades.indexOf(stuGrade) >= 0; });
         if (!visibleTerms.some(function (t) { return t.id === curTerm; })) curTerm = visibleTerms[0].id;
+        if (!autoPickedTab && itemsForTerm(visibleTerms.filter(function (x) { return x.id === curTerm; })[0] || visibleTerms[0], true).length === 0) {
+            var firstNonEmpty = visibleTerms.filter(function (t) { return itemsForTerm(t, true).length > 0; })[0];
+            if (firstNonEmpty) { curTerm = firstNonEmpty.id; autoPickedTab = true; }
+        }
         var tabsHtml = visibleTerms.map(function (t) {
             var active = t.id === curTerm;
             var cnt = itemsForTerm(t, true).length;
