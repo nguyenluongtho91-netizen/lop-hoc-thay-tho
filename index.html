@@ -25770,8 +25770,17 @@ function parseExamRichLines(richLines) {
              '<button type="button" class="tp-kpi k4" data-c83="classes"><span class="tp-kpi-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="tp-kpi-body"><span class="tp-kpi-lbl" style="display:block">Bài nộp tuần qua</span><span class="tp-kpi-val" style="display:block">' + N(d.week) + '</span><span class="tp-kpi-sub" style="display:block">Tổng ' + N(d.totalResults) + ' lượt nộp</span></span></button>' +
              '</div>';
 
-        // 3. Hàng chính 2 cột: Đề thi gần đây + Bảng kết quả nộp bài
-        s += '<div class="tp-grid">';
+        // 3. Hàng chính 2 cột: Đề thi gần đây + Bảng kết quả nộp bài (gấp gọn mặc định, bấm để mở)
+        s += '<details class="tp-recent-fold" style="margin-top:14px;">' +
+             '<summary style="list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:13px 18px;box-shadow:0 4px 14px rgba(15,23,42,.04);font-weight:900;color:#1e293b;">' +
+               '<span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14.5px;">' +
+                 '<span>📄 Đề thi gần đây <b style="background:#e0f2fe;color:#0369a1;padding:2px 9px;border-radius:999px;font-size:12px;margin-left:3px;">' + N(d.picked.length) + '</b></span>' +
+                 '<span style="color:#cbd5e1;">|</span>' +
+                 '<span>📊 Kết quả nộp bài gần đây <b style="background:#fef3c7;color:#b45309;padding:2px 9px;border-radius:999px;font-size:12px;margin-left:3px;">' + N(d.recent.length) + '</b></span>' +
+               '</span>' +
+               '<span class="tp-fold-lbl" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:900;white-space:nowrap;"></span>' +
+             '</summary>' +
+             '<div class="tp-grid" style="margin-top:12px;">';
 
         // Cột trái: Đề thi gần đây
         s += '<section class="tp-panel" aria-label="Đề thi gần đây"><div class="tp-phd"><h3><span>📄</span> Đề Thi Gần Đây</h3><button type="button" class="tp-more" data-c83="lib">Mở Thư viện →</button></div>';
@@ -25814,7 +25823,7 @@ function parseExamRichLines(richLines) {
         }
         s += '</section>';
 
-        s += '</div>';
+        s += '</div></details>';
         return s;
     }
 
@@ -34205,5 +34214,11 @@ body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) #questions-
     padding-top: 28px !important;
     padding-bottom: 12px !important;
 }
+</style>
+<style id="tp-recent-fold-css">
+.tp-recent-fold > summary::-webkit-details-marker { display: none; }
+.tp-recent-fold:not([open]) .tp-fold-lbl::before { content: "Mở xem ▾"; }
+.tp-recent-fold[open] .tp-fold-lbl::before { content: "Thu gọn ▴"; }
+.tp-recent-fold > summary:hover { border-color: #93c5fd !important; background: #f8fafc !important; }
 </style>
 </body></html>
