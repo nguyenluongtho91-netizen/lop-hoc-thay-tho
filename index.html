@@ -32840,6 +32840,7 @@ window.openExamPracticeModal = function (defaultTerm) {
     try { stuCls = String((typeof getStudentIdentity === 'function' ? getStudentIdentity().cls : '') || ''); } catch (e) {}
     var gm = stuCls.match(/(?:^|\D)(6|7|8|9|10|11|12)(?:\D|$)/);
     var stuGrade = gm ? gm[1] : '';
+    var curCls = isTeacher ? 'all' : (String(stuCls || '').replace(/^(lớp|lop)\s*/i, '').trim().toUpperCase() || stuGrade || 'all');
     var curGrade = isTeacher ? 'all' : (stuGrade || 'all');
     var curSubj = 'all';
     var cloudItems = [];
@@ -32892,7 +32893,11 @@ window.openExamPracticeModal = function (defaultTerm) {
         cloudItems.forEach(function (it) {
             if (!it || it.term !== termObj.id) return;
             var g = normGrade(it.grade);
-            if (curGrade !== 'all' && g && g !== curGrade) return;
+            var icls = String(it.cls || '').replace(/^(lớp|lop)\s*/i, '').trim().toUpperCase();
+            if (curCls !== 'all') {
+                if (icls) { if (icls !== curCls) return; }
+                else if (g && g !== normGrade(curCls)) return;
+            }
             var sj = normSubj(it.subject);
             if (!ignoreSubj && curSubj !== 'all' && sj !== curSubj) return;
             seenTopic[it.topicId] = true;
@@ -32902,6 +32907,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 title: String(it.title || 'Đề ôn tập').replace(/^chủ\s*đề\s*mới\s*[-–:]?\s*/i, '').trim() || (it.slot ? 'Đề ' + it.slot : 'Đề ôn tập'),
                 subject: sj,
                 grade: g,
+                cls: it.cls || '',
                 slot: Number(it.slot) || 0,
                 nq: Number(it.nq) || 0,
                 timeLimit: 45,
@@ -33025,8 +33031,8 @@ window.openExamPracticeModal = function (defaultTerm) {
 
         var gradeFilterHtml = isTeacher
             ? '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                [['all','Tất cả'],['6','6A'],['7','7A · 7B'],['8','8A · 8B'],['9','9A · 9B'],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']].map(function (gp) {
-                    var gon = curGrade === gp[0];
+                [['all','Tất cả'],['6A','6A'],['7A','7A'],['7B','7B'],['8A','8A'],['8B','8B'],['9A','9A'],['9B','9B'],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']].map(function (gp) {
+                    var gon = (typeof curCls !== 'undefined' ? curCls : curGrade) === gp[0];
                     return '<button type="button" data-epm-grade="' + gp[0] + '" style="padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid ' + (gon ? '#2563eb' : '#cbd5e1') + ';background:' + (gon ? 'linear-gradient(135deg,#2563eb,#4f46e5)' : '#fff') + ';color:' + (gon ? '#fff' : '#334155') + ';white-space:nowrap;">' + gp[1] + '</button>';
                 }).join('') +
               '</div>'
@@ -33128,7 +33134,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                     }
                 }
                 bodyHtml = '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">' +
-                    '<div style="font-size:14px;font-weight:800;color:#1e293b;">📁 <b>' + esc(tObj.label) + '</b> · ' + esc(curSubj) + ' · Khối ' + esc(curGrade) + ' — <span style="color:#059669;">' + filledCount + '/10 đề đã sẵn sàng</span></div>' +
+                    '<div style="font-size:14px;font-weight:800;color:#1e293b;">📁 <b>' + esc(tObj.label) + '</b> · ' + esc(curSubj) + ' · ' + (curCls !== 'all' ? 'Lớp ' + esc(curCls) : 'Khối ' + esc(curGrade)) + ' — <span style="color:#059669;">' + filledCount + '/10 đề đã sẵn sàng</span></div>' +
                     '<div style="display:flex;align-items:center;gap:10px;">' +
                         '<div style="width:140px;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#059669,#10b981);"></div></div>' +
                         '<span style="font-size:12px;font-weight:800;color:#64748b;white-space:nowrap;">Ô trống ẩn với HS</span>' +
@@ -33252,19 +33258,19 @@ window.openExamPracticeModal = function (defaultTerm) {
             b.onclick = function () { curSubj = b.getAttribute('data-epm-subj'); render(); };
         });
         ov.querySelectorAll('[data-epm-grade]').forEach(function (b) {
-            b.onclick = function () { curGrade = b.getAttribute('data-epm-grade'); render(); };
+            b.onclick = function () { var v = b.getAttribute('data-epm-grade'); curCls = v; curGrade = v === 'all' ? 'all' : (normGrade(v) || 'all'); render(); };
         });
         var ta = ov.querySelector('#epm-toggle-add');
         if (ta) ta.onclick = function () { addOpen = !addOpen; render(); };
         var we = ov.querySelector('#epm-word-exam');
         if (we) we.onclick = function () {
-            window._pendingExamPractice = { term: curTerm, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '' };
+            window._pendingExamPractice = { term: curTerm, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '', cls: curCls !== 'all' ? curCls : '' };
             ov.remove();
             if (typeof openEditor === 'function') openEditor(null);
             setTimeout(function () { if (typeof openWordImportModal === 'function') openWordImportModal(); }, 350);
         };
         var ne = ov.querySelector('#epm-new-exam');
-        if (ne) ne.onclick = function () { window._pendingExamPractice = { term: curTerm, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '' }; ov.remove(); if (typeof openEditor === 'function') openEditor(null); };
+        if (ne) ne.onclick = function () { window._pendingExamPractice = { term: curTerm, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '', cls: curCls !== 'all' ? curCls : '' }; ov.remove(); if (typeof openEditor === 'function') openEditor(null); };
         var addSave = ov.querySelector('#epm-add-save');
         if (addSave) addSave.onclick = function () {
             var tid = ov.querySelector('#epm-add-topic').value;
@@ -33286,7 +33292,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         ov.querySelectorAll('[data-epm-slot-word]').forEach(function (b) {
             b.onclick = function () {
                 var sNo = Number(b.getAttribute('data-epm-slot-word')) || 0;
-                window._pendingExamPractice = { term: curTerm, slot: sNo, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '' };
+                window._pendingExamPractice = { term: curTerm, slot: sNo, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '', cls: curCls !== 'all' ? curCls : '' };
                 ov.remove();
                 if (typeof openEditor === 'function') openEditor(null);
                 setTimeout(function () { if (typeof openWordImportModal === 'function') openWordImportModal(); }, 350);
@@ -33467,6 +33473,7 @@ window._autoAttachExamPractice = function (newTopic) {
         title: String(newTopic.subtitle || newTopic.title || '').replace(/^chủ\s*đề\s*mới\s*[-–:]?\s*/i, '').trim() || (slotNum ? 'Đề ' + slotNum : 'Đề ôn tập'),
         subject: sj,
         grade: gr,
+        cls: ctx.cls || '',
         nq: Array.isArray(newTopic.questions) ? newTopic.questions.length : 0,
         timeLimit: 45,
         at: Date.now()
