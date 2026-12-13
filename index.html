@@ -1558,6 +1558,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                             📝 Em chưa có Mã HS? Bấm vào đây để ĐĂNG KÍ
                         </button>
                     </div>
+                    <div id="login-gv-switch-wrap" class="hidden text-center pt-2 border-t border-slate-200">
+                        <button type="button" id="login-gv-switch-btn" onclick="window.openTeacherLoginPortal && window.openTeacherLoginPortal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors cursor-pointer">
+                            👨‍🏫 Cổng Giáo Viên
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -4948,6 +4953,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             show('login-class-group', true);
             show('login-hs-hint', false);
             show('login-hs-toggle-wrap', true);
+            show('login-gv-switch-wrap', true);   /* luôn có nút "Cổng Giáo Viên" ở màn đăng nhập học sinh */
             var tb = $('login-hs-toggle-btn');
             if (tb) tb.textContent = '← Em đã có Mã HS rồi? Bấm vào đây để ĐĂNG NHẬP';
             setText('login-name-label', '2. Họ và tên:');
@@ -4970,6 +4976,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         } else {
             show('login-hs-hint', false);
             show('login-hs-toggle-wrap', true);
+            show('login-gv-switch-wrap', true);   /* luôn có nút "Cổng Giáo Viên" ở màn đăng nhập học sinh */
             var tb = $('login-hs-toggle-btn');
             if (tb) tb.textContent = '📝 Em chưa có Mã HS? Bấm vào đây để ĐĂNG KÍ';
             setText('login-user-label', '2. Mã học sinh (hoặc Tên đăng nhập):');
@@ -11410,11 +11417,22 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
         }
 
         window._gvPortalUnlocked = false;
+        function isStudentOnlyShareLink() {
+            try {
+                const p = new URLSearchParams(location.search);
+                if (p.has('gv') || p.has('ct')) return false;
+                if (p.get('mode') === 'hs' || p.has('d') || p.has('cl') || p.has('nop') || p.has('live')) return true;
+                if (p.has('hs') && !p.get('hs')) return true;
+                if (window.getBareShortCode && window.getBareShortCode(location.search)) return true;
+            } catch (e) {}
+            return false;
+        }
         window.isTeacherLoginPortal = function () {
             try {
                 if (window._gvPortalUnlocked) return true;
                 const p = new URLSearchParams(location.search);
                 if (p.has('gv') || p.has('ct')) return true;
+                if (isStudentOnlyShareLink()) return false;
                 return !TeacherAuth.isHosted();
             } catch (e) { return false; }
         };
@@ -11428,6 +11446,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 const pi = document.getElementById('login-pass-input');
                 if (pi) setTimeout(function () { try { pi.focus(); } catch (e) {} }, 60);
             }
+            window.openTeacherLoginPortal = unlockGvLogin;
             window._gvLogoTap = function () {
                 taps++;
                 clearTimeout(tapTimer);
@@ -11463,8 +11482,9 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             }
 
             ['login-pass-group', 'login-pass2-group', 'login-showpass-wrap', 'login-gv-greet',
-             'login-gv-blocked', 'login-gv-hint', 'login-reset-wrap', 'login-hs-menu', 'login-user-group', 'login-hs-back'].forEach(id => show(id, false));
-            { const ht = $('login-hero-title'); if (ht) ht.textContent = 'ĐĂNG NHẬP HỆ THỐNG'; const sb = $('login-submit-btn'); if (sb && sb.parentElement) sb.parentElement.classList.remove('hidden'); const nl = $('login-name-label'); if (nl) nl.textContent = '2. Họ và tên (GV hoặc HS):'; const cl = $('login-class-label'); if (cl) cl.textContent = '3. Lớp:'; const pel = $('login-pass-input'); if (pel) pel.setAttribute('autocomplete', 'current-password'); }
+             'login-gv-blocked', 'login-gv-hint', 'login-reset-wrap', 'login-hs-menu', 'login-user-group', 'login-hs-back',
+             'login-hs-toggle-wrap', 'login-gv-switch-wrap'].forEach(id => show(id, false));
+            { const ht = $('login-hero-title'); if (ht) ht.textContent = 'CỔNG GIÁO VIÊN'; const sb = $('login-submit-btn'); if (sb && sb.parentElement) sb.parentElement.classList.remove('hidden'); const nl = $('login-name-label'); if (nl) nl.textContent = '2. Họ và tên (GV hoặc HS):'; const cl = $('login-class-label'); if (cl) cl.textContent = '3. Lớp:'; const pel = $('login-pass-input'); if (pel) pel.setAttribute('autocomplete', 'current-password'); }
             ['login-pass-input', 'login-pass2-input'].forEach(id => { const el = $(id); if (el) { el.value = ''; el.type = 'password'; } });
             const chk = $('login-showpass-check'); if (chk) chk.checked = false;
             show('login-name-group', true);
@@ -11473,6 +11493,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 /* [CODE111] Học sinh: mở trực tiếp cổng đăng nhập bằng Mã HS và Mật khẩu cũ */
                 show('login-name-group', false);
                 if (window.HSAuth) { HSAuth.show('login'); }
+                show('login-gv-switch-wrap', !isStudentOnlyShareLink());
                 return;
             }
 
@@ -21752,7 +21773,13 @@ function parseExamRichLines(richLines) {
                         const codeU = String(st.c).trim().toUpperCase();
                         const hit = (localCls.students || []).find(ls => String(cmParseStudentCreds(ls).code || ls.code || '').trim().toUpperCase() === codeU);
                         if (hit) {
-                            if (hit.name !== st.n) { hit.name = st.n; changed = true; }
+                            const localTs = Number(hit.updatedAt || 0);
+                            const remoteTs = Number(st.u || 0);
+                            if (hit.name !== st.n && !(localTs && localTs > remoteTs)) {
+                                hit.name = st.n;
+                                if (remoteTs) hit.updatedAt = remoteTs;
+                                changed = true;
+                            }
                         } else if (!localCls.students.some(ls => cmNormLoose(ls.name) === cmNormLoose(st.n))) {
                             localCls.students.push({
                                 id: cmUid('st'),
@@ -22293,17 +22320,12 @@ function parseExamRichLines(richLines) {
             if (!code) code = cs.next();
             else if (existing && existing.code) code = existing.code;
             if (!pass) pass = (existing && existing.pass) ? existing.pass : '222';
-            cls.students.push({ id: cmUid('st'), addedAt: Date.now(), code, name, note: `Mã HS: ${code} | Mật khẩu: ${pass}` });
+            cls.students.push({ id: cmUid('st'), addedAt: Date.now(), updatedAt: Date.now(), code, name, note: `Mã HS: ${code} | Mật khẩu: ${pass}` });
             cmSave(); cmRender();
             const again = cmById('cm-new-student'); if (again) again.focus();
+            try { if (window.PdfDrop && typeof window.PdfDrop.syncClassRoster === 'function') window.PdfDrop.syncClassRoster(cls); } catch (e) {}
             try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
-            if (window.ClassNet && typeof ClassNet.publish === 'function') {
-                showAppToast(`⏳ Đã thêm ${name} (Mã HS: ${code} | MK: ${pass}), đang cập nhật lên máy chủ...`, 'info');
-                ClassNet.publish(true).then(function (ok) {
-                    if (ok) showAppToast(`✅ Đã cập nhật xong! Em ${name} (Mã: ${code}, MK: ${pass}) đăng nhập dùng được ngay.`, 'success');
-                    else showAppToast(`⚠️ Đã lưu trên máy. Thầy nhớ bật ☁️ ĐỒNG BỘ để học sinh đăng nhập từ xa.`, 'warning');
-                }).catch(function () {});
-            }
+            try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true).catch(function () {}); } catch (e) {}
         }
         function cmBulkAdd() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
@@ -22321,8 +22343,9 @@ function parseExamRichLines(richLines) {
             });
             cmSave(); cmRender();
             if (added) {
+                try { if (window.PdfDrop && typeof window.PdfDrop.syncClassRoster === 'function') window.PdfDrop.syncClassRoster(cls); } catch (e) {}
                 try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
-                try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true); } catch (e) {}
+                try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true).catch(function () {}); } catch (e) {}
             }
             showModal(added ? 'Đã nhập danh sách' : 'Lưu ý', added ? `Đã thêm ${added} học sinh và đang đồng bộ ngay lên máy chủ để các em dùng được luôn${dup ? ` (bỏ qua ${dup} tên trùng)` : ''}.` : 'Không có học sinh mới để thêm.', added ? 'success' : 'info');
         }
@@ -22434,6 +22457,33 @@ function parseExamRichLines(richLines) {
             }
         }
 
+        function cmSyncTuitionStudentName(code, newName, updatedAt) {
+            try {
+                const codeU = String(code || '').trim().toUpperCase();
+                const nm = String(newName || '').replace(/\s+/g, ' ').trim();
+                if (!codeU || !nm) return;
+                const cfg = (window.CloudSync && CloudSync.api && CloudSync.api.effStu && CloudSync.api.effStu()) || window.__CLOUD_CONFIG__;
+                if (cfg && cfg.u && cfg.p) {
+                    const base = String(cfg.u).replace(/\/+$/, '') + '/s/' + String(cfg.p) + '/tuition_app/students';
+                    fetch(base + '.json?_t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(list => {
+                        if (!Array.isArray(list)) return;
+                        const idx = list.findIndex(st => st && String(st.id || '').trim().toUpperCase() === codeU);
+                        if (idx < 0) return;
+                        const cur = list[idx];
+                        if (cur.name === nm) return;
+                        return fetch(base + '/' + idx + '.json', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name: nm, nameUpdatedAt: Number(updatedAt || Date.now()) })
+                        });
+                    }).catch(() => {});
+                }
+                const iframe = document.getElementById('tuition-iframe');
+                if (iframe && iframe.contentWindow) {
+                    iframe.contentWindow.postMessage({ type: 'syncRosterFromClassManager' }, '*');
+                }
+            } catch (e) {}
+        }
         function cmSyncStudentRosterChange(cls, s) {
             if (!cls || !s) return;
             try {
@@ -22453,30 +22503,36 @@ function parseExamRichLines(richLines) {
                 if (code && window.HSAuth && typeof window.HSAuth.syncRosterName === 'function') {
                     window.HSAuth.syncRosterName(code, s.name, cls.name);
                 }
+                if (code) {
+                    cmSyncTuitionStudentName(code, s.name, s.updatedAt || Date.now());
+                }
+                if (window.PdfDrop && typeof window.PdfDrop.syncClassRoster === 'function') {
+                    window.PdfDrop.syncClassRoster(cls);
+                }
             } catch (e) {}
             try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
-            if (window.ClassNet && typeof ClassNet.publish === 'function') {
-                ClassNet.publish(true).then(function (ok) {
-                    if (ok && typeof showAppToast === 'function') showAppToast(`✅ Đã đồng bộ tên "${s.name}" lên toàn hệ thống!`, 'success');
-                }).catch(function () {});
-            }
+            try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true).catch(function () {}); } catch (e) {}
         }
         function cmRenameStudent(id, v) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const s = cls.students.find(x => x.id === id); if (!s) return;
             const name = String(v || '').replace(/\s+/g, ' ').trim();
             if (!name) { cmRender(); return; }
-            s.name = name; cmSave(); cmRender();
+            if (s.name === name) return;
+            s.name = name; s.updatedAt = Date.now(); cmSave(); cmRender();
             cmSyncStudentRosterChange(cls, s);
         }
         function cmSetStudentNote(id, v) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const s = cls.students.find(x => x.id === id);
             if (s) {
-                s.note = String(v || '').trim();
+                const nextNote = String(v || '').trim();
+                if ((s.note || '') === nextNote) return;
+                s.note = nextNote;
                 const cr = cmParseStudentCreds(s);
                 if (cr.code) s.code = cr.code;
                 if (cr.pass) s.pass = cr.pass;
+                s.updatedAt = Date.now();
                 cmSave();
                 cmSyncStudentRosterChange(cls, s);
             }
@@ -24167,7 +24223,7 @@ function parseExamRichLines(richLines) {
             /* [CODE_PDF_DROP] Học sinh mở link nộp phiếu PDF: bỏ qua đăng nhập */
             setTimeout(function () { if (window.PdfDrop) PdfDrop.bootFromUrl(); }, 0);
         } else if (!(window.CloudSync && CloudSync.bootStudentLink()) && !checkAndLoadStudentModeFromURL()) {
-            checkSavedLoginSession(false);
+            checkSavedLoginSession(isStudentOnlyShareLink());
             clearToBlankState();
         }
         resizeApp();
@@ -24243,7 +24299,7 @@ function parseExamRichLines(richLines) {
                     rk: (c.students || []).map(function (s) { return rosterKey(s.name); }),
                     sc: (c.students || []).map(function (s) {
                         var cr = (typeof cmParseStudentCreds === 'function') ? cmParseStudentCreds(s) : { code: s.code || '', pass: s.pass || '222' };
-                        return cr.code ? { c: cr.code, n: s.name, p: cr.pass || '222' } : null;
+                        return cr.code ? { c: cr.code, n: s.name, p: cr.pass || '222', u: Number(s.updatedAt || 0) } : null;
                     }).filter(Boolean),
                     as: (c.assignments || []).map(function (x) {
                         var o = { t: x.topicId, n: cmTopicTitle(x), d: x.dueAt || null, s: x.startAt || null, m: x.note || '', at: x.assignedAt || 0 }, mt = topicMeta(x.topicId);
@@ -30846,6 +30902,139 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
+    function buildRosterListFromClass(cl) {
+        var out = [];
+        if (!cl) return out;
+        if (Array.isArray(cl.students)) {
+            cl.students.forEach(function (st) {
+                if (!st) return;
+                var n = String(st.name || '').trim();
+                if (!n) return;
+                out.push({ code: String(st.code || '').trim(), name: n });
+            });
+            return out;
+        }
+        if (Array.isArray(cl.sc)) {
+            cl.sc.forEach(function (st) {
+                if (!st) return;
+                var n = String(st.n || st.name || '').trim();
+                if (!n) return;
+                out.push({ code: String(st.c || st.code || '').trim(), name: n });
+            });
+        }
+        return out;
+    }
+
+    function mergeRosterEntries(existingList, latestList) {
+        var merged = Array.isArray(existingList)
+            ? existingList.map(function (st) { return st ? { code: String(st.code || '').trim(), name: String(st.name || '').trim() } : null; }).filter(Boolean)
+            : [];
+        var byCode = {};
+        merged.forEach(function (st, idx) {
+            if (st.code) byCode[st.code.toUpperCase()] = idx;
+        });
+        var changed = false;
+        (latestList || []).forEach(function (st) {
+            if (!st || !st.name) return;
+            var c = String(st.code || '').trim();
+            var n = String(st.name || '').trim();
+            if (c && Object.prototype.hasOwnProperty.call(byCode, c.toUpperCase())) {
+                var idx = byCode[c.toUpperCase()];
+                if (merged[idx].name !== n || merged[idx].code !== c) {
+                    merged[idx].name = n;
+                    merged[idx].code = c;
+                    changed = true;
+                }
+            } else {
+                var normN = normVi(n).toLowerCase().replace(/\s+/g, ' ').trim();
+                var nameIdx = -1;
+                for (var j = 0; j < merged.length; j++) {
+                    if (normVi(merged[j].name).toLowerCase().replace(/\s+/g, ' ').trim() === normN) {
+                        nameIdx = j;
+                        break;
+                    }
+                }
+                if (nameIdx >= 0) {
+                    if (c && !merged[nameIdx].code) {
+                        merged[nameIdx].code = c;
+                        byCode[c.toUpperCase()] = nameIdx;
+                        changed = true;
+                    }
+                } else {
+                    if (c) byCode[c.toUpperCase()] = merged.length;
+                    merged.push({ code: c, name: n });
+                    changed = true;
+                }
+            }
+        });
+        return { students: merged, changed: changed };
+    }
+
+    function getLocalClassForMeta(meta) {
+        if (!meta || typeof classesData === 'undefined' || !Array.isArray(classesData)) return null;
+        if (meta.classId) {
+            var byId = classesData.find(function (c) { return c && c.id === meta.classId; });
+            if (byId) return byId;
+        }
+        if (meta.className) {
+            var target = normVi(String(meta.className)).toLowerCase().replace(/\s+/g, ' ').trim();
+            return classesData.find(function (c) {
+                return c && normVi(String(c.name || '')).toLowerCase().replace(/\s+/g, ' ').trim() === target;
+            }) || null;
+        }
+        return null;
+    }
+
+    function refreshMetaRoster(meta, persistId) {
+        if (!meta) return Promise.resolve(meta);
+        var localCls = getLocalClassForMeta(meta);
+        var applyList = function (latestList) {
+            if (!latestList || !latestList.length) return meta;
+            var res = mergeRosterEntries(meta.students, latestList);
+            meta.students = res.students;
+            if (persistId && res.changed) {
+                fbReq('PUT', 'pdf_drops/' + encodeURIComponent(persistId) + '/meta/students', meta.students).catch(function () {});
+                fbReq('PUT', 'pdf_drops_list/' + encodeURIComponent(persistId) + '/students', meta.students).catch(function () {});
+            }
+            return meta;
+        };
+        if (localCls && Array.isArray(localCls.students) && localCls.students.length) {
+            applyList(buildRosterListFromClass(localCls));
+            return Promise.resolve(meta);
+        }
+        if (!meta.classId) return Promise.resolve(meta);
+        return fbReq('GET', 'classes/' + encodeURIComponent(meta.classId)).then(function (cl) {
+            if (cl) applyList(buildRosterListFromClass(cl));
+            return meta;
+        }).catch(function () { return meta; });
+    }
+
+    function syncClassRoster(cls) {
+        if (!cls || !cls.id) return Promise.resolve(false);
+        var latestList = buildRosterListFromClass(cls);
+        if (!latestList.length) return Promise.resolve(false);
+        if (T.meta && (T.meta.classId === cls.id || (!T.meta.classId && normVi(T.meta.className || '').toLowerCase() === normVi(cls.name || '').toLowerCase()))) {
+            var cur = mergeRosterEntries(T.meta.students, latestList);
+            T.meta.students = cur.students;
+        }
+        return fbReq('GET', 'pdf_drops_list').then(function (raw) {
+            if (!raw || typeof raw !== 'object') return false;
+            var jobs = [];
+            Object.keys(raw).forEach(function (id) {
+                var d = raw[id];
+                if (!d) return;
+                var match = (d.classId && d.classId === cls.id) ||
+                    (!d.classId && normVi(d.className || '').toLowerCase() === normVi(cls.name || '').toLowerCase());
+                if (!match) return;
+                var m = mergeRosterEntries(d.students, latestList);
+                if (!m.changed) return;
+                jobs.push(fbReq('PUT', 'pdf_drops_list/' + encodeURIComponent(id) + '/students', m.students).catch(function () {}));
+                jobs.push(fbReq('PUT', 'pdf_drops/' + encodeURIComponent(id) + '/meta/students', m.students).catch(function () {}));
+            });
+            return Promise.all(jobs).then(function () { return jobs.length > 0; });
+        }).catch(function () { return false; });
+    }
+
     function openDrop(id) {
         T.currentId = id;
         T.filter = 'all';
@@ -30864,7 +31053,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
             }
             T.meta = res[0];
             T.indexMap = (res[1] && typeof res[1] === 'object') ? res[1] : {};
-            renderDetailView();
+            return refreshMetaRoster(T.meta, id).then(function () {
+                renderDetailView();
+            });
         }).catch(function (err) {
             body.innerHTML = '<div class="p-4 rounded-xl bg-red-50 text-red-700 font-bold">⚠️ ' + esc(err && err.message || 'Lỗi tải dữ liệu') + '</div>';
         });
@@ -31019,14 +31210,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function loadDropMetaAndIndex(dropId) {
         if (T.meta && T.meta.id === dropId) {
-            return Promise.resolve({ meta: T.meta, idx: T.indexMap || {} });
+            return refreshMetaRoster(T.meta, dropId).then(function () {
+                return { meta: T.meta, idx: T.indexMap || {} };
+            });
         }
         return Promise.all([
             fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta'),
             fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/index')
         ]).then(function (res) {
             if (!res[0]) throw new Error('Không tìm thấy dữ liệu đợt thu phiếu.');
-            return { meta: res[0], idx: (res[1] && typeof res[1] === 'object') ? res[1] : {} };
+            var meta = res[0];
+            var idx = (res[1] && typeof res[1] === 'object') ? res[1] : {};
+            return refreshMetaRoster(meta, dropId).then(function () {
+                return { meta: meta, idx: idx };
+            });
         });
     }
 
@@ -31492,28 +31689,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             }
             S.meta = res[0];
             S.indexMap = (res[1] && typeof res[1] === 'object') ? res[1] : {};
-            var refreshRosterPromise = (S.meta.classId)
-                ? fbReq('GET', 'classes/' + encodeURIComponent(S.meta.classId)).then(function (cl) {
-                    if (cl && Array.isArray(cl.sc) && cl.sc.length) {
-                        var existing = {};
-                        var merged = Array.isArray(S.meta.students) ? S.meta.students.slice() : [];
-                        merged.forEach(function (st) {
-                            if (st && st.code) existing[String(st.code).trim().toUpperCase()] = true;
-                        });
-                        cl.sc.forEach(function (st) {
-                            if (!st) return;
-                            var c = String(st.c || '').trim();
-                            var n = String(st.n || '').trim();
-                            if (!n) return;
-                            if (!c || !existing[c.toUpperCase()]) {
-                                if (c) existing[c.toUpperCase()] = true;
-                                merged.push({ code: c, name: n });
-                            }
-                        });
-                        S.meta.students = merged;
-                    }
-                }).catch(function () {})
-                : Promise.resolve();
+            var refreshRosterPromise = refreshMetaRoster(S.meta, null);
             return refreshRosterPromise.then(function () {
                 if (S.prefillName && Array.isArray(S.meta.students)) {
                     var normPre = normVi(S.prefillName).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -32195,6 +32371,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         openManager: openManager,
         quickEditDrop: quickEditDrop,
         syncTeacherDrops: syncTeacherDrops,
+        syncClassRoster: syncClassRoster,
         countForClass: countForClass,
         cmTabHtml: cmTabHtml,
         toggleCmSubs: toggleCmSubs,

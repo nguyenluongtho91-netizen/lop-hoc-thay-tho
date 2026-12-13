@@ -1,8 +1,7 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.219 — Chuẩn hóa hiển thị tên IUPAC & công thức polime có gạch nối đầu/cuối)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.219';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.231 — Tách link riêng Cổng Học Sinh & Cổng Giáo Viên)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.232';
 const STATIC_ASSETS = [
-  './',
-  './index.html',
+  './giaovien.html',
   './app-main.css',
   './code83-home.css',
   './app-tailwind.css',
@@ -123,3 +122,4 @@ self.addEventListener('fetch', (event) => {
       })
   );
 });
+

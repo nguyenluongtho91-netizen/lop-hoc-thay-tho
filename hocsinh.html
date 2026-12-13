@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Học Sinh – Lớp Học Thầy Thọ</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    <script>
+        (function () {
+            try {
+                var sp = new URLSearchParams(location.search || '');
+                sp.delete('gv');
+                sp.delete('ct');
+                if (!sp.get('mode')) sp.set('mode', 'hs');
+                var target = './index.html?' + sp.toString() + (location.hash || '');
+                window.location.replace(target);
+            } catch (e) {
+                window.location.replace('./index.html?mode=hs');
+            }
+        })();
+    </script>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f766e, #0284c7, #2563eb);
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            color: #1e293b;
+            padding: 28px 24px;
+            border-radius: 20px;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+        }
+        h1 { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: #0f766e; }
+        p { margin: 0 0 18px; font-size: 14px; color: #475569; }
+        a {
+            display: inline-block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 18px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #0d9488, #0284c7, #2563eb);
+            color: #fff;
+            font-weight: 800;
+            text-decoration: none;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🎓 CỔNG HỌC SINH</h1>
+        <p>Đang chuyển đến màn hình đăng nhập Học sinh…</p>
+        <a href="./index.html?mode=hs">Vào Cổng Học Sinh ➜</a>
+    </div>
+</body>
+</html>
