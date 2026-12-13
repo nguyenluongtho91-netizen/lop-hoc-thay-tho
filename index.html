@@ -21045,6 +21045,9 @@ function parseExamRichLines(richLines) {
                         <button type="button" onclick="openAssignModal('${topic.id}')" class="px-4 py-2.5 rounded-xl font-black text-white bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 shadow-sm text-[15px] uppercase transition-transform active:scale-95" title="Giao bài này cho lớp học: đặt thời gian bắt đầu và kết thúc">
                             📤 Giao bài
                         </button>
+                        <button type="button" onclick="openSendToExamPractice('${topic.id}')" class="px-4 py-2.5 rounded-xl font-black text-white bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 shadow-sm text-[15px] uppercase transition-transform active:scale-95" title="Đưa đề này sang mục Rèn luyện các kì thi (GK1, CK1, GK2, CK2) cho học sinh">
+                            🎯 Rèn luyện
+                        </button>
                         ${publishBtnHtml}
                         <button type="button" onclick="openResultsModal('${topic.id}')" class="px-3.5 py-2.5 rounded-xl font-black text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[15px] transition-transform active:scale-95">
                             📊 Xem kết quả (${resultCount})
@@ -33148,4 +33151,109 @@ window.openExamPracticeModal = function (defaultTerm) {
     animation: sp-bell-ring 1.6s ease-in-out infinite;
 }
 </style>
+
+<script id="send-to-exam-practice-js">
+window.openSendToExamPractice = function (topicId) {
+    var t = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics.find(function (x) { return x && x.id === topicId; }) : null;
+    if (!t) { alert('Không tìm thấy đề trong Thư viện.'); return; }
+    var old = document.getElementById('step-ep-modal');
+    if (old) old.remove();
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+    var rawSj = String(t.subject || '').toLowerCase();
+    var defSubj = (rawSj.indexOf('toán') >= 0 || rawSj.indexOf('toan') >= 0) ? 'Toán' : ((rawSj.indexOf('hóa') >= 0 || rawSj.indexOf('hoa') >= 0) ? 'Hóa học' : 'Khác');
+    var gm = String(t.grade || '').match(/\b(6|7|8|9|10|11|12)\b/);
+    var defGrade = gm ? gm[1] : '9';
+    var defTitle = String(t.subtitle || t.title || 'Đề ôn tập').trim();
+    var hay = [t.title, t.subtitle, t.category].filter(Boolean).join(' ').toLowerCase();
+    var curTerm = /gk\s*2|giữa.*2/.test(hay) ? 'gk2' : (/ck\s*2|cuối.*2|hk\s*2/.test(hay) ? 'ck2' : (/ck\s*1|cuối.*1|hk\s*1/.test(hay) ? 'ck1' : 'gk1'));
+    var terms = [
+        { id: 'gk1', label: 'Giữa kì 1' },
+        { id: 'ck1', label: 'Cuối kì 1' },
+        { id: 'gk2', label: 'Giữa kì 2' },
+        { id: 'ck2', label: 'Cuối kì 2' }
+    ];
+
+    var ov = document.createElement('div');
+    ov.id = 'step-ep-modal';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100010;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Roboto,Arial,sans-serif';
+
+    function renderTerms() {
+        return terms.map(function (tm) {
+            var on = tm.id === curTerm;
+            return '<button type="button" data-sep-term="' + tm.id + '" style="flex:1;min-width:105px;padding:11px 10px;border-radius:12px;font-weight:900;font-size:14px;cursor:pointer;border:2px solid ' + (on ? '#4338ca' : '#cbd5e1') + ';background:' + (on ? 'linear-gradient(135deg,#4f46e5,#2563eb)' : '#fff') + ';color:' + (on ? '#fff' : '#334155') + ';">' + tm.label + '</button>';
+        }).join('');
+    }
+
+    ov.innerHTML =
+        '<div style="background:#fff;border-radius:20px;max-width:540px;width:100%;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.28);">' +
+            '<div style="padding:16px 20px;background:linear-gradient(135deg,#312e81,#4f46e5,#2563eb);color:#fff;display:flex;justify-content:space-between;align-items:center;">' +
+                '<div style="font-weight:900;font-size:16.5px;">🎯 ĐƯA ĐỀ VÀO RÈN LUYỆN CÁC KÌ THI</div>' +
+                '<button type="button" id="sep-x" style="background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:4px 10px;font-weight:900;cursor:pointer;">✕</button>' +
+            '</div>' +
+            '<div style="padding:20px;display:flex;flex-direction:column;gap:14px;">' +
+                '<div><label style="display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:6px;">Chọn kì thi</label><div id="sep-terms" style="display:flex;gap:8px;flex-wrap:wrap;">' + renderTerms() + '</div></div>' +
+                '<div><label style="display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:5px;">Tên hiển thị cho học sinh</label><input id="sep-title" type="text" value="' + esc(defTitle) + '" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:700;font-size:14.5px;"></div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+                    '<div><label style="display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:5px;">Môn học</label><select id="sep-subj" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:700;font-size:14px;background:#fff;">' +
+                        ['Toán','Hóa học','Khác'].map(function (s) { return '<option value="' + s + '"' + (s === defSubj ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
+                    '</select></div>' +
+                    '<div><label style="display:block;font-size:12.5px;font-weight:800;color:#334155;margin-bottom:5px;">Khối lớp</label><select id="sep-grade" style="width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:700;font-size:14px;background:#fff;">' +
+                        ['6','7','8','9','10','11','12'].map(function (g) { return '<option value="' + g + '"' + (g === defGrade ? ' selected' : '') + '>Khối ' + g + '</option>'; }).join('') +
+                    '</select></div>' +
+                '</div>' +
+                '<div style="display:flex;justify-content:flex-end;gap:10px;padding-top:6px;">' +
+                    '<button type="button" id="sep-cancel" style="padding:10px 18px;border-radius:10px;border:0;background:#e2e8f0;color:#334155;font-weight:800;cursor:pointer;">Hủy</button>' +
+                    '<button type="button" id="sep-save" style="padding:10px 22px;border-radius:10px;border:0;background:linear-gradient(90deg,#059669,#0d9488);color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;">🚀 Đưa lên cho học sinh</button>' +
+                '</div>' +
+            '</div>' +
+        '</div>';
+
+    document.body.appendChild(ov);
+    function bindTerms() {
+        ov.querySelectorAll('[data-sep-term]').forEach(function (b) {
+            b.onclick = function () { curTerm = b.getAttribute('data-sep-term'); ov.querySelector('#sep-terms').innerHTML = renderTerms(); bindTerms(); };
+        });
+    }
+    bindTerms();
+    ov.querySelector('#sep-x').onclick = function () { ov.remove(); };
+    ov.querySelector('#sep-cancel').onclick = function () { ov.remove(); };
+    ov.querySelector('#sep-save').onclick = function () {
+        var a = window.CloudSync && window.CloudSync.api;
+        if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước khi đưa đề lên.'); return; }
+        var btnSave = ov.querySelector('#sep-save');
+        btnSave.disabled = true; btnSave.textContent = '⏳ Đang gửi lên...';
+        var id = 'ep_' + curTerm + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        var rec = {
+            id: id,
+            term: curTerm,
+            topicId: t.id,
+            title: (ov.querySelector('#sep-title').value || '').trim() || defTitle,
+            subject: ov.querySelector('#sep-subj').value,
+            grade: ov.querySelector('#sep-grade').value,
+            nq: Array.isArray(t.questions) ? t.questions.length : 0,
+            timeLimit: Number(t.timeLimit) || 45,
+            at: Date.now()
+        };
+        a.req('PUT', 's', 'pub/' + a.enc(t.id), { d: JSON.stringify(t), at: Date.now() })
+            .then(function () { return a.req('PUT', 's', 'exam_practice/' + a.enc(id), rec); })
+            .then(function () {
+                try {
+                    var LS_EP = 'matrix_exam_practice_cache_v1';
+                    var c0 = JSON.parse(localStorage.getItem(LS_EP) || '[]');
+                    if (!Array.isArray(c0)) c0 = [];
+                    c0.unshift(rec);
+                    localStorage.setItem(LS_EP, JSON.stringify(c0));
+                } catch (e) {}
+                var tLbl = terms.filter(function (x) { return x.id === curTerm; })[0].label;
+                ov.remove();
+                if (typeof showAppToast === 'function') showAppToast('✅ Đã gửi đề vào Rèn luyện (' + tLbl + ' — Khối ' + rec.grade + ')!', 'success');
+                else alert('Đã gửi đề vào Rèn luyện (' + tLbl + ' — Khối ' + rec.grade + ')!');
+            })
+            .catch(function (err) {
+                btnSave.disabled = false; btnSave.textContent = '🚀 Đưa lên cho học sinh';
+                alert('Lỗi: ' + ((err && err.message) || err));
+            });
+    };
+};
+</script>
 </body></html>
