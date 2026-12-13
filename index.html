@@ -33960,4 +33960,17 @@ body.is-student #questions-container {
     padding: 14px 20px !important;
 }
 </style>
+<style id="hide-student-bottom-nav">
+body.is-student.layout-portrait:not(.printing-a4) #left-sidebar {
+    display: none !important;
+}
+body.is-student.layout-portrait:not(.printing-a4) #left-sidebar .side-btn,
+body.is-student.layout-portrait:not(.printing-a4) #mob-bottom-nav {
+    display: none !important;
+}
+body.is-student.layout-portrait:not(.printing-a4) #main-content,
+body.is-student.layout-portrait:not(.printing-a4) #quiz-area {
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+}
+</style>
 </body></html>
