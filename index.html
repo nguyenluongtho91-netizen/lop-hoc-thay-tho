@@ -33913,4 +33913,51 @@ window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) 
 @keyframes hscPop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes hscBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.08); } }
 </style>
+<style id="sp-harmony-css">
+body.is-student #questions-container {
+    display: flex !important;
+    flex-direction: column !important;
+}
+.sp-wrap {
+    width: 100% !important;
+    max-width: 920px !important;
+    min-height: calc(100% - 4px) !important;
+    margin: 0 auto !important;
+    padding: 12px 10px 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 18px !important;
+    box-sizing: border-box !important;
+}
+.sp-hero {
+    padding: 36px 30px !important;
+}
+.sp-hero .sp-badge {
+    align-self: center !important;
+    margin: 0 auto !important;
+}
+.sp-hero .sp-hero-in {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+.sp-actions {
+    gap: 15px !important;
+}
+.sp-act {
+    padding: 20px 24px !important;
+}
+.sp-wrap section[aria-label="Thông báo bài tập"] {
+    padding: 22px 24px !important;
+}
+.sp-wrap footer[aria-label="Hỗ trợ"] {
+    margin-top: auto !important;
+    border-radius: 18px !important;
+    padding: 14px 20px !important;
+}
+</style>
 </body></html>
