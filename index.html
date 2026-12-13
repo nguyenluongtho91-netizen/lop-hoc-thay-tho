@@ -33068,7 +33068,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         var tabsHtml = visibleTerms.map(function (t) {
             var active = t.id === curTerm;
             var cnt = itemsForTerm(t, true).length;
-            return '<button type="button" data-epm-term="' + t.id + '" style="flex:1;min-width:150px;padding:16px 20px;border-radius:16px;font-weight:900;font-size:16.5px;cursor:pointer;border:2px solid ' + (active ? '#4338ca' : '#cbd5e1') + ';background:' + (active ? 'linear-gradient(135deg,#4f46e5,#2563eb)' : '#fff') + ';color:' + (active ? '#fff' : '#334155') + ';box-shadow:' + (active ? '0 4px 14px rgba(79,70,229,.28)' : 'none') + ';display:flex;align-items:center;justify-content:center;gap:6px;">' +
+            return '<button type="button" data-epm-term="' + t.id + '" style="flex:1;min-width:150px;padding:16px 20px;border-radius:16px;font-weight:900;font-size:16.5px;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;border:2px solid ' + (active ? '#4338ca' : '#cbd5e1') + ';background:' + (active ? 'linear-gradient(135deg,#4f46e5,#2563eb)' : '#fff') + ';color:' + (active ? '#fff' : '#334155') + ';box-shadow:' + (active ? '0 4px 14px rgba(79,70,229,.28)' : 'none') + ';display:flex;align-items:center;justify-content:center;gap:6px;">' +
                 '<span>' + (isTermUnlocked(t.id) ? '' : '🔒 ') + esc(t.label) + '</span>' +
                 '<span style="font-size:12px;padding:1px 8px;border-radius:999px;background:' + (active ? 'rgba(255,255,255,.22)' : '#e2e8f0') + ';color:' + (active ? '#fff' : '#475569') + ';">' + cnt + '</span>' +
             '</button>';
