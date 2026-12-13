@@ -32533,9 +32533,54 @@ function enHeader(doc, cfg, ver, withAns, total) {
         if (!d) return;
         var old = document.getElementById('pdf-quick-edit-modal');
         if (old) old.remove();
-        var dlVal = d.deadline ? new Date(d.deadline - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
         var curSubj = String(d.subject || '').trim();
         var isExpNow = Boolean(d.deadline && Date.now() > d.deadline);
+        var wArrVn = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+        function vnParts(ts) {
+            var dt = new Date(ts);
+            var vn = new Date(dt.getTime() + (dt.getTimezoneOffset() + 420) * 60000);
+            var p = function (n) { return String(n).padStart(2, '0'); };
+            return {
+                dateStr: vn.getFullYear() + '-' + p(vn.getMonth() + 1) + '-' + p(vn.getDate()),
+                label: wArrVn[vn.getDay()] + ', ' + p(vn.getDate()) + '/' + p(vn.getMonth() + 1) + '/' + vn.getFullYear(),
+                hh: p(vn.getHours()),
+                mm: p(vn.getMinutes())
+            };
+        }
+        var curVn = d.deadline ? vnParts(d.deadline) : null;
+        var hasDl = Boolean(curVn);
+        var baseVn = vnParts(Date.now());
+        var selDate = curVn ? curVn.dateStr : baseVn.dateStr;
+        var selHour = curVn ? curVn.hh : '23';
+        var selMin = curVn ? curVn.mm : '59';
+        var dateOptsArr = [];
+        var seenDate = {};
+        if (curVn) { seenDate[curVn.dateStr] = true; dateOptsArr.push({ val: curVn.dateStr, lbl: curVn.label }); }
+        for (var di = -1; di <= 21; di++) {
+            var dayObj = vnParts(Date.now() + di * 86400000);
+            if (!seenDate[dayObj.dateStr]) {
+                seenDate[dayObj.dateStr] = true;
+                var tag = di === 0 ? ' (Hôm nay)' : (di === 1 ? ' (Ngày mai)' : '');
+                dateOptsArr.push({ val: dayObj.dateStr, lbl: dayObj.label + tag });
+            }
+        }
+        dateOptsArr.sort(function (a, b) { return a.val < b.val ? -1 : 1; });
+        var dateOpts = dateOptsArr.map(function (o) {
+            return '<option value="' + o.val + '"' + (o.val === selDate ? ' selected' : '') + '>' + esc(o.lbl) + '</option>';
+        }).join('');
+        var hourOpts = '';
+        for (var hi = 0; hi < 24; hi++) {
+            var hs = String(hi).padStart(2, '0');
+            hourOpts += '<option value="' + hs + '"' + (hs === selHour ? ' selected' : '') + '>' + hs + 'h</option>';
+        }
+        var minOpts = '';
+        for (var mi = 0; mi < 60; mi++) {
+            var ms = String(mi).padStart(2, '0');
+            minOpts += '<option value="' + ms + '"' + (ms === selMin ? ' selected' : '') + '>' + ms + '</option>';
+        }
+        var quickHrs = ['12:00','13:00','18:00','19:00','20:00','21:00','22:00','23:59'].map(function (t) {
+            return '<button type="button" data-qhr="' + t + '" class="pdfd-btn pdfd-btn-soft-slate" style="padding:6px 11px;font-size:12.5px;font-weight:800;border-radius:9px">' + t + '</button>';
+        }).join('');
         var statusPill = d.closed
             ? '<span style="background:rgba(255,255,255,.2);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800">🔒 Đã khóa</span>'
             : (isExpNow
@@ -32570,11 +32615,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             '</div>' +
                         '</div>' +
                         '<div style="padding-top:16px;border-top:1px solid #f1f5f9">' +
-                            '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:8px;display:block">⏰ Hạn nộp (gia hạn hoặc chỉnh lại thời gian)</label>' +
+                            '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:8px;display:block">⏰ Hạn nộp (giờ Việt Nam — 24h)</label>' +
                             '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
-                                '<input id="pqe-dl" type="datetime-local" value="' + dlVal + '" class="pdfd-input" style="flex:1;min-width:240px;font-size:15px;padding:11px 14px;border-radius:12px">' +
+                                '<select id="pqe-date" class="pdfd-select" style="flex:1;min-width:220px;font-size:15px;padding:11px 14px;border-radius:12px;font-weight:700">' + dateOpts + '</select>' +
+                                '<div style="display:flex;align-items:center;gap:6px">' +
+                                    '<select id="pqe-hour" class="pdfd-select" style="width:82px;font-size:15px;padding:11px 8px;border-radius:12px;font-weight:800">' + hourOpts + '</select>' +
+                                    '<span style="font-weight:900;font-size:18px;color:#334155">:</span>' +
+                                    '<select id="pqe-min" class="pdfd-select" style="width:82px;font-size:15px;padding:11px 8px;border-radius:12px;font-weight:800">' + minOpts + '</select>' +
+                                '</div>' +
                                 '<button type="button" id="pqe-clear-dl" class="pdfd-btn pdfd-btn-soft-slate" style="white-space:nowrap;padding:11px 18px;font-size:14px;border-radius:12px">∞ Bỏ hạn</button>' +
                             '</div>' +
+                            '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px">' +
+                                '<span style="font-size:12px;font-weight:800;color:#64748b;margin-right:2px">Chọn nhanh giờ:</span>' + quickHrs +
+                            '</div>' +
+                            '<div id="pqe-dl-preview" style="margin-top:10px;font-size:13.5px;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px"></div>' +
                         '</div>' +
                         '<label style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;color:#1e293b;cursor:pointer;padding:14px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:14px">' +
                             '<input id="pqe-closed" type="checkbox" ' + (d.closed ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:#dc2626">' +
@@ -32588,15 +32642,49 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '</div>' +
             '</div>';
         document.body.appendChild(m);
+        var dlActive = hasDl;
+        function updateDlPreview() {
+            var pv = document.getElementById('pqe-dl-preview');
+            if (!pv) return;
+            if (!dlActive) {
+                pv.style.color = '#475569'; pv.style.background = '#f8fafc'; pv.style.borderColor = '#e2e8f0';
+                pv.textContent = '∞ Không giới hạn thời gian nộp';
+                return;
+            }
+            var dv = document.getElementById('pqe-date').value;
+            var hv = document.getElementById('pqe-hour').value;
+            var mv = document.getElementById('pqe-min').value;
+            var ts = new Date(dv + 'T' + hv + ':' + mv + ':00+07:00').getTime();
+            pv.style.color = '#0f766e'; pv.style.background = '#f0fdfa'; pv.style.borderColor = '#99f6e4';
+            pv.textContent = '📅 Hạn nộp: ' + fmtVnDateTime(ts) + ' (giờ Việt Nam)';
+        }
+        updateDlPreview();
+        ['pqe-date', 'pqe-hour', 'pqe-min'].forEach(function (id) {
+            document.getElementById(id).onchange = function () { dlActive = true; updateDlPreview(); };
+        });
+        m.querySelectorAll('[data-qhr]').forEach(function (b) {
+            b.onclick = function () {
+                var p = b.getAttribute('data-qhr').split(':');
+                document.getElementById('pqe-hour').value = p[0];
+                document.getElementById('pqe-min').value = p[1];
+                dlActive = true;
+                updateDlPreview();
+            };
+        });
         document.getElementById('pqe-close').onclick = function () { m.remove(); };
         document.getElementById('pqe-cancel').onclick = function () { m.remove(); };
-        document.getElementById('pqe-clear-dl').onclick = function () { document.getElementById('pqe-dl').value = ''; };
+        document.getElementById('pqe-clear-dl').onclick = function () { dlActive = false; updateDlPreview(); };
         document.getElementById('pqe-save').onclick = function () {
             var newTitle = (document.getElementById('pqe-title').value || '').trim() || d.title;
             var newSubj = (document.getElementById('pqe-subj').value || '').trim();
-            var dlRaw = document.getElementById('pqe-dl').value || '';
-            var newDl = dlRaw ? new Date(dlRaw).getTime() : 0;
-            if (isNaN(newDl)) newDl = 0;
+            var newDl = 0;
+            if (dlActive) {
+                var dv = document.getElementById('pqe-date').value;
+                var hv = document.getElementById('pqe-hour').value;
+                var mv = document.getElementById('pqe-min').value;
+                newDl = new Date(dv + 'T' + hv + ':' + mv + ':00+07:00').getTime();
+                if (isNaN(newDl)) newDl = 0;
+            }
             var newClosed = !!document.getElementById('pqe-closed').checked;
             var btn = document.getElementById('pqe-save');
             btn.disabled = true; btn.textContent = '⏳ Đang lưu...';
