@@ -9964,7 +9964,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             settleLayoutAfterRender();   // [CODE77]
 
             if (cheatReason) playSadSound();
-            else if (parseFloat(score10) >= 8) { playVictoryEffect(); if (typeof window.showHighScoreCelebration === 'function') window.showHighScoreCelebration(score10); }
+            else if (parseFloat(score10) >= 8) { playVictoryEffect(); if (typeof window.showHighScoreCelebration === 'function') window.showHighScoreCelebration(score10, res.full, total); }
             else if (res.percent >= 50 && !timedOut) playVictoryEffect();
             else if (timedOut) playSadSound();
 
@@ -33733,7 +33733,7 @@ body.is-student #questions-container {
 </style>
 
 <script id="high-score-celebration-js">
-window.showHighScoreCelebration = function (rawScore) {
+window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) {
     var score = parseFloat(String(rawScore || '0').replace(',', '.'));
     if (!isFinite(score) || score < 8) return;
     var old = document.getElementById('hsc-overlay');
@@ -33745,29 +33745,26 @@ window.showHighScoreCelebration = function (rawScore) {
         stuName = String(id.name || id.code || '').trim();
     } catch (e) {}
 
-    var msgs10 = [
-        'ĐỈNH CAO TUYỆT ĐỐI! Điểm 10 tròn trĩnh — em thật sự quá xuất sắc! Thầy Thọ rất tự hào về em! 🏆',
-        'HOÀN HẢO 10/10! Không một sai sót nào — xứng đáng ngôi vương của lớp học! 👑',
-        'XUẤT THẦN! 10 điểm tuyệt đối — cứ giữ phong độ này thì mọi kì thi đều trong tầm tay! 🌟'
-    ];
-    var msgs9 = [
-        'XUẤT SẮC! Phong độ siêu đỉnh — chỉ một chút nữa thôi là chạm mốc 10 tuyệt đối! 🌟',
-        'QUÁ ĐỈNH! Thầy Thọ chúc mừng em đã xuất sắc giành điểm cao! Cố gắng giữ vững nhé! 🔥',
-        'THẬT ẤN TƯỢNG! Kiến thức rất chắc chắn — thêm một chút cẩn thận là 10/10 ngay! 🎯'
-    ];
-    var msgs8 = [
-        'GIỎI LẮM! Em đã vượt mốc 8 điểm đầy thuyết phục — tiếp tục phát huy nhé! 🎉',
-        'CHÚC MỪNG EM! Kết quả rất đáng khen, cố gắng xem lại vài câu sai để lên 9–10 nhé! 💪',
-        'LÀM TỐT LẮM! Thầy Thọ khen em chăm chỉ và tiến bộ rõ rệt! ✨'
-    ];
-    var pool = score >= 10 ? msgs10 : (score >= 9 ? msgs9 : msgs8);
-    var wish = pool[Math.floor(Math.random() * pool.length)];
+    var _c = Number(correctCount);
+    var _t = Number(totalCount);
+    var _hasStat = isFinite(_c) && isFinite(_t) && _t > 0;
+    var _w = _hasStat ? Math.max(0, _t - _c) : 0;
+    var _statTxt = _hasStat ? ('Em làm đúng ' + _c + '/' + _t + ' câu' + (_w > 0 ? ' (sai ' + _w + ' câu)' : '') + '. ') : '';
+    var wish = '';
+    if (score >= 10) {
+        wish = _statTxt + 'Kiến thức bài này em nắm vững. Cố gắng giữ thói quen đọc kỹ đề và kiểm tra lại như vậy ở các đề tiếp theo.';
+    } else if (score >= 9) {
+        wish = _statTxt + 'Em làm chắc hầu hết các dạng bài. Nên xem lại ' + (_w > 0 ? _w + ' câu chưa đúng' : 'lời giải') + ' để hiểu rõ chỗ còn nhầm lẫn.';
+    } else {
+        wish = _statTxt + 'Kết quả đạt yêu cầu tốt. Em bấm “Xem bài làm” kiểm tra lại ' + (_w > 0 ? _w + ' câu sai' : 'những câu còn vướng') + ' để chắc kiến thức hơn ở lần sau.';
+    }
 
+    var _titleTxt = score >= 10 ? 'HOÀN THÀNH ĐỀ 10/10' : (score >= 9 ? 'KẾT QUẢ RẤT TỐT' : 'KẾT QUẢ TỐT');
     var modes = [
-        { id: 'fireworks', title: score >= 10 ? 'HUYỀN THOẠI 10 ĐIỂM!' : (score >= 9 ? 'XUẤT SẮC!' : 'CHÚC MỪNG EM!'), icon: '🎆' },
-        { id: 'confetti', title: score >= 10 ? 'TUYỆT ĐỈNH!' : 'QUÁ GIỎI LUÔN!', icon: '🎊' },
-        { id: 'stars', title: score >= 10 ? 'NGÔI SAO SÁNG NHẤT!' : 'TỎA SÁNG RỰC RỠ!', icon: '🌟' },
-        { id: 'balloons', title: score >= 10 ? 'CHIẾN THẮNG TUYỆT ĐỐI!' : 'ĂN MỪNG NÀO!', icon: '🎈' }
+        { id: 'fireworks', title: _titleTxt, icon: '🎆' },
+        { id: 'confetti', title: _titleTxt, icon: '🎊' },
+        { id: 'stars', title: _titleTxt, icon: '⭐' },
+        { id: 'balloons', title: _titleTxt, icon: '🎈' }
     ];
     var mode = modes[Math.floor(Math.random() * modes.length)];
     var scoreStr = Number.isInteger(score) ? String(score) : score.toFixed(1).replace(/\.0$/, '');
