@@ -32791,6 +32791,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 window.openExamPracticeModal = function (defaultTerm) {
     var old = document.getElementById('epm-overlay');
     if (old) old.remove();
+    var isTeacher = !(typeof isStudentMode !== 'undefined' && isStudentMode);
     var terms = [
         { id: 'gk1', label: 'Giữa kì 1', short: 'GK1', re: /\b(gk\s*1|giữa\s*(?:học\s*)?k[iỳ]\s*1)\b/i },
         { id: 'ck1', label: 'Cuối kì 1', short: 'CK1', re: /\b(ck\s*1|cuối\s*(?:học\s*)?k[iỳ]\s*1|học\s*k[iỳ]\s*1|hk\s*1)\b/i },
@@ -32803,7 +32804,33 @@ window.openExamPracticeModal = function (defaultTerm) {
     try { stuCls = String((typeof getStudentIdentity === 'function' ? getStudentIdentity().cls : '') || ''); } catch (e) {}
     var gm = stuCls.match(/\b(6|7|8|9|10|11|12)\b/);
     var stuGrade = gm ? gm[1] : '';
+    var curGrade = isTeacher ? 'all' : (stuGrade || 'all');
+    var curSubj = 'all';
+    var cloudItems = [];
+    var loadingCloud = false;
+    var addOpen = false;
+    var LS_EP = 'matrix_exam_practice_cache_v1';
+    try { var c0 = JSON.parse(localStorage.getItem(LS_EP) || '[]'); if (Array.isArray(c0)) cloudItems = c0; } catch (e) {}
 
+    function api() { return window.CloudSync && window.CloudSync.api; }
+    function loadFromCloud() {
+        var a = api();
+        if (!a || !a.effStu || !a.effStu()) return;
+        loadingCloud = true;
+        a.req('GET', 's', 'exam_practice?cb=' + Date.now()).then(function (data) {
+            var arr = [];
+            Object.keys(data || {}).forEach(function (k) {
+                var v = data[k];
+                if (v && v.id && v.topicId) arr.push(v);
+            });
+            arr.sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+            cloudItems = arr;
+            try { localStorage.setItem(LS_EP, JSON.stringify(arr)); } catch (e) {}
+        }).catch(function () {}).then(function () {
+            loadingCloud = false;
+            if (document.getElementById('epm-overlay')) render();
+        });
+    }
     function folderPath(fid) {
         var names = [], guard = 0;
         while (fid && guard++ < 20 && typeof getFolderById === 'function') {
@@ -32814,19 +32841,125 @@ window.openExamPracticeModal = function (defaultTerm) {
         }
         return names.join(' › ');
     }
-    function topicsForTerm(termObj) {
-        var all = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics : [];
-        return all.filter(function (t) {
-            if (!t || !t.id) return false;
+    function normSubj(s) {
+        var v = String(s || '').toLowerCase();
+        if (v.indexOf('toán') >= 0 || v.indexOf('toan') >= 0) return 'Toán';
+        if (v.indexOf('hóa') >= 0 || v.indexOf('hoa') >= 0) return 'Hóa học';
+        return String(s || 'Khác').trim() || 'Khác';
+    }
+    function normGrade(g) {
+        var m = String(g || '').match(/\b(6|7|8|9|10|11|12)\b/);
+        return m ? m[1] : '';
+    }
+    function itemsForTerm(termObj, ignoreSubj) {
+        var out = [], seenTopic = {};
+        cloudItems.forEach(function (it) {
+            if (!it || it.term !== termObj.id) return;
+            var g = normGrade(it.grade);
+            if (curGrade !== 'all' && g && g !== curGrade) return;
+            var sj = normSubj(it.subject);
+            if (!ignoreSubj && curSubj !== 'all' && sj !== curSubj) return;
+            seenTopic[it.topicId] = true;
+            out.push({
+                id: it.id,
+                topicId: it.topicId,
+                title: it.title || 'Đề ôn tập',
+                subject: sj,
+                grade: g,
+                nq: Number(it.nq) || 0,
+                timeLimit: Number(it.timeLimit) || 45,
+                fromCloud: true,
+                at: it.at || 0
+            });
+        });
+        var local = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics : [];
+        local.forEach(function (t) {
+            if (!t || !t.id || seenTopic[t.id]) return;
             var fp = folderPath(t.folderId);
             var hay = [t.title, t.subtitle, t.category, fp].filter(Boolean).join(' ');
-            if (!termObj.re.test(hay)) return false;
-            if (stuGrade) {
-                var tg = String(t.grade || '').match(/\b(6|7|8|9|10|11|12)\b/);
-                if (tg && tg[1] !== stuGrade) return false;
-            }
-            return true;
+            if (!termObj.re.test(hay)) return;
+            var g = normGrade(t.grade);
+            if (curGrade !== 'all' && g && g !== curGrade) return;
+            var sj = normSubj(t.subject);
+            if (!ignoreSubj && curSubj !== 'all' && sj !== curSubj) return;
+            seenTopic[t.id] = true;
+            out.push({
+                id: 'loc_' + t.id,
+                topicId: t.id,
+                title: t.subtitle || t.title || 'Đề thi',
+                subject: sj,
+                grade: g,
+                nq: Array.isArray(t.questions) ? t.questions.length : 0,
+                timeLimit: Number(t.timeLimit) || 45,
+                fromCloud: false,
+                at: t.updatedAt || t.createdAt || 0
+            });
         });
+        return out;
+    }
+    function openExamTopic(topicId) {
+        var ovEl = document.getElementById('epm-overlay');
+        if (ovEl) ovEl.remove();
+        var local = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics : [];
+        if (local.some(function (t) { return t && t.id === topicId; })) {
+            if (typeof loadTopic === 'function') loadTopic(topicId);
+            else if (typeof startTopic === 'function') startTopic(topicId);
+            return;
+        }
+        var a = api();
+        if (!a) { alert('Chưa kết nối máy chủ để tải đề.'); return; }
+        if (typeof showAppToast === 'function') showAppToast('⏳ Đang tải đề ôn tập...', 'info');
+        a.req('GET', 's', 'pub/' + a.enc(topicId)).then(function (env) {
+            var o = null; try { o = env && typeof env.d === 'string' ? JSON.parse(env.d) : null; } catch (e) {}
+            if (!o || !o.id) throw new Error('Đề này chưa được giáo viên đẩy lên máy chủ.');
+            if (!savedTopics.some(function (t) { return t && t.id === o.id; })) savedTopics.push(o);
+            try { if (typeof saveToStorage === 'function') saveToStorage(); } catch (e) {}
+            if (typeof startTopic === 'function') startTopic(o.id);
+            else if (typeof loadTopic === 'function') loadTopic(o.id);
+        }).catch(function (err) {
+            if (typeof showModal === 'function') showModal('Chưa tải được đề', (err && err.message) || 'Hãy thử lại.', 'error');
+            else alert((err && err.message) || 'Chưa tải được đề.');
+        });
+    }
+    function saveNewItem(termId, topicId, title, subject, grade) {
+        var a = api();
+        if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước khi đưa đề lên.'); return Promise.resolve(false); }
+        var t = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics.find(function (x) { return x && x.id === topicId; }) : null;
+        if (!t) { alert('Không tìm thấy đề đã chọn trong Thư viện.'); return Promise.resolve(false); }
+        var id = 'ep_' + termId + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        var rec = {
+            id: id,
+            term: termId,
+            topicId: t.id,
+            title: String(title || t.subtitle || t.title || 'Đề ôn tập').trim(),
+            subject: normSubj(subject || t.subject),
+            grade: normGrade(grade || t.grade),
+            nq: Array.isArray(t.questions) ? t.questions.length : 0,
+            timeLimit: Number(t.timeLimit) || 45,
+            at: Date.now()
+        };
+        if (window.CloudSync._state && window.CloudSync._state.forcePub) {
+            window.CloudSync._state.forcePub.add(t.id);
+        }
+        return a.req('PUT', 's', 'pub/' + a.enc(t.id), { d: JSON.stringify(t), at: Date.now() })
+            .then(function () { return a.req('PUT', 's', 'exam_practice/' + a.enc(id), rec); })
+            .then(function () {
+                cloudItems.unshift(rec);
+                try { localStorage.setItem(LS_EP, JSON.stringify(cloudItems)); } catch (e) {}
+                if (typeof showAppToast === 'function') showAppToast('✅ Đã thêm đề vào ' + (terms.filter(function (x) { return x.id === termId; })[0].label) + '!', 'success');
+                return true;
+            });
+    }
+    function deleteItem(id) {
+        var a = api();
+        if (!a || !a.teacherReady()) return;
+        if (!confirm('Gỡ đề này khỏi mục Rèn luyện các kì thi? (Đề gốc trong Thư viện vẫn được giữ nguyên)')) return;
+        a.req('DELETE', 's', 'exam_practice/' + a.enc(id)).then(function () {
+            cloudItems = cloudItems.filter(function (x) { return x.id !== id; });
+            try { localStorage.setItem(LS_EP, JSON.stringify(cloudItems)); } catch (e) {}
+            if (typeof showAppToast === 'function') showAppToast('🗑️ Đã gỡ đề!', 'success');
+            render();
+        }).catch(function () { alert('Lỗi khi gỡ đề, vui lòng thử lại.'); });
     }
 
     var ov = document.createElement('div');
@@ -32835,54 +32968,119 @@ window.openExamPracticeModal = function (defaultTerm) {
 
     function render() {
         var tObj = terms.filter(function (x) { return x.id === curTerm; })[0] || terms[0];
-        var list = topicsForTerm(tObj);
+        var list = itemsForTerm(tObj, false);
         var tabsHtml = terms.map(function (t) {
             var active = t.id === curTerm;
-            var cnt = topicsForTerm(t).length;
+            var cnt = itemsForTerm(t, true).length;
             return '<button type="button" data-epm-term="' + t.id + '" style="flex:1;min-width:120px;padding:12px 14px;border-radius:14px;font-weight:900;font-size:15px;cursor:pointer;border:2px solid ' + (active ? '#4338ca' : '#cbd5e1') + ';background:' + (active ? 'linear-gradient(135deg,#4f46e5,#2563eb)' : '#fff') + ';color:' + (active ? '#fff' : '#334155') + ';box-shadow:' + (active ? '0 4px 14px rgba(79,70,229,.28)' : 'none') + ';display:flex;align-items:center;justify-content:center;gap:6px;">' +
                 '<span>' + esc(t.label) + '</span>' +
                 '<span style="font-size:12px;padding:1px 8px;border-radius:999px;background:' + (active ? 'rgba(255,255,255,.22)' : '#e2e8f0') + ';color:' + (active ? '#fff' : '#475569') + ';">' + cnt + '</span>' +
             '</button>';
         }).join('');
 
+        var gradeFilterHtml = isTeacher
+            ? '<select id="epm-f-grade" style="padding:8px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:800;font-size:13.5px;background:#fff;color:#0f172a;">' +
+                '<option value="all"' + (curGrade === 'all' ? ' selected' : '') + '>Tất cả khối</option>' +
+                ['6','7','8','9','10','11','12'].map(function (g) { return '<option value="' + g + '"' + (curGrade === g ? ' selected' : '') + '>Khối ' + g + '</option>'; }).join('') +
+              '</select>'
+            : '';
+
+        var subjPills = [['all','Tất cả môn'],['Toán','Toán'],['Hóa học','Hóa học']].map(function (pair) {
+            var on = curSubj === pair[0];
+            return '<button type="button" data-epm-subj="' + pair[0] + '" style="padding:7px 14px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid ' + (on ? '#0f766e' : '#cbd5e1') + ';background:' + (on ? '#0f766e' : '#fff') + ';color:' + (on ? '#fff' : '#334155') + ';">' + pair[1] + '</button>';
+        }).join('');
+
+        var filterRow = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 14px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + subjPills + gradeFilterHtml + '</div>' +
+            (isTeacher
+                ? '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                    '<button type="button" id="epm-toggle-add" style="background:linear-gradient(90deg,#059669,#0d9488);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:900;cursor:pointer;">' + (addOpen ? '✕ Đóng thêm đề' : '➕ Thêm đề vào ' + esc(tObj.label)) + '</button>' +
+                    '<button type="button" id="epm-new-exam" style="background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:800;cursor:pointer;">✏️ Soạn đề mới</button>' +
+                  '</div>'
+                : (loadingCloud ? '<span style="font-size:12.5px;font-weight:700;color:#64748b;">⏳ Đang đồng bộ đề...</span>' : '')) +
+        '</div>';
+
+        var addFormHtml = '';
+        if (isTeacher && addOpen) {
+            var libTopics = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics.slice().sort(function (a, b) { return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0); }) : [];
+            var topicOpts = libTopics.map(function (t) {
+                var lbl = [t.subtitle || t.title || 'Đề chưa đặt tên', t.subject, t.grade].filter(Boolean).join(' • ');
+                return '<option value="' + esc(t.id) + '">' + esc(lbl) + '</option>';
+            }).join('');
+            addFormHtml = '<div style="background:#f0fdfa;border:2px solid #5eead4;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;">' +
+                '<div style="font-weight:900;font-size:15px;color:#0f766e;">➕ Đưa đề từ Thư viện vào mục: ' + esc(tObj.label) + '</div>' +
+                (libTopics.length
+                    ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">' +
+                        '<div style="grid-column:1 / -1;"><label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Chọn đề trong Thư viện</label><select id="epm-add-topic" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #99f6e4;font-weight:700;font-size:14px;background:#fff;">' + topicOpts + '</select></div>' +
+                        '<div><label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Tên hiển thị cho HS (tuỳ chọn)</label><input id="epm-add-title" type="text" placeholder="VD: Đề ôn ' + esc(tObj.short) + ' số 1" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #99f6e4;font-weight:700;font-size:14px;background:#fff;box-sizing:border-box;"></div>' +
+                        '<div><label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Môn học</label><select id="epm-add-subj" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #99f6e4;font-weight:700;font-size:14px;background:#fff;"><option value="Toán">Toán</option><option value="Hóa học">Hóa học</option><option value="Khác">Khác</option></select></div>' +
+                        '<div><label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:4px;">Khối lớp</label><select id="epm-add-grade" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #99f6e4;font-weight:700;font-size:14px;background:#fff;">' + ['6','7','8','9','10','11','12'].map(function (g) { return '<option value="' + g + '"' + (curGrade === g ? ' selected' : '') + '>Khối ' + g + '</option>'; }).join('') + '</select></div>' +
+                      '</div>' +
+                      '<div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" id="epm-add-save" style="background:linear-gradient(90deg,#059669,#0d9488);color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:14px;font-weight:900;cursor:pointer;">🚀 Đưa đề lên cho học sinh</button></div>'
+                    : '<div style="font-weight:700;color:#475569;">Thư viện chưa có đề nào. Hãy bấm <b>“Soạn đề mới”</b> để tạo đề trước.</div>') +
+            '</div>';
+        }
+
         var bodyHtml = '';
         if (list.length) {
-            bodyHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;">' +
-                list.map(function (t) {
-                    var nq = Array.isArray(t.questions) ? t.questions.length : 0;
-                    var sj = [t.subject, t.grade].filter(Boolean).join(' – ') || 'Đề ôn tập';
-                    return '<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 12px rgba(15,23,42,.04);">' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-                            '<span style="background:#e0e7ff;color:#3730a3;font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:999px;">' + esc(tObj.short) + '</span>' +
-                            '<span style="font-size:12px;font-weight:800;color:#64748b;">' + esc(sj) + '</span>' +
-                        '</div>' +
-                        '<div style="font-size:15.5px;font-weight:900;color:#0f172a;line-height:1.35;">' + esc(t.subtitle || t.title || 'Đề thi') + '</div>' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid #f1f5f9;">' +
-                            '<span style="font-size:12.5px;font-weight:700;color:#475569;">' + nq + ' câu • ' + (Number(t.timeLimit) || 45) + ' phút</span>' +
-                            '<button type="button" data-epm-open="' + esc(t.id) + '" style="background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:900;cursor:pointer;">Làm bài →</button>' +
-                        '</div>' +
-                    '</div>';
-                }).join('') +
-            '</div>';
+            var groups = {}, gOrder = [];
+            list.forEach(function (it) {
+                var key = it.subject || 'Khác';
+                if (!groups[key]) { groups[key] = []; gOrder.push(key); }
+                groups[key].push(it);
+            });
+            gOrder.sort(function (a, b) { return a.localeCompare(b, 'vi'); });
+            bodyHtml = gOrder.map(function (sjKey) {
+                var items = groups[sjKey];
+                var badgeBg = sjKey === 'Toán' ? '#e0f2fe' : (sjKey === 'Hóa học' ? '#d1fae5' : '#f1f5f9');
+                var badgeFg = sjKey === 'Toán' ? '#0369a1' : (sjKey === 'Hóa học' ? '#047857' : '#334155');
+                return '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                    '<div style="display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:10px;background:' + badgeBg + ';color:' + badgeFg + ';font-weight:900;font-size:14px;text-transform:uppercase;">' +
+                        '<span>' + (sjKey === 'Toán' ? '📐' : (sjKey === 'Hóa học' ? '🧪' : '📚')) + ' ' + esc(sjKey) + '</span>' +
+                        '<span style="font-size:12px;opacity:.8;">(' + items.length + ' đề)</span>' +
+                    '</div>' +
+                    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;">' +
+                        items.map(function (it, idx) {
+                            var ord = 'Đề ' + (idx + 1);
+                            return '<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:9px;box-shadow:0 4px 12px rgba(15,23,42,.04);">' +
+                                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                                    '<span style="background:#1e293b;color:#fff;font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:7px;">' + ord + ' • ' + esc(tObj.short) + '</span>' +
+                                    (it.grade ? '<span style="font-size:12px;font-weight:800;color:#64748b;">Khối ' + esc(it.grade) + '</span>' : '') +
+                                '</div>' +
+                                '<div style="font-size:15.5px;font-weight:900;color:#0f172a;line-height:1.35;">' + esc(it.title) + '</div>' +
+                                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid #f1f5f9;gap:8px;">' +
+                                    '<span style="font-size:12.5px;font-weight:700;color:#475569;">' + it.nq + ' câu • ' + it.timeLimit + ' phút</span>' +
+                                    '<div style="display:flex;gap:6px;align-items:center;">' +
+                                        (isTeacher && it.fromCloud ? '<button type="button" data-epm-del="' + esc(it.id) + '" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:900;cursor:pointer;" title="Gỡ đề">🗑</button>' : '') +
+                                        '<button type="button" data-epm-open="' + esc(it.topicId) + '" style="background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:10px;padding:7px 15px;font-size:13.5px;font-weight:900;cursor:pointer;">Làm bài →</button>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>';
+                        }).join('') +
+                    '</div>' +
+                '</div>';
+            }).join('');
         } else {
             bodyHtml = '<div style="background:#fff;border:2px dashed #cbd5e1;border-radius:18px;padding:42px 24px;text-align:center;">' +
                 '<div style="font-size:42px;margin-bottom:10px;">📚</div>' +
-                '<div style="font-size:18px;font-weight:900;color:#334155;margin-bottom:6px;">Chưa có đề ôn tập ' + esc(tObj.label) + (stuGrade ? ' (Khối ' + esc(stuGrade) + ')' : '') + '</div>' +
-                '<div style="font-size:14px;font-weight:700;color:#64748b;">Thầy sẽ cập nhật đề ôn luyện ' + esc(tObj.label) + ' sớm nhất. Em có thể chọn kì khác để xem nhé!</div>' +
+                '<div style="font-size:18px;font-weight:900;color:#334155;margin-bottom:6px;">Chưa có đề ôn tập ' + esc(tObj.label) + (curGrade !== 'all' ? ' (Khối ' + esc(curGrade) + ')' : '') + '</div>' +
+                '<div style="font-size:14px;font-weight:700;color:#64748b;">' + (isTeacher ? 'Thầy bấm nút “➕ Thêm đề vào ' + esc(tObj.label) + '” ở trên để đưa từng đề lên cho học sinh.' : 'Thầy sẽ cập nhật đề ôn luyện ' + esc(tObj.label) + ' sớm nhất. Em có thể chọn kì khác để xem nhé!') + '</div>' +
             '</div>';
         }
 
         ov.innerHTML =
-            '<div style="padding:14px 20px;background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#2563eb 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;box-shadow:0 4px 16px rgba(15,23,42,.15);">' +
-                '<div style="font-weight:900;font-size:18px;letter-spacing:.03em;text-transform:uppercase;">📝 RÈN LUYỆN CÁC KÌ THI' + (stuGrade ? ' — KHỐI ' + esc(stuGrade) : '') + '</div>' +
+            '<div style="padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top, 0px));background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#2563eb 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;box-shadow:0 4px 16px rgba(15,23,42,.15);">' +
+                '<div style="font-weight:900;font-size:18px;letter-spacing:.03em;text-transform:uppercase;">📝 RÈN LUYỆN CÁC KÌ THI' + (!isTeacher && stuGrade ? ' — KHỐI ' + esc(stuGrade) : '') + '</div>' +
                 '<div style="display:flex;gap:8px;align-items:center;">' +
                     '<button type="button" id="epm-home" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:8px 14px;font-weight:900;font-size:13.5px;cursor:pointer;">🏠 Trang chủ</button>' +
                     '<button type="button" id="epm-close" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:8px 14px;font-weight:900;font-size:13.5px;cursor:pointer;">✕ Đóng</button>' +
                 '</div>' +
             '</div>' +
             '<div style="flex:1;overflow-y:auto;padding:20px;box-sizing:border-box;">' +
-                '<div style="max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:18px;">' +
+                '<div style="max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">' +
                     '<div style="display:flex;gap:10px;flex-wrap:wrap;">' + tabsHtml + '</div>' +
+                    filterRow +
+                    addFormHtml +
                     bodyHtml +
                 '</div>' +
             '</div>';
@@ -32892,17 +33090,40 @@ window.openExamPracticeModal = function (defaultTerm) {
         ov.querySelectorAll('[data-epm-term]').forEach(function (b) {
             b.onclick = function () { curTerm = b.getAttribute('data-epm-term'); render(); };
         });
+        ov.querySelectorAll('[data-epm-subj]').forEach(function (b) {
+            b.onclick = function () { curSubj = b.getAttribute('data-epm-subj'); render(); };
+        });
+        var fg = ov.querySelector('#epm-f-grade');
+        if (fg) fg.onchange = function () { curGrade = fg.value; render(); };
+        var ta = ov.querySelector('#epm-toggle-add');
+        if (ta) ta.onclick = function () { addOpen = !addOpen; render(); };
+        var ne = ov.querySelector('#epm-new-exam');
+        if (ne) ne.onclick = function () { ov.remove(); if (typeof openEditor === 'function') openEditor(null); };
+        var addSave = ov.querySelector('#epm-add-save');
+        if (addSave) addSave.onclick = function () {
+            var tid = ov.querySelector('#epm-add-topic').value;
+            var ttl = ov.querySelector('#epm-add-title').value;
+            var sj = ov.querySelector('#epm-add-subj').value;
+            var gr = ov.querySelector('#epm-add-grade').value;
+            addSave.disabled = true; addSave.textContent = '⏳ Đang đưa lên...';
+            saveNewItem(curTerm, tid, ttl, sj, gr).then(function (ok) {
+                if (ok) { addOpen = false; render(); }
+                else { addSave.disabled = false; addSave.textContent = '🚀 Đưa đề lên cho học sinh'; }
+            }).catch(function (err) {
+                addSave.disabled = false; addSave.textContent = '🚀 Đưa đề lên cho học sinh';
+                alert('Lỗi: ' + ((err && err.message) || err));
+            });
+        };
+        ov.querySelectorAll('[data-epm-del]').forEach(function (b) {
+            b.onclick = function () { deleteItem(b.getAttribute('data-epm-del')); };
+        });
         ov.querySelectorAll('[data-epm-open]').forEach(function (b) {
-            b.onclick = function () {
-                var tid = b.getAttribute('data-epm-open');
-                ov.remove();
-                if (typeof loadTopic === 'function') loadTopic(tid);
-                else if (typeof startTopic === 'function') startTopic(tid);
-            };
+            b.onclick = function () { openExamTopic(b.getAttribute('data-epm-open')); };
         });
     }
     document.body.appendChild(ov);
     render();
+    loadFromCloud();
 };
 </script>
 <style id="sp-bell-ring-css">
