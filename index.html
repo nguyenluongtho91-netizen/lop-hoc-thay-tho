@@ -25670,7 +25670,7 @@ function parseExamRichLines(richLines) {
             s += '<section aria-label="Thông báo bài tập" style="margin-top:14px;background:linear-gradient(135deg,#fff7ed 0%,#fef2f2 100%);border:2.5px solid #ea580c;border-left:8px solid #dc2626;border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(220,38,38,.12);display:flex;flex-direction:column;gap:12px;">' +
                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
                    '<div style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;color:#b91c1c;text-transform:uppercase;letter-spacing:.02em;">' +
-                     '<span style="font-size:22px;">🔔</span><span>Thông báo: Em có bài tập cần hoàn thành!</span>' +
+                     '<span class="sp-bell-ring" style="font-size:24px;">🔔</span><span>Thông báo: Em có bài tập cần hoàn thành!</span>' +
                    '</div>' +
                    '<span style="background:#dc2626;color:#fff;font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px;">CẦN LÀM NGAY</span>' +
                  '</div>' +
@@ -32905,4 +32905,21 @@ window.openExamPracticeModal = function (defaultTerm) {
     render();
 };
 </script>
+<style id="sp-bell-ring-css">
+@keyframes sp-bell-ring {
+    0%, 100% { transform: rotate(0deg); }
+    8% { transform: rotate(18deg); }
+    16% { transform: rotate(-16deg); }
+    24% { transform: rotate(14deg); }
+    32% { transform: rotate(-11deg); }
+    40% { transform: rotate(7deg); }
+    48% { transform: rotate(-4deg); }
+    56% { transform: rotate(0deg); }
+}
+.sp-bell-ring {
+    display: inline-block;
+    transform-origin: top center;
+    animation: sp-bell-ring 1.6s ease-in-out infinite;
+}
+</style>
 </body></html>
