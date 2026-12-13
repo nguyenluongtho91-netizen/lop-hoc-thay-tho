@@ -25667,31 +25667,43 @@ function parseExamRichLines(richLines) {
         }
         s += '</div>';
 
-        // 3. Bài tập được giao riêng cho lớp của em
-        s += '<section class="sp-sec" aria-label="Bài tập được giao">' +
-             '<div class="sp-sec-hd"><h3><span>📝</span> Bài tập được giao cho em</h3>' +
-             '<span class="sp-sec-cnt">' + N(assignedList.length) + ' bài</span></div>';
-        if (assignedList.length) {
-            s += '<div class="sp-asg-grid">';
-            assignedList.forEach(function (p) {
-                var t = p.t, nq = arr(t.questions).length;
-                s += '<button type="button" class="sp-asg-card" data-c83="topic" data-id="' + H(t.id) + '">' +
-                     '<div class="sp-asg-top"><span class="sp-asg-tag">Bài được giao</span><span class="sp-asg-subj">' + H([t.subject, t.grade].filter(Boolean).join(' – ') || 'Bài tập') + '</span></div>' +
-                     '<div class="sp-asg-title">' + H(t.subtitle || t.title || 'Bài kiểm tra') + '</div>' +
-                     '<div class="sp-asg-ft"><span>' + nq + ' câu • ' + (Number(t.timeLimit) || 45) + ' phút</span><span class="sp-asg-go">Làm bài →</span></div>' +
-                     '</button>';
-            });
-            s += '</div>';
+        // 3. Thông báo nổi bật khi có đề thi hoặc phiếu bài tập PDF cần hoàn thành
+        var examCnt = assignedList.length;
+        var pdfPending = 0;
+        try {
+            if (window.PdfDrop && PdfDrop.classDropsStats) {
+                var _myCache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '[]');
+                var _stuId = (typeof getStudentIdentity === 'function') ? getStudentIdentity() : {};
+                var _seenDropCls = {};
+                (Array.isArray(_myCache) ? _myCache : []).forEach(function (cl) {
+                    if (!cl || !cl.id || _seenDropCls[cl.id]) return;
+                    _seenDropCls[cl.id] = true;
+                    pdfPending += (PdfDrop.classDropsStats(cl, _stuId).pending || 0);
+                });
+            }
+        } catch (e) {}
+        if (examCnt > 0 || pdfPending > 0) {
+            var alertParts = [];
+            if (examCnt > 0) alertParts.push('<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#9a3412;"><span>📝</span><span>Có <b style="color:#dc2626;">' + N(examCnt) + ' đề thi trực tuyến</b> được giao — em hãy vào làm đúng hạn!</span></div>');
+            if (pdfPending > 0) alertParts.push('<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#9f1239;"><span>📄</span><span>Có <b style="color:#dc2626;">' + N(pdfPending) + ' phiếu bài tập PDF</b> chưa nộp — em nhớ hoàn thành và nộp ảnh/PDF nhé!</span></div>');
+            s += '<section aria-label="Thông báo bài tập" style="margin-top:14px;background:linear-gradient(135deg,#fff7ed 0%,#fef2f2 100%);border:2.5px solid #ea580c;border-left:8px solid #dc2626;border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(220,38,38,.12);display:flex;flex-direction:column;gap:12px;">' +
+                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+                   '<div style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;color:#b91c1c;text-transform:uppercase;letter-spacing:.02em;">' +
+                     '<span style="font-size:22px;">🔔</span><span>Thông báo: Em có bài tập cần hoàn thành!</span>' +
+                   '</div>' +
+                   '<span style="background:#dc2626;color:#fff;font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px;">CẦN LÀM NGAY</span>' +
+                 '</div>' +
+                 '<div style="display:flex;flex-direction:column;gap:6px;">' + alertParts.join('') + '</div>' +
+                 '<div>' +
+                   '<button type="button" data-c83="myclasses" style="background:linear-gradient(90deg,#dc2626,#ea580c);color:#fff;border:0;border-radius:12px;padding:11px 22px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.3);">Vào Lớp Học Để Hoàn Thành Ngay →</button>' +
+                 '</div>' +
+                 '</section>';
         } else {
-            s += '<div class="sp-empty"><b>Chưa có bài tập mới ngoài trang chủ</b><small>Bấm <b>“Vào Lớp Học Của Em”</b> ở trên để xem toàn bộ bài tập thầy đã giao hoặc mở trực tiếp đường link bài tập thầy gửi qua Zalo.</small></div>';
+            s += '<section aria-label="Thông báo bài tập" style="margin-top:14px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
+                 '<div style="display:flex;align-items:center;gap:10px;color:#065f46;font-weight:800;font-size:14.5px;"><span style="font-size:20px;">✅</span><span>Hiện tại em chưa có đề thi hoặc phiếu bài tập mới cần hoàn thành.</span></div>' +
+                 '<button type="button" data-c83="myclasses" style="background:#059669;color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:800;cursor:pointer;">Xem Lớp học của em →</button>' +
+                 '</section>';
         }
-        s += '</section>';
-
-        // 4. Điểm nhấn 2 môn học Toán & Hóa
-        s += '<div class="sp-motto">' +
-             '<div class="sp-mcard m1"><span class="sp-mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg></span><div><b>Toán học (Lớp 6 – 9)</b><small>Bám sát chương trình, phân dạng bài tập trọng tâm, rèn tư duy logic.</small></div></div>' +
-             '<div class="sp-mcard m2"><span class="sp-mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg></span><div><b>Hóa học (Lớp 6 – 12)</b><small>Hiểu rõ bản chất phản ứng, bài tập chuẩn cấu trúc mới, lời giải chi tiết.</small></div></div>' +
-             '</div>';
         s += '</div>';
         return s;
     }
