@@ -34012,4 +34012,27 @@ body.is-student.layout-portrait:not(.printing-a4) #right-panel > :first-child.no
     display: none;
 }
 </style>
+<style id="sp-pin-footer-css">
+body.is-student .sp-wrap footer[aria-label="Hỗ trợ"] {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 45 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-top: 1.5px solid #cbd5e1 !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(8px) !important;
+    padding: 12px 20px max(12px, env(safe-area-inset-bottom, 12px)) !important;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06) !important;
+    box-sizing: border-box !important;
+}
+body.is-student .sp-wrap {
+    padding-bottom: 84px !important;
+}
+</style>
 </body></html>
