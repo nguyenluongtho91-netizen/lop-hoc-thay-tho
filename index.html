@@ -33040,60 +33040,115 @@ window.openExamPracticeModal = function (defaultTerm) {
 
         var bodyHtml = '';
         if (isTeacher) {
-            // Giáo viên: luôn hiển thị sẵn 10 ô Đề 1 -> Đề 10 để bấm vào là nhập được ngay
-            var slotMap = {};
-            var extras = [];
-            list.forEach(function (it) {
-                var sn = Number(it.slot) || 0;
-                if (sn >= 1 && sn <= 10 && !slotMap[sn]) { slotMap[sn] = it; }
-                else { extras.push(it); }
-            });
-            // Đề cũ chưa có slot -> tự xếp vào các ô trống đầu tiên
-            extras.forEach(function (it) {
-                for (var si = 1; si <= 10; si++) {
-                    if (!slotMap[si]) { slotMap[si] = it; return; }
+            function makeFilledCard(item, badgeTxt) {
+                var isMath = item.subject === 'Toán';
+                var sjBg = isMath ? '#e0f2fe' : (item.subject === 'Hóa học' ? '#d1fae5' : '#f1f5f9');
+                var sjFg = isMath ? '#0369a1' : (item.subject === 'Hóa học' ? '#047857' : '#334155');
+                var accent = isMath ? '#0284c7' : (item.subject === 'Hóa học' ? '#059669' : '#4f46e5');
+                var slotNo = Number(item.slot) || 0;
+                return '<div style="background:#fff;border:1.5px solid #e2e8f0;border-top:4px solid ' + accent + ';border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:9px;box-shadow:0 4px 16px rgba(15,23,42,.05);min-width:0;box-sizing:border-box;">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                        '<span style="background:' + accent + ';color:#fff;font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:7px;letter-spacing:.02em;">' + badgeTxt + '</span>' +
+                        '<span style="background:' + sjBg + ';color:' + sjFg + ';font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;">' + esc(item.subject) + (item.grade ? ' · K' + esc(item.grade) : '') + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:17px;font-weight:900;color:#0f172a;line-height:1.3;word-break:break-word;">' + esc(item.title) + '</div>' +
+                    '<div style="font-size:12.5px;font-weight:700;color:#64748b;">📝 ' + item.nq + ' câu &nbsp;•&nbsp; ⏱ ' + item.timeLimit + ' phút</div>' +
+                    '<div style="display:flex;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;">' +
+                        '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:0;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👁 Mở</button>' +
+                        (slotNo ? '<button type="button" data-epm-slot-word="' + slotNo + '" style="background:#f0fdf4;color:#047857;border:1px solid #86efac;border-radius:9px;padding:8px 9px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;" title="Thay đề Word">🔁</button>' : '') +
+                        (item.fromCloud ? '<button type="button" data-epm-del="' + esc(item.id) + '" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:9px;padding:8px 9px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="Gỡ đề">🗑</button>' : '') +
+                    '</div>' +
+                '</div>';
+            }
+            var specificView = (curSubj !== 'all' && curGrade !== 'all');
+            if (specificView) {
+                var slotMap = {};
+                var extras = [];
+                list.forEach(function (it) {
+                    var sn = Number(it.slot) || 0;
+                    if (sn >= 1 && sn <= 10 && !slotMap[sn]) slotMap[sn] = it;
+                    else extras.push(it);
+                });
+                extras.forEach(function (it) {
+                    for (var si = 1; si <= 10; si++) { if (!slotMap[si]) { slotMap[si] = it; return; } }
+                });
+                var filledCount = Object.keys(slotMap).length;
+                var pct = Math.round((filledCount / 10) * 100);
+                var cards = [];
+                for (var slotNo = 1; slotNo <= 10; slotNo++) {
+                    var item = slotMap[slotNo];
+                    if (item) {
+                        cards.push(makeFilledCard(item, '✅ ĐỀ ' + slotNo));
+                    } else {
+                        cards.push('<div style="background:#f8fafc;border:2px dashed #cbd5e1;border-radius:16px;padding:15px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:158px;min-width:0;box-sizing:border-box;">' +
+                            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+                                '<span style="background:#e2e8f0;color:#475569;font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:7px;">ĐỀ ' + slotNo + '</span>' +
+                                '<span style="font-size:11px;font-weight:700;color:#94a3b8;">Trống</span>' +
+                            '</div>' +
+                            '<div style="text-align:center;color:#94a3b8;font-weight:700;font-size:12.5px;">Chưa nhập đề</div>' +
+                            '<div style="display:flex;flex-direction:column;gap:6px;">' +
+                                '<button type="button" data-epm-slot-word="' + slotNo + '" style="width:100%;background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">+ Nhập Word</button>' +
+                                '<button type="button" data-epm-slot-lib="' + slotNo + '" style="width:100%;background:#fff;color:#4338ca;border:1px solid #c7d2fe;border-radius:9px;padding:6px 8px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">+ Từ Thư viện</button>' +
+                            '</div>' +
+                        '</div>');
+                    }
                 }
-            });
-            var cards = [];
-            for (var slotNo = 1; slotNo <= 10; slotNo++) {
-                var item = slotMap[slotNo];
-                if (item) {
-                    var sjBg = item.subject === 'Toán' ? '#e0f2fe' : (item.subject === 'Hóa học' ? '#d1fae5' : '#f1f5f9');
-                    var sjFg = item.subject === 'Toán' ? '#0369a1' : (item.subject === 'Hóa học' ? '#047857' : '#334155');
-                    cards.push('<div style="background:#fff;border:2px solid #86efac;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(5,150,105,.08);">' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                            '<span style="background:#059669;color:#fff;font-size:12.5px;font-weight:900;padding:4px 11px;border-radius:8px;">✅ ĐỀ ' + slotNo + '</span>' +
-                            '<span style="background:' + sjBg + ';color:' + sjFg + ';font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:999px;">' + esc(item.subject) + (item.grade ? ' · K' + esc(item.grade) : '') + '</span>' +
-                        '</div>' +
-                        '<div style="font-size:16px;font-weight:900;color:#0f172a;line-height:1.35;">' + esc(item.title) + '</div>' +
-                        '<div style="font-size:13px;font-weight:700;color:#475569;">' + item.nq + ' câu • ' + item.timeLimit + ' phút</div>' +
-                        '<div style="display:flex;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">' +
-                            '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:900;cursor:pointer;">👁 Mở đề</button>' +
-                            '<button type="button" data-epm-slot-word="' + slotNo + '" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:800;cursor:pointer;" title="Nhập đề Word mới vào ô này">🔁 Thay</button>' +
-                            (item.fromCloud ? '<button type="button" data-epm-del="' + esc(item.id) + '" style="background:#fee2e2;color:#b91c1c;border:0;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:900;cursor:pointer;" title="Gỡ đề">🗑</button>' : '') +
-                        '</div>' +
-                    '</div>');
+                bodyHtml = '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">' +
+                    '<div style="font-size:14px;font-weight:800;color:#1e293b;">📁 <b>' + esc(tObj.label) + '</b> · ' + esc(curSubj) + ' · Khối ' + esc(curGrade) + ' — <span style="color:#059669;">' + filledCount + '/10 đề đã sẵn sàng</span></div>' +
+                    '<div style="display:flex;align-items:center;gap:10px;">' +
+                        '<div style="width:140px;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#059669,#10b981);"></div></div>' +
+                        '<span style="font-size:12px;font-weight:800;color:#64748b;white-space:nowrap;">Ô trống ẩn với HS</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;width:100%;box-sizing:border-box;">' + cards.join('') + '</div>';
+            } else {
+                // Chế độ tổng quan: tự gom nhóm khoa học theo từng Môn • Khối
+                var gMap = {}, gKeys = [];
+                list.forEach(function (it) {
+                    var gk = (it.subject || 'Khác') + '||' + (it.grade || '0');
+                    if (!gMap[gk]) { gMap[gk] = { subject: it.subject || 'Khác', grade: it.grade || '', items: [] }; gKeys.push(gk); }
+                    gMap[gk].items.push(it);
+                });
+                gKeys.sort(function (a, b) {
+                    var A = gMap[a], B = gMap[b];
+                    return A.subject.localeCompare(B.subject, 'vi') || (Number(A.grade) - Number(B.grade));
+                });
+                if (!gKeys.length) {
+                    bodyHtml = '<div style="background:#fff;border:2px dashed #cbd5e1;border-radius:18px;padding:56px 24px;text-align:center;">' +
+                        '<div style="font-size:44px;margin-bottom:10px;">📚</div>' +
+                        '<div style="font-size:18px;font-weight:900;color:#334155;margin-bottom:6px;">Chưa có đề nào trong ' + esc(tObj.label) + '</div>' +
+                        '<div style="font-size:14px;font-weight:700;color:#64748b;">Chọn <b>Môn học</b> &amp; <b>Khối lớp</b> ở trên để mở khung <b>10 ô đề (Đề 1 → Đề 10)</b> và nhập đề Word cực nhanh!</div>' +
+                    '</div>';
                 } else {
-                    cards.push('<div style="background:#f8fafc;border:2px dashed #cbd5e1;border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:168px;">' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-                            '<span style="background:#e2e8f0;color:#334155;font-size:12.5px;font-weight:900;padding:4px 11px;border-radius:8px;">ĐỀ ' + slotNo + '</span>' +
-                            '<span style="font-size:11.5px;font-weight:800;color:#94a3b8;">Trống (HS chưa thấy)</span>' +
-                        '</div>' +
-                        '<div style="text-align:center;color:#64748b;font-weight:700;font-size:13.5px;">Chưa có đề cho ô <b>Đề ' + slotNo + '</b></div>' +
-                        '<div style="display:flex;flex-direction:column;gap:6px;">' +
-                            '<button type="button" data-epm-slot-word="' + slotNo + '" style="width:100%;background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:900;cursor:pointer;">+ Nhập đề Word (Đề ' + slotNo + ')</button>' +
-                            '<button type="button" data-epm-slot-lib="' + slotNo + '" style="width:100%;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:800;cursor:pointer;">+ Chọn từ Thư viện</button>' +
-                        '</div>' +
-                    '</div>');
+                    bodyHtml = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;">' +
+                        '<span style="font-size:14px;font-weight:800;color:#1e293b;">📊 Tổng quan <b>' + esc(tObj.label) + '</b>: <span style="color:#059669;">' + list.length + ' đề</span> thuộc ' + gKeys.length + ' nhóm môn/khối</span>' +
+                        '<span style="font-size:12.5px;font-weight:700;color:#64748b;">💡 Chọn 1 Môn + 1 Khối để mở lưới 10 ô Đề 1 → Đề 10</span>' +
+                    '</div>' +
+                    gKeys.map(function (gk) {
+                        var grp = gMap[gk];
+                        var isMath = grp.subject === 'Toán';
+                        var hdBg = isMath ? 'linear-gradient(90deg,#e0f2fe,#f0f9ff)' : (grp.subject === 'Hóa học' ? 'linear-gradient(90deg,#d1fae5,#ecfdf5)' : '#f1f5f9');
+                        var hdFg = isMath ? '#0369a1' : (grp.subject === 'Hóa học' ? '#047857' : '#334155');
+                        var hdBd = isMath ? '#bae6fd' : (grp.subject === 'Hóa học' ? '#a7f3d0' : '#e2e8f0');
+                        var sorted = grp.items.slice().sort(function (a, b) { return (Number(a.slot) || 99) - (Number(b.slot) || 99); });
+                        return '<section style="background:#fff;border:1.5px solid ' + hdBd + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 16px rgba(15,23,42,.04);box-sizing:border-box;">' +
+                            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:' + hdBg + ';padding:10px 16px;border-radius:12px;">' +
+                                '<div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:15.5px;color:' + hdFg + ';text-transform:uppercase;">' +
+                                    '<span>' + (isMath ? '📐' : (grp.subject === 'Hóa học' ? '🧪' : '📚')) + ' ' + esc(grp.subject) + (grp.grade ? ' • Khối ' + esc(grp.grade) : '') + '</span>' +
+                                    '<span style="background:rgba(255,255,255,.75);font-size:12px;padding:2px 10px;border-radius:999px;">' + sorted.length + '/10 đề</span>' +
+                                '</div>' +
+                                '<button type="button" data-epm-jump-subj="' + esc(grp.subject) + '" data-epm-jump-grade="' + esc(grp.grade) + '" style="background:#fff;color:' + hdFg + ';border:1px solid ' + hdBd + ';border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">Mở đủ 10 ô →</button>' +
+                            '</div>' +
+                            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;width:100%;box-sizing:border-box;">' +
+                                sorted.map(function (it, idx) {
+                                    return makeFilledCard(it, '✅ ĐỀ ' + (it.slot ? it.slot : (idx + 1)));
+                                }).join('') +
+                            '</div>' +
+                        '</section>';
+                    }).join('');
                 }
             }
-            var filledCount = Object.keys(slotMap).length;
-            bodyHtml = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:800;color:#334155;">' +
-                '<span>📁 Thư mục <b>' + esc(tObj.label) + '</b>' + (curSubj !== 'all' ? ' • ' + esc(curSubj) : '') + (curGrade !== 'all' ? ' • Khối ' + esc(curGrade) : '') + ': <b style="color:#059669;">' + filledCount + '/10 đề đã nhập</b></span>' +
-                '<span style="font-size:12.5px;color:#64748b;font-weight:700;">💡 Ô trống sẽ tự động ẩn phía Học sinh</span>' +
-            '</div>' +
-            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px;">' + cards.join('') + '</div>';
-        } else if (list.length) {
+                } else if (list.length) {
             // Học sinh: CHỈ hiện các đề Giáo viên đã nhập
             var groups = {}, gOrder = [];
             list.forEach(function (it) {
@@ -33145,8 +33200,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<button type="button" id="epm-close" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:9px 16px;font-weight:900;font-size:14.5px;cursor:pointer;white-space:nowrap;flex-shrink:0;">✕ Đóng</button>' +
                 '</div>' +
             '</div>' +
-            '<div style="flex:1;overflow-y:auto;padding:20px;box-sizing:border-box;">' +
-                '<div style="max-width:1440px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;">' +
+            '<div style="flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 20px;box-sizing:border-box;width:100%;">' +
+                '<div style="max-width:1360px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;">' +
                     '<div style="display:flex;gap:10px;flex-wrap:wrap;">' + tabsHtml + '</div>' +
                     filterRow +
                     addFormHtml +
@@ -33210,6 +33265,13 @@ window.openExamPracticeModal = function (defaultTerm) {
                 render();
                 var ti = ov.querySelector('#epm-add-title');
                 if (ti) ti.value = 'Đề ' + sNo + ' — ' + tObj.label;
+            };
+        });
+        ov.querySelectorAll('[data-epm-jump-subj]').forEach(function (b) {
+            b.onclick = function () {
+                curSubj = b.getAttribute('data-epm-jump-subj') || 'all';
+                curGrade = b.getAttribute('data-epm-jump-grade') || 'all';
+                render();
             };
         });
         ov.querySelectorAll('[data-epm-open]').forEach(function (b) {
