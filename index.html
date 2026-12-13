@@ -33025,7 +33025,7 @@ window.openExamPracticeModal = function (defaultTerm) {
 
         var gradeFilterHtml = isTeacher
             ? '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                [['all','Tất cả khối'],['6','Lớp 6'],['7','Lớp 7'],['8','Lớp 8'],['9','Lớp 9'],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']].map(function (gp) {
+                [['all','Tất cả'],['6','6A'],['7','7A · 7B'],['8','8A · 8B'],['9','9A · 9B'],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']].map(function (gp) {
                     var gon = curGrade === gp[0];
                     return '<button type="button" data-epm-grade="' + gp[0] + '" style="padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid ' + (gon ? '#2563eb' : '#cbd5e1') + ';background:' + (gon ? 'linear-gradient(135deg,#2563eb,#4f46e5)' : '#fff') + ';color:' + (gon ? '#fff' : '#334155') + ';white-space:nowrap;">' + gp[1] + '</button>';
                 }).join('') +
