@@ -34453,4 +34453,10 @@ body:not(.is-student) #left-sidebar #btn-logout:hover {
     color: #1c1917 !important;
 }
 </style>
+<style id="hide-dup-header-back-css">
+/* Ẩn nút QUAY LẠI trùng ở góc phải trên màn hình Giáo viên máy tính (đã có nút TRỞ LẠI bên thanh trái) */
+body:not(.is-student):not(.layout-portrait):not(.in-exam-mode) #btn-header-back {
+    display: none !important;
+}
+</style>
 </body></html>
