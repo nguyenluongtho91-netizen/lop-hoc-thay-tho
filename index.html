@@ -25646,8 +25646,8 @@ function parseExamRichLines(richLines) {
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
-        if (libOk) {
-            s += '<button type="button" class="sp-act lib" data-c83="lib">' +
+        if (libOk || bankOk) {
+            s += '<button type="button" class="sp-act lib" data-c83="exams">' +
                  '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>' +
                  '<span class="sp-act-tx"><b>Rèn luyện các kì thi</b><small>Giữa kì 1, Cuối kì 1, Giữa kì 2, Cuối kì 2</small></span>' +
                  '<span class="sp-act-go">›</span>' +
@@ -25799,6 +25799,11 @@ function parseExamRichLines(richLines) {
             if (a === 'myclasses') openStudentClasses();
             else if (a === 'bw' || a === 'ba') { boardMode = a === 'bw' ? 'week' : 'all'; lastSig = ''; refresh(); }
             else if (a === 'lib') openLibrary();
+            else if (a === 'exams') {
+                var libAllowed = Boolean(window.LibAccess && window.LibAccess.canStudentAccess());
+                if (libAllowed) openLibrary();
+                else if (window.CODE126Bank) CODE126Bank.open();
+            }
             else if (a === 'exam9' || a === 'exam12') {
                 var libAllowed = Boolean(window.LibAccess && window.LibAccess.canStudentAccess());
                 if (libAllowed) {
