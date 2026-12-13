@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.239 — Cập nhật Gemini 3.5 Flash Lite)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.240';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.277 — Làm mới giao diện Trang chủ Học sinh & Rèn luyện)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.277';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
