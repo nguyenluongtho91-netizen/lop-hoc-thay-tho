@@ -25621,14 +25621,7 @@ function parseExamRichLines(richLines) {
                  '<span class="sp-chip math"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg><span>Toán 6 – 9</span></span>' +
                  '<span class="sp-chip chem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg><span>Hóa 6 – 12</span></span>' +
                '</div>' +
-               '<div class="sp-cta-row">' +
-                 '<button type="button" class="sp-cta" data-c83="myclasses">' +
-                   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' +
-                   '<span>Vào Lớp Học Của Em</span><span>→</span>' +
-                 '</button>' +
-                 '<span class="sp-cta-sub">' + (d.myCount ? N(d.myCount) + ' lớp • ' + N(d.assignedCount) + ' bài được giao' : 'Mở lớp để xem bài tập thầy giao') + '</span>' +
-               '</div>' +
-             '</div></section>';
+               '</div></section>';
 
         /* Đã khóa hiển thị thông báo học phí phía Học sinh */
 
@@ -25636,7 +25629,7 @@ function parseExamRichLines(richLines) {
         s += '<div class="sp-actions">' +
              '<button type="button" class="sp-act cls" data-c83="myclasses">' +
                '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>' +
-               '<span class="sp-act-tx"><b>Lớp học của em</b><small>' + (d.myCount ? 'Đang tham gia ' + N(d.myCount) + ' lớp • Xem bài giao & kết quả' : 'Vào lớp để nhận bài tập từ thầy') + '</small></span>' +
+               '<span class="sp-act-tx"><b>Lớp học của em</b><small>' + (d.myCount ? N(d.myCount) + ' lớp • ' + N(d.assignedCount) + ' bài được giao • Xem kết quả' : 'Vào lớp để nhận bài tập từ thầy') + '</small></span>' +
                '<span class="sp-act-go">›</span>' +
              '</button>';
         if (bankOk) {
