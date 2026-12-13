@@ -25646,22 +25646,10 @@ function parseExamRichLines(richLines) {
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
-        if (stuGradeNum === 9 && (libOk || bankOk)) {
-            s += '<button type="button" class="sp-act lib" data-c83="exam9">' +
-                 '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>' +
-                 '<span class="sp-act-tx"><b>Luyện đề thi vào lớp 10</b><small>Toán 9 • Đề Sở, đề minh họa &amp; ôn thi Cuối kì 1</small></span>' +
-                 '<span class="sp-act-go">›</span>' +
-               '</button>';
-        } else if (stuGradeNum === 12 && (libOk || bankOk)) {
-            s += '<button type="button" class="sp-act lib" data-c83="exam12">' +
-                 '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>' +
-                 '<span class="sp-act-tx"><b>Luyện đề Tốt nghiệp THPT</b><small>Hóa 12 • Đề chuẩn 28 câu, đề Sở &amp; ôn thi Cuối kì 1</small></span>' +
-                 '<span class="sp-act-go">›</span>' +
-               '</button>';
-        } else if (libOk) {
+        if (libOk) {
             s += '<button type="button" class="sp-act lib" data-c83="lib">' +
-                 '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>' +
-                 '<span class="sp-act-tx"><b>Thư viện đề thi</b><small>Kho đề ôn tập theo kỳ thi (GK1, CK1, GK2, CK2)</small></span>' +
+                 '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>' +
+                 '<span class="sp-act-tx"><b>Rèn luyện các kì thi</b><small>Giữa kì 1, Cuối kì 1, Giữa kì 2, Cuối kì 2</small></span>' +
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
