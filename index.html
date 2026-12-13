@@ -31506,12 +31506,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
             fbReq('PUT', 'pdf_drops/' + T.meta.id + '/meta/closed', next),
             fbReq('PUT', 'pdf_drops_list/' + T.meta.id + '/closed', next)
         ]).then(function () {
+            var item = (T.drops || []).find(function (d) { return d && d.id === T.meta.id; });
+            if (item) item.closed = next;
+            var itemC = (_dropsCache || []).find(function (d) { return d && d.id === T.meta.id; });
+            if (itemC) itemC.closed = next;
             if (!next && T.meta.deadline && Date.now() > T.meta.deadline) {
                 toast('🔓 Đã mở khóa, nhưng hạn nộp đã qua — Thầy nhớ chỉnh lại "Hạn nộp" ở trên nhé!', 'warning');
             } else {
                 toast(next ? '🔒 Đã khóa nộp bài.' : '🔓 Đã mở lại nộp bài.', 'success');
             }
             renderDetailView();
+            try { if (typeof cmRender === 'function') cmRender(); } catch (e) {}
         }).catch(function (err) {
             toast('Lỗi: ' + (err && err.message || err), 'error');
         });
@@ -31539,6 +31544,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (itemC) itemC.deadline = nextDl;
             toast(nextDl ? ('✅ Đã cập nhật hạn nộp: ' + fmtDeadline(nextDl)) : '✅ Đã bỏ giới hạn thời gian nộp bài.', 'success');
             renderDetailView();
+            try { if (typeof cmRender === 'function') cmRender(); } catch (e) {}
         }).catch(function (err) {
             toast('Lỗi cập nhật hạn nộp: ' + (err && err.message || err), 'error');
         });
@@ -31611,7 +31617,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
             fbReq('DELETE', 'pdf_drops_list/' + id),
             fbReq('DELETE', 'pdf_drops/' + id)
         ]).then(function () {
+            T.drops = (T.drops || []).filter(function (d) { return d && d.id !== id; });
+            _dropsCache = (_dropsCache || []).filter(function (d) { return d && d.id !== id; });
+            delete _dropsIndexCache[id];
             toast('✓ Đã xóa đợt thu phiếu.', 'success');
+            try { if (typeof cmRender === 'function') cmRender(); } catch (e) {}
             loadDropsList();
         }).catch(function (err) {
             toast('Lỗi xóa: ' + (err && err.message || err), 'error');
