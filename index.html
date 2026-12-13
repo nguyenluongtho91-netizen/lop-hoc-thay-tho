@@ -25898,6 +25898,13 @@ function parseExamRichLines(richLines) {
     }
     function init() {
         ['saveToStorage', 'saveStudentResultsToStorage', 'cmSave', 'loadStudentResultsFromStorage', 'cmLoad', 'closeStudentClasses'].forEach(wrap);
+        try {
+            var _qcInit = document.getElementById('questions-container');
+            if (_qcInit && (typeof questionsData === 'undefined' || !questionsData.length) && !_qcInit.querySelector('.sp-wrap, .tp-wrap')) {
+                if (typeof renderQuestionsUI === 'function') renderQuestionsUI();
+                else render(_qcInit);
+            }
+        } catch (e) {}
         tick = setInterval(function () { if (el) schedule(); }, 30000);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) schedule(); });
     }
