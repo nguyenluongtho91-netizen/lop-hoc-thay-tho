@@ -32847,6 +32847,9 @@ window.openExamPracticeModal = function (defaultTerm) {
     var loadingCloud = false;
     var addOpen = false;
     var LS_EP = 'matrix_exam_practice_cache_v1';
+    var LS_EP_PERMS = 'matrix_exam_practice_perms_v1';
+    var termPerms = {};
+    try { var p0 = JSON.parse(localStorage.getItem(LS_EP_PERMS) || '{}'); if (p0 && typeof p0 === 'object') termPerms = p0; } catch (e) {}
     try { var c0 = JSON.parse(localStorage.getItem(LS_EP) || '[]'); if (Array.isArray(c0)) cloudItems = c0; } catch (e) {}
 
     function api() { return window.CloudSync && window.CloudSync.api; }
@@ -32854,6 +32857,10 @@ window.openExamPracticeModal = function (defaultTerm) {
         var a = api();
         if (!a || !a.effStu || !a.effStu()) return;
         loadingCloud = true;
+        a.req('GET', 's', 'exam_practice_perms?cb=' + Date.now()).then(function (pm) {
+            termPerms = (pm && typeof pm === 'object') ? pm : {};
+            try { localStorage.setItem(LS_EP_PERMS, JSON.stringify(termPerms)); } catch (e) {}
+        }).catch(function () {});
         a.req('GET', 's', 'exam_practice?cb=' + Date.now()).then(function (data) {
             var arr = [];
             Object.keys(data || {}).forEach(function (k) {
@@ -32892,6 +32899,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         var out = [], seenTopic = {};
         cloudItems.forEach(function (it) {
             if (!it || it.term !== termObj.id) return;
+            if (!isTeacher && it.locked) return;
             var g = normGrade(it.grade);
             var icls = String(it.cls || '').replace(/^(lớp|lop)\s*/i, '').trim().toUpperCase();
             if (curCls !== 'all') {
@@ -32912,6 +32920,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 nq: Number(it.nq) || 0,
                 timeLimit: 45,
                 fromCloud: true,
+                locked: Boolean(it.locked),
                 at: it.at || 0
             });
         });
@@ -33007,6 +33016,33 @@ window.openExamPracticeModal = function (defaultTerm) {
         }).catch(function () { alert('Lỗi khi gỡ đề, vui lòng thử lại.'); });
     }
 
+    function isTermUnlocked(termId) {
+        return termPerms[termId] !== false;
+    }
+    function toggleTermPerm(termId) {
+        var a = api();
+        if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+        var next = !isTermUnlocked(termId);
+        termPerms[termId] = next;
+        try { localStorage.setItem(LS_EP_PERMS, JSON.stringify(termPerms)); } catch (e) {}
+        render();
+        a.req('PATCH', 's', 'exam_practice_perms', (function () { var o = {}; o[termId] = next; return o; })())
+            .then(function () {
+                if (typeof showAppToast === 'function') showAppToast(next ? '🔓 Đã MỞ quyền cho học sinh vào mục này!' : '🔒 Đã KHÓA mục này với học sinh!', 'success');
+            }).catch(function () { alert('Lỗi lưu quyền lên Firebase.'); });
+    }
+    function toggleItemLock(id, curLocked) {
+        var a = api();
+        if (!a || !a.teacherReady()) return;
+        var nextLocked = !curLocked;
+        cloudItems.forEach(function (x) { if (x && x.id === id) x.locked = nextLocked; });
+        try { localStorage.setItem(LS_EP, JSON.stringify(cloudItems)); } catch (e) {}
+        render();
+        a.req('PATCH', 's', 'exam_practice/' + a.enc(id), { locked: nextLocked })
+            .then(function () {
+                if (typeof showAppToast === 'function') showAppToast(nextLocked ? '🔒 Đã ẩn đề này với học sinh!' : '👁 Đã mở đề này cho học sinh!', 'success');
+            }).catch(function () { alert('Lỗi cập nhật quyền đề.'); });
+    }
     var ov = document.createElement('div');
     ov.id = 'epm-overlay';
     ov.style.cssText = 'position:fixed;inset:0;z-index:99990;background:#f1f5f9;display:flex;flex-direction:column;font-family:Roboto,Arial,sans-serif';
@@ -33024,7 +33060,7 @@ window.openExamPracticeModal = function (defaultTerm) {
             var active = t.id === curTerm;
             var cnt = itemsForTerm(t, true).length;
             return '<button type="button" data-epm-term="' + t.id + '" style="flex:1;min-width:150px;padding:16px 20px;border-radius:16px;font-weight:900;font-size:16.5px;cursor:pointer;border:2px solid ' + (active ? '#4338ca' : '#cbd5e1') + ';background:' + (active ? 'linear-gradient(135deg,#4f46e5,#2563eb)' : '#fff') + ';color:' + (active ? '#fff' : '#334155') + ';box-shadow:' + (active ? '0 4px 14px rgba(79,70,229,.28)' : 'none') + ';display:flex;align-items:center;justify-content:center;gap:6px;">' +
-                '<span>' + esc(t.label) + '</span>' +
+                '<span>' + (isTermUnlocked(t.id) ? '' : '🔒 ') + esc(t.label) + '</span>' +
                 '<span style="font-size:12px;padding:1px 8px;border-radius:999px;background:' + (active ? 'rgba(255,255,255,.22)' : '#e2e8f0') + ';color:' + (active ? '#fff' : '#475569') + ';">' + cnt + '</span>' +
             '</button>';
         }).join('');
@@ -33050,6 +33086,9 @@ window.openExamPracticeModal = function (defaultTerm) {
                 ? '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
                     '<button type="button" id="epm-word-exam" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:900;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.28);">+ TẠO ĐỀ WORD</button>' +
                     '<button type="button" id="epm-toggle-add" style="background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:900;cursor:pointer;">' + (addOpen ? '✕ Đóng thêm đề' : '+ Thêm từ Thư viện (' + esc(tObj.short) + ')') + '</button>' +
+                    (isTermUnlocked(curTerm)
+                        ? '<button type="button" id="epm-term-perm" style="background:#ecfdf5;color:#047857;border:1.5px solid #6ee7b7;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">🔓 Đang mở cho HS</button>'
+                        : '<button type="button" id="epm-term-perm" style="background:#fef2f2;color:#dc2626;border:1.5px solid #fca5a5;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;">🔒 Đang khóa HS</button>') +
                     '<button type="button" id="epm-new-exam" style="background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:800;cursor:pointer;">✏️ Soạn đề mới</button>' +
                   '</div>'
                 : (loadingCloud ? '<span style="font-size:12.5px;font-weight:700;color:#64748b;">⏳ Đang đồng bộ đề...</span>' : '')) +
@@ -33096,6 +33135,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<div style="display:flex;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;">' +
                         '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:0;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👁 Mở</button>' +
                         (slotNo ? '<button type="button" data-epm-slot-word="' + slotNo + '" style="background:#f0fdf4;color:#047857;border:1px solid #86efac;border-radius:9px;padding:8px 9px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;" title="Thay đề Word">🔁</button>' : '') +
+                        (item.fromCloud ? '<button type="button" data-epm-lock="' + esc(item.id) + '" data-epm-locked="' + (item.locked ? '1' : '0') + '" style="background:' + (item.locked ? '#fef2f2' : '#f8fafc') + ';color:' + (item.locked ? '#dc2626' : '#475569') + ';border:1px solid ' + (item.locked ? '#fca5a5' : '#cbd5e1') + ';border-radius:9px;padding:8px 9px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (item.locked ? 'Đang ẩn với HS — bấm để mở' : 'Đang mở cho HS — bấm để khóa') + '">' + (item.locked ? '🔒' : '🔓') + '</button>' : '') +
                         (item.fromCloud ? '<button type="button" data-epm-del="' + esc(item.id) + '" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:9px;padding:8px 9px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="Gỡ đề">🗑</button>' : '') +
                     '</div>' +
                 '</div>';
@@ -33188,7 +33228,13 @@ window.openExamPracticeModal = function (defaultTerm) {
                     }).join('');
                 }
             }
-                } else if (list.length) {
+                } else if (!isTermUnlocked(curTerm)) {
+            bodyHtml = '<div style="background:#fef2f2;border:2px dashed #fca5a5;border-radius:18px;padding:64px 28px;text-align:center;">' +
+                '<div style="font-size:44px;margin-bottom:10px;">🔒</div>' +
+                '<div style="font-size:18px;font-weight:900;color:#b91c1c;margin-bottom:6px;">Mục ' + esc(tObj.label) + ' hiện đang tạm khóa</div>' +
+                '<div style="font-size:14.5px;font-weight:700;color:#7f1d1d;">Thầy chưa mở quyền làm bài cho mục này. Em vui lòng chọn kì thi khác hoặc chờ thầy mở nhé!</div>' +
+            '</div>';
+        } else if (list.length) {
             // Học sinh: CHỈ hiện các đề Giáo viên đã nhập
             var groups = {}, gOrder = [];
             list.forEach(function (it) {
@@ -33286,6 +33332,11 @@ window.openExamPracticeModal = function (defaultTerm) {
                 alert('Lỗi: ' + ((err && err.message) || err));
             });
         };
+        var tp = ov.querySelector('#epm-term-perm');
+        if (tp) tp.onclick = function () { toggleTermPerm(curTerm); };
+        ov.querySelectorAll('[data-epm-lock]').forEach(function (b) {
+            b.onclick = function () { toggleItemLock(b.getAttribute('data-epm-lock'), b.getAttribute('data-epm-locked') === '1'); };
+        });
         ov.querySelectorAll('[data-epm-del]').forEach(function (b) {
             b.onclick = function () { deleteItem(b.getAttribute('data-epm-del')); };
         });
