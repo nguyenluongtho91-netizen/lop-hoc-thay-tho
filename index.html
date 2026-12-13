@@ -22023,13 +22023,14 @@ function parseExamRichLines(richLines) {
                     <div class="cm-card p-4">
                         <div class="text-sm font-black text-teal-800 uppercase mb-2">➕ Thêm từng học sinh</div>
                         <div class="flex flex-col gap-2">
-                            <input id="cm-new-student" type="text" placeholder="Họ và tên học sinh (trống nếu nhập Mã HS có sẵn)" class="cm-inp" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
+                            <input id="cm-new-student" type="text" placeholder="Họ và tên hoặc tìm HS đã có mã..." class="cm-inp" oninput="cmPreviewExistingCode('name')" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
                             <div class="flex gap-2">
-                                <input id="cm-new-student-code" type="text" placeholder="Mã HS (trống = tự cấp, hoặc nhập mã đã có)" class="cm-inp flex-1" oninput="cmPreviewExistingCode()" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
+                                <input id="cm-new-student-code" type="text" placeholder="Mã HS (trống = tự cấp, hoặc nhập mã đã có)" class="cm-inp flex-1" oninput="cmPreviewExistingCode('code')" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
                                 <input id="cm-new-student-pass" type="text" placeholder="Mật khẩu (trống = 222)" class="cm-inp flex-1" onkeydown="if(event.key==='Enter'){event.preventDefault();cmAddStudent();}">
                                 <button type="button" onclick="cmAddStudent()" class="cm-btn bg-teal-600 text-white">Thêm</button>
                             </div>
                             <div id="cm-existing-stu-hint" class="text-[11px] font-bold text-emerald-700 hidden"></div>
+                            <div id="cm-existing-stu-list" class="hidden max-h-48 overflow-y-auto rounded-lg border border-teal-200 bg-white divide-y divide-slate-100 shadow-sm"></div>
                         </div>
                     </div>
                     <div class="cm-card p-4">
@@ -22277,28 +22278,130 @@ function parseExamRichLines(richLines) {
             }
             return null;
         }
-        function cmPreviewExistingCode() {
+        function cmCollectAllExistingStudents() {
+            const byCode = new Map();
+            classesData.forEach(c => {
+                if (!c || !Array.isArray(c.students)) return;
+                c.students.forEach(s => {
+                    if (!s) return;
+                    const cr = cmParseStudentCreds(s);
+                    const code = String(cr.code || s.code || '').trim();
+                    if (!code) return;
+                    const key = code.toUpperCase();
+                    if (!byCode.has(key)) {
+                        byCode.set(key, { code, name: s.name || '', pass: cr.pass || '222', classes: [] });
+                    }
+                    const rec = byCode.get(key);
+                    if (s.name && (!rec.name || Number(s.updatedAt || 0) > 0)) rec.name = s.name;
+                    if (c.name && !rec.classes.includes(c.name)) rec.classes.push(c.name);
+                });
+            });
+            const vList = (typeof window !== 'undefined' && Array.isArray(window.VERCEL_STUDENTS)) ? window.VERCEL_STUDENTS : [];
+            vList.forEach(v => {
+                if (!v || !v.code) return;
+                const code = String(v.code).trim();
+                const key = code.toUpperCase();
+                if (!byCode.has(key)) {
+                    byCode.set(key, { code, name: v.name || '', pass: v.pass || '222', classes: v.cls ? [v.cls] : [] });
+                } else {
+                    const rec = byCode.get(key);
+                    if (v.cls && !rec.classes.includes(v.cls)) rec.classes.push(v.cls);
+                }
+            });
+            return Array.from(byCode.values());
+        }
+        function cmSearchExistingStudents(query, excludeClassId) {
+            const raw = String(query || '').trim();
+            if (!raw) return [];
+            const qLow = raw.toLowerCase();
+            const qNorm = cmNormLoose(raw);
+            const curCls = excludeClassId ? cmGetClass(excludeClassId) : null;
+            const inCur = new Set();
+            if (curCls && Array.isArray(curCls.students)) {
+                curCls.students.forEach(s => {
+                    const cc = String(cmParseStudentCreds(s).code || s.code || '').trim().toUpperCase();
+                    if (cc) inCur.add(cc);
+                });
+            }
+            const out = [];
+            cmCollectAllExistingStudents().forEach(st => {
+                const codeLow = st.code.toLowerCase();
+                const nameNorm = cmNormLoose(st.name);
+                let score = 0;
+                if (codeLow === qLow) score = 100;
+                else if (codeLow.startsWith(qLow)) score = 80;
+                else if (codeLow.includes(qLow)) score = 60;
+                else if (qNorm && nameNorm === qNorm) score = 90;
+                else if (qNorm && nameNorm.startsWith(qNorm)) score = 70;
+                else if (qNorm && nameNorm.includes(qNorm)) score = 50;
+                if (!score) return;
+                out.push({ ...st, alreadyIn: inCur.has(st.code.toUpperCase()), score });
+            });
+            out.sort((a, b) => (b.score - a.score) || (a.alreadyIn - b.alreadyIn) || a.code.localeCompare(b.code, 'vi', { numeric: true }));
+            return out.slice(0, 12);
+        }
+        function cmPickExistingStudent(code) {
+            const found = cmFindExistingStudentByCode(code);
+            if (!found) return;
+            const nameEl = cmById('cm-new-student');
+            const codeEl = cmById('cm-new-student-code');
+            const passEl = cmById('cm-new-student-pass');
+            if (nameEl) { nameEl.value = found.name; nameEl.dataset.autofill = '1'; }
+            if (codeEl) codeEl.value = found.code;
+            if (passEl) { passEl.value = found.pass || '222'; passEl.dataset.autofill = '1'; }
+            const listEl = cmById('cm-existing-stu-list');
+            if (listEl) { listEl.innerHTML = ''; listEl.classList.add('hidden'); }
+            cmAddStudent();
+        }
+        function cmPreviewExistingCode(source) {
             const codeEl = cmById('cm-new-student-code');
             const nameEl = cmById('cm-new-student');
             const passEl = cmById('cm-new-student-pass');
             const hintEl = cmById('cm-existing-stu-hint');
+            const listEl = cmById('cm-existing-stu-list');
             if (!codeEl || !hintEl) return;
+            if (source === 'name' && nameEl) delete nameEl.dataset.autofill;
             const code = String(codeEl.value || '').trim();
+            const nameQ = nameEl ? String(nameEl.value || '').trim() : '';
             const found = code ? cmFindExistingStudentByCode(code) : null;
-            if (!found) {
+            if (found) {
+                if (nameEl && (!nameQ || nameEl.dataset.autofill === '1') && found.name) {
+                    nameEl.value = found.name;
+                    nameEl.dataset.autofill = '1';
+                }
+                if (passEl && (!String(passEl.value || '').trim() || passEl.dataset.autofill === '1') && found.pass) {
+                    passEl.value = found.pass;
+                    passEl.dataset.autofill = '1';
+                }
+                const clsLabel = found.className ? ` (${found.className})` : '';
+                hintEl.textContent = `✓ Đã có: ${found.name}${clsLabel} — bấm Thêm để đưa vào lớp này.`;
+                hintEl.classList.remove('hidden');
+            } else {
                 hintEl.textContent = '';
                 hintEl.classList.add('hidden');
+            }
+            if (!listEl) return;
+            const q = (source === 'name') ? nameQ : (code || nameQ);
+            const matches = (q && !found) ? cmSearchExistingStudents(q, cmClassId) : [];
+            if (!matches.length) {
+                listEl.innerHTML = '';
+                listEl.classList.add('hidden');
                 return;
             }
-            if (nameEl && !String(nameEl.value || '').trim() && found.name) {
-                nameEl.value = found.name;
-            }
-            if (passEl && !String(passEl.value || '').trim() && found.pass) {
-                passEl.value = found.pass;
-            }
-            const clsLabel = found.className ? ` (${found.className})` : '';
-            hintEl.textContent = `✓ Đã có: ${found.name}${clsLabel} — bấm Thêm để đưa vào lớp này.`;
-            hintEl.classList.remove('hidden');
+            listEl.innerHTML = matches.map(st => {
+                const clsTxt = st.classes.length ? st.classes.join(', ') : 'Chưa xếp lớp';
+                const btn = st.alreadyIn
+                    ? `<span class="text-[10px] font-bold text-slate-400 whitespace-nowrap">Đã có</span>`
+                    : `<button type="button" onclick="cmPickExistingStudent('${_escHtml(st.code)}')" class="px-2.5 py-1 rounded-md bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-black whitespace-nowrap">+ Thêm</button>`;
+                return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 hover:bg-teal-50">
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-slate-800 truncate">${_escHtml(st.name)}</div>
+                        <div class="text-[10px] font-bold text-slate-500">Mã: <span class="text-teal-700">${_escHtml(st.code)}</span> · Lớp ${_escHtml(clsTxt)}</div>
+                    </div>
+                    ${btn}
+                </div>`;
+            }).join('');
+            listEl.classList.remove('hidden');
         }
         function cmAddStudent() {
             const cls = cmGetClass(cmClassId); if (!cls) return;
@@ -22457,33 +22560,6 @@ function parseExamRichLines(richLines) {
             }
         }
 
-        function cmSyncTuitionStudentName(code, newName, updatedAt) {
-            try {
-                const codeU = String(code || '').trim().toUpperCase();
-                const nm = String(newName || '').replace(/\s+/g, ' ').trim();
-                if (!codeU || !nm) return;
-                const cfg = (window.CloudSync && CloudSync.api && CloudSync.api.effStu && CloudSync.api.effStu()) || window.__CLOUD_CONFIG__;
-                if (cfg && cfg.u && cfg.p) {
-                    const base = String(cfg.u).replace(/\/+$/, '') + '/s/' + String(cfg.p) + '/tuition_app/students';
-                    fetch(base + '.json?_t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(list => {
-                        if (!Array.isArray(list)) return;
-                        const idx = list.findIndex(st => st && String(st.id || '').trim().toUpperCase() === codeU);
-                        if (idx < 0) return;
-                        const cur = list[idx];
-                        if (cur.name === nm) return;
-                        return fetch(base + '/' + idx + '.json', {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ name: nm, nameUpdatedAt: Number(updatedAt || Date.now()) })
-                        });
-                    }).catch(() => {});
-                }
-                const iframe = document.getElementById('tuition-iframe');
-                if (iframe && iframe.contentWindow) {
-                    iframe.contentWindow.postMessage({ type: 'syncRosterFromClassManager' }, '*');
-                }
-            } catch (e) {}
-        }
         function cmSyncStudentRosterChange(cls, s) {
             if (!cls || !s) return;
             try {
@@ -22502,9 +22578,6 @@ function parseExamRichLines(richLines) {
                 }
                 if (code && window.HSAuth && typeof window.HSAuth.syncRosterName === 'function') {
                     window.HSAuth.syncRosterName(code, s.name, cls.name);
-                }
-                if (code) {
-                    cmSyncTuitionStudentName(code, s.name, s.updatedAt || Date.now());
                 }
                 if (window.PdfDrop && typeof window.PdfDrop.syncClassRoster === 'function') {
                     window.PdfDrop.syncClassRoster(cls);
