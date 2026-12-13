@@ -19730,7 +19730,11 @@ function parseExamRichLines(richLines) {
             renderLibraryList();
             closeEditor();
             applyTopic(newTopic);
-            showModal('Thành công', `Đã lưu chủ đề "${subtitle}" vào Thư viện! (Tổng cộng: ${savedTopics.length} chủ đề).`, 'success');
+            if (window._pendingExamPractice && typeof window._autoAttachExamPractice === 'function') {
+                window._autoAttachExamPractice(newTopic);
+            } else {
+                showModal('Thành công', `Đã lưu chủ đề "${subtitle}" vào Thư viện! (Tổng cộng: ${savedTopics.length} chủ đề).`, 'success');
+            }
         }
 
         // ============================================================
@@ -33109,12 +33113,13 @@ window.openExamPracticeModal = function (defaultTerm) {
         if (ta) ta.onclick = function () { addOpen = !addOpen; render(); };
         var we = ov.querySelector('#epm-word-exam');
         if (we) we.onclick = function () {
+            window._pendingExamPractice = { term: curTerm, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '' };
             ov.remove();
             if (typeof openEditor === 'function') openEditor(null);
             setTimeout(function () { if (typeof openWordImportModal === 'function') openWordImportModal(); }, 350);
         };
         var ne = ov.querySelector('#epm-new-exam');
-        if (ne) ne.onclick = function () { ov.remove(); if (typeof openEditor === 'function') openEditor(null); };
+        if (ne) ne.onclick = function () { window._pendingExamPractice = { term: curTerm, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '' }; ov.remove(); if (typeof openEditor === 'function') openEditor(null); };
         var addSave = ov.querySelector('#epm-add-save');
         if (addSave) addSave.onclick = function () {
             var tid = ov.querySelector('#epm-add-topic').value;
@@ -33263,6 +33268,52 @@ window.openSendToExamPractice = function (topicId) {
                 alert('Lỗi: ' + ((err && err.message) || err));
             });
     };
+};
+</script>
+
+<script id="auto-attach-ep-js">
+window._autoAttachExamPractice = function (newTopic) {
+    var ctx = window._pendingExamPractice;
+    window._pendingExamPractice = null;
+    if (!ctx || !newTopic || !newTopic.id) return;
+    var termLabels = { gk1: 'Giữa kì 1', ck1: 'Cuối kì 1', gk2: 'Giữa kì 2', ck2: 'Cuối kì 2', thithu: 'Đề thi thử' };
+    var rawSj = String(ctx.subject || newTopic.subject || '').toLowerCase();
+    var sj = (rawSj.indexOf('toán') >= 0 || rawSj.indexOf('toan') >= 0) ? 'Toán' : ((rawSj.indexOf('hóa') >= 0 || rawSj.indexOf('hoa') >= 0) ? 'Hóa học' : (ctx.subject || newTopic.subject || 'Khác'));
+    var gm = String(ctx.grade || newTopic.grade || '').match(/\b(6|7|8|9|10|11|12)\b/);
+    var gr = gm ? gm[1] : '';
+    var a = window.CloudSync && window.CloudSync.api;
+    if (!a || !a.teacherReady()) {
+        if (typeof showModal === 'function') showModal('Đã lưu vào Thư viện', 'Đã lưu đề vào Thư viện. Vui lòng bật Đồng bộ Firebase để đưa lên Rèn luyện các kì thi.', 'info');
+        return;
+    }
+    var id = 'ep_' + ctx.term + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    var rec = {
+        id: id,
+        term: ctx.term,
+        topicId: newTopic.id,
+        title: String(newTopic.subtitle || newTopic.title || 'Đề ôn tập').trim(),
+        subject: sj,
+        grade: gr,
+        nq: Array.isArray(newTopic.questions) ? newTopic.questions.length : 0,
+        timeLimit: Number(newTopic.timeLimit) || 45,
+        at: Date.now()
+    };
+    a.req('PUT', 's', 'pub/' + a.enc(newTopic.id), { d: JSON.stringify(newTopic), at: Date.now() })
+        .then(function () { return a.req('PUT', 's', 'exam_practice/' + a.enc(id), rec); })
+        .then(function () {
+            try {
+                var LS_EP = 'matrix_exam_practice_cache_v1';
+                var c0 = JSON.parse(localStorage.getItem(LS_EP) || '[]');
+                if (!Array.isArray(c0)) c0 = [];
+                c0.unshift(rec);
+                localStorage.setItem(LS_EP, JSON.stringify(c0));
+            } catch (e) {}
+            if (typeof showAppToast === 'function') showAppToast('✅ Đã lưu & đưa đề thẳng vào ' + (termLabels[ctx.term] || ctx.term) + '!', 'success');
+            if (typeof window.openExamPracticeModal === 'function') window.openExamPracticeModal(ctx.term);
+        })
+        .catch(function (err) {
+            if (typeof showModal === 'function') showModal('Lỗi đồng bộ Rèn luyện', 'Đề đã lưu vào Thư viện nhưng chưa đẩy lên được: ' + ((err && err.message) || err), 'error');
+        });
 };
 </script>
 </body></html>
