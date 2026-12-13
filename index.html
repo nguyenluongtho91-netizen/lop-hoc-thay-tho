@@ -32874,12 +32874,12 @@ window.openExamPracticeModal = function (defaultTerm) {
             out.push({
                 id: it.id,
                 topicId: it.topicId,
-                title: it.title || 'Đề ôn tập',
+                title: String(it.title || 'Đề ôn tập').replace(/^chủ\s*đề\s*mới\s*[-–:]?\s*/i, '').trim() || (it.slot ? 'Đề ' + it.slot : 'Đề ôn tập'),
                 subject: sj,
                 grade: g,
                 slot: Number(it.slot) || 0,
                 nq: Number(it.nq) || 0,
-                timeLimit: Number(it.timeLimit) || 45,
+                timeLimit: 45,
                 fromCloud: true,
                 at: it.at || 0
             });
@@ -32902,7 +32902,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 subject: sj,
                 grade: g,
                 nq: Array.isArray(t.questions) ? t.questions.length : 0,
-                timeLimit: Number(t.timeLimit) || 45,
+                timeLimit: 45,
                 fromCloud: false,
                 at: t.updatedAt || t.createdAt || 0
             });
@@ -33367,11 +33367,11 @@ window._autoAttachExamPractice = function (newTopic) {
         term: ctx.term,
         slot: slotNum,
         topicId: newTopic.id,
-        title: String(newTopic.subtitle || newTopic.title || (slotNum ? 'Đề ' + slotNum : 'Đề ôn tập')).trim(),
+        title: String(newTopic.subtitle || newTopic.title || '').replace(/^chủ\s*đề\s*mới\s*[-–:]?\s*/i, '').trim() || (slotNum ? 'Đề ' + slotNum : 'Đề ôn tập'),
         subject: sj,
         grade: gr,
         nq: Array.isArray(newTopic.questions) ? newTopic.questions.length : 0,
-        timeLimit: Number(newTopic.timeLimit) || 45,
+        timeLimit: 45,
         at: Date.now()
     };
     a.req('PUT', 's', 'pub/' + a.enc(newTopic.id), { d: JSON.stringify(newTopic), at: Date.now() })
