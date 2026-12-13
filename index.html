@@ -25649,7 +25649,7 @@ function parseExamRichLines(richLines) {
              '<div class="sp-hero-in">' +
                '<div class="sp-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Lớp Học Thầy Thọ</span></div>' +
                '<h2 class="sp-greet">Xin chào, ' + H(stuName) + '!' + (stuCls ? '<span class="sp-greet-cls">' + H(cmFormatClassName(stuCls)) + '</span>' : '') + '</h2>' +
-               '<p class="sp-sub">“Tri thức là chìa khóa mở mọi cánh cửa tương lai – Kiên trì hôm nay, tỏa sáng ngày mai.”</p>' +
+               '<p class="sp-sub">“Mỗi câu hỏi hôm nay là một bậc thang vững chắc cho ngày mai — Tự tin rèn luyện, chinh phục mọi kì thi!”</p>' +
                '<div class="sp-chips">' +
                  '<span class="sp-chip math"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg><span>Toán 6 – 9</span></span>' +
                  '<span class="sp-chip chem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg><span>Hóa 6 – 12</span></span>' +
@@ -33556,4 +33556,97 @@ window._autoAttachExamPractice = function (newTopic) {
         });
 };
 </script>
+<style id="sp-hero-modern-css">
+.sp-hero {
+    background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 52%, #10b981 100%) !important;
+    padding: 32px 28px !important;
+    border-radius: 24px !important;
+    box-shadow: 0 14px 36px rgba(14, 165, 233, 0.28) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+.sp-hero::before {
+    content: "";
+    position: absolute;
+    top: -40%;
+    right: -10%;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 70%);
+    pointer-events: none;
+}
+.sp-hero .sp-hero-in {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 12px !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+.sp-hero .sp-badge {
+    background: rgba(255, 255, 255, 0.22) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    color: #ffffff !important;
+    padding: 6px 16px !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.06em !important;
+    border-radius: 999px !important;
+    backdrop-filter: blur(6px);
+}
+.sp-hero .sp-greet {
+    font-size: clamp(24px, 4.2vw, 34px) !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    margin: 2px 0 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    text-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+}
+.sp-hero .sp-greet-cls {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #0369a1 !important;
+    border: none !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    padding: 5px 14px !important;
+    border-radius: 999px !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+}
+.sp-hero .sp-sub {
+    font-size: clamp(14.5px, 2.3vw, 17px) !important;
+    font-weight: 600 !important;
+    font-style: italic !important;
+    color: rgba(255, 255, 255, 0.96) !important;
+    max-width: 680px !important;
+    line-height: 1.55 !important;
+    margin: 2px auto 4px !important;
+}
+.sp-hero .sp-chips {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+}
+.sp-hero .sp-chip {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.42) !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    padding: 7px 16px !important;
+    border-radius: 999px !important;
+    backdrop-filter: blur(6px);
+}
+.sp-hero .sp-hero-art, .sp-hero .sp-hero-art-l {
+    opacity: 0.22 !important;
+}
+</style>
 </body></html>
