@@ -6809,7 +6809,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     // Ngắt dòng trước các nhãn tiếp theo (b), (c), (d)... hoặc (2), (3)...
                     // TUYỆT ĐỐI CHỈ NHẬN: chữ thường [a-h], số 1-99, hoặc La Mã (i, ii, iii, iv hoặc I, II, III, IV)
                     // KHÔNG BAO GIỜ NHẬN (X), (Y), (Z)... (tránh lỗi chất khí X) và không ngắt ngay sau danh từ "chất (1)", "phản ứng (2)"...
-                    const refNounBeforeRe = /(?:chất|hình|công\s*thức|phản\s*ứng|thí\s*nghiệm|ý|mệnh\s*đề|phát\s*biểu|câu|sơ\s*đồ|quá\s*trình|giai\s*đoạn|bước|ống\s*nghiệm|dung\s*dịch|cặp|vị\s*trí)\s*$/i;
+                    const refNounBeforeRe = /(?:^|\s)(?:chất|hình|công\s*thức|phản\s*ứng|thí\s*nghiệm|ý|mệnh\s*đề|phát\s*biểu|câu|sơ\s*đồ|quá\s*trình|giai\s*đoạn|bước|ống\s*nghiệm|dung\s*dịch|cặp|vị\s*trí|từ|đến|tới|và|hoặc|chỗ\s*trống|số|mục|nhóm)\s*$/i;
                     s = s.replace(/([,\;]?)\s+(\((?:[a-h]|\d{1,2}|i{1,3}|iv|v|I{1,3}|IV|V)\))\s+/g, (match, punct, label, offset) => {
                         if (offset === 0) return label + ' ';
                         if (!punct && refNounBeforeRe.test(s.slice(Math.max(0, offset - 30), offset))) return match;
