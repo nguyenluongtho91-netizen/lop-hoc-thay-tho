@@ -33000,10 +33000,12 @@ window.openExamPracticeModal = function (defaultTerm) {
         }).join('');
 
         var gradeFilterHtml = isTeacher
-            ? '<select id="epm-f-grade" style="padding:8px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-weight:800;font-size:13.5px;background:#fff;color:#0f172a;">' +
-                '<option value="all"' + (curGrade === 'all' ? ' selected' : '') + '>Tất cả khối</option>' +
-                [['6','Khối 6 (6A)'],['7','Khối 7 (7A, 7B)'],['8','Khối 8 (8A, 8B)'],['9','Khối 9 (9A, 9B)'],['10','Khối 10'],['11','Khối 11'],['12','Khối 12']].map(function (gp) { return '<option value="' + gp[0] + '"' + (curGrade === gp[0] ? ' selected' : '') + '>' + gp[1] + '</option>'; }).join('') +
-              '</select>'
+            ? '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                [['all','Tất cả khối'],['6','Lớp 6'],['7','Lớp 7'],['8','Lớp 8'],['9','Lớp 9'],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']].map(function (gp) {
+                    var gon = curGrade === gp[0];
+                    return '<button type="button" data-epm-grade="' + gp[0] + '" style="padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid ' + (gon ? '#2563eb' : '#cbd5e1') + ';background:' + (gon ? 'linear-gradient(135deg,#2563eb,#4f46e5)' : '#fff') + ';color:' + (gon ? '#fff' : '#334155') + ';white-space:nowrap;">' + gp[1] + '</button>';
+                }).join('') +
+              '</div>'
             : '';
 
         var subjPills = [['all','Tất cả môn'],['Toán','Toán'],['Hóa học','Hóa học']].map(function (pair) {
@@ -33011,8 +33013,9 @@ window.openExamPracticeModal = function (defaultTerm) {
             return '<button type="button" data-epm-subj="' + pair[0] + '" style="padding:7px 14px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid ' + (on ? '#0f766e' : '#cbd5e1') + ';background:' + (on ? '#0f766e' : '#fff') + ';color:' + (on ? '#fff' : '#334155') + ';">' + pair[1] + '</button>';
         }).join('');
 
-        var filterRow = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 18px;">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + subjPills + gradeFilterHtml + '</div>' +
+        var filterRow = '<div style="display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 18px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + subjPills + '</div>' +
             (isTeacher
                 ? '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
                     '<button type="button" id="epm-word-exam" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:900;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.28);">+ TẠO ĐỀ WORD</button>' +
@@ -33020,6 +33023,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<button type="button" id="epm-new-exam" style="background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:800;cursor:pointer;">✏️ Soạn đề mới</button>' +
                   '</div>'
                 : (loadingCloud ? '<span style="font-size:12.5px;font-weight:700;color:#64748b;">⏳ Đang đồng bộ đề...</span>' : '')) +
+            '</div>' +
+            (gradeFilterHtml ? '<div style="padding-top:10px;border-top:1px solid #f1f5f9;">' + gradeFilterHtml + '</div>' : '') +
         '</div>';
 
         var addFormHtml = '';
@@ -33222,8 +33227,9 @@ window.openExamPracticeModal = function (defaultTerm) {
         ov.querySelectorAll('[data-epm-subj]').forEach(function (b) {
             b.onclick = function () { curSubj = b.getAttribute('data-epm-subj'); render(); };
         });
-        var fg = ov.querySelector('#epm-f-grade');
-        if (fg) fg.onchange = function () { curGrade = fg.value; render(); };
+        ov.querySelectorAll('[data-epm-grade]').forEach(function (b) {
+            b.onclick = function () { curGrade = b.getAttribute('data-epm-grade'); render(); };
+        });
         var ta = ov.querySelector('#epm-toggle-add');
         if (ta) ta.onclick = function () { addOpen = !addOpen; render(); };
         var we = ov.querySelector('#epm-word-exam');
