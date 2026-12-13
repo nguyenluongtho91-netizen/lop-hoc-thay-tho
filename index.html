@@ -25661,20 +25661,20 @@ function parseExamRichLines(richLines) {
         // 2. Các thẻ truy cập nhanh (chỉ hiện đúng những mục học sinh được cấp quyền)
         s += '<div class="sp-actions">' +
              '<button type="button" class="sp-act cls" data-c83="myclasses">' +
-               '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>' +
+               '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#10b981 0%,#059669 60%,#047857 100%) !important;box-shadow:0 8px 18px rgba(16,185,129,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M24 8L4 18l20 10 20-10L24 8z" fill="#fff" fill-opacity="0.96"/><path d="M12 22.5v9.5c0 3.2 5.4 6 12 6s12-2.8 12-6v-9.5L24 28.5 12 22.5z" fill="#d1fae5"/><path d="M40 20v11" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="33" r="3" fill="#facc15"/><circle cx="24" cy="18" r="2.2" fill="#059669"/></svg></span>' +
                '<span class="sp-act-tx"><b>LỚP HỌC CỦA EM</b><small>' + (d.myCount ? N(d.myCount) + ' lớp • ' + N(d.assignedCount) + ' bài được giao • Xem kết quả' : 'Vào lớp để nhận bài tập từ thầy') + '</small></span>' +
                '<span class="sp-act-go">›</span>' +
              '</button>';
         if (bankOk) {
             s += '<button type="button" class="sp-act bank" data-c83="bank">' +
-                 '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>' +
+                 '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#fb923c 0%,#f97316 55%,#ea580c 100%) !important;box-shadow:0 8px 18px rgba(249,115,22,.35),inset 0 2px 3px rgba(255,255,255,.45) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M8 12c0-1.7 1.3-3 3-3h9c2.2 0 4 1.8 4 4v25c-1.5-1.3-3.5-2-5.5-2H11c-1.7 0-3-1.3-3-3V12z" fill="#fff" fill-opacity="0.96"/><path d="M40 12c0-1.7-1.3-3-3-3h-9c-2.2 0-4 1.8-4 4v25c1.5-1.3 3.5-2 5.5-2H37c1.7 0 3-1.3 3-3V12z" fill="#ffedd5"/><path d="M13 16h6M13 22h6M13 28h5" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/><path d="M29 16h6M29 22h6" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round"/><path d="M31 27l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L31 27z" fill="#facc15"/></svg></span>' +
                  '<span class="sp-act-tx"><b>TỰ LUYỆN THEO BÀI</b><small>Ôn tập theo từng chương, có lời giải chi tiết</small></span>' +
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
         if (libOk || bankOk) {
             s += '<button type="button" class="sp-act lib" data-c83="exams">' +
-                 '<span class="sp-act-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>' +
+                 '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#6366f1 0%,#4f46e5 55%,#3730a3 100%) !important;box-shadow:0 8px 18px rgba(79,70,229,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M15 9h18v12c0 5-4 9-9 9s-9-4-9-9V9z" fill="#fde047"/><path d="M15 12h-4c0 5 2 8 5 8.5M33 12h4c0 5-2 8-5 8.5" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/><rect x="21" y="29" width="6" height="6" fill="#facc15"/><rect x="16" y="34" width="16" height="5" rx="2.5" fill="#fff"/><path d="M24 13l1.6 3.2 3.5.5-2.6 2.5.6 3.5-3.1-1.6-3.1 1.6.6-3.5-2.6-2.5 3.5-.5L24 13z" fill="#4f46e5"/><circle cx="38" cy="10" r="2" fill="#fff"/><circle cx="10" cy="8" r="1.5" fill="#fde047"/></svg></span>' +
                  '<span class="sp-act-tx"><b>RÈN LUYỆN CÁC KÌ THI</b><small>Giữa kì 1, Cuối kì 1, Giữa kì 2, Cuối kì 2</small></span>' +
                  '<span class="sp-act-go">›</span>' +
                '</button>';
@@ -33649,4 +33649,6 @@ window._autoAttachExamPractice = function (newTopic) {
     opacity: 0.22 !important;
 }
 </style>
+
+<style id="sp-ic-3d-css">.sp-act .sp-ic-3d{width:58px !important;height:58px !important;border-radius:18px !important;flex:0 0 58px !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;border:1.5px solid rgba(255,255,255,.35) !important;transition:transform .2s ease !important;}.sp-act:hover .sp-ic-3d,.sp-act:active .sp-ic-3d{transform:scale(1.06) rotate(-2deg) !important;}</style>
 </body></html>
