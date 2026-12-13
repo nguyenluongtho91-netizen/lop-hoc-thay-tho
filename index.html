@@ -32994,8 +32994,9 @@ window.openExamPracticeModal = function (defaultTerm) {
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + subjPills + gradeFilterHtml + '</div>' +
             (isTeacher
                 ? '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                    '<button type="button" id="epm-toggle-add" style="background:linear-gradient(90deg,#059669,#0d9488);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:900;cursor:pointer;">' + (addOpen ? '✕ Đóng thêm đề' : '➕ Thêm đề vào ' + esc(tObj.label)) + '</button>' +
-                    '<button type="button" id="epm-new-exam" style="background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:800;cursor:pointer;">✏️ Soạn đề mới</button>' +
+                    '<button type="button" id="epm-word-exam" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:900;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.28);">+ TẠO ĐỀ WORD</button>' +
+                    '<button type="button" id="epm-toggle-add" style="background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:900;cursor:pointer;">' + (addOpen ? '✕ Đóng thêm đề' : '+ Thêm từ Thư viện (' + esc(tObj.short) + ')') + '</button>' +
+                    '<button type="button" id="epm-new-exam" style="background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:800;cursor:pointer;">✏️ Soạn đề mới</button>' +
                   '</div>'
                 : (loadingCloud ? '<span style="font-size:12.5px;font-weight:700;color:#64748b;">⏳ Đang đồng bộ đề...</span>' : '')) +
         '</div>';
@@ -33097,6 +33098,12 @@ window.openExamPracticeModal = function (defaultTerm) {
         if (fg) fg.onchange = function () { curGrade = fg.value; render(); };
         var ta = ov.querySelector('#epm-toggle-add');
         if (ta) ta.onclick = function () { addOpen = !addOpen; render(); };
+        var we = ov.querySelector('#epm-word-exam');
+        if (we) we.onclick = function () {
+            ov.remove();
+            if (typeof openEditor === 'function') openEditor(null);
+            setTimeout(function () { if (typeof openWordImportModal === 'function') openWordImportModal(); }, 350);
+        };
         var ne = ov.querySelector('#epm-new-exam');
         if (ne) ne.onclick = function () { ov.remove(); if (typeof openEditor === 'function') openEditor(null); };
         var addSave = ov.querySelector('#epm-add-save');
