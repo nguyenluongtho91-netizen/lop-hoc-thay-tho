@@ -32803,7 +32803,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         { id: 'ck1', label: 'Cuối kì 1', short: 'CK1', re: /\b(ck\s*1|cuối\s*(?:học\s*)?k[iỳ]\s*1|học\s*k[iỳ]\s*1|hk\s*1)\b/i },
         { id: 'gk2', label: 'Giữa kì 2', short: 'GK2', re: /\b(gk\s*2|giữa\s*(?:học\s*)?k[iỳ]\s*2)\b/i },
         { id: 'ck2', label: 'Cuối kì 2', short: 'CK2', re: /\b(ck\s*2|cuối\s*(?:học\s*)?k[iỳ]\s*2|học\s*k[iỳ]\s*2|hk\s*2)\b/i },
-        { id: 'thithu', label: 'Đề thi thử', short: 'THI THỬ', gradeOnly: '9', re: /\b(thi\s*thử|vào\s*(?:lớp\s*)?10|tuyển\s*sinh\s*10|đề\s*sở|minh\s*họa)\b/i }
+        { id: 'thithu', label: 'Đề thi thử', short: 'THI THỬ', grades: ['9', '12'], re: /\b(thi\s*thử|vào\s*(?:lớp\s*)?10|tuyển\s*sinh\s*10|tốt\s*nghiệp|thpt|đề\s*sở|minh\s*họa)\b/i }
     ];
     var curTerm = defaultTerm || 'gk1';
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
@@ -32976,7 +32976,7 @@ window.openExamPracticeModal = function (defaultTerm) {
     function render() {
         var tObj = terms.filter(function (x) { return x.id === curTerm; })[0] || terms[0];
         var list = itemsForTerm(tObj, false);
-        var visibleTerms = terms.filter(function (t) { return !t.gradeOnly || isTeacher || stuGrade === t.gradeOnly; });
+        var visibleTerms = terms.filter(function (t) { return !t.grades || isTeacher || t.grades.indexOf(stuGrade) >= 0; });
         if (!visibleTerms.some(function (t) { return t.id === curTerm; })) curTerm = visibleTerms[0].id;
         var tabsHtml = visibleTerms.map(function (t) {
             var active = t.id === curTerm;
@@ -33179,7 +33179,7 @@ window.openSendToExamPractice = function (topicId) {
         { id: 'ck1', label: 'Cuối kì 1' },
         { id: 'gk2', label: 'Giữa kì 2' },
         { id: 'ck2', label: 'Cuối kì 2' },
-        { id: 'thithu', label: 'Đề thi thử (Lớp 9)' }
+        { id: 'thithu', label: 'Đề thi thử (Lớp 9, 12)' }
     ];
 
     var ov = document.createElement('div');
