@@ -30558,24 +30558,40 @@ function enHeader(doc, cfg, ver, withAns, total) {
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
         return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
-    function fmtDeadline(ts) {
+    function fmtVnDateTime(ts) {
         if (!ts) return '';
         try {
             var d = new Date(ts);
-            var dd = String(d.getDate()).padStart(2, '0');
-            var mm = String(d.getMonth() + 1).padStart(2, '0');
-            var yyyy = d.getFullYear();
-            var hh = String(d.getHours()).padStart(2, '0');
-            var mi = String(d.getMinutes()).padStart(2, '0');
-            return dd + '/' + mm + '/' + yyyy + ' ' + hh + ':' + mi;
+            if (isNaN(d.getTime())) return '';
+            var wMap = { Mon: 'Thứ 2', Tue: 'Thứ 3', Wed: 'Thứ 4', Thu: 'Thứ 5', Fri: 'Thứ 6', Sat: 'Thứ 7', Sun: 'Chủ nhật' };
+            if (typeof Intl !== 'undefined' && Intl.DateTimeFormat) {
+                var parts = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Asia/Ho_Chi_Minh',
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                }).formatToParts(d);
+                var m = {};
+                parts.forEach(function (pt) { m[pt.type] = pt.value; });
+                var hh = m.hour === '24' ? '00' : m.hour;
+                var wd = wMap[m.weekday] || '';
+                return (wd ? wd + ', ' : '') + m.day + '/' + m.month + '/' + m.year + ' ' + hh + ':' + m.minute;
+            }
+            var vn = new Date(d.getTime() + (d.getTimezoneOffset() + 420) * 60000);
+            var wArr = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            var p = function (n) { return String(n).padStart(2, '0'); };
+            return wArr[vn.getDay()] + ', ' + p(vn.getDate()) + '/' + p(vn.getMonth() + 1) + '/' + vn.getFullYear() + ' ' + p(vn.getHours()) + ':' + p(vn.getMinutes());
         } catch (e) { return ''; }
     }
+    function fmtDeadline(ts) {
+        return fmtVnDateTime(ts);
+    }
     function fmtTime(ts) {
-        if (!ts) return '';
-        try {
-            var d = new Date(ts);
-            return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + d.toLocaleDateString('vi-VN');
-        } catch (e) { return ''; }
+        return fmtVnDateTime(ts);
     }
     function abToBase64(buf) {
         var bytes = new Uint8Array(buf);
