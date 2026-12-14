@@ -2044,6 +2044,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <button id="cm-back-btn" type="button" onclick="cmBackToList()" class="hidden px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-sm font-black whitespace-nowrap">← Danh sách lớp</button>
                         <h2 id="cm-title" class="text-[24px] font-black uppercase tracking-wide truncate">Quản Lí Lớp Học</h2>
                         <button type="button" onclick="openClassNoteEditor()" class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs sm:text-sm font-black whitespace-nowrap shadow-sm">💬 Lời nhắn tới HS</button>
+                        <button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="px-3 py-1 rounded-full bg-white text-teal-800 hover:bg-teal-50 text-xs sm:text-sm font-black whitespace-nowrap shadow-sm">📋 Hồ sơ HS</button>
                         <span id="cm-badge" class="hidden" style="display:none!important" aria-hidden="true">0 lớp</span>
                         <button id="btn-class-cloud" type="button" onclick="CloudSync.openUI()" class="hidden" style="display: none !important; background: linear-gradient(90deg, rgb(100, 116, 139), rgb(71, 85, 105));" aria-hidden="true" tabindex="-1">☁️ ĐỒNG BỘ (chưa bật)</button>
                         <button id="btn-class-refresh" type="button" onclick="cmRefreshResults()" class="hidden" style="display:none!important" aria-hidden="true" tabindex="-1">🔄 Cập nhật kết quả</button>
@@ -25660,6 +25661,16 @@ function parseExamRichLines(richLines) {
                  '<span class="sp-chip math"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg><span>Toán 6 – 9</span></span>' +
                  '<span class="sp-chip chem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg><span>Hóa 6 – 12</span></span>' +
                '</div>' +
+               (function () {
+                   var _has = false;
+                   try { _has = !!(window.hasSavedStudentProfile && hasSavedStudentProfile()); } catch (e) {}
+                   return '<div style="margin-top:8px;display:flex;justify-content:center;">' +
+                       '<button type="button" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" class="sp-profile-btn' + (_has ? ' is-done' : '') + '">' +
+                           '<span>👤 Hồ sơ của em</span>' +
+                           (_has ? '<span class="sp-pf-ok">✓</span>' : '<span class="sp-pf-dot" title="Chưa cập nhật SĐT phụ huynh"></span>') +
+                       '</button>' +
+                   '</div>';
+               })() +
              '</div></section>';
 
         /* Đã khóa hiển thị thông báo học phí phía Học sinh */
@@ -34807,4 +34818,444 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
     white-space: normal !important;
 }
 </style>
+<style id="sp-profile-css">
+.sp-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1.5px solid rgba(255, 255, 255, 0.62);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    transition: transform 0.14s ease, background 0.14s ease;
+    position: relative;
+}
+.sp-profile-btn:hover { background: rgba(255, 255, 255, 0.34); transform: translateY(-1px); }
+.sp-profile-btn:active { transform: scale(0.96); }
+.sp-pf-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 10px rgba(251, 191, 36, 0.9);
+    animation: spPfPulse 1.4s ease-in-out infinite;
+}
+.sp-pf-ok {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #10b981;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+}
+@keyframes spPfPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.28); opacity: 0.78; }
+}
+.pf-modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 100030;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    box-sizing: border-box;
+    font-family: Roboto, Arial, sans-serif;
+}
+.pf-card {
+    background: #ffffff;
+    border-radius: 22px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+    border: 1px solid #e2e8f0;
+}
+.pf-card.wide { max-width: 860px; }
+.pf-hd {
+    background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.pf-hd h3 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: 0.01em; }
+.pf-x {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.pf-x:hover { background: rgba(255, 255, 255, 0.32); }
+.pf-body { padding: 16px 18px; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+.pf-grp { margin-bottom: 12px; }
+.pf-lbl { display: block; font-size: 13px; font-weight: 800; color: #1e293b; margin-bottom: 5px; }
+.pf-req { color: #dc2626; }
+.pf-inp {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14.5px;
+    color: #0f172a;
+    background: #f8fafc;
+    outline: none;
+    transition: border-color 0.14s, background 0.14s;
+}
+.pf-inp:focus { border-color: #0d9488; background: #ffffff; }
+.pf-row2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
+.pf-note {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0369a1;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 9px 12px;
+    border-radius: 12px;
+    margin-top: 6px;
+}
+.pf-ft {
+    padding: 12px 18px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+.pf-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.pf-btn.sec { background: #e2e8f0; color: #334155; }
+.pf-btn.pri { background: linear-gradient(90deg, #0d9488, #0284c7); color: #fff; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3); }
+.pf-item {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+}
+@media (max-width: 520px) {
+    .pf-row2 { grid-template-columns: 1fr; gap: 0; }
+}
+</style>
+<script id="student-profile-system-js">
+(function () {
+    function pfEsc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+    }
+    function pfCleanPhone(s) {
+        return String(s || '').replace(/[^\d+]/g, '').trim();
+    }
+    function pfNormKey(s) {
+        return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    }
+    function pfGetKey() {
+        var id = (typeof getStudentIdentity === 'function') ? getStudentIdentity() : {};
+        var code = String(id.code || '').trim().toUpperCase();
+        if (code) return 'c_' + pfNormKey(code);
+        var cls = pfNormKey(id.cls || '');
+        var nm = pfNormKey(id.name || '');
+        if (!nm) return '';
+        return (cls ? cls + '__' : '') + nm;
+    }
+    function pfLocalLoad(key) {
+        if (!key) return null;
+        try { return JSON.parse(localStorage.getItem('student_profile_v1_' + key) || 'null'); } catch (e) { return null; }
+    }
+    function pfLocalSave(key, obj) {
+        if (!key) return;
+        try { localStorage.setItem('student_profile_v1_' + key, JSON.stringify(obj)); } catch (e) {}
+    }
+    function pfGetCfg() {
+        try {
+            return (window.CloudSync && CloudSync.api && CloudSync.api.effStu && CloudSync.api.effStu()) || window.__CLOUD_CONFIG__ || null;
+        } catch (e) { return null; }
+    }
+    window.hasSavedStudentProfile = function () {
+        var k = pfGetKey();
+        var d = pfLocalLoad(k);
+        return !!(d && String(d.parentPhone || '').replace(/\D/g, '').length >= 9);
+    };
+
+    window.openStudentProfileModal = function () {
+        var old = document.getElementById('sp-profile-modal');
+        if (old) old.remove();
+        var id = (typeof getStudentIdentity === 'function') ? getStudentIdentity() : {};
+        var key = pfGetKey();
+        var saved = pfLocalLoad(key) || {};
+        var fullName = saved.fullName || id.name || '';
+        var className = saved.className || (id.cls ? (typeof cmFormatClassName === 'function' ? cmFormatClassName(id.cls) : id.cls) : '');
+        var parentName = saved.parentName || '';
+        var parentPhone = saved.parentPhone || '';
+        var studentPhone = saved.studentPhone || '';
+        var address = saved.address || '';
+
+        var bg = document.createElement('div');
+        bg.id = 'sp-profile-modal';
+        bg.className = 'pf-modal-bg';
+        bg.innerHTML =
+            '<div class="pf-card" role="dialog" aria-modal="true" aria-label="Hồ sơ học sinh">' +
+                '<div class="pf-hd">' +
+                    '<h3>👤 Hồ sơ cá nhân của em</h3>' +
+                    '<button type="button" class="pf-x" id="pf-close" aria-label="Đóng">×</button>' +
+                '</div>' +
+                '<div class="pf-body">' +
+                    '<div class="pf-row2">' +
+                        '<div class="pf-grp"><label class="pf-lbl">Họ và tên học sinh <span class="pf-req">*</span></label><input id="pf-name" class="pf-inp" maxlength="80" placeholder="VD: Nguyễn Văn An" value="' + pfEsc(fullName) + '"></div>' +
+                        '<div class="pf-grp"><label class="pf-lbl">Lớp <span class="pf-req">*</span></label><input id="pf-cls" class="pf-inp" maxlength="20" placeholder="VD: 9A" value="' + pfEsc(className) + '"></div>' +
+                    '</div>' +
+                    '<div class="pf-grp"><label class="pf-lbl">Họ và tên bố / mẹ (phụ huynh) <span class="pf-req">*</span></label><input id="pf-pname" class="pf-inp" maxlength="80" placeholder="VD: Nguyễn Văn Bình (Bố)" value="' + pfEsc(parentName) + '"></div>' +
+                    '<div class="pf-row2">' +
+                        '<div class="pf-grp"><label class="pf-lbl">SĐT phụ huynh <span class="pf-req">*</span></label><input id="pf-pphone" class="pf-inp" type="tel" maxlength="16" placeholder="VD: 0912345678" value="' + pfEsc(parentPhone) + '"></div>' +
+                        '<div class="pf-grp"><label class="pf-lbl">SĐT học sinh (nếu có)</label><input id="pf-sphone" class="pf-inp" type="tel" maxlength="16" placeholder="Không bắt buộc" value="' + pfEsc(studentPhone) + '"></div>' +
+                    '</div>' +
+                    '<div class="pf-grp"><label class="pf-lbl">Địa chỉ (tùy chọn)</label><input id="pf-addr" class="pf-inp" maxlength="180" placeholder="VD: Thôn/Khu phố, Xã/Phường..." value="' + pfEsc(address) + '"></div>' +
+                    '<div id="pf-msg" style="font-size:13px;font-weight:700;min-height:18px;margin-top:4px;"></div>' +
+                    '<div class="pf-note">🔒 Thông tin được bảo mật, chỉ <b>thầy Thọ</b> dùng để trao đổi việc học với gia đình. Bạn học khác không xem được.</div>' +
+                '</div>' +
+                '<div class="pf-ft">' +
+                    '<button type="button" class="pf-btn sec" id="pf-cancel">Đóng</button>' +
+                    '<button type="button" class="pf-btn pri" id="pf-save">💾 Lưu hồ sơ</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(bg);
+
+        var close = function () { bg.remove(); };
+        bg.querySelector('#pf-close').onclick = close;
+        bg.querySelector('#pf-cancel').onclick = close;
+        bg.onclick = function (e) { if (e.target === bg) close(); };
+
+        // Tự tải bản mới nhất từ cloud nếu có (để học sinh đổi máy vẫn thấy thông tin đã lưu)
+        if (key && window.CloudSync && CloudSync.api && CloudSync.api.req) {
+            CloudSync.api.req('GET', 's', 'student_profiles/' + CloudSync.api.enc(key)).then(function (remote) {
+                if (!remote || !document.getElementById('sp-profile-modal')) return;
+                pfLocalSave(key, remote);
+                var setIf = function (sel, val) { var el = bg.querySelector(sel); if (el && !el.value && val) el.value = val; };
+                setIf('#pf-name', remote.fullName);
+                setIf('#pf-cls', remote.className);
+                setIf('#pf-pname', remote.parentName);
+                setIf('#pf-pphone', remote.parentPhone);
+                setIf('#pf-sphone', remote.studentPhone);
+                setIf('#pf-addr', remote.address);
+            }).catch(function () {});
+        }
+
+        bg.querySelector('#pf-save').onclick = function () {
+            var msg = bg.querySelector('#pf-msg');
+            var nm = bg.querySelector('#pf-name').value.trim();
+            var cl = bg.querySelector('#pf-cls').value.trim();
+            var pn = bg.querySelector('#pf-pname').value.trim();
+            var pp = pfCleanPhone(bg.querySelector('#pf-pphone').value);
+            var sp = pfCleanPhone(bg.querySelector('#pf-sphone').value);
+            var ad = bg.querySelector('#pf-addr').value.trim();
+            var digits = pp.replace(/\D/g, '');
+            if (!nm) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập họ và tên học sinh.'; bg.querySelector('#pf-name').focus(); return; }
+            if (!cl) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập lớp.'; bg.querySelector('#pf-cls').focus(); return; }
+            if (!pn) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập họ tên bố hoặc mẹ.'; bg.querySelector('#pf-pname').focus(); return; }
+            if (digits.length < 9 || digits.length > 12) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Số điện thoại phụ huynh chưa hợp lệ (9–12 số).'; bg.querySelector('#pf-pphone').focus(); return; }
+
+            var saveKey = key || ((pfNormKey(cl) ? pfNormKey(cl) + '__' : '') + pfNormKey(nm));
+            var payload = {
+                key: saveKey,
+                studentCode: String(id.code || '').trim().toUpperCase(),
+                fullName: nm,
+                className: cl,
+                parentName: pn,
+                parentPhone: pp,
+                studentPhone: sp,
+                address: ad,
+                updatedAt: Date.now()
+            };
+            pfLocalSave(saveKey, payload);
+            var btn = bg.querySelector('#pf-save');
+            btn.disabled = true;
+            btn.textContent = 'Đang lưu...';
+            msg.style.color = '#0369a1';
+            msg.textContent = 'Đang gửi thông tin tới thầy Thọ...';
+
+            var finishOk = function (synced) {
+                btn.disabled = false;
+                btn.textContent = '💾 Lưu hồ sơ';
+                msg.style.color = '#059669';
+                msg.textContent = synced ? '✅ Đã lưu và gửi tới thầy Thọ thành công!' : '✅ Đã lưu trên máy (sẽ đồng bộ khi có mạng).';
+                try { if (typeof renderStudentHome === 'function' && window.isStudentMode) renderStudentHome(); } catch (e) {}
+                document.querySelectorAll('.sp-profile-btn').forEach(function (el) {
+                    el.classList.add('is-done');
+                    var dot = el.querySelector('.sp-pf-dot');
+                    if (dot) { dot.className = 'sp-pf-ok'; dot.textContent = '✓'; dot.removeAttribute('title'); }
+                });
+                setTimeout(close, 900);
+            };
+
+            if (window.CloudSync && CloudSync.api && CloudSync.api.req) {
+                CloudSync.api.req('PUT', 's', 'student_profiles/' + CloudSync.api.enc(saveKey), payload)
+                    .then(function () { finishOk(true); })
+                    .catch(function () { finishOk(false); });
+            } else {
+                finishOk(false);
+            }
+        };
+    };
+
+    window.openTeacherProfilesModal = function () {
+        if (window.isStudentMode) return;
+        var old = document.getElementById('tp-profiles-modal');
+        if (old) old.remove();
+
+        var bg = document.createElement('div');
+        bg.id = 'tp-profiles-modal';
+        bg.className = 'pf-modal-bg';
+        bg.innerHTML =
+            '<div class="pf-card wide" role="dialog" aria-modal="true" aria-label="Hồ sơ học sinh">' +
+                '<div class="pf-hd">' +
+                    '<h3>📋 Hồ sơ học sinh &amp; phụ huynh <span id="tpf-cnt" style="font-size:13px;background:rgba(255,255,255,.22);padding:2px 9px;border-radius:999px;margin-left:6px;">...</span></h3>' +
+                    '<button type="button" class="pf-x" id="tpf-close" aria-label="Đóng">×</button>' +
+                '</div>' +
+                '<div style="padding:12px 16px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                    '<input id="tpf-q" class="pf-inp" style="flex:1 1 200px;background:#fff;padding:8px 12px;" placeholder="🔍 Tìm tên HS, lớp, tên phụ huynh, SĐT, địa chỉ...">' +
+                    '<select id="tpf-cls" class="pf-inp" style="flex:0 0 auto;width:auto;background:#fff;padding:8px 10px;"><option value="">Tất cả lớp</option></select>' +
+                    '<button type="button" id="tpf-refresh" class="pf-btn sec" style="padding:8px 12px;">🔄 Làm mới</button>' +
+                    '<button type="button" id="tpf-csv" class="pf-btn pri" style="padding:8px 12px;">⬇ Xuất CSV</button>' +
+                '</div>' +
+                '<div class="pf-body" id="tpf-list"><div style="text-align:center;color:#64748b;padding:24px;">Đang tải dữ liệu...</div></div>' +
+            '</div>';
+        document.body.appendChild(bg);
+
+        var close = function () { bg.remove(); };
+        bg.querySelector('#tpf-close').onclick = close;
+        bg.onclick = function (e) { if (e.target === bg) close(); };
+
+        var allRows = [];
+        function renderList() {
+            var q = (bg.querySelector('#tpf-q').value || '').toLowerCase().trim();
+            var cls = bg.querySelector('#tpf-cls').value || '';
+            var rows = allRows.filter(function (r) {
+                if (cls && String(r.className || '').trim() !== cls) return false;
+                if (!q) return true;
+                var blob = [r.fullName, r.className, r.studentCode, r.parentName, r.parentPhone, r.studentPhone, r.address].join(' ').toLowerCase();
+                return blob.indexOf(q) >= 0;
+            });
+            bg.querySelector('#tpf-cnt').textContent = rows.length + '/' + allRows.length;
+            var box = bg.querySelector('#tpf-list');
+            if (!rows.length) {
+                box.innerHTML = '<div style="text-align:center;color:#64748b;padding:28px;font-weight:700;">Chưa có hồ sơ phù hợp.</div>';
+                return;
+            }
+            box.innerHTML = rows.map(function (r) {
+                var pDigits = String(r.parentPhone || '').replace(/\D/g, '');
+                var sDigits = String(r.studentPhone || '').replace(/\D/g, '');
+                var dt = r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN') : '';
+                return '<div class="pf-item">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+                        '<div style="font-size:15.5px;font-weight:900;color:#0f172a;">' + pfEsc(r.fullName) + ' <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:800;margin-left:4px;">' + pfEsc(r.className || '') + '</span>' + (r.studentCode ? ' <span style="font-size:11.5px;color:#64748b;font-weight:700;">#' + pfEsc(r.studentCode) + '</span>' : '') + '</div>' +
+                        (dt ? '<div style="font-size:11.5px;color:#94a3b8;font-weight:600;">Cập nhật: ' + pfEsc(dt) + '</div>' : '') +
+                    '</div>' +
+                    '<div style="font-size:13.5px;color:#334155;line-height:1.55;">' +
+                        '<div><b>Phụ huynh:</b> ' + pfEsc(r.parentName || '—') + ' • <b>SĐT PH:</b> <span style="color:#0f766e;font-weight:800;">' + pfEsc(r.parentPhone || '—') + '</span></div>' +
+                        (r.studentPhone ? '<div><b>SĐT HS:</b> ' + pfEsc(r.studentPhone) + '</div>' : '') +
+                        (r.address ? '<div><b>Địa chỉ:</b> ' + pfEsc(r.address) + '</div>' : '') +
+                    '</div>' +
+                    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+                        (pDigits ? '<a href="tel:' + pfEsc(pDigits) + '" style="text-decoration:none;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;">📞 Gọi PH</a>' : '') +
+                        (pDigits ? '<a href="https://zalo.me/' + pfEsc(pDigits) + '" target="_blank" rel="noopener" style="text-decoration:none;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;">💬 Zalo PH</a>' : '') +
+                        (sDigits ? '<a href="tel:' + pfEsc(sDigits) + '" style="text-decoration:none;background:#fefce8;color:#a16207;border:1px solid #fde047;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;">📱 Gọi HS</a>' : '') +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function loadData() {
+            var box = bg.querySelector('#tpf-list');
+            box.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px;">Đang tải từ máy chủ...</div>';
+            var cfg = pfGetCfg();
+            if (!cfg || !cfg.u || !cfg.p) {
+                box.innerHTML = '<div style="text-align:center;color:#dc2626;padding:24px;font-weight:700;">Chưa có cấu hình đồng bộ đám mây.</div>';
+                return;
+            }
+            var url = String(cfg.u).replace(/\/+$/, '') + '/s/' + String(cfg.p) + '/student_profiles.json?_t=' + Date.now();
+            fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+                allRows = [];
+                if (data && typeof data === 'object') {
+                    Object.keys(data).forEach(function (k) {
+                        var item = data[k];
+                        if (item && typeof item === 'object' && item.fullName) allRows.push(item);
+                    });
+                }
+                allRows.sort(function (a, b) {
+                    var c = String(a.className || '').localeCompare(String(b.className || ''), 'vi');
+                    if (c !== 0) return c;
+                    return String(a.fullName || '').localeCompare(String(b.fullName || ''), 'vi');
+                });
+                var sel = bg.querySelector('#tpf-cls');
+                var prev = sel.value;
+                var classes = [];
+                allRows.forEach(function (r) {
+                    var cn = String(r.className || '').trim();
+                    if (cn && classes.indexOf(cn) < 0) classes.push(cn);
+                });
+                sel.innerHTML = '<option value="">Tất cả lớp</option>' + classes.map(function (c) { return '<option value="' + pfEsc(c) + '">' + pfEsc(c) + '</option>'; }).join('');
+                if (prev) sel.value = prev;
+                renderList();
+            }).catch(function () {
+                box.innerHTML = '<div style="text-align:center;color:#dc2626;padding:24px;font-weight:700;">Không tải được dữ liệu. Kiểm tra kết nối mạng rồi bấm Làm mới.</div>';
+            });
+        }
+
+        bg.querySelector('#tpf-q').oninput = renderList;
+        bg.querySelector('#tpf-cls').onchange = renderList;
+        bg.querySelector('#tpf-refresh').onclick = loadData;
+        bg.querySelector('#tpf-csv').onclick = function () {
+            if (!allRows.length) return;
+            var escCsv = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+            var lines = [['STT', 'Mã HS', 'Họ và tên HS', 'Lớp', 'Họ tên phụ huynh', 'SĐT phụ huynh', 'SĐT học sinh', 'Địa chỉ', 'Thời gian cập nhật'].map(escCsv).join(',')];
+            allRows.forEach(function (r, i) {
+                lines.push([i + 1, r.studentCode || '', r.fullName || '', r.className || '', r.parentName || '', r.parentPhone || '', r.studentPhone || '', r.address || '', r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN') : ''].map(escCsv).join(','));
+            });
+            var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'HoSo_HocSinh_LopHocThayTho.csv';
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        };
+        loadData();
+    };
+})();
+</script>
 </body></html>
