@@ -25642,7 +25642,18 @@ function parseExamRichLines(richLines) {
         var s = '<div class="sp-wrap">';
         // 1. Hero banner chuyên nghiệp Toán 6-9 & Hóa 6-12
         s += '<section class="sp-hero" aria-label="Chào mừng học sinh">' +
-             '<button type="button" class="mob-hero-logout" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
+             '<div class="sp-hero-top-actions">' +
+               (function () {
+                   var _has = false;
+                   try { _has = !!(window.hasSavedStudentProfile && hasSavedStudentProfile()); } catch (e) {}
+                   return '<button type="button" class="sp-profile-btn sp-hero-pf-btn' + (_has ? ' is-done' : '') + '" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" title="Hồ sơ của em" aria-label="Hồ sơ của em">' +
+                       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"></path></svg>' +
+                       '<span class="sp-pf-lbl">Hồ sơ</span>' +
+                       (_has ? '' : '<span class="sp-pf-dot" title="Chưa cập nhật SĐT phụ huynh"></span>') +
+                   '</button>';
+               })() +
+               '<button type="button" class="mob-hero-logout sp-hero-logout-in" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
+             '</div>' +
              '<button type="button" id="sp-hero-ava-btn" class="sp-hero-ava" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" title="Xem hồ sơ / đổi ảnh đại diện" aria-label="Ảnh đại diện học sinh"><span class="sp-hero-ava-img" id="sp-hero-ava-slot"></span></button>' +
              '<svg class="sp-hero-art" width="150" height="150" viewBox="0 0 160 160" fill="none">' +
                '<polygon points="100,20 128,36 128,68 100,84 72,68 72,36" stroke="#6ee7b7" stroke-width="3"/>' +
@@ -25662,16 +25673,6 @@ function parseExamRichLines(richLines) {
                  '<span class="sp-chip math"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg><span>Toán 6 – 9</span></span>' +
                  '<span class="sp-chip chem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7.5 15h9"/></svg><span>Hóa 6 – 12</span></span>' +
                '</div>' +
-               (function () {
-                   var _has = false;
-                   try { _has = !!(window.hasSavedStudentProfile && hasSavedStudentProfile()); } catch (e) {}
-                   return '<div style="margin-top:8px;display:flex;justify-content:center;">' +
-                       '<button type="button" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" class="sp-profile-btn' + (_has ? ' is-done' : '') + '">' +
-                           '<span>👤 Hồ sơ của em</span>' +
-                           (_has ? '<span class="sp-pf-ok">✓</span>' : '<span class="sp-pf-dot" title="Chưa cập nhật SĐT phụ huynh"></span>') +
-                       '</button>' +
-                   '</div>';
-               })() +
              '</div></section>';
 
         /* Đã khóa hiển thị thông báo học phí phía Học sinh */
@@ -25751,7 +25752,18 @@ function parseExamRichLines(richLines) {
         var s = '';
         // 1. Hero Command Center Giáo viên
         s += '<section class="tp-hero" aria-label="Bảng điều khiển giáo viên">' +
-             '<button type="button" class="mob-hero-logout" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
+             '<div class="sp-hero-top-actions">' +
+               (function () {
+                   var _has = false;
+                   try { _has = !!(window.hasSavedStudentProfile && hasSavedStudentProfile()); } catch (e) {}
+                   return '<button type="button" class="sp-profile-btn sp-hero-pf-btn' + (_has ? ' is-done' : '') + '" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" title="Hồ sơ của em" aria-label="Hồ sơ của em">' +
+                       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"></path></svg>' +
+                       '<span class="sp-pf-lbl">Hồ sơ</span>' +
+                       (_has ? '' : '<span class="sp-pf-dot" title="Chưa cập nhật SĐT phụ huynh"></span>') +
+                   '</button>';
+               })() +
+               '<button type="button" class="mob-hero-logout sp-hero-logout-in" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
+             '</div>' +
              '<button type="button" id="sp-hero-ava-btn" class="sp-hero-ava" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" title="Xem hồ sơ / đổi ảnh đại diện" aria-label="Ảnh đại diện học sinh"><span class="sp-hero-ava-img" id="sp-hero-ava-slot"></span></button>' +
              '<svg class="tp-hero-art" width="140" height="140" viewBox="0 0 160 160" fill="none">' +
                '<polygon points="100,20 128,36 128,68 100,84 72,68 72,36" stroke="#6ee7b7" stroke-width="3"/>' +
@@ -35443,6 +35455,75 @@ body.is-student .sp-wrap footer[aria-label="Hỗ trợ"] {
     border: 1px solid #e6edf5 !important;
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04) !important;
     border-radius: 20px !important;
+}
+/* Gom nút Hồ sơ & Đăng xuất gọn đẹp ở góc trên phải Hero Banner */
+body.is-student .sp-hero-top-actions {
+    position: absolute !important;
+    top: 12px !important;
+    right: 12px !important;
+    z-index: 6 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+body.is-student .sp-hero-top-actions .mob-hero-logout.sp-hero-logout-in {
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 50% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 9px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    color: #ffffff !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    box-shadow: none !important;
+}
+body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn:hover {
+    background: rgba(255, 255, 255, 0.32) !important;
+}
+body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn .sp-pf-dot {
+    position: absolute !important;
+    top: -2px !important;
+    right: -2px !important;
+    width: 9px !important;
+    height: 9px !important;
+}
+@media (max-width: 639px) {
+    body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn {
+        width: 34px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+    }
+    body.is-student .sp-hero-top-actions .sp-pf-lbl {
+        display: none !important;
+    }
+}
+@media (min-width: 640px) {
+    body.is-student .sp-hero-top-actions {
+        top: 16px !important;
+        right: 16px !important;
+    }
+    body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn {
+        padding: 0 13px !important;
+    }
 }
 </style>
 </body></html>
