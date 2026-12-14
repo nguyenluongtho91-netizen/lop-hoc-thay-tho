@@ -25697,7 +25697,121 @@ function parseExamRichLines(richLines) {
                '</div>' +
              '</div></section>';
 
-        /* Đã khóa hiển thị thông báo học phí phía Học sinh */
+        // Thẻ nhắc học phí riêng tư & nhẹ nhàng phía Học sinh (đồng bộ từ QUAN_LY_HOC_PHI)
+        s += '<div id="sp-tuition-notice-slot"></div>';
+        (function (idObj) {
+            if (!window.__tuitionNoticeHelper) {
+                window.__tuitionNoticeHelper = {
+                    cache: null,
+                    fetchedAt: 0,
+                    loading: false,
+                    norm: function (str) {
+                        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+                    },
+                    normCls: function (str) {
+                        return this.norm(str).replace(/^(lop|khoi)\s*/i, '').replace(/[^a-z0-9]/g, '');
+                    },
+                    todayKey: function () {
+                        var now = new Date();
+                        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+                    },
+                    ackKey: function (id, month) {
+                        var who = this.norm(id && (id.code || id.name)) || 'hs';
+                        return 'tuition_notice_ack_v1_' + who + '_' + String(month || 'cur');
+                    },
+                    ack: function (whoKey, month) {
+                        try { localStorage.setItem('tuition_notice_ack_v1_' + whoKey + '_' + month, this.todayKey()); } catch (e) {}
+                        var el = document.getElementById('sp-tuition-notice-slot');
+                        if (el) el.innerHTML = '';
+                    },
+                    esc: function (v) {
+                        return String(v || '').replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
+                    },
+                    findMatch: function (data, id) {
+                        if (!data || !data.enabled || !data.items || typeof data.items !== 'object') return null;
+                        var code = String((id && id.code) || '').trim().toUpperCase();
+                        var nameNorm = this.norm(id && id.name);
+                        var clsNorm = this.normCls(id && id.cls);
+                        var keys = Object.keys(data.items);
+                        var byName = null;
+                        for (var i = 0; i < keys.length; i++) {
+                            var k = keys[i];
+                            var it = data.items[k];
+                            if (!it || typeof it !== 'object') continue;
+                            var rem = Number(it.remaining);
+                            if (isFinite(rem) && rem <= 0) continue;
+                            var itId = String(it.id || k).trim().toUpperCase();
+                            if (code && (itId === code || itId === 'ST_' + code || String(k).trim().toUpperCase() === code || String(k).trim().toUpperCase() === 'ST_' + code)) {
+                                return it;
+                            }
+                            if (!byName && nameNorm) {
+                                var itName = it.nameNorm ? this.norm(it.nameNorm) : this.norm(it.name);
+                                if (itName && itName === nameNorm) {
+                                    var itCls = this.normCls(it.className);
+                                    if (!clsNorm || !itCls || itCls === clsNorm) byName = it;
+                                }
+                            }
+                        }
+                        return byName;
+                    },
+                    render: function (id) {
+                        var slot = document.getElementById('sp-tuition-notice-slot');
+                        if (!slot) return;
+                        var data = this.cache;
+                        var match = this.findMatch(data, id);
+                        if (!match) { slot.innerHTML = ''; return; }
+                        var month = String(data.month || '').trim() || 'cur';
+                        var monthLabel = String(data.monthLabel || (data.month ? ('tháng ' + data.month) : 'kì này')).trim();
+                        if (/^Tháng/i.test(monthLabel)) monthLabel = 'tháng' + monthLabel.slice(5);
+                        var whoKey = this.norm(id && (id.code || id.name)) || 'hs';
+                        try {
+                            if (localStorage.getItem('tuition_notice_ack_v1_' + whoKey + '_' + month) === this.todayKey()) {
+                                slot.innerHTML = '';
+                                return;
+                            }
+                        } catch (e) {}
+                        slot.innerHTML =
+                            '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1px solid #fcd34d;box-shadow:0 4px 12px rgba(245,158,11,.14)">' +
+                                '<div style="display:flex;align-items:flex-start;gap:10px;min-width:220px;flex:1">' +
+                                    '<span style="font-size:22px;line-height:1.1;flex-shrink:0">💌</span>' +
+                                    '<div style="min-width:0">' +
+                                        '<div style="font-weight:900;font-size:14.5px;color:#92400e;line-height:1.3">Nhắc nhở học phí ' + this.esc(monthLabel) + '</div>' +
+                                        '<div style="font-size:13.5px;font-weight:600;color:#78350f;line-height:1.45;margin-top:2px">Em ơi, nhờ em nhắc bố/mẹ kiểm tra giúp thầy học phí <b>' + this.esc(monthLabel) + '</b> nhé! Thầy đã gửi chi tiết qua Zalo của bố/mẹ rồi.</div>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<button type="button" onclick="window.__tuitionNoticeHelper && window.__tuitionNoticeHelper.ack(\'' + this.esc(whoKey).replace(/'/g, '') + '\',\'' + this.esc(month).replace(/'/g, '') + '\')" style="padding:8px 14px;border-radius:999px;border:1px solid #f59e0b;background:#ffffff;color:#92400e;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(146,64,14,.08)">✓ Em đã nhắc bố/mẹ</button>' +
+                            '</div>';
+                    },
+                    load: function (id) {
+                        var self = this;
+                        if (self.cache && (Date.now() - self.fetchedAt) < 60000) {
+                            self.render(id);
+                            return;
+                        }
+                        if (self.loading) return;
+                        self.loading = true;
+                        var cfg = (window.APP_CFG && window.APP_CFG.u && window.APP_CFG.p)
+                            ? window.APP_CFG
+                            : { u: 'https://apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app', p: '363h6dgkbshim8ys' };
+                        var url = String(cfg.u).replace(/\/+$/, '') + '/s/' + encodeURIComponent(cfg.p) + '/tuition_notices.json?t=' + Date.now();
+                        fetch(url, { cache: 'no-store' })
+                            .then(function (r) { return r.ok ? r.json() : null; })
+                            .then(function (data) {
+                                self.cache = data || { enabled: false, items: {} };
+                                self.fetchedAt = Date.now();
+                                self.loading = false;
+                                self.render(id);
+                            })
+                            .catch(function () {
+                                self.loading = false;
+                            });
+                    }
+                };
+            }
+            setTimeout(function () {
+                try { window.__tuitionNoticeHelper.load(idObj); } catch (e) {}
+            }, 0);
+        })(stuId);
 
         // 2. Các thẻ truy cập nhanh (chỉ hiện đúng những mục học sinh được cấp quyền)
         s += '<div class="sp-actions">' +

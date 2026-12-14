@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.338 — Ẩn phiếu thu đã hết hạn/khóa khỏi badge đỏ và thẻ lớp)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.338';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.339 — Thẻ nhắc học phí nhẹ nhàng, riêng tư phía học sinh)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.339';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
