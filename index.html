@@ -34614,4 +34614,143 @@ body:not(.is-student) #left-sidebar #c99-cam {
     box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16), 0 10px 18px rgba(0, 0, 0, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.4) !important;
 }
 </style>
+<style id="tp-mobile-fix-css">
+/* Sửa lỗi tràn & chồng chữ trên điện thoại — KHÔNG ảnh hưởng giao diện máy tính */
+html body.layout-portrait:not(.printing-a4) #left-sidebar :is(
+    #btn-exam-practice-sidebar,
+    #btn-logout-other-gv,
+    #btn-install-app,
+    #btn-mix-sidebar,
+    #btn-ai-settings-sidebar,
+    #btn-tuition-manager,
+    #btn-logout
+) {
+    display: none !important;
+}
+
+/* Giữ 5 tab bottom bar gọn đẹp, không bị #tp-sidebar-1991-css ghi đè */
+html body.layout-portrait:not(.printing-a4) #bottom-controls-grid {
+    padding: 4px 6px calc(env(safe-area-inset-bottom, 0px) + 4px) 6px !important;
+    gap: 2px !important;
+}
+html body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 48px !important;
+    padding: 3px 2px !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    gap: 2px !important;
+    transform: none !important;
+}
+html body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn .sb-txt.mob-full {
+    display: none !important;
+}
+html body.layout-portrait:not(.printing-a4) #left-sidebar .side-btn .sb-txt.mob-short {
+    display: block !important;
+}
+html body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home {
+    background: rgba(217, 119, 6, 0.12) !important;
+    color: #92400e !important;
+    border: 1px solid rgba(217, 119, 6, 0.28) !important;
+    box-shadow: none !important;
+}
+html body.layout-portrait:not(.printing-a4) #left-sidebar #btn-go-home .sb-ico {
+    color: #92400e !important;
+}
+
+/* Hero Banner: gọn gàng, 6 nút không bị cắt chữ */
+html body.layout-portrait:not(.printing-a4) .tp-hero {
+    padding: 20px 14px !important;
+    min-height: auto !important;
+    border-radius: 20px !important;
+    gap: 16px !important;
+    transform: none !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-hero .tp-title {
+    font-size: clamp(24px, 7vw, 30px) !important;
+    margin: 4px 0 6px !important;
+    padding-right: 36px !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-hero .tp-sub {
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 12px !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-hero .tp-pill {
+    padding: 5px 12px !important;
+    font-size: 12.5px !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-hero .tp-actions {
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-hero .tp-btn {
+    padding: 10px 9px !important;
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+    gap: 6px !important;
+    white-space: normal !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    min-height: 46px !important;
+    border-radius: 12px !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-hero .tp-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+}
+
+/* 4 thẻ KPI: xếp icon lên trên để chữ & số 1.293 có đủ chiều ngang */
+html body.layout-portrait:not(.printing-a4) .tp-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-top: 14px !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-kpi {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 13px 12px !important;
+    border-radius: 16px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-ic {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 11px !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-ic svg {
+    width: 20px !important;
+    height: 20px !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-body {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-lbl {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-val {
+    font-size: clamp(22px, 6.5vw, 28px) !important;
+    line-height: 1.1 !important;
+    margin: 2px 0 !important;
+    word-break: keep-all !important;
+}
+html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+}
+</style>
 </body></html>
