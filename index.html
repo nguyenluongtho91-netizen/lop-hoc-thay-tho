@@ -21949,7 +21949,7 @@ function parseExamRichLines(richLines) {
         function cmListHtml() {
             let top = (window.ClassNet ? ClassNet.bannerHtml() : '') + `<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <div class="text-[15px] font-bold text-slate-600">Tạo lớp, thêm học sinh, giao đề thi kèm hạn nộp và theo dõi điểm của cả lớp.</div>
-                    <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="cmSyncFromCloudRoster(false)" class="cm-btn bg-sky-600 hover:bg-sky-700 text-white shadow-sm font-bold" title="Tải danh sách học sinh và đề giao mới nhất từ máy chủ Firebase về máy này">🔄 Tải từ máy chủ</button><button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white shadow-sm font-bold" title="Cấp lại mật khẩu cho học sinh theo Mã HS (không cần tìm lớp)">🔑 Cấp lại MK</button><button type="button" onclick="cmCleanupAndRefresh()" class="cm-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold" title="Dọn dẹp các lớp trống không có học sinh và đồng bộ chuẩn hóa tên lớp">🧹 Tối ưu danh sách</button><button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-bold" style="font-size:15px;padding:9px 20px">+ Thêm lớp mới</button></div>
+                    <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="cmSyncFromCloudRoster(false)" class="cm-btn bg-sky-600 hover:bg-sky-700 text-white shadow-sm font-bold" title="Tải danh sách học sinh và đề giao mới nhất từ máy chủ Firebase về máy này">🔄 Tải từ máy chủ</button><button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white shadow-sm font-bold" title="Cấp lại mật khẩu cho học sinh theo Mã HS (không cần tìm lớp)">🔑 Cấp lại MK</button><button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-bold" title="Xem hồ sơ, ngày sinh, SĐT bố/mẹ và địa chỉ của học sinh">📋 Hồ sơ HS</button><button type="button" onclick="cmCleanupAndRefresh()" class="cm-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold" title="Dọn dẹp các lớp trống không có học sinh và đồng bộ chuẩn hóa tên lớp">🧹 Tối ưu danh sách</button><button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-bold" style="font-size:15px;padding:9px 20px">+ Thêm lớp mới</button></div>
                 </div>`;
             const searchInputHtml = `<div class="mb-4">
                     <input type="text" id="cm-class-search" value="${_escHtml(window._cmSearchQuery || '')}" oninput="window.cmSearchClasses(this.value)" placeholder="🔍 Tìm kiếm lớp học (VD: 10, 11, 12, 6A, 7A, 8A, 9A...)" class="w-full bg-white border-2 border-teal-200 focus:border-teal-500 rounded-xl px-4 py-2.5 text-base font-bold text-slate-700 outline-none shadow-sm transition">
@@ -22075,6 +22075,7 @@ function parseExamRichLines(richLines) {
                         <span class="text-sm sm:text-base font-black text-teal-900">👥 Danh sách học sinh (${cls.students.length} em)</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        ${hasStu ? `<button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal('${_escHtml(cls.name).replace(/'/g, '')}')" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black" style="padding:7px 14px" title="Xem hồ sơ, SĐT bố/mẹ (gọi & Zalo 1 chạm) của lớp này">📋 Hồ sơ lớp này</button>` : ''}
                         ${hasStu ? `<button type="button" onclick="cmCopyStudentsZalo()" class="cm-btn bg-sky-500 hover:bg-sky-600 text-white font-black" style="padding:7px 14px" title="Copy danh sách Mã HS, Mật khẩu và lời nhắn gửi phụ huynh qua Zalo">📋 Copy gửi Zalo</button>` : ''}
                         <button type="button" onclick="var p=document.getElementById('cm-stu-add-panel');if(p)p.classList.toggle('hidden')" class="cm-btn bg-teal-600 hover:bg-teal-700 text-white font-black" style="padding:7px 14px">➕ Thêm / Nhập HS ▾</button>
                         ${hasStu ? `<button type="button" onclick="var p=document.getElementById('cm-stu-export-panel');if(p)p.classList.toggle('hidden')" class="cm-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 font-black" style="padding:7px 14px">📤 Xuất DS / MK ▾</button>` : ''}
@@ -32292,7 +32293,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function filterStudentOptions(q) {
         var sel = $('pdf-stu-select');
         if (!sel || !S.meta) return;
-        var prev = sel.value;
+        var prev = sel.value || (defaultClass ? String(defaultClass).trim() : '');
         var roster = Array.isArray(S.meta.students) ? S.meta.students : [];
         var normQ = normVi(q).toLowerCase().trim();
         var html = '<option value="">-- Chọn tên của em --</option>';
@@ -35423,7 +35424,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         };
     };
 
-    window.openTeacherProfilesModal = function () {
+    window.openTeacherProfilesModal = function (defaultClass) {
         if (window.isStudentMode) return;
         var old = document.getElementById('tp-profiles-modal');
         if (old) old.remove();
@@ -35456,7 +35457,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
             var q = (bg.querySelector('#tpf-q').value || '').toLowerCase().trim();
             var cls = bg.querySelector('#tpf-cls').value || '';
             var rows = allRows.filter(function (r) {
-                if (cls && String(r.className || '').trim() !== cls) return false;
+                if (cls) { var _nc = function(x){ return String(x||'').toLowerCase().replace(/^lớp\s*/,'').replace(/\s+/g,'').trim(); }; if (_nc(r.className) !== _nc(cls)) return false; }
                 if (!q) return true;
                 var blob = [r.fullName, r.className, r.studentCode, r.fatherName, r.motherName, r.parentName, r.fatherPhone, r.motherPhone, r.parentPhone, r.studentPhone, r.address].join(' ').toLowerCase();
                 return blob.indexOf(q) >= 0;
@@ -35523,14 +35524,18 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                     return String(a.fullName || '').localeCompare(String(b.fullName || ''), 'vi');
                 });
                 var sel = bg.querySelector('#tpf-cls');
-                var prev = sel.value;
+                var prev = sel.value || (defaultClass ? String(defaultClass).trim() : '');
                 var classes = [];
                 allRows.forEach(function (r) {
                     var cn = String(r.className || '').trim();
                     if (cn && classes.indexOf(cn) < 0) classes.push(cn);
                 });
                 sel.innerHTML = '<option value="">Tất cả lớp</option>' + classes.map(function (c) { return '<option value="' + pfEsc(c) + '">' + pfEsc(c) + '</option>'; }).join('');
-                if (prev) sel.value = prev;
+                if (prev) {
+                    var _np = function(x){ return String(x||'').toLowerCase().replace(/^lớp\s*/,'').replace(/\s+/g,'').trim(); };
+                    var matched = classes.find(function(c){ return _np(c) === _np(prev); });
+                    if (matched) sel.value = matched;
+                }
                 renderList();
             }).catch(function () {
                 box.innerHTML = '<div style="text-align:center;color:#dc2626;padding:24px;font-weight:700;">Không tải được dữ liệu. Kiểm tra kết nối mạng rồi bấm Làm mới.</div>';
