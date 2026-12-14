@@ -1129,9 +1129,6 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     var stats = subjStats(n);
                     var grCount = stu ? gradesForSubject(n).length : info(n)[2].length;
                     var qGrades = quickGradesFor(n);
-                    var subDesc = isMath
-                        ? (grCount + ' khối lớp • Tách sẵn Lý thuyết, Cơ bản & Vận dụng')
-                        : (isChem ? (grCount + ' khối lớp • Tách mục: Đồng phân, Danh pháp, Tính chất, Điều chế...') : (grCount + ' khối lớp'));
                     var artSvg = isMath
                         ? '<svg class="bk-hc-art" width="130" height="110" viewBox="0 0 130 110" fill="none"><path d="M18 86 Q64 12 110 86" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/><line x1="12" y1="86" x2="118" y2="86" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 5"/><text x="82" y="34" fill="#2563eb" font-size="26" font-weight="900">∑</text></svg>'
                         : (isChem ? '<svg class="bk-hc-art" width="130" height="110" viewBox="0 0 130 110" fill="none"><polygon points="92,16 114,29 114,55 92,68 70,55 70,29" stroke="#059669" stroke-width="3"/><circle cx="92" cy="42" r="12" stroke="#059669" stroke-width="2.2"/><path d="M32 32 L32 54 L16 86 Q13 92 20 92 L58 92 Q65 92 62 86 L46 54 L46 32" stroke="#059669" stroke-width="3" stroke-linejoin="round"/></svg>' : '');
@@ -1148,7 +1145,6 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                             '<div class="bk-hc-ic">' + icSvg + '</div>' +
                             '<div class="bk-hc-meta">' +
                                 '<div class="bk-nm">' + esc(isMath ? 'Toán học' : n) + '</div>' +
-                                '<div class="bk-sub">' + esc(subDesc) + '</div>' +
                             '</div>' +
                             '<span class="bk-hc-stat' + (stats.qTotal ? ' has' : '') + '">' + (stats.qTotal ? (stats.qTotal + ' câu hỏi') : (grCount + ' khối lớp')) + '</span>' +
                         '</div>' +
