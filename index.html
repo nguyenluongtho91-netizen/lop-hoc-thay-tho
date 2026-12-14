@@ -25756,18 +25756,19 @@ function parseExamRichLines(richLines) {
                     },
                     render: function (id) {
                         var slot = document.getElementById('sp-tuition-notice-slot');
-                        if (!slot) return;
+                        if (!slot) return false;
                         var data = this.cache;
                         var match = this.findMatch(data, id);
-                        if (!match) { slot.innerHTML = ''; return; }
+                        if (!match) { slot.innerHTML = ''; return true; }
                         var month = String(data.month || '').trim() || 'cur';
                         var monthLabel = String(data.monthLabel || (data.month ? ('tháng ' + data.month) : 'kì này')).trim();
                         if (/^Tháng/i.test(monthLabel)) monthLabel = 'tháng' + monthLabel.slice(5);
+                        else if (!/^tháng/i.test(monthLabel) && /\d/.test(monthLabel)) monthLabel = 'tháng ' + monthLabel;
                         var whoKey = this.norm(id && (id.code || id.name)) || 'hs';
                         try {
                             if (localStorage.getItem('tuition_notice_ack_v1_' + whoKey + '_' + month) === this.todayKey()) {
                                 slot.innerHTML = '';
-                                return;
+                                return true;
                             }
                         } catch (e) {}
                         slot.innerHTML =
@@ -25781,13 +25782,12 @@ function parseExamRichLines(richLines) {
                                 '</div>' +
                                 '<button type="button" onclick="window.__tuitionNoticeHelper && window.__tuitionNoticeHelper.ack(\'' + this.esc(whoKey).replace(/'/g, '') + '\',\'' + this.esc(month).replace(/'/g, '') + '\')" style="padding:8px 14px;border-radius:999px;border:1px solid #f59e0b;background:#ffffff;color:#92400e;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(146,64,14,.08)">✓ Em đã nhắc bố/mẹ</button>' +
                             '</div>';
+                        return true;
                     },
                     load: function (id) {
                         var self = this;
-                        if (self.cache && (Date.now() - self.fetchedAt) < 60000) {
-                            self.render(id);
-                            return;
-                        }
+                        self.lastId = id;
+                        if (self.cache) self.render(id);
                         if (self.loading) return;
                         self.loading = true;
                         var cfg = (window.APP_CFG && window.APP_CFG.u && window.APP_CFG.p)
@@ -25800,7 +25800,9 @@ function parseExamRichLines(richLines) {
                                 self.cache = data || { enabled: false, items: {} };
                                 self.fetchedAt = Date.now();
                                 self.loading = false;
-                                self.render(id);
+                                if (!self.render(self.lastId || id)) {
+                                    setTimeout(function () { self.render(self.lastId || id); }, 250);
+                                }
                             })
                             .catch(function () {
                                 self.loading = false;
@@ -25810,7 +25812,7 @@ function parseExamRichLines(richLines) {
             }
             setTimeout(function () {
                 try { window.__tuitionNoticeHelper.load(idObj); } catch (e) {}
-            }, 0);
+            }, 30);
         })(stuId);
 
         // 2. Các thẻ truy cập nhanh (chỉ hiện đúng những mục học sinh được cấp quyền)
