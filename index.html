@@ -25655,7 +25655,6 @@ function parseExamRichLines(richLines) {
              '</svg>' +
              '<div class="sp-hero-in">' +
                '<div class="sp-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Lớp Học Thầy Thọ</span></div>' +
-               '<button type="button" class="sp-hero-ava" onclick="if (window.CODE99Avatar) CODE99Avatar.pick()" title="Bấm để đổi ảnh đại diện" aria-label="Đổi ảnh đại diện"><span class="sp-hero-ava-img" id="sp-hero-ava-slot">' + H((stuName.trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase()) + '</span><span class="sp-hero-ava-cam" aria-hidden="true">📷</span></button>' +
                '<h2 class="sp-greet">Xin chào, ' + H(stuName) + '!' + (stuCls ? '<span class="sp-greet-cls">' + H(cmFormatClassName(stuCls)) + '</span>' : '') + '</h2>' +
                '<p class="sp-sub">Chúc em một buổi học thật vui và hiệu quả! Mỗi ngày một chút đam mê, kiến thức vững vàng, tự tin bứt phá mọi kì thi.</p>' +
                '<div class="sp-chips">' +
@@ -28391,7 +28390,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
         if (o.d) { var im = document.createElement('img'); im.alt = 'Ảnh đại diện'; im.src = o.d; ring.appendChild(im); box.classList.add('has'); }
         else { ring.textContent = initial(); box.classList.remove('has'); }
         if (status) setStatus(status, $('c99-cam') && $('c99-cam').className);
-        try { if (typeof window.syncStudentAvatarViews === 'function') window.syncStudentAvatarViews(o.d || '', initial()); } catch (e) {}
     }
     /* ---- đồng bộ qua máy chủ: dùng chung kho dữ liệu của app (nhánh avatars/…) ---- */
     function remotePath() { return 'avatars/' + (api() ? api().enc(ukey()) : ukey()); }
@@ -28428,25 +28426,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
         setInterval(function () { pull(false); }, 120000);
         setTimeout(function () { lastPull = 0; pull(true); }, 4000);   /* chờ CloudSync khởi động xong */
     }
-    window.CODE99Avatar = {
-        get: lget,
-        initial: initial,
-        readFile: readFile,
-        paint: paint,
-        pick: function () {
-            if (!ukey()) { alert('Hãy đăng nhập (nhập họ tên) trước khi tải ảnh đại diện.'); return; }
-            if (build() && input) input.click();
-        }
-    };
-    setInterval(function () {
-        if (document.getElementById('sp-hero-ava-slot')) {
-            var el = document.getElementById('sp-hero-ava-slot');
-            var cur = lget();
-            if (cur && cur.d && !el.querySelector('img')) {
-                try { if (typeof window.syncStudentAvatarViews === 'function') window.syncStudentAvatarViews(cur.d, initial()); } catch (e) {}
-            }
-        }
-    }, 600);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
@@ -34840,52 +34819,6 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
 }
 </style>
 <style id="sp-profile-css">
-.sp-hero-ava {
-    position: relative;
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    padding: 0;
-    margin: 6px auto 2px;
-    border: 3px solid rgba(255, 255, 255, 0.9);
-    background: linear-gradient(135deg, #0ea5e9, #10b981);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-    cursor: pointer;
-    overflow: visible;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.15s ease;
-}
-.sp-hero-ava:hover { transform: scale(1.05); }
-.sp-hero-ava:active { transform: scale(0.95); }
-.sp-hero-ava-img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 28px;
-    font-weight: 900;
-}
-.sp-hero-ava-cam {
-    position: absolute;
-    right: -2px;
-    bottom: -2px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #0284c7;
-    border: 2px solid #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
-}
 .sp-profile-btn {
     display: inline-flex;
     align-items: center;
@@ -35079,22 +35012,6 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         var d = pfLocalLoad(k);
         return !!(d && String(d.parentPhone || '').replace(/\D/g, '').length >= 9);
     };
-    window.syncStudentAvatarViews = function (dataUrl, initChar) {
-        ['sp-hero-ava-slot', 'pf-ava-slot'].forEach(function (id) {
-            var el = document.getElementById(id);
-            if (!el) return;
-            if (dataUrl) {
-                el.innerHTML = '';
-                var img = document.createElement('img');
-                img.src = dataUrl;
-                img.alt = 'Ảnh đại diện';
-                img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
-                el.appendChild(img);
-            } else if (initChar) {
-                el.textContent = initChar;
-            }
-        });
-    };
 
     window.openStudentProfileModal = function () {
         var old = document.getElementById('sp-profile-modal');
@@ -35119,16 +35036,6 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                     '<button type="button" class="pf-x" id="pf-close" aria-label="Đóng">×</button>' +
                 '</div>' +
                 '<div class="pf-body">' +
-                    '<div style="display:flex;align-items:center;gap:14px;background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:16px;padding:12px 14px;margin-bottom:14px;">' +
-                        '<button type="button" id="pf-ava-btn" style="position:relative;width:64px;height:64px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 14px rgba(13,148,136,.25);background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;font-size:26px;font-weight:900;padding:0;overflow:visible;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">' +
-                            '<span id="pf-ava-slot" style="width:100%;height:100%;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;">' + pfEsc((fullName.trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase()) + '</span>' +
-                            '<span style="position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#0284c7;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;">📷</span>' +
-                        '</button>' +
-                        '<div style="min-width:0;flex:1;">' +
-                            '<div style="font-size:14px;font-weight:900;color:#0f172a;margin-bottom:4px;">Ảnh đại diện của em</div>' +
-                            '<button type="button" id="pf-ava-pick" style="border:none;border-radius:999px;background:#0284c7;color:#fff;font-size:12.5px;font-weight:800;padding:6px 14px;cursor:pointer;">📷 Chọn ảnh từ máy</button>' +
-                        '</div>' +
-                    '</div>' +
                     '<div class="pf-row2">' +
                         '<div class="pf-grp"><label class="pf-lbl">Họ và tên học sinh <span class="pf-req">*</span></label><input id="pf-name" class="pf-inp" maxlength="80" placeholder="VD: Nguyễn Văn An" value="' + pfEsc(fullName) + '"></div>' +
                         '<div class="pf-grp"><label class="pf-lbl">Lớp <span class="pf-req">*</span></label><input id="pf-cls" class="pf-inp" maxlength="20" placeholder="VD: 9A" value="' + pfEsc(className) + '"></div>' +
@@ -35153,15 +35060,6 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         bg.querySelector('#pf-close').onclick = close;
         bg.querySelector('#pf-cancel').onclick = close;
         bg.onclick = function (e) { if (e.target === bg) close(); };
-        var pickAva = function () { if (window.CODE99Avatar) CODE99Avatar.pick(); };
-        bg.querySelector('#pf-ava-btn').onclick = pickAva;
-        bg.querySelector('#pf-ava-pick').onclick = pickAva;
-        try {
-            if (window.CODE99Avatar && typeof window.syncStudentAvatarViews === 'function') {
-                var curAva = CODE99Avatar.get();
-                window.syncStudentAvatarViews((curAva && curAva.d) || '', CODE99Avatar.initial());
-            }
-        } catch (e) {}
 
         // Tự tải bản mới nhất từ cloud nếu có (để học sinh đổi máy vẫn thấy thông tin đã lưu)
         if (key && window.CloudSync && CloudSync.api && CloudSync.api.req) {
@@ -35360,4 +35258,82 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
     };
 })();
 </script>
+<style id="sp-soft-harmony-polish-css">
+/* Tinh chỉnh thẩm mỹ mềm mại, hài hòa, không rối mắt cho Trang chủ Học sinh */
+body.is-student .sp-hero {
+    border-radius: 24px !important;
+    box-shadow: 0 14px 32px rgba(2, 132, 199, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+body.is-student .sp-hero .sp-badge svg {
+    stroke: #ffffff !important;
+    opacity: 0.95 !important;
+}
+body.is-student .mob-hero-logout {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    color: #ffffff !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+}
+
+/* 3 thẻ hành động: bỏ viền trái dày gây vệt cong gắt, chữ gọn 1 dòng cân xứng */
+body.is-student .sp-act {
+    border: 1px solid #e6edf5 !important;
+    border-left-width: 1px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.045) !important;
+    padding: 15px 16px !important;
+    gap: 13px !important;
+    border-radius: 20px !important;
+}
+body.is-student .sp-act.cls { background: linear-gradient(90deg, #f3fcf8 0%, #ffffff 34%) !important; border-color: #d1fae5 !important; }
+body.is-student .sp-act.bank { background: linear-gradient(90deg, #fff8f1 0%, #ffffff 34%) !important; border-color: #fed7aa !important; }
+body.is-student .sp-act.lib { background: linear-gradient(90deg, #f4f5ff 0%, #ffffff 34%) !important; border-color: #c7d2fe !important; }
+body.is-student.layout-portrait:not(.printing-a4) .sp-act .sp-act-ic {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+}
+body.is-student.layout-portrait:not(.printing-a4) .sp-act .sp-act-tx b {
+    font-size: clamp(14px, 3.9vw, 16px) !important;
+    letter-spacing: 0.01em !important;
+    line-height: 1.25 !important;
+}
+body.is-student.layout-portrait:not(.printing-a4) .sp-act {
+    min-height: 76px !important;
+}
+
+/* Thẻ Thông báo bài tập: viền mềm đồng đều, nút CTA 1 dòng căn giữa cân đối */
+body.is-student .sp-wrap section[aria-label="Thông báo bài tập"] {
+    border: 1px solid #fed7aa !important;
+    border-left-width: 1px !important;
+    background: linear-gradient(180deg, #fff8f1 0%, #ffffff 100%) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 8px 22px rgba(234, 88, 12, 0.08) !important;
+    padding: 18px 16px !important;
+    gap: 10px !important;
+}
+body.is-student.layout-portrait:not(.printing-a4) .sp-wrap section[aria-label="Thông báo bài tập"] h3,
+body.is-student.layout-portrait:not(.printing-a4) .sp-wrap section[aria-label="Thông báo bài tập"] div {
+    line-height: 1.4 !important;
+}
+body.is-student.layout-portrait:not(.printing-a4) .sp-wrap section[aria-label="Thông báo bài tập"] button[data-c83="myclasses"] {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    font-size: clamp(12.5px, 3.5vw, 14.5px) !important;
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22) !important;
+}
+
+/* Khung hỗ trợ: đường nét dịu, nhẹ mắt */
+body.is-student .sp-wrap footer[aria-label="Hỗ trợ"] {
+    border: 1px solid #e6edf5 !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04) !important;
+    border-radius: 20px !important;
+}
+</style>
 </body></html>
