@@ -476,6 +476,7 @@
         return globalRule;
     }
 
+    function bkGradeLabel(g) { return (+g === 0) ? '🌱 Củng cố nền tảng' : ('Lớp ' + g); }
     function gradesForSubject(subj) {
         var all = (info(subj) && info(subj)[2]) || [6, 7, 8, 9, 10, 11, 12];
         if (!isStu()) return all;
@@ -1118,8 +1119,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 function quickGradesFor(sjName) {
                     var lw = sjName.toLowerCase().replace(/hoá/g, 'hóa');
                     var base = stu ? gradesForSubject(sjName) : ((info(sjName) && info(sjName)[2]) || []);
-                    if (!stu && lw === 'toán' && base.length > 6) return [6, 7, 8, 9, 10, 11, 12];
-                    return base;
+                    var out = (!stu && lw === 'toán' && base.length > 6) ? [6, 7, 8, 9, 10, 11, 12] : base.slice();
+                    if ((lw === 'toán' || lw === 'hóa học') && out.indexOf(0) < 0) out.unshift(0);
+                    return out;
                 }
                 function renderHeroCard(n, i, totalLen) {
                     var lw = n.toLowerCase().replace(/hoá/g, 'hóa');
@@ -1138,7 +1140,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     var chipsHtml = qGrades.map(function (gr) {
                         var gk = n + '|' + gr + '|', gq = 0;
                         Object.keys(st.q || {}).forEach(function (k) { if (k.indexOf(gk) === 0) gq += (st.q[k] || 0); });
-                        return '<button type="button" class="bk-qgr' + (gq ? ' has-q' : '') + '" data-sj-gr="' + esc(n + '|' + gr) + '" title="Mở nhanh ' + esc(n + ' ' + gr) + '">Lớp ' + gr + (gq ? ' <b>(' + gq + ')</b>' : '') + '</button>';
+                        var _glbl = bkGradeLabel(gr); var _gsty = (+gr === 0) ? ' style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:800;"' : ''; return '<button type="button" class="bk-qgr' + (gq ? ' has-q' : '') + '" data-sj-gr="' + esc(n + '|' + gr) + '"' + _gsty + ' title="Mở nhanh ' + esc(n + ' - ' + _glbl) + '">' + _glbl + (gq ? ' <b>(' + gq + ')</b>' : '') + '</button>';
                     }).join('');
                     return '<div class="bk-card bk-hero-card' + clsTone + '" data-sj="' + esc(n) + '">' + artSvg +
                         '<div class="bk-hc-top">' +
