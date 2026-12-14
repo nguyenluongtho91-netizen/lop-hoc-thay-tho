@@ -25643,6 +25643,7 @@ function parseExamRichLines(richLines) {
         // 1. Hero banner chuyên nghiệp Toán 6-9 & Hóa 6-12
         s += '<section class="sp-hero" aria-label="Chào mừng học sinh">' +
              '<button type="button" class="mob-hero-logout" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
+             '<button type="button" id="sp-hero-ava-btn" class="sp-hero-ava" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" title="Xem hồ sơ / đổi ảnh đại diện" aria-label="Ảnh đại diện học sinh"><span class="sp-hero-ava-img" id="sp-hero-ava-slot"></span></button>' +
              '<svg class="sp-hero-art" width="150" height="150" viewBox="0 0 160 160" fill="none">' +
                '<polygon points="100,20 128,36 128,68 100,84 72,68 72,36" stroke="#6ee7b7" stroke-width="3"/>' +
                '<circle cx="100" cy="52" r="16" stroke="#6ee7b7" stroke-width="2.2"/>' +
@@ -25655,7 +25656,6 @@ function parseExamRichLines(richLines) {
              '</svg>' +
              '<div class="sp-hero-in">' +
                '<div class="sp-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Lớp Học Thầy Thọ</span></div>' +
-               '<button type="button" class="sp-hero-ava" onclick="if (window.CODE99Avatar) CODE99Avatar.pick()" title="Bấm để đổi ảnh đại diện" aria-label="Đổi ảnh đại diện"><span class="sp-hero-ava-img" id="sp-hero-ava-slot">' + H((stuName.trim().split(/\s+/).pop() || '?').charAt(0).toUpperCase()) + '</span><span class="sp-hero-ava-cam" aria-hidden="true">📷</span></button>' +
                '<h2 class="sp-greet">Xin chào, ' + H(stuName) + '!' + (stuCls ? '<span class="sp-greet-cls">' + H(cmFormatClassName(stuCls)) + '</span>' : '') + '</h2>' +
                '<p class="sp-sub">Chúc em một buổi học thật vui và hiệu quả! Mỗi ngày một chút đam mê, kiến thức vững vàng, tự tin bứt phá mọi kì thi.</p>' +
                '<div class="sp-chips">' +
@@ -25752,6 +25752,7 @@ function parseExamRichLines(richLines) {
         // 1. Hero Command Center Giáo viên
         s += '<section class="tp-hero" aria-label="Bảng điều khiển giáo viên">' +
              '<button type="button" class="mob-hero-logout" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
+             '<button type="button" id="sp-hero-ava-btn" class="sp-hero-ava" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" title="Xem hồ sơ / đổi ảnh đại diện" aria-label="Ảnh đại diện học sinh"><span class="sp-hero-ava-img" id="sp-hero-ava-slot"></span></button>' +
              '<svg class="tp-hero-art" width="140" height="140" viewBox="0 0 160 160" fill="none">' +
                '<polygon points="100,20 128,36 128,68 100,84 72,68 72,36" stroke="#6ee7b7" stroke-width="3"/>' +
                '<circle cx="100" cy="52" r="16" stroke="#6ee7b7" stroke-width="2.2"/>' +
@@ -28442,7 +28443,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         if (document.getElementById('sp-hero-ava-slot')) {
             var el = document.getElementById('sp-hero-ava-slot');
             var cur = lget();
-            if (cur && cur.d && !el.querySelector('img')) {
+            if (cur && cur.d && (!el.querySelector('img') || !(document.getElementById('sp-hero-ava-btn') && document.getElementById('sp-hero-ava-btn').classList.contains('has-photo')))) {
                 try { if (typeof window.syncStudentAvatarViews === 'function') window.syncStudentAvatarViews(cur.d, initial()); } catch (e) {}
             }
         }
@@ -34841,50 +34842,49 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
 </style>
 <style id="sp-profile-css">
 .sp-hero-ava {
-    position: relative;
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    padding: 0;
-    margin: 6px auto 2px;
-    border: 3px solid rgba(255, 255, 255, 0.9);
-    background: linear-gradient(135deg, #0ea5e9, #10b981);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-    cursor: pointer;
-    overflow: visible;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.15s ease;
+    display: none !important;
+    position: absolute !important;
+    top: 14px !important;
+    left: 14px !important;
+    z-index: 6 !important;
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 2.5px solid rgba(255, 255, 255, 0.92) !important;
+    background: transparent !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.24) !important;
+    cursor: pointer !important;
+    overflow: hidden !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: transform 0.15s ease !important;
 }
-.sp-hero-ava:hover { transform: scale(1.05); }
-.sp-hero-ava:active { transform: scale(0.95); }
+.sp-hero-ava.has-photo { display: flex !important; }
+.sp-hero-ava:hover { transform: scale(1.06) !important; }
+.sp-hero-ava:active { transform: scale(0.95) !important; }
 .sp-hero-ava-img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 28px;
-    font-weight: 900;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    display: block !important;
 }
-.sp-hero-ava-cam {
-    position: absolute;
-    right: -2px;
-    bottom: -2px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #0284c7;
-    border: 2px solid #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+.sp-hero-ava-img img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+    display: block !important;
+}
+@media (min-width: 768px) {
+    .sp-hero-ava {
+        top: 18px !important;
+        left: 18px !important;
+        width: 56px !important;
+        height: 56px !important;
+    }
 }
 .sp-profile-btn {
     display: inline-flex;
@@ -35080,6 +35080,11 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         return !!(d && String(d.parentPhone || '').replace(/\D/g, '').length >= 9);
     };
     window.syncStudentAvatarViews = function (dataUrl, initChar) {
+        var heroBtn = document.getElementById('sp-hero-ava-btn');
+        if (heroBtn) {
+            if (dataUrl) heroBtn.classList.add('has-photo');
+            else heroBtn.classList.remove('has-photo');
+        }
         ['sp-hero-ava-slot', 'pf-ava-slot'].forEach(function (id) {
             var el = document.getElementById(id);
             if (!el) return;
@@ -35088,10 +35093,12 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                 var img = document.createElement('img');
                 img.src = dataUrl;
                 img.alt = 'Ảnh đại diện';
-                img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+                img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
                 el.appendChild(img);
-            } else if (initChar) {
+            } else if (id === 'pf-ava-slot' && initChar) {
                 el.textContent = initChar;
+            } else if (id === 'sp-hero-ava-slot') {
+                el.innerHTML = '';
             }
         });
     };
