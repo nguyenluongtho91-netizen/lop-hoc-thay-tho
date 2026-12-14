@@ -476,7 +476,7 @@
         return globalRule;
     }
 
-    function bkGradeLabel(g) { return (+g === 0) ? '🌱 Củng cố nền tảng' : ('Lớp ' + g); }
+    function bkGradeLabel(g) { return (+g === 0) ? '🌱 CỦNG CỐ NỀN TẢNG' : ('Lớp ' + g); }
     function gradesForSubject(subj) {
         var all = (info(subj) && info(subj)[2]) || [6, 7, 8, 9, 10, 11, 12];
         if (!isStu()) return all;
