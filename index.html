@@ -34951,7 +34951,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) 12px;
     box-sizing: border-box;
     font-family: Roboto, Arial, sans-serif;
 }
@@ -34960,7 +34960,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
     border-radius: 22px;
     width: 100%;
     max-width: 480px;
-    max-height: 92dvh;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 44px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
