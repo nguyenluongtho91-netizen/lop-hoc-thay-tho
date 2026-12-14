@@ -35009,6 +35009,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
     transition: border-color 0.14s, background 0.14s;
 }
 .pf-inp:focus { border-color: #0d9488; background: #ffffff; }
+.pf-inp.pf-date { display: block; width: 100%; max-width: 100%; min-width: 0; min-height: 44px; -webkit-appearance: none; appearance: none; box-sizing: border-box; }
 .pf-row2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
 .pf-note {
     background: #f0f9ff;
@@ -35288,15 +35289,13 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                         '<div class="pf-grp"><label class="pf-lbl">Họ và tên học sinh <span class="pf-req">*</span></label><input id="pf-name" class="pf-inp" maxlength="80" placeholder="VD: Nguyễn Văn An" value="' + pfEsc(fullName) + '"></div>' +
                         '<div class="pf-grp"><label class="pf-lbl">Lớp <span class="pf-req">*</span></label><input id="pf-cls" class="pf-inp" maxlength="20" placeholder="VD: 9A" value="' + pfEsc(className) + '"></div>' +
                     '</div>' +
+                    '<div class="pf-grp"><label class="pf-lbl">Ngày tháng năm sinh</label><input id="pf-bday" class="pf-inp pf-date" type="date" value="' + pfEsc(birthday) + '"></div>' +
                     '<div class="pf-grp"><label class="pf-lbl">Họ và tên bố / mẹ (phụ huynh) <span class="pf-req">*</span></label><input id="pf-pname" class="pf-inp" maxlength="80" placeholder="VD: Nguyễn Văn Bình (Bố)" value="' + pfEsc(parentName) + '"></div>' +
                     '<div class="pf-row2">' +
                         '<div class="pf-grp"><label class="pf-lbl">SĐT phụ huynh <span class="pf-req">*</span></label><input id="pf-pphone" class="pf-inp" type="tel" maxlength="16" placeholder="VD: 0912345678" value="' + pfEsc(parentPhone) + '"></div>' +
                         '<div class="pf-grp"><label class="pf-lbl">SĐT học sinh (nếu có)</label><input id="pf-sphone" class="pf-inp" type="tel" maxlength="16" placeholder="Không bắt buộc" value="' + pfEsc(studentPhone) + '"></div>' +
                     '</div>' +
-                    '<div class="pf-row2">' +
-                        '<div class="pf-grp"><label class="pf-lbl">🎂 Ngày sinh (để thầy chúc mừng)</label><input id="pf-bday" class="pf-inp" type="date" value="' + pfEsc(birthday) + '"></div>' +
-                        '<div class="pf-grp"><label class="pf-lbl">Địa chỉ (tùy chọn)</label><input id="pf-addr" class="pf-inp" maxlength="180" placeholder="Thôn/Khu, Xã/Phường..." value="' + pfEsc(address) + '"></div>' +
-                    '</div>' +
+                    '<div class="pf-grp"><label class="pf-lbl">Địa chỉ (tùy chọn)</label><input id="pf-addr" class="pf-inp" maxlength="180" placeholder="VD: Thôn/Khu phố, Xã/Phường..." value="' + pfEsc(address) + '"></div>' +
                     '<div id="pf-msg" style="font-size:13px;font-weight:700;min-height:18px;margin-top:4px;"></div>' +
                     '<div class="pf-note">🔒 Thông tin được bảo mật, chỉ <b>thầy Thọ</b> dùng để trao đổi việc học với gia đình. Bạn học khác không xem được.</div>' +
                 '</div>' +
