@@ -478,6 +478,103 @@
         return globalRule;
     }
 
+    var _thDocsMeta = {};
+    var _thDocsLoaded = false;
+    var LS_TH_META = 'matrix_bank_theory_meta_v1';
+    try { var _tm0 = JSON.parse(localStorage.getItem(LS_TH_META) || '{}'); if (_tm0 && typeof _tm0 === 'object') _thDocsMeta = _tm0; } catch (e) {}
+    function thApi() { return window.CloudSync && window.CloudSync.api; }
+    function thKey(k) { return String(k || '').replace(/[.$#\[\]\/\u0000-\u001f\u007f]/g, '_'); }
+    function thLoadMeta(force) {
+        var a = thApi();
+        if (!a || !a.effStu || !a.effStu()) return;
+        if (_thDocsLoaded && !force) return;
+        _thDocsLoaded = true;
+        a.req('GET', 's', 'bank_theory_meta?cb=' + Date.now()).then(function (d) {
+            _thDocsMeta = (d && typeof d === 'object') ? d : {};
+            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) {}
+            if (typeof render === 'function') render(true);
+        }).catch(function () {});
+    }
+    function thFmtSize(b) {
+        b = Number(b) || 0;
+        if (b < 1024) return b + ' B';
+        if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+        return (b / 1048576).toFixed(2) + ' MB';
+    }
+    function thUpload(rawKey) {
+        var a = thApi();
+        if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước khi tải tài liệu lên.'); return; }
+        var inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        inp.onchange = function () {
+            var file = inp.files && inp.files[0];
+            if (!file) return;
+            if (file.size > 8 * 1024 * 1024) { alert('Tài liệu quá lớn (> 8 MB). Thầy vui lòng nén nhỏ file lại rồi tải lên nhé.'); return; }
+            var reader = new FileReader();
+            reader.onload = function () {
+                var dataUrl = String(reader.result || '');
+                var ek = thKey(rawKey);
+                var meta = { name: file.name, type: file.type || 'application/octet-stream', size: file.size, at: Date.now() };
+                if (typeof showAppToast === 'function') showAppToast('⏳ Đang tải tài liệu lý thuyết lên...', 'info');
+                Promise.all([
+                    a.req('PUT', 's', 'bank_theory_data/' + ek, { d: dataUrl, at: meta.at }),
+                    a.req('PUT', 's', 'bank_theory_meta/' + ek, meta)
+                ]).then(function () {
+                    _thDocsMeta[ek] = meta;
+                    try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) {}
+                    if (typeof showAppToast === 'function') showAppToast('✅ Đã tải lên: ' + file.name, 'success');
+                    if (typeof render === 'function') render(true);
+                }).catch(function (err) {
+                    alert('Lỗi tải tài liệu: ' + ((err && err.message) || err));
+                });
+            };
+            reader.readAsDataURL(file);
+        };
+        inp.click();
+    }
+    function thDownload(rawKey, openPreview) {
+        var a = thApi();
+        if (!a) { alert('Chưa kết nối máy chủ.'); return; }
+        var ek = thKey(rawKey);
+        var meta = _thDocsMeta[ek];
+        if (!meta) return;
+        if (typeof showAppToast === 'function') showAppToast('⏳ Đang mở tài liệu...', 'info');
+        a.req('GET', 's', 'bank_theory_data/' + ek).then(function (obj) {
+            if (!obj || !obj.d) throw new Error('Không tìm thấy nội dung tài liệu.');
+            if (openPreview && /pdf/i.test(meta.type || meta.name)) {
+                var w = window.open('', '_blank');
+                if (w) {
+                    w.document.write('<html><head><title>' + esc(meta.name) + '</title></head><body style="margin:0"><iframe src="' + obj.d + '" style="border:0;width:100vw;height:100vh"></iframe></body></html>');
+                    w.document.close();
+                    return;
+                }
+            }
+            var link = document.createElement('a');
+            link.href = obj.d;
+            link.download = meta.name || 'ly-thuyet';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }).catch(function (err) {
+            alert('Không mở được tài liệu: ' + ((err && err.message) || err));
+        });
+    }
+    function thDelete(rawKey) {
+        var a = thApi();
+        if (!a || !a.teacherReady()) return;
+        if (!confirm('Xóa tài liệu lý thuyết này?')) return;
+        var ek = thKey(rawKey);
+        Promise.all([
+            a.req('DELETE', 's', 'bank_theory_data/' + ek),
+            a.req('DELETE', 's', 'bank_theory_meta/' + ek)
+        ]).then(function () {
+            delete _thDocsMeta[ek];
+            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) {}
+            if (typeof showAppToast === 'function') showAppToast('🗑️ Đã xóa tài liệu!', 'success');
+            if (typeof render === 'function') render(true);
+        }).catch(function () { alert('Lỗi xóa tài liệu.'); });
+    }
     function bkGradeLabel(g) { return (+g === 0) ? '🌱 CỦNG CỐ NỀN TẢNG' : ('Lớp ' + g); }
     function gradesForSubject(subj) {
         var all = ((info(subj) && info(subj)[2]) || [6, 7, 8, 9, 10, 11, 12]).slice();
@@ -681,9 +778,14 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         base.forEach(function (x) {
             out.push(x);
             if (!x.h && !x.p && !isExamEntry(x)) {
-                defaultSubtopicsForLesson(sj, g, x.n).forEach(function (sn, idx) {
-                    out.push({ id: 'as_' + x.id + '_' + idx, p: x.id, n: sn });
-                });
+                if (+g === 0) {
+                    out.push({ id: 'as_' + x.id + '_0', p: x.id, n: '📄 Kiến thức trọng tâm (Lý thuyết PDF / Word)', _isTheoryDoc: 1 });
+                    out.push({ id: 'as_' + x.id + '_1', p: x.id, n: '📝 Làm bài tập' });
+                } else {
+                    defaultSubtopicsForLesson(sj, g, x.n).forEach(function (sn, idx) {
+                        out.push({ id: 'as_' + x.id + '_' + idx, p: x.id, n: sn });
+                    });
+                }
             }
         });
         return out;
@@ -1291,6 +1393,20 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     } else {
                         sIdx = subNumByParent[x.id] || 1;
                     }
+                    if (x._isTheoryDoc) {
+                        thLoadMeta(false);
+                        var _ek = thKey(key);
+                        var _tm = _thDocsMeta[_ek];
+                        var _sIdxT = subNumByParent[x.id] || 1;
+                        if (stu && !_tm) return '';
+                        var _tBtns = stu
+                            ? (_tm ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">👁 Xem PDF</button><button type="button" class="bk-b bk-go" data-thdl="' + esc(key) + '">⬇ Tải về</button>' : '')
+                            : (_tm
+                                ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">👁 Xem</button><button type="button" class="bk-b bk-up" data-thup="' + esc(key) + '">🔁 Thay</button><button type="button" class="bk-i" data-thdel="' + esc(key) + '" title="Xóa tài liệu">🗑</button>'
+                                : '<button type="button" class="bk-b bk-go" data-thup="' + esc(key) + '" style="background:linear-gradient(135deg,#059669,#10b981) !important;">📤 Tải lý thuyết (PDF / Word)</button>');
+                        var _tMeta = _tm ? ' <span class="bk-qcnt" style="background:#dcfce7;color:#047857;">✅ ' + esc(_tm.name) + ' · ' + thFmtSize(_tm.size) + '</span>' : (stu ? '' : ' <span style="font-size:12px;color:#64748b;font-weight:600;">(Chưa tải file)</span>');
+                        return '<div class="bk-subls" data-parent="' + esc(x.p) + '" style="background:#f0fdf4;border-color:#bbf7d0;"><span class="bk-subno" style="background:#059669;">' + _sIdxT + '</span><span class="bk-subnm">' + esc(x.n) + _tMeta + '</span>' + _tBtns + '</div>';
+                    }
                     var childLbl = parentIsExam[x.p] ? 'đề' : 'dạng bài';
                     return '<div class="bk-subls" data-parent="' + esc(x.p) + '"><span class="bk-subno">' + sIdx + '</span><span class="bk-subnm">' + esc(x.n) + (qS ? ' <span class="bk-qcnt">' + qS + ' câu</span>' : '') + '</span>' +
                         (stu ? (qS ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '') :
@@ -1298,10 +1414,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 }
                 var isEx = isExamEntry(x);
                 var kids = kidsByParent[x.id] || [];
-                var visKids = stu ? kids.filter(function (k) { return (st.q[sj + '|' + g + '|' + k.id] || 0) > 0; }) : kids;
+                var visKids = stu ? kids.filter(function (k) { return (st.q[sj + '|' + g + '|' + k.id] || 0) > 0 || (k._isTheoryDoc && _thDocsMeta[thKey(sj + '|' + g + '|' + k.id)]); }) : kids;
                 var ownQ = x._subOnly ? 0 : (st.q[key] || 0);
                 var totQ = ownQ + (subTotalQ[x.id] || 0);
-                if (stu && totQ <= 0) return '';
+                if (stu && totQ <= 0 && !visKids.length) return '';
                 n++;
                 var isExp = !!(expandedSub[x.id] || x._subOnly);
                 var unitWord = isEx ? 'đề' : 'dạng';
@@ -2474,6 +2590,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if ((b = q('[data-go]'))) { path = path.slice(0, +b.getAttribute('data-go')); render(); return; }
         if ((b = q('[data-mvs]'))) { if (!b.disabled && !isStu()) moveSubj(b.getAttribute('data-mvs'), +b.getAttribute('data-d')); return; }   /* [CODE158] */
         if (q('[data-bkperm]')) { openPermModal(); return; }
+        if ((b = q('[data-thup]'))) { thUpload(b.getAttribute('data-thup')); return; }
+        if ((b = q('[data-thview]'))) { thDownload(b.getAttribute('data-thview'), true); return; }
+        if ((b = q('[data-thdl]'))) { thDownload(b.getAttribute('data-thdl'), false); return; }
+        if ((b = q('[data-thdel]'))) { thDelete(b.getAttribute('data-thdel')); return; }
         if ((b = q('[data-sj-gr]'))) {
             var sgParts = b.getAttribute('data-sj-gr').split('|');
             if (sgParts.length >= 2) { path = [sgParts[0], +sgParts[1]]; render(); return; }
