@@ -34231,6 +34231,35 @@ body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap se
 body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap footer[aria-label="Hỗ trợ"] {
     flex: 0 0 auto !important;
     margin: 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 10px !important;
+    padding: 14px 16px !important;
+}
+body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap footer[aria-label="Hỗ trợ"] > div:first-child {
+    text-align: center !important;
+    line-height: 1.45 !important;
+    width: 100% !important;
+}
+body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap footer[aria-label="Hỗ trợ"] > div:first-child b {
+    white-space: nowrap !important;
+}
+body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap footer[aria-label="Hỗ trợ"] > div:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+}
+body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap footer[aria-label="Hỗ trợ"] a {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 9px 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
 }
 </style>
 <style id="sp-nudge-down-css">
