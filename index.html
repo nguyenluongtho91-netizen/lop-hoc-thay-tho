@@ -35259,7 +35259,9 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         var saved = pfLocalLoad(key) || {};
         var fullName = saved.fullName || id.name || '';
         var className = saved.className || (id.cls ? (typeof cmFormatClassName === 'function' ? cmFormatClassName(id.cls) : id.cls) : '');
-        var parentName = saved.parentName || '';
+        var fatherName = saved.fatherName || '';
+        var motherName = saved.motherName || '';
+        if (!fatherName && !motherName && saved.parentName) fatherName = saved.parentName;
         var parentPhone = saved.parentPhone || '';
         var studentPhone = saved.studentPhone || '';
         var birthday = saved.birthday || '';
@@ -35290,7 +35292,10 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                         '<div class="pf-grp"><label class="pf-lbl">Lớp <span class="pf-req">*</span></label><input id="pf-cls" class="pf-inp" maxlength="20" placeholder="VD: 9A" value="' + pfEsc(className) + '"></div>' +
                     '</div>' +
                     '<div class="pf-grp"><label class="pf-lbl">Ngày tháng năm sinh</label><input id="pf-bday" class="pf-inp pf-date" type="date" value="' + pfEsc(birthday) + '"></div>' +
-                    '<div class="pf-grp"><label class="pf-lbl">Họ và tên bố / mẹ (phụ huynh) <span class="pf-req">*</span></label><input id="pf-pname" class="pf-inp" maxlength="80" placeholder="VD: Nguyễn Văn Bình (Bố)" value="' + pfEsc(parentName) + '"></div>' +
+                    '<div class="pf-row2">' +
+                        '<div class="pf-grp"><label class="pf-lbl">Họ và tên bố</label><input id="pf-father" class="pf-inp" maxlength="80" placeholder="VD: Nguyễn Văn Bình" value="' + pfEsc(fatherName) + '"></div>' +
+                        '<div class="pf-grp"><label class="pf-lbl">Họ và tên mẹ</label><input id="pf-mother" class="pf-inp" maxlength="80" placeholder="VD: Trần Thị Lan" value="' + pfEsc(motherName) + '"></div>' +
+                    '</div>' +
                     '<div class="pf-row2">' +
                         '<div class="pf-grp"><label class="pf-lbl">SĐT phụ huynh <span class="pf-req">*</span></label><input id="pf-pphone" class="pf-inp" type="tel" maxlength="16" placeholder="VD: 0912345678" value="' + pfEsc(parentPhone) + '"></div>' +
                         '<div class="pf-grp"><label class="pf-lbl">SĐT học sinh (nếu có)</label><input id="pf-sphone" class="pf-inp" type="tel" maxlength="16" placeholder="Không bắt buộc" value="' + pfEsc(studentPhone) + '"></div>' +
@@ -35328,7 +35333,8 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                 var setIf = function (sel, val) { var el = bg.querySelector(sel); if (el && !el.value && val) el.value = val; };
                 setIf('#pf-name', remote.fullName);
                 setIf('#pf-cls', remote.className);
-                setIf('#pf-pname', remote.parentName);
+                setIf('#pf-father', remote.fatherName || (!remote.motherName ? remote.parentName : ''));
+                setIf('#pf-mother', remote.motherName);
                 setIf('#pf-pphone', remote.parentPhone);
                 setIf('#pf-sphone', remote.studentPhone);
                 setIf('#pf-addr', remote.address);
@@ -35340,7 +35346,9 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
             var msg = bg.querySelector('#pf-msg');
             var nm = bg.querySelector('#pf-name').value.trim();
             var cl = bg.querySelector('#pf-cls').value.trim();
-            var pn = bg.querySelector('#pf-pname').value.trim();
+            var fn = bg.querySelector('#pf-father').value.trim();
+            var mn = bg.querySelector('#pf-mother').value.trim();
+            var pn = [fn ? ('Bố: ' + fn) : '', mn ? ('Mẹ: ' + mn) : ''].filter(Boolean).join(' • ');
             var pp = pfCleanPhone(bg.querySelector('#pf-pphone').value);
             var sp = pfCleanPhone(bg.querySelector('#pf-sphone').value);
             var ad = bg.querySelector('#pf-addr').value.trim();
@@ -35348,7 +35356,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
             var digits = pp.replace(/\D/g, '');
             if (!nm) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập họ và tên học sinh.'; bg.querySelector('#pf-name').focus(); return; }
             if (!cl) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập lớp.'; bg.querySelector('#pf-cls').focus(); return; }
-            if (!pn) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập họ tên bố hoặc mẹ.'; bg.querySelector('#pf-pname').focus(); return; }
+            if (!fn && !mn) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập họ tên bố hoặc mẹ.'; bg.querySelector('#pf-father').focus(); return; }
             if (digits.length < 9 || digits.length > 12) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Số điện thoại phụ huynh chưa hợp lệ (9–12 số).'; bg.querySelector('#pf-pphone').focus(); return; }
 
             var saveKey = key || ((pfNormKey(cl) ? pfNormKey(cl) + '__' : '') + pfNormKey(nm));
@@ -35357,6 +35365,8 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                 studentCode: String(id.code || '').trim().toUpperCase(),
                 fullName: nm,
                 className: cl,
+                fatherName: fn,
+                motherName: mn,
                 parentName: pn,
                 parentPhone: pp,
                 studentPhone: sp,
@@ -35430,7 +35440,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
             var rows = allRows.filter(function (r) {
                 if (cls && String(r.className || '').trim() !== cls) return false;
                 if (!q) return true;
-                var blob = [r.fullName, r.className, r.studentCode, r.parentName, r.parentPhone, r.studentPhone, r.address].join(' ').toLowerCase();
+                var blob = [r.fullName, r.className, r.studentCode, r.fatherName, r.motherName, r.parentName, r.parentPhone, r.studentPhone, r.address].join(' ').toLowerCase();
                 return blob.indexOf(q) >= 0;
             });
             bg.querySelector('#tpf-cnt').textContent = rows.length + '/' + allRows.length;
@@ -35449,7 +35459,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                         (dt ? '<div style="font-size:11.5px;color:#94a3b8;font-weight:600;">Cập nhật: ' + pfEsc(dt) + '</div>' : '') +
                     '</div>' +
                     '<div style="font-size:13.5px;color:#334155;line-height:1.55;">' +
-                        '<div><b>Phụ huynh:</b> ' + pfEsc(r.parentName || '—') + ' • <b>SĐT PH:</b> <span style="color:#0f766e;font-weight:800;">' + pfEsc(r.parentPhone || '—') + '</span></div>' +
+                        '<div>' + ((r.fatherName || r.motherName) ? ((r.fatherName ? '<b>Bố:</b> ' + pfEsc(r.fatherName) : '') + (r.fatherName && r.motherName ? ' • ' : '') + (r.motherName ? '<b>Mẹ:</b> ' + pfEsc(r.motherName) : '')) : ('<b>Phụ huynh:</b> ' + pfEsc(r.parentName || '—'))) + ' • <b>SĐT PH:</b> <span style="color:#0f766e;font-weight:800;">' + pfEsc(r.parentPhone || '—') + '</span></div>' +
                         (r.birthday ? '<div><b>Ngày sinh:</b> ' + pfEsc(pfFmtBday(r.birthday)) + (pfIsBdayToday(r.birthday) ? ' <span style="display:inline-block;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:11.5px;font-weight:900;margin-left:4px;">🎂 Hôm nay sinh nhật!</span>' : '') + '</div>' : '') +
                         (r.studentPhone ? '<div><b>SĐT HS:</b> ' + pfEsc(r.studentPhone) + '</div>' : '') +
                         (r.address ? '<div><b>Địa chỉ:</b> ' + pfEsc(r.address) + '</div>' : '') +
@@ -35506,9 +35516,9 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         bg.querySelector('#tpf-csv').onclick = function () {
             if (!allRows.length) return;
             var escCsv = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
-            var lines = [['STT', 'Mã HS', 'Họ và tên HS', 'Lớp', 'Ngày sinh', 'Họ tên phụ huynh', 'SĐT phụ huynh', 'SĐT học sinh', 'Địa chỉ', 'Thời gian cập nhật'].map(escCsv).join(',')];
+            var lines = [['STT', 'Mã HS', 'Họ và tên HS', 'Lớp', 'Ngày sinh', 'Họ tên bố', 'Họ tên mẹ', 'SĐT phụ huynh', 'SĐT học sinh', 'Địa chỉ', 'Thời gian cập nhật'].map(escCsv).join(',')];
             allRows.forEach(function (r, i) {
-                lines.push([i + 1, r.studentCode || '', r.fullName || '', r.className || '', r.birthday ? pfFmtBday(r.birthday) : '', r.parentName || '', r.parentPhone || '', r.studentPhone || '', r.address || '', r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN') : ''].map(escCsv).join(','));
+                lines.push([i + 1, r.studentCode || '', r.fullName || '', r.className || '', r.birthday ? pfFmtBday(r.birthday) : '', r.fatherName || (!r.motherName ? (r.parentName || '') : ''), r.motherName || '', r.parentPhone || '', r.studentPhone || '', r.address || '', r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN') : ''].map(escCsv).join(','));
             });
             var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
             var a = document.createElement('a');
