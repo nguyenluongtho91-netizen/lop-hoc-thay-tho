@@ -478,19 +478,22 @@
 
     function bkGradeLabel(g) { return (+g === 0) ? '🌱 CỦNG CỐ NỀN TẢNG' : ('Lớp ' + g); }
     function gradesForSubject(subj) {
-        var all = (info(subj) && info(subj)[2]) || [6, 7, 8, 9, 10, 11, 12];
+        var all = ((info(subj) && info(subj)[2]) || [6, 7, 8, 9, 10, 11, 12]).slice();
+        var _slw = String(subj || '').toLowerCase().replace(/hoá/g, 'hóa');
+        var _hasZero = (_slw === 'toán' || _slw === 'hóa học');
+        if (_hasZero && all.indexOf(0) < 0) all.unshift(0);
         if (!isStu()) return all;
         var pm = getEffectivePerms();
         if (pm.gradeMode === 'all_grades') {
             return all;
         } else if (pm.gradeMode === 'custom_grades') {
-            var allowed = all.filter(function (g) { return pm.customGrades.indexOf(g) >= 0; });
+            var allowed = all.filter(function (g) { return g === 0 || pm.customGrades.indexOf(g) >= 0; });
             return allowed.length ? allowed : all;
         } else {
             // 'my_grade_only' = Mặc định: Học sinh thuộc các lớp nào thì xem được đủ các khối đó!
             var stuGrades = getStudentAllGrades();
             if (stuGrades.length) {
-                var matched = all.filter(function (g) { return stuGrades.indexOf(g) >= 0; });
+                var matched = all.filter(function (g) { return g === 0 || stuGrades.indexOf(g) >= 0; });
                 if (matched.length) return matched;
             }
             return all;
@@ -1210,6 +1213,14 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     var sc = vis.filter(function (x) { return !x.h && x.p; }).length;
                     var gq = 0, gPrefix = path[0] + '|' + g + '|';
                     Object.keys(st.q || {}).forEach(function (k) { if (k.indexOf(gPrefix) === 0) gq += (st.q[k] || 0); });
+                    if (+g === 0) {
+                        return '<div class="bk-card bk-gr-card" data-gr="0" style="border:2px solid #6ee7b7;background:linear-gradient(160deg,#ecfdf5 0%,#ffffff 100%);">' +
+                            '<div class="bk-gr-ic" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:26px;">🌱</div>' +
+                            '<div class="bk-nm" style="color:#065f46;font-size:16.5px;">CỦNG CỐ NỀN TẢNG</div>' +
+                            '<div class="bk-sub">' + (c ? (c + ' bài học' + (sc ? ' • ' + sc + ' dạng bài' : '')) : 'Ôn lại kiến thức gốc căn bản') + '</div>' +
+                            '<div class="bk-gr-q' + (gq ? ' has' : '') + '">' + (gq ? (gq + ' câu hỏi đã lưu') : 'Mở xem & thêm bài →') + '</div>' +
+                            '</div>';
+                    }
                     return '<div class="bk-card bk-gr-card' + (isM ? ' tone-math' : ' tone-chem') + '" data-gr="' + g + '">' +
                         '<div class="bk-gr-ic">' + g + '</div>' +
                         '<div class="bk-nm">' + esc(sjDisp) + ' ' + g + '</div>' +
