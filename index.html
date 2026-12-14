@@ -34459,4 +34459,25 @@ body:not(.is-student):not(.layout-portrait):not(.in-exam-mode) #btn-header-back 
     display: none !important;
 }
 </style>
+<style id="tp-final-polish-css">
+/* Ẩn thanh tiêu đề phụ #right-header-box trên Trang chủ Giáo viên (vì Hero Banner đã có tiêu đề lớn sang trọng) */
+body:not(.is-student):not(.layout-portrait):not(.in-exam-mode) #right-header-box {
+    display: none !important;
+}
+/* Đồng bộ màu icon KPI 1 & KPI 4 + nút camera avatar theo tông Mệnh Thổ (Tân Mùi 1991) */
+.tp-kpi.k1 .tp-kpi-ic {
+    background: linear-gradient(135deg, #f59e0b, #b45309) !important;
+    color: #fffbeb !important;
+    box-shadow: 0 6px 14px rgba(180, 83, 9, 0.25) !important;
+}
+.tp-kpi.k4 .tp-kpi-ic {
+    background: linear-gradient(135deg, #78350f, #451a03) !important;
+    color: #fde68a !important;
+    box-shadow: 0 6px 14px rgba(69, 26, 3, 0.25) !important;
+}
+body:not(.is-student) #left-sidebar #c99-cam {
+    background: #b45309 !important;
+    border-color: #fffbeb !important;
+}
+</style>
 </body></html>
