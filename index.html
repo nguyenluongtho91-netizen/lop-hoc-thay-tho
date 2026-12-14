@@ -32576,7 +32576,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function countForClass(cls) {
         if (!cls) return 0;
         var list = (T.drops && T.drops.length) ? T.drops : _dropsCache;
-        return list.filter(function (d) { return matchDropToClass(d, cls); }).length;
+        var now = Date.now();
+        return list.filter(function (d) {
+            if (!matchDropToClass(d, cls)) return false;
+            if (d.closed) return false;
+            if (d.deadline && now > d.deadline) return false;
+            return true;
+        }).length;
     }
 
     function toggleCmSubs(dropId) {
