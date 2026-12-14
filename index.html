@@ -9968,7 +9968,9 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             else if (res.percent >= 50 && !timedOut) playVictoryEffect();
             else if (timedOut) playSadSound();
             if (!cheatReason && typeof window.showHighScoreCelebration === 'function') {
-                window.showHighScoreCelebration(score10, res.full, total);
+                setTimeout(function () {
+                    try { window.showHighScoreCelebration(score10, res.full, total); } catch (e) {}
+                }, 80);
             }
 
             const statusEl = document.getElementById('status-message');
@@ -33758,6 +33760,8 @@ window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) 
     if (old) old.remove();
 
     var isHigh = score >= 8;
+    var isMid = score >= 5 && score < 8;
+    var showFx = true;
     var stuName = '';
     try {
         var id = (typeof getStudentIdentity === 'function') ? getStudentIdentity() : {};
@@ -33818,22 +33822,38 @@ window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) 
         wish = _statTxt + 'Bài này em còn hổng khá nhiều kiến thức. Đừng vội nản: hãy xem kỹ lời giải từng câu sai, chỗ nào chưa hiểu thì nhắn hỏi thầy Thọ (0345.833.133) để thầy hướng dẫn lại rồi làm lại nhé.';
     }
 
-    if (isHigh) {
-        var modes = [
-            { id: 'fireworks', icon: '🎆' },
-            { id: 'confetti', icon: '🎊' },
-            { id: 'stars', icon: '⭐' },
-            { id: 'balloons', icon: '🎈' }
-        ];
+    if (showFx) {
+        var modes = isHigh
+            ? [
+                { id: 'fireworks', icon: '🎆' },
+                { id: 'confetti', icon: '🎊' },
+                { id: 'stars', icon: '⭐' },
+                { id: 'balloons', icon: '🎈' }
+            ]
+            : isMid
+            ? [
+                { id: 'fireworks', icon: '🎉' },
+                { id: 'confetti', icon: '🎊' }
+            ]
+            : [
+                { id: 'stars', icon: '💪' }
+            ];
         var picked = modes[Math.floor(Math.random() * modes.length)];
         modeId = picked.id;
         iconTxt = picked.icon;
         try {
             if (typeof confetti === 'function') {
                 var fire = function (opts) { confetti(Object.assign({ zIndex: 100025 }, opts)); };
-                fire({ particleCount: 90, spread: 75, origin: { x: 0.2, y: 0.65 } });
-                fire({ particleCount: 90, spread: 75, origin: { x: 0.8, y: 0.65 } });
-                setTimeout(function () { fire({ particleCount: 120, spread: 100, origin: { x: 0.5, y: 0.35 } }); }, 450);
+                if (isHigh) {
+                    fire({ particleCount: 95, spread: 75, origin: { x: 0.2, y: 0.65 } });
+                    fire({ particleCount: 95, spread: 75, origin: { x: 0.8, y: 0.65 } });
+                    setTimeout(function () { fire({ particleCount: 130, spread: 100, origin: { x: 0.5, y: 0.35 } }); }, 420);
+                } else if (isMid) {
+                    fire({ particleCount: 65, spread: 70, origin: { x: 0.25, y: 0.65 } });
+                    fire({ particleCount: 65, spread: 70, origin: { x: 0.75, y: 0.65 } });
+                } else {
+                    fire({ particleCount: 40, spread: 60, origin: { x: 0.5, y: 0.6 } });
+                }
             }
         } catch (e) {}
     }
@@ -33845,10 +33865,10 @@ window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) 
     ov.id = 'hsc-overlay';
     ov.style.cssText = 'position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.52);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Roboto,Arial,sans-serif;overflow:hidden;';
     ov.innerHTML =
-        (isHigh ? '<canvas id="hsc-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>' : '') +
+        (showFx ? '<canvas id="hsc-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>' : '') +
         '<div id="hsc-card" style="position:relative;z-index:2;max-width:460px;width:100%;background:' + cardBg + ';border:3px solid ' + cardBd + ';border-radius:26px;padding:28px 24px 24px;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,.35);animation:hscPop .38s cubic-bezier(.22,1.25,.36,1) forwards;">' +
-            '<div style="font-size:52px;line-height:1;margin-bottom:8px;' + (isHigh ? 'animation:hscBounce 1.1s ease-in-out infinite;' : '') + '">' + iconTxt + '</div>' +
-            '<div style="font-size:22px;font-weight:900;background:' + titleGrad + ';-webkit-background-clip:text;color:transparent;letter-spacing:.02em;text-transform:uppercase;">' + esc(titleTxt) + '</div>' +
+            '<div style="font-size:52px;line-height:1;margin-bottom:8px;animation:hscBounce 1.1s ease-in-out infinite;">' + iconTxt + '</div>' +
+            '<div style="font-size:22px;font-weight:900;background:' + titleGrad + ';-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;letter-spacing:.02em;text-transform:uppercase;">' + esc(titleTxt) + '</div>' +
             (stuName ? '<div style="font-size:14.5px;font-weight:800;color:#475569;margin-top:4px;">Học sinh: <b style="color:#0f172a;">' + esc(stuName) + '</b></div>' : '') +
             '<div style="display:inline-flex;align-items:baseline;justify-content:center;gap:4px;margin:14px auto;padding:10px 28px;border-radius:999px;background:' + scoreBg + ';color:#fff;box-shadow:0 8px 20px rgba(15,23,42,.18);">' +
                 '<span style="font-size:46px;font-weight:900;line-height:1;">' + esc(scoreStr) + '</span>' +
@@ -33864,7 +33884,7 @@ window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) 
 
     var alive = true;
     var cv = ov.querySelector('#hsc-canvas');
-    if (isHigh && cv) {
+    if (showFx && cv) {
         var ctx = cv.getContext('2d');
         var W = cv.width = window.innerWidth;
         var H = cv.height = window.innerHeight;
