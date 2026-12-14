@@ -35086,6 +35086,141 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
             return (window.CloudSync && CloudSync.api && CloudSync.api.effStu && CloudSync.api.effStu()) || window.__CLOUD_CONFIG__ || null;
         } catch (e) { return null; }
     }
+    function pfTodayStr() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function pfIsBdayToday(bday) {
+        if (!bday || typeof bday !== 'string') return false;
+        var m = bday.match(/^\d{4}-(\d{2})-(\d{2})$/);
+        if (!m) return false;
+        var d = new Date();
+        return (+m[1] === d.getMonth() + 1) && (+m[2] === d.getDate());
+    }
+    function pfFmtBday(bday) {
+        var m = String(bday || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(bday || '');
+    }
+    function pfAgeFromBday(bday) {
+        var m = String(bday || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return 0;
+        var age = new Date().getFullYear() - (+m[1]);
+        return (age >= 5 && age <= 25) ? age : 0;
+    }
+    function pfPlayBdaySong() {
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            var ac = new AC();
+            var notes = [
+                [262, 0.25], [262, 0.18], [294, 0.4], [262, 0.4], [349, 0.4], [330, 0.72],
+                [262, 0.25], [262, 0.18], [294, 0.4], [262, 0.4], [392, 0.4], [349, 0.78]
+            ];
+            var t = ac.currentTime + 0.08;
+            notes.forEach(function (n) {
+                var o = ac.createOscillator(), g = ac.createGain();
+                o.type = 'triangle';
+                o.frequency.value = n[0];
+                g.gain.setValueAtTime(0.001, t);
+                g.gain.exponentialRampToValueAtTime(0.14, t + 0.03);
+                g.gain.exponentialRampToValueAtTime(0.001, t + n[1] - 0.02);
+                o.connect(g); g.connect(ac.destination);
+                o.start(t); o.stop(t + n[1]);
+                t += n[1];
+            });
+        } catch (e) {}
+    }
+
+    window.showBirthdayCelebration = function (stuName, bdayStr) {
+        var old = document.getElementById('bday-overlay');
+        if (old) old.remove();
+        var age = pfAgeFromBday(bdayStr);
+        var nm = String(stuName || 'em').trim();
+        var ov = document.createElement('div');
+        ov.id = 'bday-overlay';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:100040;background:rgba(15,23,42,.56);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Roboto,Arial,sans-serif;overflow:hidden;';
+        ov.innerHTML =
+            '<canvas id="bday-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>' +
+            '<div style="position:relative;z-index:2;max-width:440px;width:100%;background:linear-gradient(160deg,#fff7ed 0%,#ffffff 48%,#fdf2f8 100%);border:3px solid #f472b6;border-radius:28px;padding:28px 22px 24px;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,.38);animation:hscPop .42s cubic-bezier(.22,1.25,.36,1) forwards;">' +
+                '<div style="font-size:60px;line-height:1;margin-bottom:8px;animation:hscBounce 1.05s ease-in-out infinite;">🎂</div>' +
+                '<div style="font-size:24px;font-weight:900;background:linear-gradient(90deg,#ec4899,#f97316,#8b5cf6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;letter-spacing:.02em;text-transform:uppercase;">CHÚC MỪNG SINH NHẬT!</div>' +
+                '<div style="font-size:18px;font-weight:900;color:#0f172a;margin-top:8px;">' + pfEsc(nm) + (age ? ' <span style="display:inline-block;padding:2px 10px;border-radius:999px;background:#fce7f3;color:#be185d;font-size:13.5px;margin-left:4px;">Tuổi ' + age + '</span>' : '') + '</div>' +
+                '<div style="font-size:15px;font-weight:600;color:#334155;line-height:1.6;margin:14px 4px 20px;">' +
+                    'Thầy Thọ chúc em bước sang tuổi mới luôn <b>mạnh khỏe, vui vẻ, học thật giỏi</b> và tự tin chinh phục mọi ước mơ! 🎉✨' +
+                '</div>' +
+                '<button type="button" id="bday-ok" style="border:none;border-radius:999px;padding:12px 28px;background:linear-gradient(90deg,#ec4899,#f97316);color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(236,72,153,.35);">Cảm ơn thầy Thọ! 🎉</button>' +
+            '</div>';
+        document.body.appendChild(ov);
+        pfPlayBdaySong();
+        try {
+            if (typeof confetti === 'function') {
+                var f = function (o) { confetti(Object.assign({ zIndex: 100045 }, o)); };
+                f({ particleCount: 95, spread: 80, origin: { x: 0.2, y: 0.65 } });
+                f({ particleCount: 95, spread: 80, origin: { x: 0.8, y: 0.65 } });
+                setTimeout(function () { f({ particleCount: 130, spread: 105, origin: { x: 0.5, y: 0.35 } }); }, 420);
+                setTimeout(function () { f({ particleCount: 80, spread: 90, origin: { x: 0.5, y: 0.55 } }); }, 1400);
+            }
+        } catch (e) {}
+
+        var alive = true;
+        var cv = ov.querySelector('#bday-canvas');
+        if (cv) {
+            var ctx = cv.getContext('2d');
+            var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
+            var cols = ['#ec4899', '#f97316', '#facc15', '#8b5cf6', '#10b981', '#38bdf8'];
+            var parts = [];
+            for (var i = 0; i < 24; i++) parts.push({ k: 'bl', x: W * (0.05 + Math.random() * 0.9), y: H + 30 + Math.random() * 220, vx: (Math.random() - 0.5) * 1.1, vy: -(2 + Math.random() * 2.2), r: 16 + Math.random() * 14, c: cols[i % cols.length] });
+            for (var j = 0; j < 28; j++) parts.push({ k: 'em', x: Math.random() * W, y: -20 - Math.random() * H * 0.5, vx: (Math.random() - 0.5) * 1.4, vy: 2 + Math.random() * 2.5, s: 20 + Math.random() * 16, ch: ['🎂', '🎁', '🎈', '✨', '🎉'][j % 5] });
+            var t0 = Date.now();
+            (function tick() {
+                if (!alive) return;
+                ctx.clearRect(0, 0, W, H);
+                parts.forEach(function (q, idx) {
+                    q.x += q.vx + (q.k === 'bl' ? Math.sin(Date.now() / 420 + idx) * 0.6 : 0);
+                    q.y += q.vy;
+                    if (q.k === 'bl') {
+                        ctx.globalAlpha = 0.88; ctx.fillStyle = q.c;
+                        ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r * 0.82, q.r, 0, 0, Math.PI * 2); ctx.fill();
+                        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5;
+                        ctx.beginPath(); ctx.moveTo(q.x, q.y + q.r); ctx.lineTo(q.x, q.y + q.r + 22); ctx.stroke();
+                    } else {
+                        ctx.globalAlpha = 0.95; ctx.font = q.s + 'px sans-serif'; ctx.fillText(q.ch, q.x, q.y);
+                    }
+                });
+                ctx.globalAlpha = 1;
+                if (Date.now() - t0 < 8000) requestAnimationFrame(tick);
+            })();
+        }
+        var close = function () { alive = false; ov.remove(); };
+        ov.querySelector('#bday-ok').onclick = close;
+        ov.onclick = function (e) { if (e.target === ov || e.target === cv) close(); };
+    };
+
+    window.checkStudentBirthday = function (force) {
+        if (!window.isStudentMode) return;
+        var key = pfGetKey();
+        if (!key) return;
+        var today = pfTodayStr();
+        var seenKey = 'bday_shown_v1_' + key + '_' + today;
+        function maybeShow(prof) {
+            if (!prof || !pfIsBdayToday(prof.birthday)) return;
+            if (!force && localStorage.getItem(seenKey) === '1') return;
+            try { localStorage.setItem(seenKey, '1'); } catch (e) {}
+            var id = (typeof getStudentIdentity === 'function') ? getStudentIdentity() : {};
+            window.showBirthdayCelebration(prof.fullName || id.name || '', prof.birthday);
+        }
+        var local = pfLocalLoad(key);
+        if (local && local.birthday) {
+            maybeShow(local);
+        } else if (window.CloudSync && CloudSync.api && CloudSync.api.req) {
+            CloudSync.api.req('GET', 's', 'student_profiles/' + CloudSync.api.enc(key)).then(function (remote) {
+                if (remote && remote.birthday) { pfLocalSave(key, remote); maybeShow(remote); }
+            }).catch(function () {});
+        }
+    };
+    setTimeout(function () { try { window.checkStudentBirthday(false); } catch (e) {} }, 1800);
+    setTimeout(function () { try { window.checkStudentBirthday(false); } catch (e) {} }, 5000);
+
     window.hasSavedStudentProfile = function () {
         var k = pfGetKey();
         var d = pfLocalLoad(k);
@@ -35126,6 +35261,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         var parentName = saved.parentName || '';
         var parentPhone = saved.parentPhone || '';
         var studentPhone = saved.studentPhone || '';
+        var birthday = saved.birthday || '';
         var address = saved.address || '';
 
         var bg = document.createElement('div');
@@ -35157,7 +35293,10 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                         '<div class="pf-grp"><label class="pf-lbl">SĐT phụ huynh <span class="pf-req">*</span></label><input id="pf-pphone" class="pf-inp" type="tel" maxlength="16" placeholder="VD: 0912345678" value="' + pfEsc(parentPhone) + '"></div>' +
                         '<div class="pf-grp"><label class="pf-lbl">SĐT học sinh (nếu có)</label><input id="pf-sphone" class="pf-inp" type="tel" maxlength="16" placeholder="Không bắt buộc" value="' + pfEsc(studentPhone) + '"></div>' +
                     '</div>' +
-                    '<div class="pf-grp"><label class="pf-lbl">Địa chỉ (tùy chọn)</label><input id="pf-addr" class="pf-inp" maxlength="180" placeholder="VD: Thôn/Khu phố, Xã/Phường..." value="' + pfEsc(address) + '"></div>' +
+                    '<div class="pf-row2">' +
+                        '<div class="pf-grp"><label class="pf-lbl">🎂 Ngày sinh (để thầy chúc mừng)</label><input id="pf-bday" class="pf-inp" type="date" value="' + pfEsc(birthday) + '"></div>' +
+                        '<div class="pf-grp"><label class="pf-lbl">Địa chỉ (tùy chọn)</label><input id="pf-addr" class="pf-inp" maxlength="180" placeholder="Thôn/Khu, Xã/Phường..." value="' + pfEsc(address) + '"></div>' +
+                    '</div>' +
                     '<div id="pf-msg" style="font-size:13px;font-weight:700;min-height:18px;margin-top:4px;"></div>' +
                     '<div class="pf-note">🔒 Thông tin được bảo mật, chỉ <b>thầy Thọ</b> dùng để trao đổi việc học với gia đình. Bạn học khác không xem được.</div>' +
                 '</div>' +
@@ -35194,6 +35333,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                 setIf('#pf-pphone', remote.parentPhone);
                 setIf('#pf-sphone', remote.studentPhone);
                 setIf('#pf-addr', remote.address);
+                setIf('#pf-bday', remote.birthday);
             }).catch(function () {});
         }
 
@@ -35205,6 +35345,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
             var pp = pfCleanPhone(bg.querySelector('#pf-pphone').value);
             var sp = pfCleanPhone(bg.querySelector('#pf-sphone').value);
             var ad = bg.querySelector('#pf-addr').value.trim();
+            var bd = (bg.querySelector('#pf-bday').value || '').trim();
             var digits = pp.replace(/\D/g, '');
             if (!nm) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập họ và tên học sinh.'; bg.querySelector('#pf-name').focus(); return; }
             if (!cl) { msg.style.color = '#dc2626'; msg.textContent = '⚠ Vui lòng nhập lớp.'; bg.querySelector('#pf-cls').focus(); return; }
@@ -35221,6 +35362,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                 parentPhone: pp,
                 studentPhone: sp,
                 address: ad,
+                birthday: bd,
                 updatedAt: Date.now()
             };
             pfLocalSave(saveKey, payload);
@@ -35241,7 +35383,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                     var dot = el.querySelector('.sp-pf-dot');
                     if (dot) { dot.className = 'sp-pf-ok'; dot.textContent = '✓'; dot.removeAttribute('title'); }
                 });
-                setTimeout(close, 900);
+                setTimeout(function () { close(); try { if (window.checkStudentBirthday) window.checkStudentBirthday(true); } catch (e) {} }, 750);
             };
 
             if (window.CloudSync && CloudSync.api && CloudSync.api.req) {
@@ -35309,6 +35451,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                     '</div>' +
                     '<div style="font-size:13.5px;color:#334155;line-height:1.55;">' +
                         '<div><b>Phụ huynh:</b> ' + pfEsc(r.parentName || '—') + ' • <b>SĐT PH:</b> <span style="color:#0f766e;font-weight:800;">' + pfEsc(r.parentPhone || '—') + '</span></div>' +
+                        (r.birthday ? '<div><b>Ngày sinh:</b> ' + pfEsc(pfFmtBday(r.birthday)) + (pfIsBdayToday(r.birthday) ? ' <span style="display:inline-block;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:11.5px;font-weight:900;margin-left:4px;">🎂 Hôm nay sinh nhật!</span>' : '') + '</div>' : '') +
                         (r.studentPhone ? '<div><b>SĐT HS:</b> ' + pfEsc(r.studentPhone) + '</div>' : '') +
                         (r.address ? '<div><b>Địa chỉ:</b> ' + pfEsc(r.address) + '</div>' : '') +
                     '</div>' +
@@ -35364,9 +35507,9 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         bg.querySelector('#tpf-csv').onclick = function () {
             if (!allRows.length) return;
             var escCsv = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
-            var lines = [['STT', 'Mã HS', 'Họ và tên HS', 'Lớp', 'Họ tên phụ huynh', 'SĐT phụ huynh', 'SĐT học sinh', 'Địa chỉ', 'Thời gian cập nhật'].map(escCsv).join(',')];
+            var lines = [['STT', 'Mã HS', 'Họ và tên HS', 'Lớp', 'Ngày sinh', 'Họ tên phụ huynh', 'SĐT phụ huynh', 'SĐT học sinh', 'Địa chỉ', 'Thời gian cập nhật'].map(escCsv).join(',')];
             allRows.forEach(function (r, i) {
-                lines.push([i + 1, r.studentCode || '', r.fullName || '', r.className || '', r.parentName || '', r.parentPhone || '', r.studentPhone || '', r.address || '', r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN') : ''].map(escCsv).join(','));
+                lines.push([i + 1, r.studentCode || '', r.fullName || '', r.className || '', r.birthday ? pfFmtBday(r.birthday) : '', r.parentName || '', r.parentPhone || '', r.studentPhone || '', r.address || '', r.updatedAt ? new Date(r.updatedAt).toLocaleString('vi-VN') : ''].map(escCsv).join(','));
             });
             var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
             var a = document.createElement('a');
