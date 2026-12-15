@@ -100,7 +100,7 @@
   ];
 
   var DEFAULT_STATE = {
-    cfg: Object.assign({}, TEMPLATES.chem2025, { examName: 'Kiểm tra thường xuyên', examNote: 'Năm học 2026 – 2027' }),
+    cfg: Object.assign({}, TEMPLATES.chem2025, { examName: 'Kiểm tra thường xuyên', examDate: '', examNote: '' }),
     activeTab: 'design', // design | keys | scan
     activeCode: '101',
     keys: {
@@ -364,37 +364,47 @@
       '</g>';
   }
 
+  function fmtExamDateLabel(iso) {
+    if (!iso) return 'Ngày: ...../...../202...';
+    var parts = String(iso).split('-');
+    if (parts.length === 3) return 'Ngày ' + parts[2] + '/' + parts[1] + '/' + parts[0];
+    return String(iso);
+  }
+
   function renderSheetSVG(layout) {
     var cfg = layout.cfg;
     var out = [];
     out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '" width="100%" style="display:block;background:#fff;font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif">');
+    out.push('<style>text{font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif !important;}</style>');
     // Nền trắng
     out.push('<rect x="0" y="0" width="' + PAGE_W + '" height="' + PAGE_H + '" fill="#ffffff"/>');
     // Khung viền chữ nhật mảnh duy nhất bao quanh phiếu (mốc định vị quang học)
     out.push('<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="none" stroke="#1e293b" stroke-width="5.2"/>');
 
-    // --- KHUNG THÔNG TIN TRÁI ---
+    // --- KHUNG THÔNG TIN TRÁI (Kiểu A tối giản chuẩn Bộ GD&ĐT) ---
     var ib = layout.boxes.info;
     out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="' + ib.h + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
     // Dải accent thanh mảnh đầu khung
     out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="8" rx="4" fill="#0f766e"/>');
 
+    var mainHeading = (cfg.examName && String(cfg.examName).trim())
+      ? String(cfg.examName).trim().toUpperCase()
+      : String(cfg.title || 'PHIẾU TRẢ LỜI TRẮC NGHIỆM').trim().toUpperCase();
+
     if (cfg.showBrand !== false) {
-      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 46) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
+      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 52) + '" text-anchor="middle" font-size="27" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
     }
-    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 100 : 76)) + '" text-anchor="middle" font-size="44" font-weight="700" fill="#0f172a" letter-spacing="0.5">' + esc(cfg.title || 'PHIẾU TRẢ LỜI TRẮC NGHIỆM') + '</text>');
-    if (cfg.examName && String(cfg.examName).trim()) {
-      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 134 : 114)) + '" text-anchor="middle" font-size="26" font-weight="700" font-style="italic" fill="#334155">' + esc(String(cfg.examName).trim()) + '</text>');
-    }
-    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 150) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 150) + '" stroke="#64748b" stroke-width="1.6"/>');
+    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 114 : 88)) + '" text-anchor="middle" font-size="48" font-weight="700" fill="#0f172a" letter-spacing="0.4">' + esc(mainHeading) + '</text>');
+    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 144) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 144) + '" stroke="#64748b" stroke-width="1.6"/>');
 
     // Dòng thông tin thí sinh (gọn đẹp, không dòng chữ ký)
     var lineX1 = ib.x + 30;
     var lineX2 = ib.x + ib.w - 30;
+    var dateText = cfg.examDate ? fmtExamDateLabel(cfg.examDate) : (cfg.examNote ? String(cfg.examNote) : fmtExamDateLabel(''));
     var rowsInfo = [
-      { label: 'Môn thi: ' + (cfg.subject || '..................'), right: cfg.examNote ? String(cfg.examNote) : 'Ngày: ...../...../202...', y: ib.y + 194, dotted: false },
-      { label: 'Họ và tên thí sinh:', y: ib.y + 266, dotted: true, lx: lineX1 + 225 },
-      { label: 'Lớp:', right: 'Phòng thi: ..............', y: ib.y + 338, dotted: true, lx: lineX1 + 68, rx: lineX2 - 265 }
+      { label: 'Môn thi: ' + (cfg.subject || '..................'), right: dateText, y: ib.y + 198, dotted: false },
+      { label: 'Họ và tên thí sinh:', y: ib.y + 270, dotted: true, lx: lineX1 + 225 },
+      { label: 'Lớp:', right: 'Phòng thi: ..............', y: ib.y + 342, dotted: true, lx: lineX1 + 68, rx: lineX2 - 265 }
     ];
     rowsInfo.forEach(function (ri) {
       out.push('<text x="' + lineX1 + '" y="' + ri.y + '" font-size="28" font-weight="700" fill="#0f172a">' + esc(ri.label) + '</text>');
@@ -546,6 +556,7 @@
     var cfg = layout.cfg;
     var out = [];
     out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '" width="100%" style="display:block;background:#fff;font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif">');
+    out.push('<style>text{font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif !important;}</style>');
     out.push('<rect x="0" y="0" width="' + PAGE_W + '" height="' + PAGE_H + '" fill="#ffffff"/>');
     // Khung viền mảnh ngoài đồng bộ với Mặt 1
     out.push('<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="none" stroke="#1e293b" stroke-width="5.2"/>');
@@ -1233,7 +1244,13 @@
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
           '<div><label style="' + lblStyle + '">Môn học</label><input style="' + inpStyle + '" value="' + esc(cfg.subject) + '" oninput="OMRModule.setCfg(\'subject\',this.value)"></div>' +
-          '<div><label style="' + lblStyle + '">Ghi chú ngày/kì</label><input style="' + inpStyle + '" value="' + esc(cfg.examNote || '') + '" oninput="OMRModule.setCfg(\'examNote\',this.value)"></div>' +
+          '<div><label style="' + lblStyle + '">Ngày kiểm tra</label>' +
+            '<input type="date" style="' + inpStyle + '" value="' + esc(cfg.examDate || '') + '" onchange="OMRModule.setCfg(\'examDate\',this.value,true)">' +
+            '<div style="display:flex;gap:4px;margin-top:4px">' +
+              '<button type="button" onclick="OMRModule.setToday()" style="flex:1;padding:3px 6px;border-radius:6px;border:1px solid #cbd5e1;background:#f0fdfa;color:#0f766e;font-size:11px;font-weight:700;cursor:pointer">Hôm nay</button>' +
+              '<button type="button" onclick="OMRModule.setCfg(\'examDate\',\'\',true)" style="flex:1;padding:3px 6px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#64748b;font-size:11px;font-weight:700;cursor:pointer">Để trống</button>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">' +
           '<div><label style="' + lblStyle + '">P.I (0–40)</label><input type="number" min="0" max="40" style="' + inpStyle + '" value="' + cfg.p1 + '" onchange="OMRModule.setCfg(\'p1\',+this.value,true)"></div>' +
@@ -1420,7 +1437,13 @@
     setTab: function (tab) { state.activeTab = tab; saveState(); renderBody(); },
     applyTemplate: function (id) {
       if (!TEMPLATES[id]) return;
-      state.cfg = Object.assign({}, TEMPLATES[id], { examName: state.cfg.examName || 'Kiểm tra thường xuyên', examNote: state.cfg.examNote || 'Năm học 2026 – 2027' });
+      state.cfg = Object.assign({}, TEMPLATES[id], { examName: state.cfg.examName || 'Kiểm tra thường xuyên', examDate: state.cfg.examDate || '', examNote: '' });
+      saveState(); renderBody();
+    },
+    setToday: function () {
+      var d = new Date();
+      var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      state.cfg.examDate = iso;
       saveState(); renderBody();
     },
     setCfg: function (k, v, fullRerender) {
