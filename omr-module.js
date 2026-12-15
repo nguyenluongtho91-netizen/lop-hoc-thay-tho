@@ -102,7 +102,7 @@
   ];
 
   var DEFAULT_STATE = {
-    cfg: Object.assign({}, TEMPLATES.chem2025, { sheetMode: 'bubble', examName: 'Kiểm tra thường xuyên', examDate: '', examNote: '' }),
+    cfg: Object.assign({}, TEMPLATES.chem2025, { sheetMode: 'bubble', showWorkLines: false, examName: 'Kiểm tra thường xuyên', examDate: '', examNote: '' }),
     activeTab: 'design', // design | keys | scan
     activeCode: '101',
     keys: {
@@ -349,7 +349,7 @@
     }
 
     // PHẦN IV (Tự luận) — đặt riêng ở mặt 2 tràn kín cả trang A4
-    if (p4Lines > 0) {
+    if (p4Lines > 0 || (cfg.showWorkLines && cfg.sheetMode !== 'write' && (p2 > 0 || p3 > 0))) {
       layout.hasPage2 = true;
     }
 
@@ -691,47 +691,81 @@
       curY += p1H + 34;
     }
 
-    // --- PHẦN II (Ghi Đ / S cho từng ý a, b, c, d) ---
+    // --- PHẦN II (Ghi Đ / S cho từng ý a, b, c, d — kèm dòng trình bày nếu bật) ---
     if (layout.p2 > 0) {
-      var p2PerRow = layout.p2 <= 4 ? layout.p2 : 4;
-      var p2Rows = Math.ceil(layout.p2 / p2PerRow);
-      var p2CardH = 290;
-      var p2Gap = 20;
-      var p2H = 66 + p2Rows * p2CardH + (p2Rows - 1) * p2Gap + 22;
-      out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
-      out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN II. <tspan font-size="23" font-weight="400" fill="#334155">Câu trắc nghiệm đúng sai (ghi Đ hoặc S vào ô tương ứng)</tspan></text>');
+      var workOn = Boolean(cfg.showWorkLines);
+      if (workOn) {
+        var p2PerRow = layout.p2 <= 2 ? layout.p2 : 2;
+        var p2Rows = Math.ceil(layout.p2 / p2PerRow);
+        var p2CardH = 340;
+        var p2Gap = 18;
+        var p2H = 66 + p2Rows * p2CardH + (p2Rows - 1) * p2Gap + 18;
+        out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
+        out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN II. <tspan font-size="23" font-weight="400" fill="#334155">Đúng / Sai (ghi Đ hoặc S &amp; trình bày ngắn bên phải)</tspan></text>');
+        var cardW2 = (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow;
+        for (var q2w = 1; q2w <= layout.p2; q2w++) {
+          var rrw = Math.floor((q2w - 1) / p2PerRow);
+          var ccw = (q2w - 1) % p2PerRow;
+          var bxw = innerX + ccw * (cardW2 + p2Gap);
+          var byw = curY + 70 + rrw * (p2CardH + p2Gap);
+          out.push('<rect x="' + bxw.toFixed(1) + '" y="' + byw.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="' + p2CardH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
+          out.push('<rect x="' + bxw.toFixed(1) + '" y="' + byw.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="42" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
+          out.push('<line x1="' + bxw.toFixed(1) + '" y1="' + (byw + 42).toFixed(1) + '" x2="' + (bxw + cardW2).toFixed(1) + '" y2="' + (byw + 42).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
+          out.push('<text x="' + (bxw + 18).toFixed(1) + '" y="' + (byw + 29).toFixed(1) + '" font-size="24" font-weight="700" fill="#0f766e">Câu ' + q2w + '</text>');
+          out.push('<text x="' + (bxw + cardW2 * 0.24).toFixed(1) + '" y="' + (byw + 28).toFixed(1) + '" font-size="18" font-weight="700" fill="#475569">Đ/S</text>');
+          out.push('<text x="' + (bxw + cardW2 * 0.56).toFixed(1) + '" y="' + (byw + 28).toFixed(1) + '" font-size="18" font-weight="700" fill="#475569">Trình bày ngắn</text>');
+          var rHw = (p2CardH - 48) / 4;
+          P2_SUBS.forEach(function (sbw, siw) {
+            var syw = byw + 46 + siw * rHw;
+            if (siw > 0) out.push('<line x1="' + (bxw + 12).toFixed(1) + '" y1="' + syw.toFixed(1) + '" x2="' + (bxw + cardW2 - 12).toFixed(1) + '" y2="' + syw.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1.4"/>');
+            out.push('<text x="' + (bxw + 24).toFixed(1) + '" y="' + (syw + rHw / 2 + 8).toFixed(1) + '" font-size="24" font-weight="700" fill="#0f172a">' + sbw + ')</text>');
+            out.push('<rect x="' + (bxw + 68).toFixed(1) + '" y="' + (syw + 10).toFixed(1) + '" width="86" height="' + (rHw - 20).toFixed(1) + '" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>');
+            out.push('<line x1="' + (bxw + 174).toFixed(1) + '" y1="' + (syw + rHw - 16).toFixed(1) + '" x2="' + (bxw + cardW2 - 18).toFixed(1) + '" y2="' + (syw + rHw - 16).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,5"/>');
+          });
+        }
+        curY += p2H + 26;
+      } else {
+        var p2PerRow = layout.p2 <= 4 ? layout.p2 : 4;
+        var p2Rows = Math.ceil(layout.p2 / p2PerRow);
+        var p2CardH = 290;
+        var p2Gap = 20;
+        var p2H = 66 + p2Rows * p2CardH + (p2Rows - 1) * p2Gap + 22;
+        out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
+        out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN II. <tspan font-size="23" font-weight="400" fill="#334155">Câu trắc nghiệm đúng sai (ghi Đ hoặc S vào ô tương ứng)</tspan></text>');
 
-      var cardW2 = Math.min(440, (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow);
-      for (var q2 = 1; q2 <= layout.p2; q2++) {
-        var rr = Math.floor((q2 - 1) / 4);
-        var cc = (q2 - 1) % 4;
-        var inRow = (rr === p2Rows - 1) ? (layout.p2 - rr * 4) : 4;
-        var offX = (innerW - (inRow * cardW2 + (inRow - 1) * p2Gap)) / 2;
-        var bx = innerX + offX + cc * (cardW2 + p2Gap);
-        var by = curY + 70 + rr * (p2CardH + p2Gap);
-        out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="' + p2CardH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
-        out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="44" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
-        out.push('<line x1="' + bx.toFixed(1) + '" y1="' + (by + 44).toFixed(1) + '" x2="' + (bx + cardW2).toFixed(1) + '" y2="' + (by + 44).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
-        out.push('<text x="' + (bx + cardW2 / 2).toFixed(1) + '" y="' + (by + 30).toFixed(1) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e">Câu ' + q2 + '</text>');
-        var rowH2 = (p2CardH - 54) / 4;
-        P2_SUBS.forEach(function (sb, si) {
-          var sy = by + 50 + si * rowH2;
-          if (si > 0) out.push('<line x1="' + (bx + 14).toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + (bx + cardW2 - 14).toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1.4"/>');
-          out.push('<text x="' + (bx + 36).toFixed(1) + '" y="' + (sy + rowH2 / 2 + 8).toFixed(1) + '" font-size="26" font-weight="700" fill="#0f172a">' + sb + ')</text>');
-          out.push('<rect x="' + (bx + cardW2 * 0.44).toFixed(1) + '" y="' + (sy + 8).toFixed(1) + '" width="' + (cardW2 * 0.46).toFixed(1) + '" height="' + (rowH2 - 16).toFixed(1) + '" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>');
-        });
+        var cardW2 = Math.min(440, (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow);
+        for (var q2 = 1; q2 <= layout.p2; q2++) {
+          var rr = Math.floor((q2 - 1) / 4);
+          var cc = (q2 - 1) % 4;
+          var inRow = (rr === p2Rows - 1) ? (layout.p2 - rr * 4) : 4;
+          var offX = (innerW - (inRow * cardW2 + (inRow - 1) * p2Gap)) / 2;
+          var bx = innerX + offX + cc * (cardW2 + p2Gap);
+          var by = curY + 70 + rr * (p2CardH + p2Gap);
+          out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="' + p2CardH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
+          out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="44" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
+          out.push('<line x1="' + bx.toFixed(1) + '" y1="' + (by + 44).toFixed(1) + '" x2="' + (bx + cardW2).toFixed(1) + '" y2="' + (by + 44).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
+          out.push('<text x="' + (bx + cardW2 / 2).toFixed(1) + '" y="' + (by + 30).toFixed(1) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e">Câu ' + q2 + '</text>');
+          var rowH2 = (p2CardH - 54) / 4;
+          P2_SUBS.forEach(function (sb, si) {
+            var sy = by + 50 + si * rowH2;
+            if (si > 0) out.push('<line x1="' + (bx + 14).toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + (bx + cardW2 - 14).toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1.4"/>');
+            out.push('<text x="' + (bx + 36).toFixed(1) + '" y="' + (sy + rowH2 / 2 + 8).toFixed(1) + '" font-size="26" font-weight="700" fill="#0f172a">' + sb + ')</text>');
+            out.push('<rect x="' + (bx + cardW2 * 0.44).toFixed(1) + '" y="' + (sy + 8).toFixed(1) + '" width="' + (cardW2 * 0.46).toFixed(1) + '" height="' + (rowH2 - 16).toFixed(1) + '" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>');
+          });
+        }
+        curY += p2H + 30;
       }
-      curY += p2H + 30;
     }
 
-    // --- PHẦN III (Ghi đáp số ngắn vào ô rộng rãi) ---
+    // --- PHẦN III (Ghi đáp số ngắn — kèm dòng giải bên dưới nếu bật) ---
     if (layout.p3 > 0) {
-      var p3Cols = layout.p3 <= 3 ? layout.p3 : 3;
+      var workOn3 = Boolean(cfg.showWorkLines);
+      var p3Cols = workOn3 ? 2 : (layout.p3 <= 3 ? layout.p3 : 3);
       var p3Rows = Math.ceil(layout.p3 / p3Cols);
-      var p3Gap = 20;
-      var p3CardH = 128;
+      var p3Gap = 18;
+      var p3CardH = workOn3 ? 210 : 128;
       out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
-      out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN III. <tspan font-size="23" font-weight="400" fill="#334155">Câu trắc nghiệm trả lời ngắn (ghi kết quả vào ô tương ứng)</tspan></text>');
+      out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN III. <tspan font-size="23" font-weight="400" fill="#334155">Trả lời ngắn ' + (workOn3 ? '(trình bày lời giải &amp; ghi đáp số)' : '(ghi kết quả vào ô tương ứng)') + '</tspan></text>');
 
       var cw3 = (innerW - (p3Cols - 1) * p3Gap) / p3Cols;
       for (var q3 = 1; q3 <= layout.p3; q3++) {
@@ -739,11 +773,23 @@
         var c3 = (q3 - 1) % p3Cols;
         var x3 = innerX + c3 * (cw3 + p3Gap);
         var y3 = curY + 70 + r3 * (p3CardH + p3Gap);
-        out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="' + p3CardH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
-        out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="128" height="' + p3CardH + '" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
-        out.push('<line x1="' + (x3 + 128).toFixed(1) + '" y1="' + y3.toFixed(1) + '" x2="' + (x3 + 128).toFixed(1) + '" y2="' + (y3 + p3CardH).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
-        out.push('<text x="' + (x3 + 64).toFixed(1) + '" y="' + (y3 + p3CardH / 2 + 9).toFixed(1) + '" text-anchor="middle" font-size="26" font-weight="700" fill="#0f766e">Câu ' + q3 + '</text>');
-        out.push('<line x1="' + (x3 + 150).toFixed(1) + '" y1="' + (y3 + p3CardH - 28).toFixed(1) + '" x2="' + (x3 + cw3 - 22).toFixed(1) + '" y2="' + (y3 + p3CardH - 28).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,5"/>');
+        if (workOn3) {
+          out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="' + p3CardH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
+          out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="44" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
+          out.push('<line x1="' + x3.toFixed(1) + '" y1="' + (y3 + 44).toFixed(1) + '" x2="' + (x3 + cw3).toFixed(1) + '" y2="' + (y3 + 44).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"/>');
+          out.push('<text x="' + (x3 + 18).toFixed(1) + '" y="' + (y3 + 30).toFixed(1) + '" font-size="23" font-weight="700" fill="#0f766e">Câu ' + q3 + '</text>');
+          out.push('<text x="' + (x3 + cw3 - 18).toFixed(1) + '" y="' + (y3 + 30).toFixed(1) + '" text-anchor="end" font-size="21" font-weight="700" fill="#0f172a">Đáp số: ....................</text>');
+          for (var wl = 1; wl <= 3; wl++) {
+            var wly = y3 + 44 + wl * 48;
+            out.push('<line x1="' + (x3 + 18).toFixed(1) + '" y1="' + wly.toFixed(1) + '" x2="' + (x3 + cw3 - 18).toFixed(1) + '" y2="' + wly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,5"/>');
+          }
+        } else {
+          out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="' + p3CardH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
+          out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="128" height="' + p3CardH + '" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
+          out.push('<line x1="' + (x3 + 128).toFixed(1) + '" y1="' + y3.toFixed(1) + '" x2="' + (x3 + 128).toFixed(1) + '" y2="' + (y3 + p3CardH).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
+          out.push('<text x="' + (x3 + 64).toFixed(1) + '" y="' + (y3 + p3CardH / 2 + 9).toFixed(1) + '" text-anchor="middle" font-size="26" font-weight="700" fill="#0f766e">Câu ' + q3 + '</text>');
+          out.push('<line x1="' + (x3 + 150).toFixed(1) + '" y1="' + (y3 + p3CardH - 28).toFixed(1) + '" x2="' + (x3 + cw3 - 22).toFixed(1) + '" y2="' + (y3 + p3CardH - 28).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,5"/>');
+        }
       }
       curY += 70 + p3Rows * (p3CardH + p3Gap);
     }
@@ -1549,6 +1595,7 @@
           '<div><label style="' + lblStyle + '">Đ.P3</label><input type="number" step="0.05" style="' + inpStyle + '" value="' + cfg.ptsP3 + '" onchange="OMRModule.setCfg(\'ptsP3\',+this.value,true)"></div>' +
         '</div>' +
         '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#334155;cursor:pointer"><input type="checkbox" ' + (cfg.showBrand !== false ? 'checked' : '') + ' onchange="OMRModule.setCfg(\'showBrand\',this.checked,true)"> Hiện dòng "LỚP HỌC THẦY THỌ"</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#0f766e;cursor:pointer"><input type="checkbox" ' + (cfg.showWorkLines ? 'checked' : '') + ' onchange="OMRModule.setCfg(\'showWorkLines\',this.checked,true)"> ✍️ Thêm dòng trình bày cho P.II &amp; P.III</label>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
           '<button id="omr-btn-download-pdf" type="button" onclick="OMRModule.downloadPDF()" style="padding:12px 10px;border-radius:12px;border:none;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(15,118,110,.26)">📥 TẢI PHIẾU (PDF)</button>' +
           '<button type="button" onclick="OMRModule.print()" style="padding:12px 10px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(2,132,199,.26)">🖨️ IN PHIẾU A4</button>' +
@@ -1724,7 +1771,7 @@
     setTab: function (tab) { state.activeTab = tab; saveState(); renderBody(); },
     applyTemplate: function (id) {
       if (!TEMPLATES[id]) return;
-      state.cfg = Object.assign({}, TEMPLATES[id], { sheetMode: state.cfg.sheetMode || 'bubble', examName: state.cfg.examName || 'Kiểm tra thường xuyên', examDate: state.cfg.examDate || '', examNote: '' });
+      state.cfg = Object.assign({}, TEMPLATES[id], { sheetMode: state.cfg.sheetMode || 'bubble', showWorkLines: Boolean(state.cfg.showWorkLines), examName: state.cfg.examName || 'Kiểm tra thường xuyên', examDate: state.cfg.examDate || '', examNote: '' });
       saveState(); renderBody();
     },
     setToday: function () {
