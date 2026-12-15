@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.364 — Đồng bộ mã 8012 cho NGUYỄN KHÔI NGUYÊN ở cả lớp 8A và 8B)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.364';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.365 — Bust cache students-db.js cho mã 8012 lớp 8A/8B)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.365';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
