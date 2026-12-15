@@ -11,6 +11,8 @@
   var STORAGE_KEY = 'thaytho_omr_state_v1';
   var PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  var JSPDF_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  var jspdfLoading = null;
 
   // Khung A4 chuẩn (10 đơn vị = 1 mm)
   var PAGE_W = 2100;
@@ -595,6 +597,75 @@
 
     out.push('</svg>');
     return out.join('');
+  }
+
+  function loadJsPdf() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+    if (jspdfLoading) return jspdfLoading;
+    jspdfLoading = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = JSPDF_CDN;
+      sc.onload = function () {
+        if (window.jspdf && window.jspdf.jsPDF) resolve(window.jspdf.jsPDF);
+        else reject(new Error('Không nạp được jsPDF'));
+      };
+      sc.onerror = function () { reject(new Error('Lỗi tải thư viện xuất PDF (kiểm tra mạng)')); };
+      document.head.appendChild(sc);
+    });
+    return jspdfLoading;
+  }
+
+  function svgToCanvasDataUrl(svgStr, widthPx, heightPx) {
+    return new Promise(function (resolve, reject) {
+      var blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement('canvas');
+        c.width = widthPx;
+        c.height = heightPx;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, widthPx, heightPx);
+        ctx.drawImage(img, 0, 0, widthPx, heightPx);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.96));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('Không chuyển được SVG sang ảnh'));
+      };
+      img.src = url;
+    });
+  }
+
+  function safeFileName(s) {
+    return String(s || 'PhieuTo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'PhieuTo';
+  }
+
+  async function downloadSheetPDF() {
+    var btn = document.getElementById('omr-btn-download-pdf');
+    var oldTxt = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tạo file PDF...'; }
+    try {
+      var layout = buildLayout(state.cfg);
+      var JsPDF = await loadJsPdf();
+      var pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      // Độ phân giải sắc nét (~200 DPI = 1654 x 2339 px -> file nhẹ & in cực nét)
+      var img1 = await svgToCanvasDataUrl(renderSheetSVG(layout), 1654, 2339);
+      pdf.addImage(img1, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+      if (layout.hasPage2) {
+        pdf.addPage('a4', 'portrait');
+        var img2 = await svgToCanvasDataUrl(renderEssayPage2SVG(layout), 1654, 2339);
+        pdf.addImage(img2, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+      }
+      var fName = 'Phieu_' + safeFileName(state.cfg.examName || state.cfg.title) + '_' + safeFileName(state.cfg.subject) + '.pdf';
+      pdf.save(fName);
+    } catch (err) {
+      alert('Không tạo được file PDF trực tiếp (' + (err && err.message ? err.message : err) + '). Thầy dùng nút IN -> chọn "Lưu dưới dạng PDF" nhé!');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = oldTxt || '📥 TẢI PHIẾU VỀ (PDF)'; }
+    }
   }
 
   function printSheet() {
@@ -1265,7 +1336,10 @@
           '<div><label style="' + lblStyle + '">Đ.P3</label><input type="number" step="0.05" style="' + inpStyle + '" value="' + cfg.ptsP3 + '" onchange="OMRModule.setCfg(\'ptsP3\',+this.value,true)"></div>' +
         '</div>' +
         '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#334155;cursor:pointer"><input type="checkbox" ' + (cfg.showBrand !== false ? 'checked' : '') + ' onchange="OMRModule.setCfg(\'showBrand\',this.checked,true)"> Hiện dòng "LỚP HỌC THẦY THỌ"</label>' +
-        '<button type="button" onclick="OMRModule.print()" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 6px 16px rgba(15,118,110,.28)">🖨️ IN / XUẤT PDF A4 SẮC NÉT</button>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button id="omr-btn-download-pdf" type="button" onclick="OMRModule.downloadPDF()" style="padding:12px 10px;border-radius:12px;border:none;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(15,118,110,.26)">📥 TẢI PHIẾU (PDF)</button>' +
+          '<button type="button" onclick="OMRModule.print()" style="padding:12px 10px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(2,132,199,.26)">🖨️ IN PHIẾU A4</button>' +
+        '</div>' +
       '</div>' +
       '<div style="background:#cbd5e1;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:18px;align-items:center;min-height:600px">' +
         '<div id="omr-preview-box" style="width:100%;max-width:680px;display:flex;flex-direction:column;gap:18px">' +
@@ -1460,6 +1534,7 @@
       }
     },
     print: printSheet,
+    downloadPDF: downloadSheetPDF,
     selectCode: function (c) { state.activeCode = c; saveState(); renderBody(); },
     addCode: function () {
       var nc = prompt('Nhập mã đề mới (VD: 102, 103...):', '');
