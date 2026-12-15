@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.350 — Thêm nút Tải phiếu trực tiếp dạng PDF A4)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.350';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.351 — Thêm chế độ Phiếu ghi đáp án không tô tròn)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.351';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
