@@ -421,21 +421,27 @@
 
     // Bảng điểm tổng hợp gọn đẹp
     var scX = ib.x + 28;
-    var scY = ib.y + 410;
+    var scY = ib.y + 394;
     var scW = ib.w - 56;
-    var scH = 152;
+    var scH = 112;
     out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="' + scH + '" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>');
     var scCols = layout.p4Lines > 0 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
     var scColW = scW / scCols.length;
-    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="44" rx="6" fill="#0f766e"/>');
-    out.push('<rect x="' + scX + '" y="' + (scY + 26) + '" width="' + scW + '" height="18" fill="#0f766e"/>');
+    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="40" rx="6" fill="#0f766e"/>');
+    out.push('<rect x="' + scX + '" y="' + (scY + 22) + '" width="' + scW + '" height="18" fill="#0f766e"/>');
     for (var sci = 0; sci < scCols.length; sci++) {
       if (sci > 0) out.push('<line x1="' + (scX + sci * scColW) + '" y1="' + scY + '" x2="' + (scX + sci * scColW) + '" y2="' + (scY + scH) + '" stroke="#cbd5e1" stroke-width="1.8"/>');
-      out.push('<text x="' + (scX + sci * scColW + scColW / 2) + '" y="' + (scY + 30) + '" text-anchor="middle" font-size="' + (scCols.length === 5 ? 18.5 : 21) + '" font-weight="800" fill="#ffffff">' + scCols[sci] + '</text>');
+      out.push('<text x="' + (scX + sci * scColW + scColW / 2) + '" y="' + (scY + 27) + '" text-anchor="middle" font-size="' + (scCols.length === 5 ? 18 : 20) + '" font-weight="700" fill="#ffffff">' + scCols[sci] + '</text>');
     }
-    // Hướng dẫn ngắn dưới bảng điểm
-    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 596) + '" text-anchor="middle" font-size="18.5" font-weight="700" fill="#475569">Lưu ý: Tô kín ô tròn bằng bút chì đen (hoặc bút bi xanh/đen).</text>');
-    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 624) + '" text-anchor="middle" font-size="18.5" font-weight="600" fill="#64748b">Không gạch bỏ, không làm nhàu nát phiếu, điền đủ SBD &amp; Mã đề.</text>');
+    // Ô Nhận xét của giáo viên ngay dưới bảng điểm
+    var cmY = scY + scH + 16;
+    var cmH = (ib.y + ib.h - 20) - cmY;
+    out.push('<rect x="' + scX + '" y="' + cmY + '" width="' + scW + '" height="' + cmH + '" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>');
+    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 28) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
+    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 62) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 62) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+    if (cmH >= 106) {
+      out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 96) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 96) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+    }
 
     // --- KHUNG SBD ---
     function drawDigitBox(box, title, cols) {
@@ -591,68 +597,70 @@
     var innerW = BW - 72;
     var curY = BY + 36;
 
-    // --- KHUNG ĐẦU PHIẾU GỌN ĐẸP (Kiểu A, SBD & Mã đề dạng ô viết tay) ---
-    var headH = 384;
-    var rightW = 500;
-    var infoW = innerW - rightW - 24;
+    // --- KHUNG ĐẦU PHIẾU ĐỒNG BỘ (Trái: Tiêu đề + Info + Điểm + Nhận xét | Phải: SBD & Mã đề vừa ghi vừa tô) ---
+    var ib = layout.boxes.info;
     var mainHeading = (cfg.examName && String(cfg.examName).trim())
       ? String(cfg.examName).trim().toUpperCase()
       : String(cfg.title || 'PHIẾU GHI ĐÁP ÁN').trim().toUpperCase();
 
     // Khung trái
-    out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + infoW + '" height="' + headH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
-    out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + infoW + '" height="8" rx="4" fill="#0f766e"/>');
+    out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="' + ib.h + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
+    out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="8" rx="4" fill="#0f766e"/>');
     if (cfg.showBrand !== false) {
-      out.push('<text x="' + (innerX + infoW / 2) + '" y="' + (curY + 50) + '" text-anchor="middle" font-size="27" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
+      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 52) + '" text-anchor="middle" font-size="27" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
     }
-    out.push('<text x="' + (innerX + infoW / 2) + '" y="' + (curY + (cfg.showBrand !== false ? 108 : 82)) + '" text-anchor="middle" font-size="46" font-weight="700" fill="#0f172a">' + esc(mainHeading) + '</text>');
-    out.push('<line x1="' + (innerX + 26) + '" y1="' + (curY + 136) + '" x2="' + (innerX + infoW - 26) + '" y2="' + (curY + 136) + '" stroke="#64748b" stroke-width="1.6"/>');
+    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 114 : 88)) + '" text-anchor="middle" font-size="48" font-weight="700" fill="#0f172a">' + esc(mainHeading) + '</text>');
+    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 144) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 144) + '" stroke="#64748b" stroke-width="1.6"/>');
 
     var dateText = cfg.examDate ? fmtExamDateLabel(cfg.examDate) : (cfg.examNote ? String(cfg.examNote) : fmtExamDateLabel(''));
-    var lx1 = innerX + 28;
-    var lx2 = innerX + infoW - 28;
-    out.push('<text x="' + lx1 + '" y="' + (curY + 190) + '" font-size="28" font-weight="700" fill="#0f172a">Môn thi: ' + esc(cfg.subject || '..................') + '</text>');
-    out.push('<text x="' + lx2 + '" y="' + (curY + 190) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">' + esc(dateText) + '</text>');
-    out.push('<text x="' + lx1 + '" y="' + (curY + 262) + '" font-size="28" font-weight="700" fill="#0f172a">Họ và tên thí sinh:</text>');
-    out.push('<line x1="' + (lx1 + 225) + '" y1="' + (curY + 266) + '" x2="' + lx2 + '" y2="' + (curY + 266) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
-    out.push('<text x="' + lx1 + '" y="' + (curY + 334) + '" font-size="28" font-weight="700" fill="#0f172a">Lớp:</text>');
-    out.push('<line x1="' + (lx1 + 68) + '" y1="' + (curY + 338) + '" x2="' + (lx2 - 285) + '" y2="' + (curY + 338) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
-    out.push('<text x="' + lx2 + '" y="' + (curY + 334) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">Phòng thi: ..............</text>');
+    var lx1 = ib.x + 30;
+    var lx2 = ib.x + ib.w - 30;
+    out.push('<text x="' + lx1 + '" y="' + (ib.y + 198) + '" font-size="28" font-weight="700" fill="#0f172a">Môn thi: ' + esc(cfg.subject || '..................') + '</text>');
+    out.push('<text x="' + lx2 + '" y="' + (ib.y + 198) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">' + esc(dateText) + '</text>');
+    out.push('<text x="' + lx1 + '" y="' + (ib.y + 270) + '" font-size="28" font-weight="700" fill="#0f172a">Họ và tên thí sinh:</text>');
+    out.push('<line x1="' + (lx1 + 225) + '" y1="' + (ib.y + 274) + '" x2="' + lx2 + '" y2="' + (ib.y + 274) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
+    out.push('<text x="' + lx1 + '" y="' + (ib.y + 342) + '" font-size="28" font-weight="700" fill="#0f172a">Lớp:</text>');
+    out.push('<line x1="' + (lx1 + 68) + '" y1="' + (ib.y + 346) + '" x2="' + (lx2 - 265) + '" y2="' + (ib.y + 346) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
+    out.push('<text x="' + lx2 + '" y="' + (ib.y + 342) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">Phòng thi: ..............</text>');
 
-    // Khung phải: Ô ghi SBD, Mã đề, Bảng điểm gọn đẹp
-    var rx = innerX + infoW + 24;
-    out.push('<rect x="' + rx + '" y="' + curY + '" width="' + rightW + '" height="' + headH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
-    // SBD
-    out.push('<rect x="' + rx + '" y="' + curY + '" width="' + rightW + '" height="44" rx="6" fill="#1e293b"/>');
-    out.push('<rect x="' + rx + '" y="' + (curY + 24) + '" width="' + rightW + '" height="20" fill="#1e293b"/>');
-    out.push('<text x="' + (rx + rightW / 2) + '" y="' + (curY + 31) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">SỐ BÁO DANH &amp; MÃ ĐỀ</text>');
-
-    out.push('<text x="' + (rx + 24) + '" y="' + (curY + 92) + '" font-size="24" font-weight="700" fill="#0f172a">SBD:</text>');
-    var sbdCnt = Math.max(4, Math.min(6, layout.sbdDigits || 4));
-    var boxW = 54, boxGap = 10;
-    var sbdStartX = rx + 110;
-    for (var si = 0; si < sbdCnt; si++) {
-      out.push('<rect x="' + (sbdStartX + si * (boxW + boxGap)) + '" y="' + (curY + 58) + '" width="' + boxW + '" height="54" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>');
-    }
-    out.push('<text x="' + (rx + 24) + '" y="' + (curY + 162) + '" font-size="24" font-weight="700" fill="#0f172a">Mã đề:</text>');
-    var codeCnt = Math.max(3, Math.min(4, layout.codeDigits || 3));
-    for (var ci = 0; ci < codeCnt; ci++) {
-      out.push('<rect x="' + (sbdStartX + ci * (boxW + boxGap)) + '" y="' + (curY + 128) + '" width="' + boxW + '" height="54" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>');
-    }
-
-    // Bảng điểm trong khung phải
-    var scX = rx + 18, scY = curY + 206, scW = rightW - 36, scH = 156;
-    var scCols = layout.hasPage2 ? ['P.I', 'P.II', 'P.III', 'P.IV', 'TỔNG'] : ['P.I', 'P.II', 'P.III', 'TỔNG'];
+    // Bảng điểm + ô Nhận xét của giáo viên ngay bên dưới
+    var scX = ib.x + 28, scY = ib.y + 394, scW = ib.w - 56, scH = 112;
+    var scCols = layout.hasPage2 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
     var scColW = scW / scCols.length;
-    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="' + scH + '" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>');
-    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="42" rx="4" fill="#0f766e"/>');
-    out.push('<rect x="' + scX + '" y="' + (scY + 24) + '" width="' + scW + '" height="18" fill="#0f766e"/>');
+    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="' + scH + '" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>');
+    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="40" rx="6" fill="#0f766e"/>');
+    out.push('<rect x="' + scX + '" y="' + (scY + 22) + '" width="' + scW + '" height="18" fill="#0f766e"/>');
     for (var sci = 0; sci < scCols.length; sci++) {
-      if (sci > 0) out.push('<line x1="' + (scX + sci * scColW) + '" y1="' + scY + '" x2="' + (scX + sci * scColW) + '" y2="' + (scY + scH) + '" stroke="#cbd5e1" stroke-width="1.6"/>');
-      out.push('<text x="' + (scX + sci * scColW + scColW / 2) + '" y="' + (scY + 29) + '" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">' + scCols[sci] + '</text>');
+      if (sci > 0) out.push('<line x1="' + (scX + sci * scColW) + '" y1="' + scY + '" x2="' + (scX + sci * scColW) + '" y2="' + (scY + scH) + '" stroke="#cbd5e1" stroke-width="1.8"/>');
+      out.push('<text x="' + (scX + sci * scColW + scColW / 2) + '" y="' + (scY + 27) + '" text-anchor="middle" font-size="' + (scCols.length === 5 ? 18 : 20) + '" font-weight="700" fill="#ffffff">' + scCols[sci] + '</text>');
+    }
+    var cmY = scY + scH + 16;
+    var cmH = (ib.y + ib.h - 20) - cmY;
+    out.push('<rect x="' + scX + '" y="' + cmY + '" width="' + scW + '" height="' + cmH + '" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>');
+    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 28) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
+    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 62) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 62) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+    if (cmH >= 106) {
+      out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 96) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 96) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
     }
 
-    curY += headH + 34;
+    // Khung phải: SBD & Mã đề vừa ghi vừa tô giống hệt bên Phiếu tô (OMR)
+    function drawDigitBoxW(box, title, cols) {
+      out.push('<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>');
+      out.push('<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="48" rx="8" fill="#1e293b"/>');
+      out.push('<rect x="' + box.x + '" y="' + (box.y + 28) + '" width="' + box.w + '" height="20" fill="#1e293b"/>');
+      out.push('<text x="' + (box.x + box.w / 2) + '" y="' + (box.y + 33) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff" letter-spacing="0.8">' + esc(title) + '</text>');
+      var wBoxSize = 48;
+      cols.forEach(function (col) {
+        out.push('<rect x="' + (col.x - wBoxSize / 2) + '" y="' + (col.writeY - 22) + '" width="' + wBoxSize + '" height="54" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="2"/>');
+        col.digits.forEach(function (dig) {
+          out.push(renderBubbleSVG(dig.cx, dig.cy, dig.r, dig.val));
+        });
+      });
+    }
+    drawDigitBoxW(layout.boxes.sbd, 'SỐ BÁO DANH', layout.sbd);
+    drawDigitBoxW(layout.boxes.code, 'MÃ ĐỀ THI', layout.code);
+
+    curY = ib.y + ib.h + 34;
 
     // --- PHẦN I (Bảng ghi A / B / C / D) ---
     if (layout.p1 > 0) {
@@ -738,26 +746,6 @@
         out.push('<line x1="' + (x3 + 150).toFixed(1) + '" y1="' + (y3 + p3CardH - 28).toFixed(1) + '" x2="' + (x3 + cw3 - 22).toFixed(1) + '" y2="' + (y3 + p3CardH - 28).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,5"/>');
       }
       curY += 70 + p3Rows * (p3CardH + p3Gap);
-    }
-
-    // Ô Nhận xét của giáo viên (gọn đẹp trên Phiếu ghi đáp án, tận dụng khoảng trống cuối trang)
-    var noteBottomLimit = layout.hasPage2 ? (BY + BH - 52) : (BY + BH - 36);
-    var availNoteH = noteBottomLimit - curY - 12;
-    if (availNoteH >= 170) {
-      var noteH = Math.min(340, Math.max(190, availNoteH));
-      out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="' + noteH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
-      out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="48" rx="6" fill="#f1f5f9"/>');
-      out.push('<rect x="' + innerX + '" y="' + (curY + 28) + '" width="' + innerW + '" height="20" fill="#f1f5f9"/>');
-      out.push('<line x1="' + innerX + '" y1="' + (curY + 48) + '" x2="' + (innerX + innerW) + '" y2="' + (curY + 48) + '" stroke="#cbd5e1" stroke-width="1.6"/>');
-      out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 33) + '" font-size="25" font-weight="700" fill="#0f766e">NHẬN XÉT CỦA GIÁO VIÊN</text>');
-      var nLines = Math.max(2, Math.floor((noteH - 64) / 58));
-      var nPitch = (noteH - 60) / (nLines + 0.35);
-      for (var nl = 1; nl <= nLines; nl++) {
-        var nly = curY + 48 + nl * nPitch;
-        if (nly < curY + noteH - 12) {
-          out.push('<line x1="' + (innerX + 26) + '" y1="' + nly.toFixed(1) + '" x2="' + (innerX + innerW - 26) + '" y2="' + nly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,5"/>');
-        }
-      }
     }
 
     if (layout.hasPage2) {
