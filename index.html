@@ -21867,15 +21867,28 @@ function parseExamRichLines(richLines) {
                                 if (remoteTs) hit.updatedAt = remoteTs;
                                 changed = true;
                             }
-                        } else if (!localCls.students.some(ls => cmNormLoose(ls.name) === cmNormLoose(st.n))) {
-                            localCls.students.push({
-                                id: cmUid('st'),
-                                addedAt: Date.now(),
-                                code: st.c,
-                                name: st.n,
-                                note: `Mã HS: ${st.c} | Mật khẩu: ${st.p || '222'}`
-                            });
-                            changed = true;
+                        } else {
+                            const byName = (localCls.students || []).find(ls => cmNormLoose(ls.name) === cmNormLoose(st.n));
+                            if (byName) {
+                                const localTs = Number(byName.updatedAt || 0);
+                                const remoteTs = Number(st.u || 0);
+                                if (remoteTs > localTs) {
+                                    const oldPass = cmParseStudentCreds(byName).pass || st.p || '222';
+                                    byName.code = st.c;
+                                    byName.note = `Mã HS: ${st.c} | Mật khẩu: ${oldPass}`;
+                                    byName.updatedAt = remoteTs;
+                                    changed = true;
+                                }
+                            } else {
+                                localCls.students.push({
+                                    id: cmUid('st'),
+                                    addedAt: Date.now(),
+                                    code: st.c,
+                                    name: st.n,
+                                    note: `Mã HS: ${st.c} | Mật khẩu: ${st.p || '222'}`
+                                });
+                                changed = true;
+                            }
                         }
                     });
                     const asList = Array.isArray(cl.as) ? cl.as : (cl.as ? Object.values(cl.as) : []);
