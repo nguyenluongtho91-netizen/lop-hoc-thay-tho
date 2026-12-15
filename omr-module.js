@@ -88,8 +88,19 @@
   var P1_OPTS = ['A', 'B', 'C', 'D'];
   var P2_SUBS = ['a', 'b', 'c', 'd'];
 
+  var EXAM_PRESETS = [
+    'Kiểm tra thường xuyên',
+    'Kiểm tra 15 phút',
+    'Kiểm tra giữa kì 1',
+    'Kiểm tra cuối kì 1',
+    'Kiểm tra giữa kì 2',
+    'Kiểm tra cuối kì 2',
+    'Thi thử vào 10',
+    'Thi thử THPT QG'
+  ];
+
   var DEFAULT_STATE = {
-    cfg: Object.assign({}, TEMPLATES.chem2025, { examNote: 'Năm học 2026 – 2027' }),
+    cfg: Object.assign({}, TEMPLATES.chem2025, { examName: 'Kiểm tra thường xuyên', examNote: 'Năm học 2026 – 2027' }),
     activeTab: 'design', // design | keys | scan
     activeCode: '101',
     keys: {
@@ -369,10 +380,13 @@
     out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="8" rx="4" fill="#0f766e"/>');
 
     if (cfg.showBrand !== false) {
-      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 48) + '" text-anchor="middle" font-size="26" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
+      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 46) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
     }
-    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 108 : 82)) + '" text-anchor="middle" font-size="46" font-weight="700" fill="#0f172a" letter-spacing="0.5">' + esc(cfg.title || 'PHIẾU TRẢ LỜI TRẮC NGHIỆM') + '</text>');
-    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 136) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 136) + '" stroke="#64748b" stroke-width="1.6"/>');
+    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 100 : 76)) + '" text-anchor="middle" font-size="44" font-weight="700" fill="#0f172a" letter-spacing="0.5">' + esc(cfg.title || 'PHIẾU TRẢ LỜI TRẮC NGHIỆM') + '</text>');
+    if (cfg.examName && String(cfg.examName).trim()) {
+      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 134 : 114)) + '" text-anchor="middle" font-size="26" font-weight="700" font-style="italic" fill="#334155">' + esc(String(cfg.examName).trim()) + '</text>');
+    }
+    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 150) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 150) + '" stroke="#64748b" stroke-width="1.6"/>');
 
     // Dòng thông tin thí sinh (gọn đẹp, không dòng chữ ký)
     var lineX1 = ib.x + 30;
@@ -545,7 +559,7 @@
     // Header gọn đẹp Mặt 2 (chuẩn Times New Roman)
     out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="128" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
     out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="8" rx="4" fill="#0f766e"/>');
-    out.push('<text x="' + (innerX + 26) + '" y="' + (topY + 50) + '" font-size="34" font-weight="700" fill="#0f172a">PHẦN IV. TỰ LUẬN <tspan font-size="25" font-weight="400" fill="#334155">' + (cfg.maxP4 ? '(Tối đa ' + fmtNum(cfg.maxP4) + ' điểm)' : '') + ' — Môn: ' + esc(cfg.subject || '') + '</tspan></text>');
+    out.push('<text x="' + (innerX + 26) + '" y="' + (topY + 50) + '" font-size="34" font-weight="700" fill="#0f172a">PHẦN IV. TỰ LUẬN <tspan font-size="25" font-weight="400" fill="#334155">' + (cfg.maxP4 ? '(Tối đa ' + fmtNum(cfg.maxP4) + ' điểm)' : '') + (cfg.examName ? ' — ' + esc(cfg.examName) : '') + ' — Môn: ' + esc(cfg.subject || '') + '</tspan></text>');
     out.push('<text x="' + (innerX + 26) + '" y="' + (topY + 98) + '" font-size="27" font-weight="700" fill="#1e293b">Họ và tên: ......................................................  SBD: ..............  Lớp: ...........</text>');
 
     // Ô Điểm Tự luận góc phải
@@ -1210,6 +1224,16 @@
         '<hr style="border:none;border-top:1px solid #e2e8f0;margin:2px 0">' +
         '<div style="font-weight:900;font-size:14px;color:#0f172a">ĐIỀU CHỈNH SỐ CÂU &amp; TIÊU ĐỀ</div>' +
         '<div><label style="' + lblStyle + '">Tiêu đề phiếu</label><input style="' + inpStyle + '" value="' + esc(cfg.title) + '" oninput="OMRModule.setCfg(\'title\',this.value)"></div>' +
+        '<div><label style="' + lblStyle + '">Kì thi / Bài kiểm tra (bấm chọn nhanh)</label>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px">' +
+            EXAM_PRESETS.map(function (ep) {
+              var on = String(cfg.examName || '') === ep;
+              return '<button type="button" onclick="OMRModule.setCfg(\'examName\',' + JSON.stringify(ep).replace(/"/g, '&quot;') + ',true)" style="padding:4px 9px;border-radius:999px;border:1.5px solid ' + (on ? '#0f766e' : '#cbd5e1') + ';background:' + (on ? '#0f766e' : '#f8fafc') + ';color:' + (on ? '#fff' : '#334155') + ';font-size:11.5px;font-weight:700;cursor:pointer">' + esc(ep) + '</button>';
+            }).join('') +
+            '<button type="button" onclick="OMRModule.setCfg(\'examName\',\'\',true)" style="padding:4px 9px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#64748b;font-size:11.5px;font-weight:700;cursor:pointer">Ẩn</button>' +
+          '</div>' +
+          '<input style="' + inpStyle + '" value="' + esc(cfg.examName || '') + '" placeholder="Hoặc tự gõ tên kì thi..." oninput="OMRModule.setCfg(\'examName\',this.value)">' +
+        '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
           '<div><label style="' + lblStyle + '">Môn học</label><input style="' + inpStyle + '" value="' + esc(cfg.subject) + '" oninput="OMRModule.setCfg(\'subject\',this.value)"></div>' +
           '<div><label style="' + lblStyle + '">Ghi chú ngày/kì</label><input style="' + inpStyle + '" value="' + esc(cfg.examNote || '') + '" oninput="OMRModule.setCfg(\'examNote\',this.value)"></div>' +
@@ -1399,7 +1423,7 @@
     setTab: function (tab) { state.activeTab = tab; saveState(); renderBody(); },
     applyTemplate: function (id) {
       if (!TEMPLATES[id]) return;
-      state.cfg = Object.assign({}, TEMPLATES[id], { examNote: state.cfg.examNote || 'Năm học 2026 – 2027' });
+      state.cfg = Object.assign({}, TEMPLATES[id], { examName: state.cfg.examName || 'Kiểm tra thường xuyên', examNote: state.cfg.examNote || 'Năm học 2026 – 2027' });
       saveState(); renderBody();
     },
     setCfg: function (k, v, fullRerender) {
