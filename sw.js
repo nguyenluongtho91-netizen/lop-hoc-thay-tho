@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.354 — Tùy chọn thêm dòng trình bày cho P.II & P.III)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.354';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.355 — Cân đối kín trang A4, tăng dòng P.II/P.III & xóa ô nhận xét trùng ở cuối OMR)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.355';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
