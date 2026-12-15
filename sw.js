@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.365 — Bust cache students-db.js cho mã 8012 lớp 8A/8B)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.365';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.366 — Đồng bộ mã 8006 cho NGUYỄN DUY TUẤN HUY ở cả lớp 8A và 8B)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.366';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
