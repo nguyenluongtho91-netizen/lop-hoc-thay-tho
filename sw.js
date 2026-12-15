@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.361 — Giãn rộng dòng kẻ ô Nhận xét của giáo viên)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.361';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.362 — Thêm khảo sát lịch trống buổi chiều 14h–17h T2–T6)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.362';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   './word-template.js',
   './bank-module.js',
   './omr-module.js',
+  './survey-module.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

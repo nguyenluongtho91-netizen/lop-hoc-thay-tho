@@ -1140,6 +1140,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 <button id="btn-omr-sidebar" type="button" onclick="if (window.OMRModule) OMRModule.open()" title="Tạo phiếu tô trắc nghiệm chuẩn Bộ (không ô đen) &amp; chấm tự động từ file scan PDF/Ảnh" class="side-btn teacher-only-btn">
                     📝 PHIẾU TÔ &amp; CHẤM
                 </button>
+                <!-- [Teacher Only: Khảo sát lịch trống học sinh] -->
+                <button id="btn-survey-sidebar" type="button" onclick="if (window.SurveyModule) SurveyModule.open()" title="Tạo khảo sát &amp; tổng hợp lịch trống buổi chiều (14h–17h, T2–T6) để kèm hỗ trợ học sinh" class="side-btn teacher-only-btn">
+                    🗓 KHẢO SÁT LỊCH
+                </button>
                 <!-- [Teacher Only: Cài đặt AI miễn phí] -->
                 <button id="btn-ai-settings-sidebar" type="button" onclick="openAISettingsModal()" title="Cài đặt &amp; kiểm tra Gemini API Key miễn phí (chấm tự luận &amp; thẩm định đề)" class="side-btn teacher-only-btn bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black shadow-md">
                     🔑 CÀI ĐẶT AI
@@ -25824,6 +25828,14 @@ function parseExamRichLines(richLines) {
             }, 30);
         })(stuId);
 
+        // Thẻ khảo sát lịch trống chiều (14h–17h, T2–T6) đồng bộ từ SurveyModule
+        s += '<div id="sp-survey-notice-slot"></div>';
+        (function (idObj) {
+            setTimeout(function () {
+                try { if (window.SurveyModule && SurveyModule.loadStudentSlot) SurveyModule.loadStudentSlot(idObj); } catch (e) {}
+            }, 40);
+        })(stuId);
+
         // 2. Các thẻ truy cập nhanh (chỉ hiện đúng những mục học sinh được cấp quyền)
         s += '<div class="sp-actions">' +
              '<button type="button" class="sp-act cls" data-c83="myclasses">' +
@@ -29046,6 +29058,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 </script>
 <script id="code129-bank" src="bank-module.js?v=4.100"></script>
 <script id="omr-module-script" src="omr-module.js?v=4.361"></script>
+<script id="survey-module-script" src="survey-module.js?v=4.362"></script>
 <script id="code153-bank-import">
 /* [CODE153] TẠO VÀ CHỈNH SỬA ĐỀ THI <-> NGÂN HÀNG ĐỀ
    (1) Nút "NHẬP TỪ NGÂN HÀNG ĐỀ": chọn Môn > Khối > Chương / Bài, lấy toàn bộ hoặc theo số câu từng mức độ (NB/TH/VD/VDC).
