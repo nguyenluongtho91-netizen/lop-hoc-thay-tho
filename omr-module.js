@@ -544,6 +544,31 @@
       });
     }
 
+    // Ô Nhận xét của giáo viên (trên Phiếu tô OMR nếu còn khoảng trống dưới cùng)
+    var b1End = layout.boxes.p1 ? (layout.boxes.p1.y + layout.boxes.p1.h) : (layout.boxes.info.y + layout.boxes.info.h);
+    var b2End = layout.boxes.p2 ? (layout.boxes.p2.y + layout.boxes.p2.h) : b1End;
+    var b3End = layout.boxes.p3 ? (layout.boxes.p3.y + layout.boxes.p3.h) : b2End;
+    var omrLastY = Math.max(b1End, b2End, b3End) + 28;
+    var omrLimit = layout.hasPage2 ? (BY + BH - 52) : (BY + BH - 34);
+    var omrAvail = omrLimit - omrLastY;
+    if (omrAvail >= 165) {
+      var omrNoteH = Math.min(280, Math.max(175, omrAvail));
+      var nx = BX + 36, nw = BW - 72;
+      out.push('<rect x="' + nx + '" y="' + omrLastY + '" width="' + nw + '" height="' + omrNoteH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
+      out.push('<rect x="' + nx + '" y="' + omrLastY + '" width="' + nw + '" height="46" rx="6" fill="#f1f5f9"/>');
+      out.push('<rect x="' + nx + '" y="' + (omrLastY + 26) + '" width="' + nw + '" height="20" fill="#f1f5f9"/>');
+      out.push('<line x1="' + nx + '" y1="' + (omrLastY + 46) + '" x2="' + (nx + nw) + '" y2="' + (omrLastY + 46) + '" stroke="#cbd5e1" stroke-width="1.6"/>');
+      out.push('<text x="' + (nx + 24) + '" y="' + (omrLastY + 32) + '" font-size="24" font-weight="700" fill="#0f766e">NHẬN XÉT CỦA GIÁO VIÊN</text>');
+      var oLines = Math.max(2, Math.floor((omrNoteH - 58) / 56));
+      var oPitch = (omrNoteH - 56) / (oLines + 0.35);
+      for (var ol = 1; ol <= oLines; ol++) {
+        var oly = omrLastY + 46 + ol * oPitch;
+        if (oly < omrLastY + omrNoteH - 12) {
+          out.push('<line x1="' + (nx + 26) + '" y1="' + oly.toFixed(1) + '" x2="' + (nx + nw - 26) + '" y2="' + oly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,5"/>');
+        }
+      }
+    }
+
     // Ghi chú mặt sau nếu có Tự luận (Trang 2)
     if (layout.hasPage2) {
       out.push('<text x="' + (PAGE_W / 2) + '" y="' + (BY + BH - 18) + '" text-anchor="middle" font-size="19" font-weight="800" fill="#0f766e">→ Phần IV (Tự luận) trình bày ở mặt sau (Trang 2)</text>');
@@ -713,6 +738,26 @@
         out.push('<line x1="' + (x3 + 150).toFixed(1) + '" y1="' + (y3 + p3CardH - 28).toFixed(1) + '" x2="' + (x3 + cw3 - 22).toFixed(1) + '" y2="' + (y3 + p3CardH - 28).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,5"/>');
       }
       curY += 70 + p3Rows * (p3CardH + p3Gap);
+    }
+
+    // Ô Nhận xét của giáo viên (gọn đẹp trên Phiếu ghi đáp án, tận dụng khoảng trống cuối trang)
+    var noteBottomLimit = layout.hasPage2 ? (BY + BH - 52) : (BY + BH - 36);
+    var availNoteH = noteBottomLimit - curY - 12;
+    if (availNoteH >= 170) {
+      var noteH = Math.min(340, Math.max(190, availNoteH));
+      out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="' + noteH + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
+      out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="48" rx="6" fill="#f1f5f9"/>');
+      out.push('<rect x="' + innerX + '" y="' + (curY + 28) + '" width="' + innerW + '" height="20" fill="#f1f5f9"/>');
+      out.push('<line x1="' + innerX + '" y1="' + (curY + 48) + '" x2="' + (innerX + innerW) + '" y2="' + (curY + 48) + '" stroke="#cbd5e1" stroke-width="1.6"/>');
+      out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 33) + '" font-size="25" font-weight="700" fill="#0f766e">NHẬN XÉT CỦA GIÁO VIÊN</text>');
+      var nLines = Math.max(2, Math.floor((noteH - 64) / 58));
+      var nPitch = (noteH - 60) / (nLines + 0.35);
+      for (var nl = 1; nl <= nLines; nl++) {
+        var nly = curY + 48 + nl * nPitch;
+        if (nly < curY + noteH - 12) {
+          out.push('<line x1="' + (innerX + 26) + '" y1="' + nly.toFixed(1) + '" x2="' + (innerX + innerW - 26) + '" y2="' + nly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5,5"/>');
+        }
+      }
     }
 
     if (layout.hasPage2) {

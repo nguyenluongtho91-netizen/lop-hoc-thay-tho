@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.351 — Thêm chế độ Phiếu ghi đáp án không tô tròn)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.351';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.352 — Thêm ô Nhận xét của giáo viên trên phiếu tô và phiếu ghi đáp án)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.352';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
