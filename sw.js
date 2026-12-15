@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.356 — Tự động tách trang khi thiếu chỗ & làm nổi bật ô TỔNG ĐIỂM)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.356';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.357 — Chia cột P.III cân xứng & thêm khoảng cách thoáng dưới đầu phiếu)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.357';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

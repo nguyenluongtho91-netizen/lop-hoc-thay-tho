@@ -681,8 +681,21 @@
     drawDigitBoxW(layout.boxes.sbd, 'SỐ BÁO DANH', layout.sbd);
     drawDigitBoxW(layout.boxes.code, 'MÃ ĐỀ THI', layout.code);
 
-    curY = ib.y + ib.h + 34;
+    // Tính chiều cao ước lượng các phần để chừa khoảng cách thoáng đẹp dưới khung đầu phiếu (1-2 dòng)
     var bottomLimit = BY + BH - 44;
+    var topGap = 36;
+    if (!workOnAll) {
+      var estP1 = layout.p1 > 0 ? (58 + Math.ceil(layout.p1 / (layout.p1 <= 10 ? Math.min(5, layout.p1) : (layout.p1 <= 12 ? 6 : (layout.p1 <= 20 ? 5 : 8)))) * (layout.p1 <= 12 ? 120 : 104) + 46) : 0;
+      var estP2 = layout.p2 > 0 ? (68 + Math.ceil(layout.p2 / 4) * 300 + Math.max(0, Math.ceil(layout.p2 / 4) - 1) * 18 + 30) : 0;
+      var estP3c = (layout.p3 === 4 || layout.p3 === 2) ? 2 : (layout.p3 === 1 ? 1 : 3);
+      var estP3 = layout.p3 > 0 ? (68 + Math.ceil(layout.p3 / estP3c) * 140 + Math.max(0, Math.ceil(layout.p3 / estP3c) - 1) * 18) : 0;
+      var slack = (bottomLimit - (ib.y + ib.h)) - (estP1 + estP2 + estP3);
+      if (slack > 140) topGap = Math.min(116, 48 + Math.floor(slack * 0.22));
+      else if (slack > 70) topGap = 68;
+    } else {
+      topGap = 54;
+    }
+    curY = ib.y + ib.h + topGap;
 
     function pushNewPage() {
       out.push('</svg>');
@@ -712,7 +725,7 @@
         out.push('<line x1="' + cellX.toFixed(1) + '" y1="' + (cellY + 34).toFixed(1) + '" x2="' + (cellX + cellW).toFixed(1) + '" y2="' + (cellY + 34).toFixed(1) + '" stroke="#cbd5e1" stroke-width="1.4"/>');
         out.push('<text x="' + (cellX + cellW / 2).toFixed(1) + '" y="' + (cellY + 25).toFixed(1) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#0f766e">Câu ' + q + '</text>');
       }
-      curY += p1H + 30;
+      curY += p1H + (workOnAll ? 32 : 44);
     }
 
     // --- PHẦN II ---
@@ -773,33 +786,34 @@
           });
         }
       }
-      curY += p2NeedH + 30;
+      curY += p2NeedH + (workOnAll ? 30 : 44);
     }
 
-    // --- PHẦN III (Tự động chuyển sang trang mới nếu thiếu chỗ — TUYỆT ĐỐI KHÔNG tràn khung!) ---
+    // --- PHẦN III (Chia cột cân xứng: 4 câu -> 2x2, 5 câu -> 3+2 căn giữa, 6 câu -> 3x2 — TUYỆT ĐỐI KHÔNG tràn khung!) ---
     if (layout.p3 > 0) {
-      var p3Cols = workOnAll ? 2 : (layout.p3 <= 3 ? layout.p3 : 3);
+      var p3Cols = workOnAll ? 2 : (layout.p3 === 1 ? 1 : (layout.p3 === 2 || layout.p3 === 4 ? 2 : 3));
       var p3Rows = Math.ceil(layout.p3 / p3Cols);
-      var p3Gap = 18;
-      var p3CardH = workOnAll ? 340 : 140;
+      var p3Gap = 20;
+      var p3CardH = workOnAll ? 340 : 148;
       var p3NeedH = 68 + p3Rows * p3CardH + Math.max(0, p3Rows - 1) * p3Gap;
       if (curY + p3NeedH > bottomLimit && curY > BY + 250) {
         pushNewPage();
-        // Nếu vừa sang trang mới mà còn dư chỗ thoáng -> kéo cao khung P.III để nhiều dòng hơn!
         var availP3 = bottomLimit - curY - 68 - Math.max(0, p3Rows - 1) * p3Gap;
         if (workOnAll && availP3 > p3Rows * p3CardH) {
           p3CardH = Math.min(540, Math.floor(availP3 / p3Rows));
         }
       } else if (curY + p3NeedH < bottomLimit - 120 && !layout.hasPage2) {
         var extra3 = bottomLimit - (curY + p3NeedH);
-        p3CardH = Math.min(workOnAll ? 460 : 220, p3CardH + Math.floor(extra3 / p3Rows));
+        p3CardH = Math.min(workOnAll ? 460 : 210, p3CardH + Math.floor(extra3 / p3Rows));
       }
       out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
       out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN III. <tspan font-size="23" font-weight="400" fill="#334155">Trả lời ngắn ' + (workOnAll ? '(trình bày lời giải &amp; ghi đáp số)' : '(ghi kết quả vào ô tương ứng)') + '</tspan></text>');
       var cw3 = (innerW - (p3Cols - 1) * p3Gap) / p3Cols;
       for (var q3 = 1; q3 <= layout.p3; q3++) {
         var r3 = Math.floor((q3 - 1) / p3Cols), c3 = (q3 - 1) % p3Cols;
-        var x3 = innerX + c3 * (cw3 + p3Gap), y3 = curY + 68 + r3 * (p3CardH + p3Gap);
+        var itemsInRow3 = (r3 === p3Rows - 1) ? (layout.p3 - r3 * p3Cols) : p3Cols;
+        var rowOff3 = (innerW - (itemsInRow3 * cw3 + (itemsInRow3 - 1) * p3Gap)) / 2;
+        var x3 = innerX + rowOff3 + c3 * (cw3 + p3Gap), y3 = curY + 68 + r3 * (p3CardH + p3Gap);
         if (workOnAll) {
           out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="' + p3CardH.toFixed(1) + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
           out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="44" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
