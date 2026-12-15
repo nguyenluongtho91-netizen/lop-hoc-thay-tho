@@ -733,7 +733,7 @@
       var p2PerRow = workOnAll ? (layout.p2 <= 2 ? layout.p2 : 2) : (layout.p2 <= 4 ? layout.p2 : 4);
       var p2Rows = Math.ceil(layout.p2 / p2PerRow);
       var p2Gap = 18;
-      var p2CardH = workOnAll ? 420 : 300;
+      var p2CardH = workOnAll ? 420 : (layout.p2 <= 4 ? 380 : 340);
       var p2NeedH = 68 + p2Rows * p2CardH + Math.max(0, p2Rows - 1) * p2Gap;
       if (curY + p2NeedH > bottomLimit && curY > BY + 250) {
         pushNewPage();
@@ -767,22 +767,24 @@
           });
         }
       } else {
-        var cardW2b = Math.min(440, (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow);
+        var cardW2b = layout.p2 <= 2
+          ? Math.min(760, (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow)
+          : Math.min(460, (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow);
         for (var q2 = 1; q2 <= layout.p2; q2++) {
           var rr = Math.floor((q2 - 1) / 4), cc = (q2 - 1) % 4;
           var inRow = (rr === p2Rows - 1) ? (layout.p2 - rr * 4) : 4;
           var offX = (innerW - (inRow * cardW2b + (inRow - 1) * p2Gap)) / 2;
           var bx = innerX + offX + cc * (cardW2b + p2Gap), by = curY + 68 + rr * (p2CardH + p2Gap);
           out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2b.toFixed(1) + '" height="' + p2CardH.toFixed(1) + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
-          out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2b.toFixed(1) + '" height="44" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
-          out.push('<line x1="' + bx.toFixed(1) + '" y1="' + (by + 44).toFixed(1) + '" x2="' + (bx + cardW2b).toFixed(1) + '" y2="' + (by + 44).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
-          out.push('<text x="' + (bx + cardW2b / 2).toFixed(1) + '" y="' + (by + 30).toFixed(1) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e">Câu ' + q2 + '</text>');
+          out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2b.toFixed(1) + '" height="48" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
+          out.push('<line x1="' + bx.toFixed(1) + '" y1="' + (by + 48).toFixed(1) + '" x2="' + (bx + cardW2b).toFixed(1) + '" y2="' + (by + 48).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
+          out.push('<text x="' + (bx + cardW2b / 2).toFixed(1) + '" y="' + (by + 33).toFixed(1) + '" text-anchor="middle" font-size="27" font-weight="700" fill="#0f766e">Câu ' + q2 + '</text>');
           var rowH2 = (p2CardH - 54) / 4;
           P2_SUBS.forEach(function (sb, si) {
-            var sy = by + 50 + si * rowH2;
-            if (si > 0) out.push('<line x1="' + (bx + 14).toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + (bx + cardW2b - 14).toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1.4"/>');
-            out.push('<text x="' + (bx + 36).toFixed(1) + '" y="' + (sy + rowH2 / 2 + 8).toFixed(1) + '" font-size="26" font-weight="700" fill="#0f172a">' + sb + ')</text>');
-            out.push('<rect x="' + (bx + cardW2b * 0.44).toFixed(1) + '" y="' + (sy + 10).toFixed(1) + '" width="' + (cardW2b * 0.46).toFixed(1) + '" height="' + (rowH2 - 20).toFixed(1) + '" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>');
+            var sy = by + 51 + si * rowH2;
+            if (si > 0) out.push('<line x1="' + (bx + 16).toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + (bx + cardW2b - 16).toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1.4"/>');
+            out.push('<text x="' + (bx + Math.max(38, cardW2b * 0.14)).toFixed(1) + '" y="' + (sy + rowH2 / 2 + 10).toFixed(1) + '" font-size="28" font-weight="700" fill="#0f172a">' + sb + ')</text>');
+            out.push('<rect x="' + (bx + cardW2b * 0.36).toFixed(1) + '" y="' + (sy + 9).toFixed(1) + '" width="' + (cardW2b * 0.56).toFixed(1) + '" height="' + (rowH2 - 18).toFixed(1) + '" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>');
           });
         }
       }

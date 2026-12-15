@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.358 — Tăng khoảng cách thoáng quanh bảng điểm và ô nhận xét)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.358';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.359 — Phóng to ô viết Đ/S Phần II cho dễ viết tay)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.359';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
