@@ -77,7 +77,7 @@
       subject: 'Toán học',
       title: 'PHIẾU TRẢ LỜI & TỰ LUẬN',
       subtitle: 'BÀI KIỂM TRA 4 PHẦN (TRẮC NGHIỆM + TỰ LUẬN)',
-      p1: 12, p2: 2, p3: 4, p4Lines: 34,
+      p1: 12, p2: 2, p3: 4, p4Lines: 31,
       sbdDigits: 4, codeDigits: 3,
       ptsP1: 0.25, ptsP3: 0.25, maxP4: 3,
       showBrand: true
@@ -356,7 +356,7 @@
   function renderSheetSVG(layout) {
     var cfg = layout.cfg;
     var out = [];
-    out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '" width="100%" style="display:block;background:#fff;font-family:\'Segoe UI\',Arial,Helvetica,sans-serif">');
+    out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '" width="100%" style="display:block;background:#fff;font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif">');
     // Nền trắng
     out.push('<rect x="0" y="0" width="' + PAGE_W + '" height="' + PAGE_H + '" fill="#ffffff"/>');
     // Khung viền chữ nhật mảnh duy nhất bao quanh phiếu (mốc định vị quang học)
@@ -364,34 +364,34 @@
 
     // --- KHUNG THÔNG TIN TRÁI ---
     var ib = layout.boxes.info;
-    out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="' + ib.h + '" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>');
+    out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="' + ib.h + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
     // Dải accent thanh mảnh đầu khung
-    out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="10" rx="5" fill="#0f766e"/>');
+    out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="8" rx="4" fill="#0f766e"/>');
 
     if (cfg.showBrand !== false) {
-      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 46) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#0f766e" letter-spacing="2">LỚP HỌC THẦY THỌ</text>');
+      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 44) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
     }
-    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 98 : 74)) + '" text-anchor="middle" font-size="40" font-weight="900" fill="#0f172a" letter-spacing="1">' + esc(cfg.title || 'PHIẾU TRẢ LỜI TRẮC NGHIỆM') + '</text>');
-    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 132 : 112)) + '" text-anchor="middle" font-size="20" font-weight="700" fill="#475569">' + esc(cfg.subtitle || '') + '</text>');
-    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 154) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 154) + '" stroke="#cbd5e1" stroke-width="2"/>');
+    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 96 : 74)) + '" text-anchor="middle" font-size="44" font-weight="700" fill="#0f172a" letter-spacing="0.5">' + esc(cfg.title || 'PHIẾU TRẢ LỜI TRẮC NGHIỆM') + '</text>');
+    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 132 : 112)) + '" text-anchor="middle" font-size="23" font-weight="700" fill="#334155">' + esc(cfg.subtitle || '') + '</text>');
+    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 150) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 150) + '" stroke="#64748b" stroke-width="1.6"/>');
 
-    // Dòng thông tin thí sinh
+    // Dòng thông tin thí sinh (cỡ chữ & giãn dòng chuẩn văn bản hành chính Bộ GD&ĐT)
     var lineX1 = ib.x + 30;
     var lineX2 = ib.x + ib.w - 30;
     var rowsInfo = [
-      { label: 'Môn thi: ' + (cfg.subject || '..................'), right: cfg.examNote ? String(cfg.examNote) : 'Ngày: ...../...../202...', y: ib.y + 196, dotted: false },
-      { label: 'Họ và tên thí sinh:', y: ib.y + 252, dotted: true, lx: lineX1 + 215 },
-      { label: 'Lớp:', right: 'Phòng thi: ..............', y: ib.y + 308, dotted: true, lx: lineX1 + 65, rx: lineX2 - 260 },
-      { label: 'Chữ ký thí sinh:', right: 'Chữ ký giám thị:', y: ib.y + 366, dotted: true, lx: lineX1 + 175, rx: lineX1 + ib.w * 0.52 + 185 }
+      { label: 'Môn thi: ' + (cfg.subject || '..................'), right: cfg.examNote ? String(cfg.examNote) : 'Ngày: ...../...../202...', y: ib.y + 194, dotted: false },
+      { label: 'Họ và tên thí sinh:', y: ib.y + 252, dotted: true, lx: lineX1 + 225 },
+      { label: 'Lớp:', right: 'Phòng thi: ..............', y: ib.y + 310, dotted: true, lx: lineX1 + 68, rx: lineX2 - 265 },
+      { label: 'Chữ ký thí sinh:', right: 'Chữ ký giám thị:', y: ib.y + 368, dotted: true, lx: lineX1 + 190, rx: lineX1 + ib.w * 0.52 + 198 }
     ];
     rowsInfo.forEach(function (ri) {
-      out.push('<text x="' + lineX1 + '" y="' + ri.y + '" font-size="23" font-weight="700" fill="#1e293b">' + esc(ri.label) + '</text>');
+      out.push('<text x="' + lineX1 + '" y="' + ri.y + '" font-size="28" font-weight="700" fill="#0f172a">' + esc(ri.label) + '</text>');
       if (ri.right) {
-        out.push('<text x="' + (ri.right.indexOf('Ngày') === 0 || ri.right.indexOf('Năm') === 0 || ri.right.indexOf('Phòng') === 0 ? (lineX2) : (lineX1 + ib.w * 0.52)) + '" y="' + ri.y + '" text-anchor="' + (ri.right.indexOf('Chữ ký') === 0 ? 'start' : 'end') + '" font-size="22" font-weight="700" fill="#334155">' + esc(ri.right) + '</text>');
+        out.push('<text x="' + (ri.right.indexOf('Ngày') === 0 || ri.right.indexOf('Năm') === 0 || ri.right.indexOf('Phòng') === 0 ? (lineX2) : (lineX1 + ib.w * 0.52)) + '" y="' + ri.y + '" text-anchor="' + (ri.right.indexOf('Chữ ký') === 0 ? 'start' : 'end') + '" font-size="26" font-weight="700" fill="#1e293b">' + esc(ri.right) + '</text>');
       }
       if (ri.dotted) {
         var dx2 = ri.rx ? (ri.rx - 20) : lineX2;
-        out.push('<line x1="' + ri.lx + '" y1="' + (ri.y + 4) + '" x2="' + dx2 + '" y2="' + (ri.y + 4) + '" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5,5"/>');
+        out.push('<line x1="' + ri.lx + '" y1="' + (ri.y + 4) + '" x2="' + dx2 + '" y2="' + (ri.y + 4) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
       }
     });
 
@@ -531,11 +531,11 @@
     return out.join('');
   }
 
-  // Mặt 2 (Trang 2 — A4): PHẦN IV Tự luận kẻ dòng kín cả trang
+  // Mặt 2 (Trang 2 — A4): PHẦN IV Tự luận kẻ dòng chuẩn Bộ (8mm/dòng, Times New Roman)
   function renderEssayPage2SVG(layout) {
     var cfg = layout.cfg;
     var out = [];
-    out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '" width="100%" style="display:block;background:#fff;font-family:\'Segoe UI\',Arial,Helvetica,sans-serif">');
+    out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '" width="100%" style="display:block;background:#fff;font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif">');
     out.push('<rect x="0" y="0" width="' + PAGE_W + '" height="' + PAGE_H + '" fill="#ffffff"/>');
     // Khung viền mảnh ngoài đồng bộ với Mặt 1
     out.push('<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="none" stroke="#1e293b" stroke-width="5.2"/>');
@@ -544,37 +544,35 @@
     var innerW = BW - 72;
     var topY = BY + 34;
 
-    // Header gọn đẹp Mặt 2
-    out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="118" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>');
+    // Header gọn đẹp Mặt 2 (chuẩn Times New Roman)
+    out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="128" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
     out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="8" rx="4" fill="#0f766e"/>');
-    out.push('<text x="' + (innerX + 24) + '" y="' + (topY + 46) + '" font-size="28" font-weight="900" fill="#0f172a">PHẦN IV. TỰ LUẬN <tspan font-size="21" font-weight="700" fill="#475569">' + (cfg.maxP4 ? '(Tối đa ' + fmtNum(cfg.maxP4) + ' đ)' : '') + ' — Môn: ' + esc(cfg.subject || '') + '</tspan></text>');
-    out.push('<text x="' + (innerX + 24) + '" y="' + (topY + 90) + '" font-size="22" font-weight="700" fill="#334155">Họ và tên: ................................................................  SBD: ...............  Lớp: ...........</text>');
+    out.push('<text x="' + (innerX + 26) + '" y="' + (topY + 50) + '" font-size="34" font-weight="700" fill="#0f172a">PHẦN IV. TỰ LUẬN <tspan font-size="25" font-weight="400" fill="#334155">' + (cfg.maxP4 ? '(Tối đa ' + fmtNum(cfg.maxP4) + ' điểm)' : '') + ' — Môn: ' + esc(cfg.subject || '') + '</tspan></text>');
+    out.push('<text x="' + (innerX + 26) + '" y="' + (topY + 98) + '" font-size="27" font-weight="700" fill="#1e293b">Họ và tên: ......................................................  SBD: ..............  Lớp: ...........</text>');
 
     // Ô Điểm Tự luận góc phải
-    var sbx = innerX + innerW - 260;
-    out.push('<rect x="' + sbx + '" y="' + (topY + 18) + '" width="238" height="84" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>');
-    out.push('<text x="' + (sbx + 119) + '" y="' + (topY + 44) + '" text-anchor="middle" font-size="18" font-weight="800" fill="#0f766e">ĐIỂM TỰ LUẬN</text>');
-    out.push('<line x1="' + (sbx + 16) + '" y1="' + (topY + 54) + '" x2="' + (sbx + 222) + '" y2="' + (topY + 54) + '" stroke="#cbd5e1" stroke-width="1.4"/>');
+    var sbx = innerX + innerW - 266;
+    out.push('<rect x="' + sbx + '" y="' + (topY + 18) + '" width="244" height="92" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>');
+    out.push('<text x="' + (sbx + 122) + '" y="' + (topY + 46) + '" text-anchor="middle" font-size="21" font-weight="700" fill="#0f766e">ĐIỂM TỰ LUẬN</text>');
+    out.push('<line x1="' + (sbx + 16) + '" y1="' + (topY + 56) + '" x2="' + (sbx + 228) + '" y2="' + (topY + 56) + '" stroke="#cbd5e1" stroke-width="1.4"/>');
 
-    // Khung kẻ dòng chiếm kín hết phần còn lại của trang A4
-    var areaY = topY + 140;
+    // Khung kẻ dòng chuẩn giấy thi tự luận (giãn dòng 8mm = 80 đơn vị mặc định ~31 dòng kín trang)
+    var areaY = topY + 150;
     var areaH = (BY + BH - 34) - areaY;
-    out.push('<rect x="' + innerX + '" y="' + areaY + '" width="' + innerW + '" height="' + areaH + '" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>');
-    var lineCount = Math.max(18, Math.min(44, parseInt(cfg.p4Lines, 10) || 34));
-    // Nếu người dùng để mặc định <= 16 thì tự kéo kín trang với ~34 dòng kẻ chuẩn vở ô/ngang
-    if (lineCount < 24) lineCount = 34;
-    var pitch = areaH / (lineCount + 0.6);
+    out.push('<rect x="' + innerX + '" y="' + areaY + '" width="' + innerW + '" height="' + areaH + '" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>');
+    var lineCount = Math.max(18, Math.min(44, parseInt(cfg.p4Lines, 10) || 31));
+    var pitch = areaH / (lineCount + 0.5);
     for (var i = 1; i <= lineCount; i++) {
       var ly = areaY + i * pitch;
-      if (ly < areaY + areaH - 8) {
-        out.push('<line x1="' + (innerX + 24) + '" y1="' + ly.toFixed(1) + '" x2="' + (innerX + innerW - 24) + '" y2="' + ly.toFixed(1) + '" stroke="#cbd5e1" stroke-width="1.6"/>');
+      if (ly < areaY + areaH - 10) {
+        out.push('<line x1="' + (innerX + 24) + '" y1="' + ly.toFixed(1) + '" x2="' + (innerX + innerW - 24) + '" y2="' + ly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"/>');
       }
     }
 
     // Lề dọc nhỏ phía trái tạo cảm giác giấy thi chuyên nghiệp
-    out.push('<line x1="' + (innerX + 78) + '" y1="' + areaY + '" x2="' + (innerX + 78) + '" y2="' + (areaY + areaH) + '" stroke="#e2e8f0" stroke-width="1.6" stroke-dasharray="6,6"/>');
+    out.push('<line x1="' + (innerX + 86) + '" y1="' + areaY + '" x2="' + (innerX + 86) + '" y2="' + (areaY + areaH) + '" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6,6"/>');
 
-    out.push('<text x="' + (PAGE_W / 2) + '" y="' + (BY + BH + 32) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#94a3b8" letter-spacing="0.6">OMR-2025 • PHẦN IV TỰ LUẬN • ' + esc(cfg.subject || '').toUpperCase() + ' • TRANG 2/2</text>');
+    out.push('<text x="' + (PAGE_W / 2) + '" y="' + (BY + BH + 32) + '" text-anchor="middle" font-size="18" font-weight="700" fill="#64748b" letter-spacing="0.4">PHẦN IV TỰ LUẬN • ' + esc(cfg.subject || '').toUpperCase() + ' • GIÃN DÒNG ' + (pitch / 10).toFixed(1).replace('.', ',') + ' mm • TRANG 2/2</text>');
     out.push('</svg>');
     return out.join('');
   }

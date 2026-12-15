@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.344 — Tự động thêm mặt thứ 2 Tự luận kẻ dòng kín cả trang A4)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.344';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.345 — Phông Times New Roman, cỡ chữ & giãn dòng 8mm chuẩn Bộ GD&ĐT)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.345';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
