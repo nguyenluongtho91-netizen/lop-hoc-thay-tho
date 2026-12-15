@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.347 — Nút chọn nhanh tên kì thi / kiểm tra thường xuyên)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.347';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.348 — Xóa chân trang kỹ thuật và chữ phụ ở Phần IV)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.348';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

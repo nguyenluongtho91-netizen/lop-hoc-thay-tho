@@ -537,8 +537,6 @@
       out.push('<text x="' + (PAGE_W / 2) + '" y="' + (BY + BH - 18) + '" text-anchor="middle" font-size="19" font-weight="800" fill="#0f766e">→ Phần IV (Tự luận) trình bày ở mặt sau (Trang 2)</text>');
     }
 
-    // Chân phiếu tinh gọn
-    out.push('<text x="' + (PAGE_W / 2) + '" y="' + (BY + BH + 32) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#94a3b8" letter-spacing="0.6">OMR-2025 • ' + esc(cfg.id || 'custom').toUpperCase() + ' • ' + layout.p1 + '-' + layout.p2 + '-' + layout.p3 + (layout.hasPage2 ? '-TL(T2)' : '') + ' • SBD ' + layout.sbdDigits + ' • MĐ ' + layout.codeDigits + ' • TRANG 1' + (layout.hasPage2 ? '/2' : '/1') + '</text>');
     out.push('</svg>');
     return out.join('');
   }
@@ -559,7 +557,7 @@
     // Header gọn đẹp Mặt 2 (chuẩn Times New Roman)
     out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="128" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
     out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="8" rx="4" fill="#0f766e"/>');
-    out.push('<text x="' + (innerX + 26) + '" y="' + (topY + 50) + '" font-size="34" font-weight="700" fill="#0f172a">PHẦN IV. TỰ LUẬN <tspan font-size="25" font-weight="400" fill="#334155">' + (cfg.maxP4 ? '(Tối đa ' + fmtNum(cfg.maxP4) + ' điểm)' : '') + (cfg.examName ? ' — ' + esc(cfg.examName) : '') + ' — Môn: ' + esc(cfg.subject || '') + '</tspan></text>');
+    out.push('<text x="' + (innerX + 26) + '" y="' + (topY + 50) + '" font-size="34" font-weight="700" fill="#0f172a">PHẦN IV. TỰ LUẬN</text>');
     out.push('<text x="' + (innerX + 26) + '" y="' + (topY + 98) + '" font-size="27" font-weight="700" fill="#1e293b">Họ và tên: ......................................................  SBD: ..............  Lớp: ...........</text>');
 
     // Ô Điểm Tự luận góc phải
@@ -584,7 +582,6 @@
     // Lề dọc nhỏ phía trái tạo cảm giác giấy thi chuyên nghiệp
     out.push('<line x1="' + (innerX + 86) + '" y1="' + areaY + '" x2="' + (innerX + 86) + '" y2="' + (areaY + areaH) + '" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6,6"/>');
 
-    out.push('<text x="' + (PAGE_W / 2) + '" y="' + (BY + BH + 32) + '" text-anchor="middle" font-size="18" font-weight="700" fill="#64748b" letter-spacing="0.4">PHẦN IV TỰ LUẬN • ' + esc(cfg.subject || '').toUpperCase() + ' • GIÃN DÒNG ' + (pitch / 10).toFixed(1).replace('.', ',') + ' mm • TRANG 2/2</text>');
     out.push('</svg>');
     return out.join('');
   }
