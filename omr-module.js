@@ -369,20 +369,18 @@
     out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="8" rx="4" fill="#0f766e"/>');
 
     if (cfg.showBrand !== false) {
-      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 44) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
+      out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 48) + '" text-anchor="middle" font-size="26" font-weight="700" fill="#0f766e" letter-spacing="1.6">LỚP HỌC THẦY THỌ</text>');
     }
-    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 96 : 74)) + '" text-anchor="middle" font-size="44" font-weight="700" fill="#0f172a" letter-spacing="0.5">' + esc(cfg.title || 'PHIẾU TRẢ LỜI TRẮC NGHIỆM') + '</text>');
-    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 132 : 112)) + '" text-anchor="middle" font-size="23" font-weight="700" fill="#334155">' + esc(cfg.subtitle || '') + '</text>');
-    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 150) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 150) + '" stroke="#64748b" stroke-width="1.6"/>');
+    out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + (cfg.showBrand !== false ? 108 : 82)) + '" text-anchor="middle" font-size="46" font-weight="700" fill="#0f172a" letter-spacing="0.5">' + esc(cfg.title || 'PHIẾU TRẢ LỜI TRẮC NGHIỆM') + '</text>');
+    out.push('<line x1="' + (ib.x + 28) + '" y1="' + (ib.y + 136) + '" x2="' + (ib.x + ib.w - 28) + '" y2="' + (ib.y + 136) + '" stroke="#64748b" stroke-width="1.6"/>');
 
-    // Dòng thông tin thí sinh (cỡ chữ & giãn dòng chuẩn văn bản hành chính Bộ GD&ĐT)
+    // Dòng thông tin thí sinh (gọn đẹp, không dòng chữ ký)
     var lineX1 = ib.x + 30;
     var lineX2 = ib.x + ib.w - 30;
     var rowsInfo = [
       { label: 'Môn thi: ' + (cfg.subject || '..................'), right: cfg.examNote ? String(cfg.examNote) : 'Ngày: ...../...../202...', y: ib.y + 194, dotted: false },
-      { label: 'Họ và tên thí sinh:', y: ib.y + 252, dotted: true, lx: lineX1 + 225 },
-      { label: 'Lớp:', right: 'Phòng thi: ..............', y: ib.y + 310, dotted: true, lx: lineX1 + 68, rx: lineX2 - 265 },
-      { label: 'Chữ ký thí sinh:', right: 'Chữ ký giám thị:', y: ib.y + 368, dotted: true, lx: lineX1 + 190, rx: lineX1 + ib.w * 0.52 + 198 }
+      { label: 'Họ và tên thí sinh:', y: ib.y + 266, dotted: true, lx: lineX1 + 225 },
+      { label: 'Lớp:', right: 'Phòng thi: ..............', y: ib.y + 338, dotted: true, lx: lineX1 + 68, rx: lineX2 - 265 }
     ];
     rowsInfo.forEach(function (ri) {
       out.push('<text x="' + lineX1 + '" y="' + ri.y + '" font-size="28" font-weight="700" fill="#0f172a">' + esc(ri.label) + '</text>');

@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.345 — Phông Times New Roman, cỡ chữ & giãn dòng 8mm chuẩn Bộ GD&ĐT)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.345';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.346 — Xóa dòng phụ đề và dòng chữ ký trên phiếu OMR)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.346';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
