@@ -1136,6 +1136,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 <button id="btn-mix-sidebar" type="button" onclick="if (window.CODE93Mix) CODE93Mix.open()" title="Trộn đề thi thành nhiều mã đề" class="side-btn teacher-only-btn">
                     🔀 TRỘN ĐỀ THI
                 </button>
+                <!-- [Teacher Only: Phiếu tô trắc nghiệm chuẩn Bộ & Chấm Scan] -->
+                <button id="btn-omr-sidebar" type="button" onclick="if (window.OMRModule) OMRModule.open()" title="Tạo phiếu tô trắc nghiệm chuẩn Bộ (không ô đen) &amp; chấm tự động từ file scan PDF/Ảnh" class="side-btn teacher-only-btn">
+                    📝 PHIẾU TÔ &amp; CHẤM
+                </button>
                 <!-- [Teacher Only: Cài đặt AI miễn phí] -->
                 <button id="btn-ai-settings-sidebar" type="button" onclick="openAISettingsModal()" title="Cài đặt &amp; kiểm tra Gemini API Key miễn phí (chấm tự luận &amp; thẩm định đề)" class="side-btn teacher-only-btn bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-black shadow-md">
                     🔑 CÀI ĐẶT AI
@@ -29041,6 +29045,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 })();
 </script>
 <script id="code129-bank" src="bank-module.js?v=4.100"></script>
+<script id="omr-module-script" src="omr-module.js?v=4.342"></script>
 <script id="code153-bank-import">
 /* [CODE153] TẠO VÀ CHỈNH SỬA ĐỀ THI <-> NGÂN HÀNG ĐỀ
    (1) Nút "NHẬP TỪ NGÂN HÀNG ĐỀ": chọn Môn > Khối > Chương / Bài, lấy toàn bộ hoặc theo số câu từng mức độ (NB/TH/VD/VDC).

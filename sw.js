@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.341 — Bắt buộc học sinh đổi mật khẩu 4 chữ số sau đăng nhập)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.341';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.342 — Phiếu tô trắc nghiệm chuẩn Bộ không ô đen & Chấm scan tự động)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.342';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
@@ -9,6 +9,7 @@ const STATIC_ASSETS = [
   './students-db.js',
   './word-template.js',
   './bank-module.js',
+  './omr-module.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
