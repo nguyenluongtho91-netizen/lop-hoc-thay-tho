@@ -455,14 +455,14 @@
     var scH = 134;
     var scCols = layout.p4Lines > 0 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
     out.push(drawScoreTableSVG(scX, scY, scW, scH, scCols));
-    // Ô Nhận xét của giáo viên ngay dưới bảng điểm
-    var cmY = scY + scH + 22;
-    var cmH = (ib.y + ib.h - 20) - cmY;
+    // Ô Nhận xét của giáo viên ngay dưới bảng điểm (giãn dòng rộng dễ viết)
+    var cmY = scY + scH + 18;
+    var cmH = (ib.y + ib.h - 12) - cmY;
     out.push('<rect x="' + scX + '" y="' + cmY + '" width="' + scW + '" height="' + cmH + '" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>');
-    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 28) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
-    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 62) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 62) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
-    if (cmH >= 104) {
-      out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 96) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 96) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 26) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
+    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 66) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 66) + '" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,5"/>');
+    if (cmH >= 116) {
+      out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 112) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 112) + '" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,5"/>');
     }
 
     // --- KHUNG SBD ---
@@ -660,12 +660,12 @@
     var scX = ib.x + 28, scY = ib.y + 358, scW = ib.w - 56, scH = 134;
     var scCols = layout.p4Lines > 0 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
     out.push(drawScoreTableShared(scX, scY, scW, scH, scCols));
-    var cmY = scY + scH + 22;
-    var cmH = (ib.y + ib.h - 20) - cmY;
+    var cmY = scY + scH + 18;
+    var cmH = (ib.y + ib.h - 12) - cmY;
     out.push('<rect x="' + scX + '" y="' + cmY + '" width="' + scW + '" height="' + cmH + '" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>');
-    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 28) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
-    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 62) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 62) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
-    if (cmH >= 104) out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 96) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 96) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 26) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
+    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 66) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 66) + '" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,5"/>');
+    if (cmH >= 116) out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 112) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 112) + '" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4,5"/>');
 
     function drawDigitBoxW(box, title, cols) {
       out.push('<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>');

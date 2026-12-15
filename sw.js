@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.360 — Tăng chiều cao bảng điểm cho rộng rãi, dễ ghi điểm)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.360';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.361 — Giãn rộng dòng kẻ ô Nhận xét của giáo viên)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.361';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
