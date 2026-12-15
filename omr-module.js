@@ -419,20 +419,42 @@
       }
     });
 
-    // Bảng điểm tổng hợp gọn đẹp
+    // Helper vẽ bảng điểm có điểm nhấn nổi bật ở cột TỔNG ĐIỂM
+    function drawScoreTableSVG(x, y, w, h, cols) {
+      var units = cols.length - 1 + 1.32;
+      var unitW = w / units;
+      var totalX = x + (cols.length - 1) * unitW;
+      var totalW = unitW * 1.32;
+      var hdrH = 42;
+      var o = [];
+      // Khung tổng
+      o.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>');
+      // Header xanh ngọc cho các phần thường
+      o.push('<rect x="' + x + '" y="' + y + '" width="' + (totalX - x) + '" height="' + hdrH + '" rx="6" fill="#0f766e"/>');
+      o.push('<rect x="' + x + '" y="' + (y + hdrH - 16) + '" width="' + (totalX - x) + '" height="16" fill="#0f766e"/>');
+      // Nền nhấn nhẹ + header đỏ nổi bật cho cột TỔNG ĐIỂM
+      o.push('<rect x="' + totalX + '" y="' + y + '" width="' + totalW + '" height="' + h + '" rx="6" fill="#fff1f2"/>');
+      o.push('<rect x="' + totalX + '" y="' + y + '" width="' + totalW + '" height="' + hdrH + '" rx="6" fill="#b91c1c"/>');
+      o.push('<rect x="' + totalX + '" y="' + (y + hdrH - 16) + '" width="' + totalW + '" height="16" fill="#b91c1c"/>');
+      // Vạch ngăn & nhãn
+      for (var i = 0; i < cols.length - 1; i++) {
+        var cx = x + i * unitW;
+        if (i > 0) o.push('<line x1="' + cx + '" y1="' + y + '" x2="' + cx + '" y2="' + (y + h) + '" stroke="#cbd5e1" stroke-width="1.6"/>');
+        o.push('<text x="' + (cx + unitW / 2) + '" y="' + (y + 28) + '" text-anchor="middle" font-size="' + (cols.length === 5 ? 17.5 : 19.5) + '" font-weight="700" fill="#ffffff">' + cols[i] + '</text>');
+      }
+      // Viền nhấn riêng cho ô TỔNG ĐIỂM
+      o.push('<rect x="' + totalX + '" y="' + y + '" width="' + totalW + '" height="' + h + '" rx="6" fill="none" stroke="#b91c1c" stroke-width="2.4"/>');
+      o.push('<text x="' + (totalX + totalW / 2) + '" y="' + (y + 29) + '" text-anchor="middle" font-size="' + (cols.length === 5 ? 19.5 : 21) + '" font-weight="700" fill="#ffffff" letter-spacing="0.5">' + cols[cols.length - 1] + '</text>');
+      return o.join('');
+    }
+
+    // Bảng điểm tổng hợp gọn đẹp (TỔNG ĐIỂM nổi bật)
     var scX = ib.x + 28;
     var scY = ib.y + 394;
     var scW = ib.w - 56;
     var scH = 112;
-    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="' + scH + '" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>');
     var scCols = layout.p4Lines > 0 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
-    var scColW = scW / scCols.length;
-    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="40" rx="6" fill="#0f766e"/>');
-    out.push('<rect x="' + scX + '" y="' + (scY + 22) + '" width="' + scW + '" height="18" fill="#0f766e"/>');
-    for (var sci = 0; sci < scCols.length; sci++) {
-      if (sci > 0) out.push('<line x1="' + (scX + sci * scColW) + '" y1="' + scY + '" x2="' + (scX + sci * scColW) + '" y2="' + (scY + scH) + '" stroke="#cbd5e1" stroke-width="1.8"/>');
-      out.push('<text x="' + (scX + sci * scColW + scColW / 2) + '" y="' + (scY + 27) + '" text-anchor="middle" font-size="' + (scCols.length === 5 ? 18 : 20) + '" font-weight="700" fill="#ffffff">' + scCols[sci] + '</text>');
-    }
+    out.push(drawScoreTableSVG(scX, scY, scW, scH, scCols));
     // Ô Nhận xét của giáo viên ngay dưới bảng điểm
     var cmY = scY + scH + 16;
     var cmH = (ib.y + ib.h - 20) - cmY;
@@ -559,26 +581,63 @@
     return out.join('');
   }
 
-  // Phiếu GHI đáp án (không tô tròn — học sinh viết trực tiếp A/B/C/D, Đ/S, số ngắn)
-  function renderWriteSheetSVG(layout) {
-    var cfg = layout.cfg;
-    var out = [];
-    out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '" width="100%" style="display:block;background:#fff;font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif">');
-    out.push('<style>text{font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif !important;}</style>');
-    out.push('<rect x="0" y="0" width="' + PAGE_W + '" height="' + PAGE_H + '" fill="#ffffff"/>');
-    out.push('<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="none" stroke="#1e293b" stroke-width="5.2"/>');
+  function drawScoreTableShared(x, y, w, h, cols) {
+    var units = cols.length - 1 + 1.32;
+    var unitW = w / units;
+    var totalX = x + (cols.length - 1) * unitW;
+    var totalW = unitW * 1.32;
+    var hdrH = 42;
+    var o = [];
+    o.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>');
+    o.push('<rect x="' + x + '" y="' + y + '" width="' + (totalX - x) + '" height="' + hdrH + '" rx="6" fill="#0f766e"/>');
+    o.push('<rect x="' + x + '" y="' + (y + hdrH - 16) + '" width="' + (totalX - x) + '" height="16" fill="#0f766e"/>');
+    o.push('<rect x="' + totalX + '" y="' + y + '" width="' + totalW + '" height="' + h + '" rx="6" fill="#fff1f2"/>');
+    o.push('<rect x="' + totalX + '" y="' + y + '" width="' + totalW + '" height="' + hdrH + '" rx="6" fill="#b91c1c"/>');
+    o.push('<rect x="' + totalX + '" y="' + (y + hdrH - 16) + '" width="' + totalW + '" height="16" fill="#b91c1c"/>');
+    for (var i = 0; i < cols.length - 1; i++) {
+      var cx = x + i * unitW;
+      if (i > 0) o.push('<line x1="' + cx + '" y1="' + y + '" x2="' + cx + '" y2="' + (y + h) + '" stroke="#cbd5e1" stroke-width="1.6"/>');
+      o.push('<text x="' + (cx + unitW / 2) + '" y="' + (y + 28) + '" text-anchor="middle" font-size="' + (cols.length === 5 ? 17.5 : 19.5) + '" font-weight="700" fill="#ffffff">' + cols[i] + '</text>');
+    }
+    o.push('<rect x="' + totalX + '" y="' + y + '" width="' + totalW + '" height="' + h + '" rx="6" fill="none" stroke="#b91c1c" stroke-width="2.4"/>');
+    o.push('<text x="' + (totalX + totalW / 2) + '" y="' + (y + 29) + '" text-anchor="middle" font-size="' + (cols.length === 5 ? 19.5 : 21) + '" font-weight="700" fill="#ffffff" letter-spacing="0.5">' + cols[cols.length - 1] + '</text>');
+    return o.join('');
+  }
 
+  // Phiếu GHI đáp án (tự động tách sang trang mới nếu P.II/P.III không đủ chỗ, tuyệt đối KHÔNG đè khung!)
+  function renderWriteSheetPagesSVG(layout) {
+    var cfg = layout.cfg;
     var innerX = BX + 36;
     var innerW = BW - 72;
+    var workOnAll = Boolean(cfg.showWorkLines);
+
+    function openPage() {
+      return [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PAGE_W + ' ' + PAGE_H + '" width="100%" style="display:block;background:#fff;font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif">',
+        '<style>text{font-family:\'Times New Roman\',\'Liberation Serif\',Georgia,serif !important;}</style>',
+        '<rect x="0" y="0" width="' + PAGE_W + '" height="' + PAGE_H + '" fill="#ffffff"/>',
+        '<rect x="' + BX + '" y="' + BY + '" width="' + BW + '" height="' + BH + '" fill="none" stroke="#1e293b" stroke-width="5.2"/>'
+      ];
+    }
+
+    function drawContinuationHeader(out) {
+      var topY = BY + 34;
+      out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="86" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>');
+      out.push('<rect x="' + innerX + '" y="' + topY + '" width="' + innerW + '" height="7" rx="3" fill="#0f766e"/>');
+      out.push('<text x="' + (innerX + 24) + '" y="' + (topY + 54) + '" font-size="26" font-weight="700" fill="#0f172a">Họ và tên: ..............................................................  SBD: ..............  Lớp: ...........</text>');
+      return topY + 112;
+    }
+
+    var pages = [];
+    var out = openPage();
     var curY = BY + 36;
 
-    // --- KHUNG ĐẦU PHIẾU ĐỒNG BỘ (Trái: Tiêu đề + Info + Điểm + Nhận xét | Phải: SBD & Mã đề vừa ghi vừa tô) ---
+    // --- KHUNG ĐẦU PHIẾU ĐỒNG BỘ ---
     var ib = layout.boxes.info;
     var mainHeading = (cfg.examName && String(cfg.examName).trim())
       ? String(cfg.examName).trim().toUpperCase()
       : String(cfg.title || 'PHIẾU GHI ĐÁP ÁN').trim().toUpperCase();
 
-    // Khung trái
     out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="' + ib.h + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
     out.push('<rect x="' + ib.x + '" y="' + ib.y + '" width="' + ib.w + '" height="8" rx="4" fill="#0f766e"/>');
     if (cfg.showBrand !== false) {
@@ -598,27 +657,16 @@
     out.push('<line x1="' + (lx1 + 68) + '" y1="' + (ib.y + 346) + '" x2="' + (lx2 - 265) + '" y2="' + (ib.y + 346) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
     out.push('<text x="' + lx2 + '" y="' + (ib.y + 342) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">Phòng thi: ..............</text>');
 
-    // Bảng điểm + ô Nhận xét của giáo viên ngay bên dưới
     var scX = ib.x + 28, scY = ib.y + 394, scW = ib.w - 56, scH = 112;
-    var scCols = layout.hasPage2 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
-    var scColW = scW / scCols.length;
-    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="' + scH + '" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>');
-    out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="40" rx="6" fill="#0f766e"/>');
-    out.push('<rect x="' + scX + '" y="' + (scY + 22) + '" width="' + scW + '" height="18" fill="#0f766e"/>');
-    for (var sci = 0; sci < scCols.length; sci++) {
-      if (sci > 0) out.push('<line x1="' + (scX + sci * scColW) + '" y1="' + scY + '" x2="' + (scX + sci * scColW) + '" y2="' + (scY + scH) + '" stroke="#cbd5e1" stroke-width="1.8"/>');
-      out.push('<text x="' + (scX + sci * scColW + scColW / 2) + '" y="' + (scY + 27) + '" text-anchor="middle" font-size="' + (scCols.length === 5 ? 18 : 20) + '" font-weight="700" fill="#ffffff">' + scCols[sci] + '</text>');
-    }
+    var scCols = layout.p4Lines > 0 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
+    out.push(drawScoreTableShared(scX, scY, scW, scH, scCols));
     var cmY = scY + scH + 16;
     var cmH = (ib.y + ib.h - 20) - cmY;
     out.push('<rect x="' + scX + '" y="' + cmY + '" width="' + scW + '" height="' + cmH + '" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>');
     out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 28) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
     out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 62) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 62) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
-    if (cmH >= 106) {
-      out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 96) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 96) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
-    }
+    if (cmH >= 106) out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 96) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 96) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
 
-    // Khung phải: SBD & Mã đề vừa ghi vừa tô giống hệt bên Phiếu tô (OMR)
     function drawDigitBoxW(box, title, cols) {
       out.push('<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>');
       out.push('<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="48" rx="8" fill="#1e293b"/>');
@@ -627,92 +675,63 @@
       var wBoxSize = 48;
       cols.forEach(function (col) {
         out.push('<rect x="' + (col.x - wBoxSize / 2) + '" y="' + (col.writeY - 22) + '" width="' + wBoxSize + '" height="54" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="2"/>');
-        col.digits.forEach(function (dig) {
-          out.push(renderBubbleSVG(dig.cx, dig.cy, dig.r, dig.val));
-        });
+        col.digits.forEach(function (dig) { out.push(renderBubbleSVG(dig.cx, dig.cy, dig.r, dig.val)); });
       });
     }
     drawDigitBoxW(layout.boxes.sbd, 'SỐ BÁO DANH', layout.sbd);
     drawDigitBoxW(layout.boxes.code, 'MÃ ĐỀ THI', layout.code);
 
-    curY = ib.y + ib.h + 36;
-    var bottomLimit = layout.hasPage2 ? (BY + BH - 54) : (BY + BH - 36);
-    var availTotalH = bottomLimit - curY;
-    var workOnAll = Boolean(cfg.showWorkLines);
+    curY = ib.y + ib.h + 34;
+    var bottomLimit = BY + BH - 44;
 
-    // Tính số lượng & tỉ lệ chiều cao các phần để phân bổ cân đối kín đẹp cả trang A4
-    var p1Cols = layout.p1 > 0 ? (layout.p1 <= 10 ? Math.min(5, layout.p1) : (layout.p1 <= 12 ? 6 : (layout.p1 <= 20 ? 5 : 8))) : 1;
-    var p1Rows = layout.p1 > 0 ? Math.ceil(layout.p1 / p1Cols) : 0;
-    var p2PerRow = layout.p2 > 0 ? (workOnAll ? (layout.p2 <= 2 ? layout.p2 : 2) : (layout.p2 <= 4 ? layout.p2 : 4)) : 1;
-    var p2Rows = layout.p2 > 0 ? Math.ceil(layout.p2 / p2PerRow) : 0;
-    var p3Cols = layout.p3 > 0 ? (workOnAll ? 2 : (layout.p3 <= 3 ? layout.p3 : 3)) : 1;
-    var p3Rows = layout.p3 > 0 ? Math.ceil(layout.p3 / p3Cols) : 0;
-
-    var activeCnt = (layout.p1 > 0 ? 1 : 0) + (layout.p2 > 0 ? 1 : 0) + (layout.p3 > 0 ? 1 : 0);
-    var secGap = activeCnt > 1 ? 30 : 0;
-    var usableH = availTotalH - Math.max(0, activeCnt - 1) * secGap;
-
-    // Chiều cao cơ sở tối thiểu cho từng phần
-    var baseP1H = layout.p1 > 0 ? (58 + p1Rows * (p1Rows <= 2 ? 120 : (p1Rows <= 4 ? 102 : 90)) + 16) : 0;
-    var baseP2H = layout.p2 > 0 ? (68 + p2Rows * (workOnAll ? 380 : 300) + Math.max(0, p2Rows - 1) * 18) : 0;
-    var baseP3H = layout.p3 > 0 ? (68 + p3Rows * (workOnAll ? 260 : 140) + Math.max(0, p3Rows - 1) * 18) : 0;
-    var baseSum = baseP1H + baseP2H + baseP3H;
-    var extraH = Math.max(0, usableH - baseSum);
-
-    // Ưu tiên cộng thêm chiều cao dư cho P.II & P.III (để có nhiều dòng làm bài hơn!)
-    var addP1 = 0, addP2 = 0, addP3 = 0;
-    if (extraH > 0) {
-      var w1 = layout.p1 > 0 ? (workOnAll ? 0.10 : 0.28) : 0;
-      var w2 = layout.p2 > 0 ? (workOnAll ? 0.44 : 0.36) : 0;
-      var w3 = layout.p3 > 0 ? (workOnAll ? 0.46 : 0.36) : 0;
-      var wSum = (w1 + w2 + w3) || 1;
-      addP1 = Math.floor(extraH * (w1 / wSum));
-      addP2 = Math.floor(extraH * (w2 / wSum));
-      addP3 = extraH - addP1 - addP2;
+    function pushNewPage() {
+      out.push('</svg>');
+      pages.push(out.join(''));
+      out = openPage();
+      curY = drawContinuationHeader(out);
     }
 
-    var finalP1H = baseP1H + addP1;
-    var finalP2H = baseP2H + addP2;
-    var finalP3H = baseP3H + addP3;
-
-    // --- PHẦN I (Bảng ghi A / B / C / D) ---
+    // --- PHẦN I ---
     if (layout.p1 > 0) {
-      var p1RowH = Math.max(82, (finalP1H - 74) / p1Rows);
-      out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="' + finalP1H + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
+      var p1Cols = layout.p1 <= 10 ? Math.min(5, layout.p1) : (layout.p1 <= 12 ? 6 : (layout.p1 <= 20 ? 5 : 8));
+      var p1Rows = Math.ceil(layout.p1 / p1Cols);
+      var p1RowH = p1Rows <= 2 ? 120 : (p1Rows <= 4 ? 104 : 92);
+      var p1H = 58 + p1Rows * p1RowH + 16;
+      out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="' + p1H + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
       out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9"/>');
       out.push('<rect x="' + innerX + '" y="' + (curY + 34) + '" width="' + innerW + '" height="20" fill="#f1f5f9"/>');
       out.push('<line x1="' + innerX + '" y1="' + (curY + 54) + '" x2="' + (innerX + innerW) + '" y2="' + (curY + 54) + '" stroke="#cbd5e1" stroke-width="1.8"/>');
       out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN I. <tspan font-size="23" font-weight="400" fill="#334155">Câu hỏi nhiều phương án lựa chọn (ghi chữ cái A, B, C hoặc D vào ô)</tspan></text>');
-
       var cw1 = (innerW - 28) / p1Cols;
       for (var q = 1; q <= layout.p1; q++) {
-        var r = Math.floor((q - 1) / p1Cols);
-        var c = (q - 1) % p1Cols;
-        var cellX = innerX + 14 + c * cw1 + 6;
-        var cellY = curY + 64 + r * p1RowH + 6;
-        var cellW = cw1 - 12;
-        var cellH = p1RowH - 12;
+        var r = Math.floor((q - 1) / p1Cols), c = (q - 1) % p1Cols;
+        var cellX = innerX + 14 + c * cw1 + 6, cellY = curY + 64 + r * p1RowH + 6;
+        var cellW = cw1 - 12, cellH = p1RowH - 12;
         out.push('<rect x="' + cellX.toFixed(1) + '" y="' + cellY.toFixed(1) + '" width="' + cellW.toFixed(1) + '" height="' + cellH.toFixed(1) + '" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>');
         out.push('<rect x="' + cellX.toFixed(1) + '" y="' + cellY.toFixed(1) + '" width="' + cellW.toFixed(1) + '" height="34" rx="5" fill="#f8fafc"/>');
         out.push('<line x1="' + cellX.toFixed(1) + '" y1="' + (cellY + 34).toFixed(1) + '" x2="' + (cellX + cellW).toFixed(1) + '" y2="' + (cellY + 34).toFixed(1) + '" stroke="#cbd5e1" stroke-width="1.4"/>');
         out.push('<text x="' + (cellX + cellW / 2).toFixed(1) + '" y="' + (cellY + 25).toFixed(1) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#0f766e">Câu ' + q + '</text>');
       }
-      curY += finalP1H + secGap;
+      curY += p1H + 30;
     }
 
-    // --- PHẦN II (Ghi Đ / S cho từng ý a, b, c, d — nhiều dòng trình bày khi bật) ---
+    // --- PHẦN II ---
     if (layout.p2 > 0) {
+      var p2PerRow = workOnAll ? (layout.p2 <= 2 ? layout.p2 : 2) : (layout.p2 <= 4 ? layout.p2 : 4);
+      var p2Rows = Math.ceil(layout.p2 / p2PerRow);
       var p2Gap = 18;
-      var p2CardH = Math.max(260, (finalP2H - 68 - Math.max(0, p2Rows - 1) * p2Gap) / p2Rows);
+      var p2CardH = workOnAll ? 420 : 300;
+      var p2NeedH = 68 + p2Rows * p2CardH + Math.max(0, p2Rows - 1) * p2Gap;
+      if (curY + p2NeedH > bottomLimit && curY > BY + 250) {
+        pushNewPage();
+      }
+      out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
+      out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN II. <tspan font-size="23" font-weight="400" fill="#334155">' + (workOnAll ? 'Đúng / Sai (ghi Đ hoặc S &amp; trình bày ngắn bên phải)' : 'Câu trắc nghiệm đúng sai (ghi Đ hoặc S vào ô tương ứng)') + '</tspan></text>');
       if (workOnAll) {
-        out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
-        out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN II. <tspan font-size="23" font-weight="400" fill="#334155">Đúng / Sai (ghi Đ hoặc S &amp; trình bày lời giải ngắn bên phải)</tspan></text>');
         var cardW2 = (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow;
         for (var q2w = 1; q2w <= layout.p2; q2w++) {
-          var rrw = Math.floor((q2w - 1) / p2PerRow);
-          var ccw = (q2w - 1) % p2PerRow;
-          var bxw = innerX + ccw * (cardW2 + p2Gap);
-          var byw = curY + 68 + rrw * (p2CardH + p2Gap);
+          var rrw = Math.floor((q2w - 1) / p2PerRow), ccw = (q2w - 1) % p2PerRow;
+          var bxw = innerX + ccw * (cardW2 + p2Gap), byw = curY + 68 + rrw * (p2CardH + p2Gap);
           out.push('<rect x="' + bxw.toFixed(1) + '" y="' + byw.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="' + p2CardH.toFixed(1) + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
           out.push('<rect x="' + bxw.toFixed(1) + '" y="' + byw.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="42" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
           out.push('<line x1="' + bxw.toFixed(1) + '" y1="' + (byw + 42).toFixed(1) + '" x2="' + (bxw + cardW2).toFixed(1) + '" y2="' + (byw + 42).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
@@ -720,7 +739,7 @@
           out.push('<text x="' + (bxw + 111).toFixed(1) + '" y="' + (byw + 28).toFixed(1) + '" text-anchor="middle" font-size="18" font-weight="700" fill="#475569">Đ/S</text>');
           out.push('<text x="' + (bxw + cardW2 * 0.58).toFixed(1) + '" y="' + (byw + 28).toFixed(1) + '" text-anchor="middle" font-size="18" font-weight="700" fill="#475569">Trình bày ngắn</text>');
           var rHw = (p2CardH - 46) / 4;
-          var subLines = Math.max(1, Math.min(4, Math.floor((rHw - 6) / 50)));
+          var subLines = Math.max(2, Math.floor((rHw - 6) / 46));
           P2_SUBS.forEach(function (sbw, siw) {
             var syw = byw + 44 + siw * rHw;
             if (siw > 0) out.push('<line x1="' + (bxw + 10).toFixed(1) + '" y1="' + syw.toFixed(1) + '" x2="' + (bxw + cardW2 - 10).toFixed(1) + '" y2="' + syw.toFixed(1) + '" stroke="#cbd5e1" stroke-width="1.4"/>');
@@ -730,66 +749,68 @@
             var slPitch = rHw / (subLines + 0.2);
             for (var sl = 1; sl <= subLines; sl++) {
               var sly = syw + sl * slPitch;
-              if (sly < syw + rHw - 6) {
-                out.push('<line x1="' + (bxw + 174).toFixed(1) + '" y1="' + sly.toFixed(1) + '" x2="' + (bxw + cardW2 - 16).toFixed(1) + '" y2="' + sly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,5"/>');
-              }
+              if (sly < syw + rHw - 6) out.push('<line x1="' + (bxw + 174).toFixed(1) + '" y1="' + sly.toFixed(1) + '" x2="' + (bxw + cardW2 - 16).toFixed(1) + '" y2="' + sly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,5"/>');
             }
           });
         }
       } else {
-        out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
-        out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN II. <tspan font-size="23" font-weight="400" fill="#334155">Câu trắc nghiệm đúng sai (ghi Đ hoặc S vào ô tương ứng)</tspan></text>');
-
-        var cardW2 = Math.min(440, (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow);
+        var cardW2b = Math.min(440, (innerW - (p2PerRow - 1) * p2Gap) / p2PerRow);
         for (var q2 = 1; q2 <= layout.p2; q2++) {
-          var rr = Math.floor((q2 - 1) / 4);
-          var cc = (q2 - 1) % 4;
+          var rr = Math.floor((q2 - 1) / 4), cc = (q2 - 1) % 4;
           var inRow = (rr === p2Rows - 1) ? (layout.p2 - rr * 4) : 4;
-          var offX = (innerW - (inRow * cardW2 + (inRow - 1) * p2Gap)) / 2;
-          var bx = innerX + offX + cc * (cardW2 + p2Gap);
-          var by = curY + 68 + rr * (p2CardH + p2Gap);
-          out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="' + p2CardH.toFixed(1) + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
-          out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2.toFixed(1) + '" height="44" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
-          out.push('<line x1="' + bx.toFixed(1) + '" y1="' + (by + 44).toFixed(1) + '" x2="' + (bx + cardW2).toFixed(1) + '" y2="' + (by + 44).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
-          out.push('<text x="' + (bx + cardW2 / 2).toFixed(1) + '" y="' + (by + 30).toFixed(1) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e">Câu ' + q2 + '</text>');
+          var offX = (innerW - (inRow * cardW2b + (inRow - 1) * p2Gap)) / 2;
+          var bx = innerX + offX + cc * (cardW2b + p2Gap), by = curY + 68 + rr * (p2CardH + p2Gap);
+          out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2b.toFixed(1) + '" height="' + p2CardH.toFixed(1) + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
+          out.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + cardW2b.toFixed(1) + '" height="44" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
+          out.push('<line x1="' + bx.toFixed(1) + '" y1="' + (by + 44).toFixed(1) + '" x2="' + (bx + cardW2b).toFixed(1) + '" y2="' + (by + 44).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.5"/>');
+          out.push('<text x="' + (bx + cardW2b / 2).toFixed(1) + '" y="' + (by + 30).toFixed(1) + '" text-anchor="middle" font-size="25" font-weight="700" fill="#0f766e">Câu ' + q2 + '</text>');
           var rowH2 = (p2CardH - 54) / 4;
           P2_SUBS.forEach(function (sb, si) {
             var sy = by + 50 + si * rowH2;
-            if (si > 0) out.push('<line x1="' + (bx + 14).toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + (bx + cardW2 - 14).toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1.4"/>');
+            if (si > 0) out.push('<line x1="' + (bx + 14).toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + (bx + cardW2b - 14).toFixed(1) + '" y2="' + sy.toFixed(1) + '" stroke="#e2e8f0" stroke-width="1.4"/>');
             out.push('<text x="' + (bx + 36).toFixed(1) + '" y="' + (sy + rowH2 / 2 + 8).toFixed(1) + '" font-size="26" font-weight="700" fill="#0f172a">' + sb + ')</text>');
-            out.push('<rect x="' + (bx + cardW2 * 0.44).toFixed(1) + '" y="' + (sy + 10).toFixed(1) + '" width="' + (cardW2 * 0.46).toFixed(1) + '" height="' + (rowH2 - 20).toFixed(1) + '" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>');
+            out.push('<rect x="' + (bx + cardW2b * 0.44).toFixed(1) + '" y="' + (sy + 10).toFixed(1) + '" width="' + (cardW2b * 0.46).toFixed(1) + '" height="' + (rowH2 - 20).toFixed(1) + '" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>');
           });
         }
       }
-      curY += finalP2H + secGap;
+      curY += p2NeedH + 30;
     }
 
-    // --- PHẦN III (Ghi đáp số ngắn — tự kéo kín chiều cao, nhiều dòng giải) ---
+    // --- PHẦN III (Tự động chuyển sang trang mới nếu thiếu chỗ — TUYỆT ĐỐI KHÔNG tràn khung!) ---
     if (layout.p3 > 0) {
+      var p3Cols = workOnAll ? 2 : (layout.p3 <= 3 ? layout.p3 : 3);
+      var p3Rows = Math.ceil(layout.p3 / p3Cols);
       var p3Gap = 18;
-      var p3CardH = Math.max(128, (finalP3H - 68 - Math.max(0, p3Rows - 1) * p3Gap) / p3Rows);
+      var p3CardH = workOnAll ? 340 : 140;
+      var p3NeedH = 68 + p3Rows * p3CardH + Math.max(0, p3Rows - 1) * p3Gap;
+      if (curY + p3NeedH > bottomLimit && curY > BY + 250) {
+        pushNewPage();
+        // Nếu vừa sang trang mới mà còn dư chỗ thoáng -> kéo cao khung P.III để nhiều dòng hơn!
+        var availP3 = bottomLimit - curY - 68 - Math.max(0, p3Rows - 1) * p3Gap;
+        if (workOnAll && availP3 > p3Rows * p3CardH) {
+          p3CardH = Math.min(540, Math.floor(availP3 / p3Rows));
+        }
+      } else if (curY + p3NeedH < bottomLimit - 120 && !layout.hasPage2) {
+        var extra3 = bottomLimit - (curY + p3NeedH);
+        p3CardH = Math.min(workOnAll ? 460 : 220, p3CardH + Math.floor(extra3 / p3Rows));
+      }
       out.push('<rect x="' + innerX + '" y="' + curY + '" width="' + innerW + '" height="54" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>');
       out.push('<text x="' + (innerX + 24) + '" y="' + (curY + 36) + '" font-size="27" font-weight="700" fill="#0f172a">PHẦN III. <tspan font-size="23" font-weight="400" fill="#334155">Trả lời ngắn ' + (workOnAll ? '(trình bày lời giải &amp; ghi đáp số)' : '(ghi kết quả vào ô tương ứng)') + '</tspan></text>');
-
       var cw3 = (innerW - (p3Cols - 1) * p3Gap) / p3Cols;
       for (var q3 = 1; q3 <= layout.p3; q3++) {
-        var r3 = Math.floor((q3 - 1) / p3Cols);
-        var c3 = (q3 - 1) % p3Cols;
-        var x3 = innerX + c3 * (cw3 + p3Gap);
-        var y3 = curY + 68 + r3 * (p3CardH + p3Gap);
+        var r3 = Math.floor((q3 - 1) / p3Cols), c3 = (q3 - 1) % p3Cols;
+        var x3 = innerX + c3 * (cw3 + p3Gap), y3 = curY + 68 + r3 * (p3CardH + p3Gap);
         if (workOnAll) {
           out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="' + p3CardH.toFixed(1) + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
           out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="44" rx="6" fill="#0f766e" fill-opacity="0.1"/>');
           out.push('<line x1="' + x3.toFixed(1) + '" y1="' + (y3 + 44).toFixed(1) + '" x2="' + (x3 + cw3).toFixed(1) + '" y2="' + (y3 + 44).toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"/>');
           out.push('<text x="' + (x3 + 18).toFixed(1) + '" y="' + (y3 + 30).toFixed(1) + '" font-size="23" font-weight="700" fill="#0f766e">Câu ' + q3 + '</text>');
           out.push('<text x="' + (x3 + cw3 - 18).toFixed(1) + '" y="' + (y3 + 30).toFixed(1) + '" text-anchor="end" font-size="21" font-weight="700" fill="#0f172a">Đáp số: ....................</text>');
-          var wLines = Math.max(3, Math.floor((p3CardH - 54) / 52));
+          var wLines = Math.max(4, Math.floor((p3CardH - 54) / 54));
           var wPitch = (p3CardH - 50) / (wLines + 0.25);
           for (var wl = 1; wl <= wLines; wl++) {
             var wly = y3 + 44 + wl * wPitch;
-            if (wly < y3 + p3CardH - 8) {
-              out.push('<line x1="' + (x3 + 18).toFixed(1) + '" y1="' + wly.toFixed(1) + '" x2="' + (x3 + cw3 - 18).toFixed(1) + '" y2="' + wly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,5"/>');
-            }
+            if (wly < y3 + p3CardH - 8) out.push('<line x1="' + (x3 + 18).toFixed(1) + '" y1="' + wly.toFixed(1) + '" x2="' + (x3 + cw3 - 18).toFixed(1) + '" y2="' + wly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,5"/>');
           }
         } else {
           out.push('<rect x="' + x3.toFixed(1) + '" y="' + y3.toFixed(1) + '" width="' + cw3.toFixed(1) + '" height="' + p3CardH.toFixed(1) + '" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>');
@@ -802,15 +823,17 @@
     }
 
     if (layout.hasPage2) {
-      out.push('<text x="' + (PAGE_W / 2) + '" y="' + (BY + BH - 20) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#0f766e">→ Phần IV (Tự luận) trình bày ở mặt sau (Trang 2)</text>');
+      out.push('<text x="' + (PAGE_W / 2) + '" y="' + (BY + BH - 18) + '" text-anchor="middle" font-size="21" font-weight="700" fill="#0f766e">→ Phần IV (Tự luận) trình bày ở trang tiếp theo</text>');
     }
-
     out.push('</svg>');
-    return out.join('');
+    pages.push(out.join(''));
+    return pages;
   }
 
-  function renderPage1SVG(layout) {
-    return layout.cfg.sheetMode === 'write' ? renderWriteSheetSVG(layout) : renderSheetSVG(layout);
+  function renderAllPagesSVG(layout) {
+    var pages = layout.cfg.sheetMode === 'write' ? renderWriteSheetPagesSVG(layout) : [renderSheetSVG(layout)];
+    if (layout.hasPage2) pages.push(renderEssayPage2SVG(layout));
+    return pages;
   }
 
   // Mặt 2 (Trang 2 — A4): PHẦN IV Tự luận kẻ dòng chuẩn Bộ (8mm/dòng, Times New Roman)
@@ -910,14 +933,12 @@
     try {
       var layout = buildLayout(state.cfg);
       var JsPDF = await loadJsPdf();
+      var allSvgs = renderAllPagesSVG(layout);
       var pdf = new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      // Độ phân giải sắc nét (~200 DPI = 1654 x 2339 px -> file nhẹ & in cực nét)
-      var img1 = await svgToCanvasDataUrl(renderPage1SVG(layout), 1654, 2339);
-      pdf.addImage(img1, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-      if (layout.hasPage2) {
-        pdf.addPage('a4', 'portrait');
-        var img2 = await svgToCanvasDataUrl(renderEssayPage2SVG(layout), 1654, 2339);
-        pdf.addImage(img2, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+      for (var pi = 0; pi < allSvgs.length; pi++) {
+        if (pi > 0) pdf.addPage('a4', 'portrait');
+        var imgP = await svgToCanvasDataUrl(allSvgs[pi], 1654, 2339);
+        pdf.addImage(imgP, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
       }
       var fName = 'Phieu_' + safeFileName(state.cfg.examName || state.cfg.title) + '_' + safeFileName(state.cfg.subject) + '.pdf';
       pdf.save(fName);
@@ -930,10 +951,8 @@
 
   function printSheet() {
     var layout = buildLayout(state.cfg);
-    var pagesHtml = '<div class="page">' + renderPage1SVG(layout) + '</div>';
-    if (layout.hasPage2) {
-      pagesHtml += '<div class="page">' + renderEssayPage2SVG(layout) + '</div>';
-    }
+    var allPages = renderAllPagesSVG(layout);
+    var pagesHtml = allPages.map(function (svg) { return '<div class="page">' + svg + '</div>'; }).join('');
     var w = window.open('', '_blank');
     if (!w) {
       alert('Trình duyệt đã chặn cửa sổ in. Hãy cho phép popup rồi thử lại!');
@@ -1610,8 +1629,7 @@
       '</div>' +
       '<div style="background:#cbd5e1;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:18px;align-items:center;min-height:600px">' +
         '<div id="omr-preview-box" style="width:100%;max-width:680px;display:flex;flex-direction:column;gap:18px">' +
-          '<div style="box-shadow:0 18px 42px rgba(15,23,42,.22);background:#fff;border-radius:4px;overflow:hidden">' + renderPage1SVG(layout) + '</div>' +
-          (layout.hasPage2 ? '<div style="box-shadow:0 18px 42px rgba(15,23,42,.22);background:#fff;border-radius:4px;overflow:hidden">' + renderEssayPage2SVG(layout) + '</div>' : '') +
+          renderAllPagesSVG(layout).map(function (svg) { return '<div style="box-shadow:0 18px 42px rgba(15,23,42,.22);background:#fff;border-radius:4px;overflow:hidden">' + svg + '</div>'; }).join('') +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1795,9 +1813,9 @@
       var pv = document.getElementById('omr-preview-box');
       if (pv) {
         var lay = buildLayout(state.cfg);
-        pv.innerHTML =
-          '<div style="box-shadow:0 18px 42px rgba(15,23,42,.22);background:#fff;border-radius:4px;overflow:hidden">' + renderPage1SVG(lay) + '</div>' +
-          (lay.hasPage2 ? '<div style="box-shadow:0 18px 42px rgba(15,23,42,.22);background:#fff;border-radius:4px;overflow:hidden">' + renderEssayPage2SVG(lay) + '</div>' : '');
+        pv.innerHTML = renderAllPagesSVG(lay).map(function (svg) {
+          return '<div style="box-shadow:0 18px 42px rgba(15,23,42,.22);background:#fff;border-radius:4px;overflow:hidden">' + svg + '</div>';
+        }).join('');
       }
     },
     print: printSheet,
