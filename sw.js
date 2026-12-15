@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.362 — Thêm khảo sát lịch trống buổi chiều 14h–17h T2–T6)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.362';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.363 — Xóa nút Hồ sơ học sinh thừa trên banner giáo viên)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.363';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

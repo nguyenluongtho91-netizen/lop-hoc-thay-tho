@@ -25912,15 +25912,6 @@ function parseExamRichLines(richLines) {
         // 1. Hero Command Center Giáo viên
         s += '<section class="tp-hero" aria-label="Bảng điều khiển giáo viên">' +
              '<div class="sp-hero-top-actions">' +
-               (function () {
-                   var _has = false;
-                   try { _has = !!(window.hasSavedStudentProfile && hasSavedStudentProfile()); } catch (e) {}
-                   return '<button type="button" class="sp-profile-btn sp-hero-pf-btn' + (_has ? ' is-done' : '') + '" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" title="Hồ sơ của em" aria-label="Hồ sơ của em">' +
-                       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"></path></svg>' +
-                       '<span class="sp-pf-lbl">Hồ sơ</span>' +
-                       (_has ? '' : '<span class="sp-pf-dot" title="Chưa cập nhật SĐT phụ huynh"></span>') +
-                   '</button>';
-               })() +
                '<button type="button" class="mob-hero-logout sp-hero-logout-in" onclick="logoutApp()" title="Đăng xuất" aria-label="Đăng xuất"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"></path><path d="M6.4 6.6a8 8 0 1 0 11.2 0"></path></svg></button>' +
              '</div>' +
              '<button type="button" id="sp-hero-ava-btn" class="sp-hero-ava" onclick="if (window.openStudentProfileModal) openStudentProfileModal()" title="Xem hồ sơ / đổi ảnh đại diện" aria-label="Ảnh đại diện học sinh"><span class="sp-hero-ava-img" id="sp-hero-ava-slot"></span></button>' +
