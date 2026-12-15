@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.357 — Chia cột P.III cân xứng & thêm khoảng cách thoáng dưới đầu phiếu)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.357';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.358 — Tăng khoảng cách thoáng quanh bảng điểm và ô nhận xét)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.358';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

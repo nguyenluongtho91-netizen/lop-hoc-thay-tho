@@ -404,9 +404,9 @@
     var lineX2 = ib.x + ib.w - 30;
     var dateText = cfg.examDate ? fmtExamDateLabel(cfg.examDate) : (cfg.examNote ? String(cfg.examNote) : fmtExamDateLabel(''));
     var rowsInfo = [
-      { label: 'Môn thi: ' + (cfg.subject || '..................'), right: dateText, y: ib.y + 198, dotted: false },
-      { label: 'Họ và tên thí sinh:', y: ib.y + 270, dotted: true, lx: lineX1 + 225 },
-      { label: 'Lớp:', right: 'Phòng thi: ..............', y: ib.y + 342, dotted: true, lx: lineX1 + 68, rx: lineX2 - 265 }
+      { label: 'Môn thi: ' + (cfg.subject || '..................'), right: dateText, y: ib.y + 186, dotted: false },
+      { label: 'Họ và tên thí sinh:', y: ib.y + 248, dotted: true, lx: lineX1 + 225 },
+      { label: 'Lớp:', right: 'Phòng thi: ..............', y: ib.y + 310, dotted: true, lx: lineX1 + 68, rx: lineX2 - 265 }
     ];
     rowsInfo.forEach(function (ri) {
       out.push('<text x="' + lineX1 + '" y="' + ri.y + '" font-size="28" font-weight="700" fill="#0f172a">' + esc(ri.label) + '</text>');
@@ -448,21 +448,21 @@
       return o.join('');
     }
 
-    // Bảng điểm tổng hợp gọn đẹp (TỔNG ĐIỂM nổi bật)
+    // Bảng điểm tổng hợp gọn đẹp (TỔNG ĐIỂM nổi bật, giãn thoáng với dòng trên & ô nhận xét)
     var scX = ib.x + 28;
-    var scY = ib.y + 394;
+    var scY = ib.y + 368;
     var scW = ib.w - 56;
-    var scH = 112;
+    var scH = 108;
     var scCols = layout.p4Lines > 0 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
     out.push(drawScoreTableSVG(scX, scY, scW, scH, scCols));
-    // Ô Nhận xét của giáo viên ngay dưới bảng điểm
-    var cmY = scY + scH + 16;
+    // Ô Nhận xét của giáo viên ngay dưới bảng điểm (giãn thoáng)
+    var cmY = scY + scH + 28;
     var cmH = (ib.y + ib.h - 20) - cmY;
     out.push('<rect x="' + scX + '" y="' + cmY + '" width="' + scW + '" height="' + cmH + '" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>');
-    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 28) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
-    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 62) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 62) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 30) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
+    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 66) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 66) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
     if (cmH >= 106) {
-      out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 96) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 96) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+      out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 102) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 102) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
     }
 
     // --- KHUNG SBD ---
@@ -649,23 +649,23 @@
     var dateText = cfg.examDate ? fmtExamDateLabel(cfg.examDate) : (cfg.examNote ? String(cfg.examNote) : fmtExamDateLabel(''));
     var lx1 = ib.x + 30;
     var lx2 = ib.x + ib.w - 30;
-    out.push('<text x="' + lx1 + '" y="' + (ib.y + 198) + '" font-size="28" font-weight="700" fill="#0f172a">Môn thi: ' + esc(cfg.subject || '..................') + '</text>');
-    out.push('<text x="' + lx2 + '" y="' + (ib.y + 198) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">' + esc(dateText) + '</text>');
-    out.push('<text x="' + lx1 + '" y="' + (ib.y + 270) + '" font-size="28" font-weight="700" fill="#0f172a">Họ và tên thí sinh:</text>');
-    out.push('<line x1="' + (lx1 + 225) + '" y1="' + (ib.y + 274) + '" x2="' + lx2 + '" y2="' + (ib.y + 274) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
-    out.push('<text x="' + lx1 + '" y="' + (ib.y + 342) + '" font-size="28" font-weight="700" fill="#0f172a">Lớp:</text>');
-    out.push('<line x1="' + (lx1 + 68) + '" y1="' + (ib.y + 346) + '" x2="' + (lx2 - 265) + '" y2="' + (ib.y + 346) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
-    out.push('<text x="' + lx2 + '" y="' + (ib.y + 342) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">Phòng thi: ..............</text>');
+    out.push('<text x="' + lx1 + '" y="' + (ib.y + 186) + '" font-size="28" font-weight="700" fill="#0f172a">Môn thi: ' + esc(cfg.subject || '..................') + '</text>');
+    out.push('<text x="' + lx2 + '" y="' + (ib.y + 186) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">' + esc(dateText) + '</text>');
+    out.push('<text x="' + lx1 + '" y="' + (ib.y + 248) + '" font-size="28" font-weight="700" fill="#0f172a">Họ và tên thí sinh:</text>');
+    out.push('<line x1="' + (lx1 + 225) + '" y1="' + (ib.y + 252) + '" x2="' + lx2 + '" y2="' + (ib.y + 252) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
+    out.push('<text x="' + lx1 + '" y="' + (ib.y + 310) + '" font-size="28" font-weight="700" fill="#0f172a">Lớp:</text>');
+    out.push('<line x1="' + (lx1 + 68) + '" y1="' + (ib.y + 314) + '" x2="' + (lx2 - 265) + '" y2="' + (ib.y + 314) + '" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,5"/>');
+    out.push('<text x="' + lx2 + '" y="' + (ib.y + 310) + '" text-anchor="end" font-size="26" font-weight="700" fill="#1e293b">Phòng thi: ..............</text>');
 
-    var scX = ib.x + 28, scY = ib.y + 394, scW = ib.w - 56, scH = 112;
+    var scX = ib.x + 28, scY = ib.y + 368, scW = ib.w - 56, scH = 108;
     var scCols = layout.p4Lines > 0 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
     out.push(drawScoreTableShared(scX, scY, scW, scH, scCols));
-    var cmY = scY + scH + 16;
+    var cmY = scY + scH + 28;
     var cmH = (ib.y + ib.h - 20) - cmY;
     out.push('<rect x="' + scX + '" y="' + cmY + '" width="' + scW + '" height="' + cmH + '" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>');
-    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 28) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
-    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 62) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 62) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
-    if (cmH >= 106) out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 96) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 96) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+    out.push('<text x="' + (scX + 14) + '" y="' + (cmY + 30) + '" font-size="20" font-weight="700" fill="#0f766e">Nhận xét của giáo viên:</text>');
+    out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 66) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 66) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
+    if (cmH >= 106) out.push('<line x1="' + (scX + 14) + '" y1="' + (cmY + 102) + '" x2="' + (scX + scW - 14) + '" y2="' + (cmY + 102) + '" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,5"/>');
 
     function drawDigitBoxW(box, title, cols) {
       out.push('<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2.2"/>');
