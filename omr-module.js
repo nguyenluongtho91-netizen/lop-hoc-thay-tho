@@ -65,9 +65,21 @@
       subject: 'Hóa học',
       title: 'PHIẾU TRẢ LỜI TRẮC NGHIỆM',
       subtitle: 'BÀI KIỂM TRA THƯỜNG XUYÊN',
-      p1: 15, p2: 2, p3: 2,
+      p1: 15, p2: 2, p3: 2, p4Lines: 0,
       sbdDigits: 4, codeDigits: 3,
-      ptsP1: 0.4, ptsP3: 0.5,
+      ptsP1: 0.4, ptsP3: 0.5, maxP4: 0,
+      showBrand: true
+    },
+    exam4parts: {
+      id: 'exam4parts',
+      name: 'Đề 4 phần (có Tự luận)',
+      desc: 'P.I: 12 • P.II: 2 Đ/S • P.III: 4 ngắn • P.IV: Tự luận',
+      subject: 'Toán học',
+      title: 'PHIẾU TRẢ LỜI & TỰ LUẬN',
+      subtitle: 'BÀI KIỂM TRA 4 PHẦN (TRẮC NGHIỆM + TỰ LUẬN)',
+      p1: 12, p2: 2, p3: 4, p4Lines: 12,
+      sbdDigits: 4, codeDigits: 3,
+      ptsP1: 0.25, ptsP3: 0.25, maxP4: 3,
       showBrand: true
     }
   };
@@ -149,12 +161,13 @@
     var p1 = Math.max(0, Math.min(40, parseInt(cfg.p1, 10) || 0));
     var p2 = Math.max(0, Math.min(8, parseInt(cfg.p2, 10) || 0));
     var p3 = Math.max(0, Math.min(6, parseInt(cfg.p3, 10) || 0));
+    var p4Lines = Math.max(0, Math.min(22, parseInt(cfg.p4Lines, 10) || 0));
     var sbdDigits = Math.max(4, Math.min(6, parseInt(cfg.sbdDigits, 10) || 4));
     var codeDigits = Math.max(3, Math.min(4, parseInt(cfg.codeDigits, 10) || 3));
 
     var layout = {
       cfg: cfg,
-      p1: p1, p2: p2, p3: p3,
+      p1: p1, p2: p2, p3: p3, p4Lines: p4Lines,
       sbdDigits: sbdDigits, codeDigits: codeDigits,
       sbd: [],     // [{ col, digits: [{ val, cx, cy, r }] }]
       code: [],    // [{ col, digits: [{ val, cx, cy, r }] }]
@@ -226,11 +239,24 @@
     var p3HeaderH = p3 > 0 ? 64 : 0;
     var p3H = p3 > 0 ? (p3HeaderH + 686) : 0;
 
+    var p4LinePitch = p4Lines > 14 ? 46 : 54;
+    var p4HeaderH = p4Lines > 0 ? 54 : 0;
+    var p4H = p4Lines > 0 ? (p4HeaderH + p4Lines * p4LinePitch + 24) : 0;
+
     // Thêm khoảng trống thoáng tự nhiên khi ít phần
-    var totalNeeded = p1H + p2H + p3H;
+    var totalNeeded = p1H + p2H + p3H + p4H;
     var availH = (BY + BH - 44) - curY;
-    var activeParts = (p1 > 0 ? 1 : 0) + (p2 > 0 ? 1 : 0) + (p3 > 0 ? 1 : 0);
-    var sectionGap = activeParts > 1 ? Math.max(26, Math.min(54, Math.floor((availH - totalNeeded) / (activeParts + 0.5)))) : 0;
+    var activeParts = (p1 > 0 ? 1 : 0) + (p2 > 0 ? 1 : 0) + (p3 > 0 ? 1 : 0) + (p4Lines > 0 ? 1 : 0);
+    var sectionGap = activeParts > 1 ? Math.max(20, Math.min(44, Math.floor((availH - totalNeeded) / (activeParts + 0.4)))) : 0;
+    // Nếu có cả 4 phần mà hơi cao thì thu gọn nhẹ Phần III / dòng tự luận để luôn lọt 1 trang A4
+    var p3Scale = 1;
+    if (totalNeeded + sectionGap * Math.max(0, activeParts - 1) > availH && p4Lines > 0) {
+      var overflow = (totalNeeded + sectionGap * Math.max(0, activeParts - 1)) - availH;
+      var maxShrink = Math.max(0, p4Lines * (p4LinePitch - 38));
+      var take = Math.min(overflow, maxShrink);
+      p4LinePitch = Math.max(38, p4LinePitch - Math.ceil(take / Math.max(1, p4Lines)));
+      p4H = p4HeaderH + p4Lines * p4LinePitch + 20;
+    }
 
     // PHẦN I
     if (p1 > 0) {
@@ -319,6 +345,15 @@
         }
         layout.part3.push({ q: q3, box: { x: x3, y: y3, w: p3CardW, h: 678 }, tokStartY: tokStartY, rowPitch: p3RowPitch, cols: cols3 });
       }
+      curY += p3H + sectionGap;
+    }
+
+    // PHẦN IV (Tự luận)
+    if (p4Lines > 0) {
+      var maxAvailP4 = Math.max(120, (BY + BH - 44) - curY);
+      var finalP4H = Math.min(p4H, maxAvailP4);
+      var finalLinePitch = Math.max(34, Math.floor((finalP4H - p4HeaderH - 20) / Math.max(1, p4Lines)));
+      layout.boxes.p4 = { x: contentX, y: curY, w: contentW, h: finalP4H, headerH: p4HeaderH, lines: p4Lines, linePitch: finalLinePitch };
     }
 
     return layout;
@@ -382,13 +417,13 @@
     var scW = ib.w - 56;
     var scH = 152;
     out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="' + scH + '" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>');
-    var scCols = ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
-    var scColW = scW / 4;
+    var scCols = layout.p4Lines > 0 ? ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỰ LUẬN', 'TỔNG ĐIỂM'] : ['PHẦN I', 'PHẦN II', 'PHẦN III', 'TỔNG ĐIỂM'];
+    var scColW = scW / scCols.length;
     out.push('<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="44" rx="6" fill="#0f766e"/>');
     out.push('<rect x="' + scX + '" y="' + (scY + 26) + '" width="' + scW + '" height="18" fill="#0f766e"/>');
-    for (var sci = 0; sci < 4; sci++) {
+    for (var sci = 0; sci < scCols.length; sci++) {
       if (sci > 0) out.push('<line x1="' + (scX + sci * scColW) + '" y1="' + scY + '" x2="' + (scX + sci * scColW) + '" y2="' + (scY + scH) + '" stroke="#cbd5e1" stroke-width="1.8"/>');
-      out.push('<text x="' + (scX + sci * scColW + scColW / 2) + '" y="' + (scY + 30) + '" text-anchor="middle" font-size="21" font-weight="800" fill="#ffffff">' + scCols[sci] + '</text>');
+      out.push('<text x="' + (scX + sci * scColW + scColW / 2) + '" y="' + (scY + 30) + '" text-anchor="middle" font-size="' + (scCols.length === 5 ? 18.5 : 21) + '" font-weight="800" fill="#ffffff">' + scCols[sci] + '</text>');
     }
     // Hướng dẫn ngắn dưới bảng điểm
     out.push('<text x="' + (ib.x + ib.w / 2) + '" y="' + (ib.y + 596) + '" text-anchor="middle" font-size="18.5" font-weight="700" fill="#475569">Lưu ý: Tô kín ô tròn bằng bút chì đen (hoặc bút bi xanh/đen).</text>');
@@ -499,6 +534,25 @@
           });
         });
       });
+    }
+
+    // --- PHẦN IV (TỰ LUẬN) ---
+    if (layout.boxes.p4) {
+      var b4 = layout.boxes.p4;
+      out.push('<rect x="' + b4.x + '" y="' + b4.y + '" width="' + b4.w + '" height="' + b4.h + '" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>');
+      out.push('<rect x="' + b4.x + '" y="' + b4.y + '" width="' + b4.w + '" height="' + b4.headerH + '" rx="8" fill="#f1f5f9"/>');
+      out.push('<rect x="' + b4.x + '" y="' + (b4.y + b4.headerH - 18) + '" width="' + b4.w + '" height="18" fill="#f1f5f9"/>');
+      out.push('<line x1="' + b4.x + '" y1="' + (b4.y + b4.headerH) + '" x2="' + (b4.x + b4.w) + '" y2="' + (b4.y + b4.headerH) + '" stroke="#cbd5e1" stroke-width="1.8"/>');
+      out.push('<text x="' + (b4.x + 22) + '" y="' + (b4.y + 34) + '" font-size="24" font-weight="900" fill="#0f172a">PHẦN IV. <tspan font-weight="700" font-size="20.5" fill="#334155">Tự luận' + (cfg.maxP4 ? ' (tối đa ' + fmtNum(cfg.maxP4) + ' đ)' : '') + ' — trình bày lời giải gọn gàng bên dưới</tspan></text>');
+      for (var li = 1; li <= b4.lines; li++) {
+        var ly = b4.y + b4.headerH + li * b4.linePitch;
+        if (ly < b4.y + b4.h - 10) {
+          out.push('<line x1="' + (b4.x + 26) + '" y1="' + ly + '" x2="' + (b4.x + b4.w - 26) + '" y2="' + ly + '" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6,5"/>');
+        }
+      }
+      // Ô chấm nhỏ ở góc phải tiêu đề Phần IV
+      out.push('<rect x="' + (b4.x + b4.w - 210) + '" y="' + (b4.y + 9) + '" width="190" height="36" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>');
+      out.push('<text x="' + (b4.x + b4.w - 196) + '" y="' + (b4.y + 33) + '" font-size="18" font-weight="800" fill="#0f766e">Điểm P.IV: .......</text>');
     }
 
     // Chân phiếu tinh gọn
@@ -867,7 +921,8 @@
       stuCls: stu ? stu.cls : '',
       raw: raw,
       issues: issues,
-      score: { p1: 0, p2: 0, p3: 0, total: 0, keyUsed: '' },
+      essayScore: 0,
+      score: { p1: 0, p2: 0, p3: 0, p4: 0, total: 0, keyUsed: '' },
       overlayUrl: ''
     };
     gradeRecord(rec);
@@ -914,11 +969,13 @@
       if (rec.raw.p3[item.q].correct) p3Pts += Number(cfg.ptsP3) || 0;
     });
 
+    var p4Pts = Math.max(0, Number(rec.essayScore) || 0);
     rec.score = {
       p1: Math.round(p1Pts * 100) / 100,
       p2: Math.round(p2Pts * 100) / 100,
       p3: Math.round(p3Pts * 100) / 100,
-      total: Math.round((p1Pts + p2Pts + p3Pts) * 100) / 100,
+      p4: Math.round(p4Pts * 100) / 100,
+      total: Math.round((p1Pts + p2Pts + p3Pts + p4Pts) * 100) / 100,
       keyUsed: codeKey || ''
     };
     rec.overlayUrl = renderOverlayDataUrl(rec);
@@ -1059,11 +1116,11 @@
 
   function exportCSV() {
     if (!scanResults.length) { alert('Chưa có kết quả nào để xuất!'); return; }
-    var rows = [['STT', 'SBD / Mã HS', 'Họ và tên', 'Lớp', 'Mã đề', 'Điểm P.I', 'Điểm P.II', 'Điểm P.III', 'Tổng điểm', 'File scan', 'Trang', 'Ghi chú']];
+    var rows = [['STT', 'SBD / Mã HS', 'Họ và tên', 'Lớp', 'Mã đề', 'Điểm P.I', 'Điểm P.II', 'Điểm P.III', 'Tự luận (P.IV)', 'Tổng điểm', 'File scan', 'Trang', 'Ghi chú']];
     scanResults.forEach(function (r, idx) {
       var note = r.borderDetected ? '' : 'Căn theo tỉ lệ A4';
       if (r.issues > 0) note = (note ? note + ' | ' : '') + r.issues + ' ô nghi ngờ';
-      rows.push([idx + 1, r.sbd, r.stuName, r.stuCls, r.code, fmtNum(r.score.p1), fmtNum(r.score.p2), fmtNum(r.score.p3), fmtNum(r.score.total), r.fileName, r.pageNo, note]);
+      rows.push([idx + 1, r.sbd, r.stuName, r.stuCls, r.code, fmtNum(r.score.p1), fmtNum(r.score.p2), fmtNum(r.score.p3), fmtNum(r.score.p4), fmtNum(r.score.total), r.fileName, r.pageNo, note]);
     });
     var csv = '\uFEFF' + rows.map(function (row) {
       return row.map(function (cell) {
@@ -1140,10 +1197,11 @@
           '<div><label style="' + lblStyle + '">Môn học</label><input style="' + inpStyle + '" value="' + esc(cfg.subject) + '" oninput="OMRModule.setCfg(\'subject\',this.value)"></div>' +
           '<div><label style="' + lblStyle + '">Ghi chú ngày/kì</label><input style="' + inpStyle + '" value="' + esc(cfg.examNote || '') + '" oninput="OMRModule.setCfg(\'examNote\',this.value)"></div>' +
         '</div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">' +
           '<div><label style="' + lblStyle + '">P.I (0–40)</label><input type="number" min="0" max="40" style="' + inpStyle + '" value="' + cfg.p1 + '" onchange="OMRModule.setCfg(\'p1\',+this.value,true)"></div>' +
           '<div><label style="' + lblStyle + '">P.II (0–8)</label><input type="number" min="0" max="8" style="' + inpStyle + '" value="' + cfg.p2 + '" onchange="OMRModule.setCfg(\'p2\',+this.value,true)"></div>' +
           '<div><label style="' + lblStyle + '">P.III (0–6)</label><input type="number" min="0" max="6" style="' + inpStyle + '" value="' + cfg.p3 + '" onchange="OMRModule.setCfg(\'p3\',+this.value,true)"></div>' +
+          '<div><label style="' + lblStyle + '">Dòng P.IV</label><input type="number" min="0" max="22" style="' + inpStyle + '" value="' + (cfg.p4Lines || 0) + '" onchange="OMRModule.setCfg(\'p4Lines\',+this.value,true)"></div>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">' +
           '<div><label style="' + lblStyle + '">Ô SBD</label><input type="number" min="4" max="6" style="' + inpStyle + '" value="' + cfg.sbdDigits + '" onchange="OMRModule.setCfg(\'sbdDigits\',+this.value,true)"></div>' +
@@ -1261,11 +1319,13 @@
               '<div><label style="font-size:11px;font-weight:800;color:#64748b">SBD / Mã HS</label><input value="' + esc(active.sbd) + '" onchange="OMRModule.updateResultField(' + activeResultIdx + ',\'sbd\',this.value)" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-weight:800"></div>' +
               '<div><label style="font-size:11px;font-weight:800;color:#64748b">Mã đề</label><input value="' + esc(active.code) + '" onchange="OMRModule.updateResultField(' + activeResultIdx + ',\'code\',this.value)" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-weight:800"></div>' +
             '</div>' +
-            '<div style="padding:10px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;display:grid;grid-template-columns:repeat(4,1fr);text-align:center">' +
-              '<div><div style="font-size:10.5px;color:#475569;font-weight:800">P.I</div><b style="font-size:15px">' + fmtNum(active.score.p1) + '</b></div>' +
-              '<div><div style="font-size:10.5px;color:#475569;font-weight:800">P.II</div><b style="font-size:15px">' + fmtNum(active.score.p2) + '</b></div>' +
-              '<div><div style="font-size:10.5px;color:#475569;font-weight:800">P.III</div><b style="font-size:15px">' + fmtNum(active.score.p3) + '</b></div>' +
-              '<div><div style="font-size:10.5px;color:#0f766e;font-weight:800">TỔNG</div><b style="font-size:18px;color:#0f766e">' + fmtNum(active.score.total) + '</b></div>' +
+            '<div><label style="font-size:11px;font-weight:800;color:#0f766e">Điểm Tự luận (Phần IV)</label><input type="number" step="0.25" min="0" max="10" value="' + (active.essayScore || 0) + '" onchange="OMRModule.updateEssayScore(' + activeResultIdx + ',this.value)" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1.5px solid #0f766e;border-radius:8px;font-weight:900;font-size:15px;color:#0f766e"></div>' +
+            '<div style="padding:10px;border-radius:12px;background:#f0fdfa;border:1px solid #99f6e4;display:grid;grid-template-columns:repeat(5,1fr);text-align:center">' +
+              '<div><div style="font-size:10px;color:#475569;font-weight:800">P.I</div><b style="font-size:14px">' + fmtNum(active.score.p1) + '</b></div>' +
+              '<div><div style="font-size:10px;color:#475569;font-weight:800">P.II</div><b style="font-size:14px">' + fmtNum(active.score.p2) + '</b></div>' +
+              '<div><div style="font-size:10px;color:#475569;font-weight:800">P.III</div><b style="font-size:14px">' + fmtNum(active.score.p3) + '</b></div>' +
+              '<div><div style="font-size:10px;color:#475569;font-weight:800">P.IV</div><b style="font-size:14px">' + fmtNum(active.score.p4) + '</b></div>' +
+              '<div><div style="font-size:10px;color:#0f766e;font-weight:800">TỔNG</div><b style="font-size:17px;color:#0f766e">' + fmtNum(active.score.total) + '</b></div>' +
             '</div>' +
             '<div style="font-size:11.5px;color:#475569;font-weight:700">Chú thích: <span style="color:#16a34a">● Đúng</span> &nbsp; <span style="color:#dc2626">● Sai</span> &nbsp; <span style="color:#2563eb">○ Đáp án đúng</span> &nbsp; <span style="color:#d97706">● Nghi ngờ</span></div>' +
             '<div style="font-size:12px;font-weight:700;color:#64748b">Độ nhạy đọc tô (kéo nếu bút mờ): <b>' + state.threshold.toFixed(2) + '</b><input type="range" min="0.12" max="0.38" step="0.02" value="' + state.threshold + '" onchange="OMRModule.setThreshold(+this.value)" style="width:100%"></div>' +
@@ -1372,6 +1432,12 @@
         r.stuName = stu ? stu.name : '';
         r.stuCls = stu ? stu.cls : '';
       }
+      gradeRecord(r); renderBody();
+    },
+    updateEssayScore: function (i, v) {
+      var r = scanResults[i]; if (!r) return;
+      var num = parseFloat(String(v || '0').replace(',', '.'));
+      r.essayScore = (isFinite(num) && num >= 0) ? num : 0;
       gradeRecord(r); renderBody();
     },
     setThreshold: function (v) { state.threshold = v; saveState(); renderBody(); },
