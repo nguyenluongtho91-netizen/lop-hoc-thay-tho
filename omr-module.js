@@ -91,6 +91,7 @@
   var P2_SUBS = ['a', 'b', 'c', 'd'];
 
   var EXAM_PRESETS = [
+    'Luyện tập trên lớp',
     'Kiểm tra thường xuyên',
     'Kiểm tra 15 phút',
     'Kiểm tra giữa kì 1',
@@ -1628,7 +1629,12 @@
           '<input style="' + inpStyle + '" value="' + esc(cfg.examName || '') + '" placeholder="Hoặc tự gõ tên kì thi..." oninput="OMRModule.setCfg(\'examName\',this.value)">' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-          '<div><label style="' + lblStyle + '">Môn học</label><input style="' + inpStyle + '" value="' + esc(cfg.subject) + '" oninput="OMRModule.setCfg(\'subject\',this.value)"></div>' +
+          '<div><label style="' + lblStyle + '">Môn học</label><input style="' + inpStyle + '" value="' + esc(cfg.subject) + '" oninput="OMRModule.setCfg(\'subject\',this.value)">' +
+            '<div style="display:flex;gap:4px;margin-top:4px">' +
+              '<button type="button" onclick="OMRModule.setCfg(\'subject\',\'Toán học\',true)" style="flex:1;padding:3px 6px;border-radius:6px;border:1px solid ' + (String(cfg.subject || '').trim().toLowerCase() === 'toán học' ? '#0f766e' : '#cbd5e1') + ';background:' + (String(cfg.subject || '').trim().toLowerCase() === 'toán học' ? '#0f766e' : '#f8fafc') + ';color:' + (String(cfg.subject || '').trim().toLowerCase() === 'toán học' ? '#fff' : '#334155') + ';font-size:11px;font-weight:700;cursor:pointer">Toán học</button>' +
+              '<button type="button" onclick="OMRModule.setCfg(\'subject\',\'Hóa học\',true)" style="flex:1;padding:3px 6px;border-radius:6px;border:1px solid ' + (String(cfg.subject || '').trim().toLowerCase() === 'hóa học' ? '#0f766e' : '#cbd5e1') + ';background:' + (String(cfg.subject || '').trim().toLowerCase() === 'hóa học' ? '#0f766e' : '#f8fafc') + ';color:' + (String(cfg.subject || '').trim().toLowerCase() === 'hóa học' ? '#fff' : '#334155') + ';font-size:11px;font-weight:700;cursor:pointer">Hóa học</button>' +
+            '</div>' +
+          '</div>' +
           '<div><label style="' + lblStyle + '">Ngày kiểm tra</label>' +
             '<input type="date" style="' + inpStyle + '" value="' + esc(cfg.examDate || '') + '" onchange="OMRModule.setCfg(\'examDate\',this.value,true)">' +
             '<div style="display:flex;gap:4px;margin-top:4px">' +
