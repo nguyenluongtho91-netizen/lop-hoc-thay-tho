@@ -92,7 +92,7 @@
 
   var EXAM_PRESETS = [
     'Luyện tập trên lớp',
-    'Làm bài tập',
+    'Phiếu làm bài tập',
     'Kiểm tra thường xuyên',
     'Kiểm tra 15 phút',
     'Kiểm tra giữa kì 1',
