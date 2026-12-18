@@ -79,7 +79,7 @@
       subject: 'Toán học',
       title: 'PHIẾU TRẢ LỜI & TỰ LUẬN',
       subtitle: 'BÀI KIỂM TRA 4 PHẦN (TRẮC NGHIỆM + TỰ LUẬN)',
-      p1: 12, p2: 2, p3: 4, p4Lines: 31, p4Pages: 3, p4Ruled: false,
+      p1: 12, p2: 2, p3: 4, p4Lines: 31, p4Pages: 3, p4Ruled: true,
       sbdDigits: 4, codeDigits: 3,
       ptsP1: 0.25, ptsP3: 0.25, maxP4: 3,
       showBrand: true
@@ -102,7 +102,7 @@
   ];
 
   var DEFAULT_STATE = {
-    cfg: Object.assign({}, TEMPLATES.chem2025, { sheetMode: 'bubble', showWorkLines: false, p4Pages: 3, p4Ruled: false, examName: 'Kiểm tra thường xuyên', examDate: '', examNote: '' }),
+    cfg: Object.assign({}, TEMPLATES.chem2025, { sheetMode: 'bubble', showWorkLines: false, p4Pages: 3, p4Ruled: true, examName: 'Kiểm tra thường xuyên', examDate: '', examNote: '' }),
     activeTab: 'design', // design | keys | scan
     activeCode: '101',
     keys: {
@@ -896,17 +896,15 @@
 
     var areaY = topY + (pIdx === 1 ? 150 : 116);
     var areaH = (BY + BH - 34) - areaY;
-    if (Boolean(cfg.p4Ruled)) {
-      out.push('<rect x="' + innerX + '" y="' + areaY + '" width="' + innerW + '" height="' + areaH + '" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>');
+    if (cfg.p4Ruled !== false) {
       var lineCount = Math.max(18, Math.min(44, parseInt(cfg.p4Lines, 10) || 31));
       var pitch = areaH / (lineCount + 0.5);
       for (var i = 1; i <= lineCount; i++) {
         var ly = areaY + i * pitch;
         if (ly < areaY + areaH - 10) {
-          out.push('<line x1="' + (innerX + 24) + '" y1="' + ly.toFixed(1) + '" x2="' + (innerX + innerW - 24) + '" y2="' + ly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"/>');
+          out.push('<line x1="' + (innerX + 12) + '" y1="' + ly.toFixed(1) + '" x2="' + (innerX + innerW - 12) + '" y2="' + ly.toFixed(1) + '" stroke="#94a3b8" stroke-width="1.4"/>');
         }
       }
-      out.push('<line x1="' + (innerX + 86) + '" y1="' + areaY + '" x2="' + (innerX + 86) + '" y2="' + (areaY + areaH) + '" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6,6"/>');
     }
 
     out.push('</svg>');
@@ -1653,7 +1651,7 @@
         '</div>' +
         '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#334155;cursor:pointer"><input type="checkbox" ' + (cfg.showBrand !== false ? 'checked' : '') + ' onchange="OMRModule.setCfg(\'showBrand\',this.checked,true)"> Hiện dòng "LỚP HỌC THẦY THỌ"</label>' +
         '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#0f766e;cursor:pointer"><input type="checkbox" ' + (cfg.showWorkLines ? 'checked' : '') + ' onchange="OMRModule.setCfg(\'showWorkLines\',this.checked,true)"> ✍️ Thêm dòng trình bày cho P.II &amp; P.III</label>' +
-        '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#475569;cursor:pointer"><input type="checkbox" ' + (cfg.p4Ruled ? 'checked' : '') + ' onchange="OMRModule.setCfg(\'p4Ruled\',this.checked,true)"> 📏 Kẻ dòng cho phần tự luận (mặc định để trắng)</label>' +
+        '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#475569;cursor:pointer"><input type="checkbox" ' + (cfg.p4Ruled !== false ? 'checked' : '') + ' onchange="OMRModule.setCfg(\'p4Ruled\',this.checked,true)"> 📏 Hiện dòng kẻ ngang phần tự luận</label>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
           '<button id="omr-btn-download-pdf" type="button" onclick="OMRModule.downloadPDF()" style="padding:12px 10px;border-radius:12px;border:none;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(15,118,110,.26)">📥 TẢI PHIẾU (PDF)</button>' +
           '<button type="button" onclick="OMRModule.print()" style="padding:12px 10px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 6px 16px rgba(2,132,199,.26)">🖨️ IN PHIẾU A4</button>' +
@@ -1828,7 +1826,7 @@
     setTab: function (tab) { state.activeTab = tab; saveState(); renderBody(); },
     applyTemplate: function (id) {
       if (!TEMPLATES[id]) return;
-      state.cfg = Object.assign({}, TEMPLATES[id], { sheetMode: state.cfg.sheetMode || 'bubble', showWorkLines: Boolean(state.cfg.showWorkLines), p4Pages: TEMPLATES[id].p4Pages || 3, p4Ruled: Boolean(TEMPLATES[id].p4Ruled), examName: state.cfg.examName || 'Kiểm tra thường xuyên', examDate: state.cfg.examDate || '', examNote: '' });
+      state.cfg = Object.assign({}, TEMPLATES[id], { sheetMode: state.cfg.sheetMode || 'bubble', showWorkLines: Boolean(state.cfg.showWorkLines), p4Pages: TEMPLATES[id].p4Pages || 3, p4Ruled: TEMPLATES[id].p4Ruled !== false, examName: state.cfg.examName || 'Kiểm tra thường xuyên', examDate: state.cfg.examDate || '', examNote: '' });
       saveState(); renderBody();
     },
     setEssayPages: function (n) {
