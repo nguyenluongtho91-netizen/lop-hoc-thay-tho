@@ -586,16 +586,14 @@
         if (pm.gradeMode === 'all_grades') {
             return all;
         } else if (pm.gradeMode === 'custom_grades') {
-            var allowed = all.filter(function (g) { return g === 0 || pm.customGrades.indexOf(g) >= 0; });
-            return allowed.length ? allowed : all;
+            return all.filter(function (g) { return g === 0 || pm.customGrades.indexOf(g) >= 0; });
         } else {
-            // 'my_grade_only' = Mặc định: Học sinh thuộc các lớp nào thì xem được đủ các khối đó!
+            // 'my_grade_only' = Mặc định: Học sinh thuộc các lớp nào thì chỉ xem được đúng các khối đó!
             var stuGrades = getStudentAllGrades();
             if (stuGrades.length) {
-                var matched = all.filter(function (g) { return g === 0 || stuGrades.indexOf(g) >= 0; });
-                if (matched.length) return matched;
+                return all.filter(function (g) { return g === 0 || stuGrades.indexOf(g) >= 0; });
             }
-            return all;
+            return [];
         }
     }
 

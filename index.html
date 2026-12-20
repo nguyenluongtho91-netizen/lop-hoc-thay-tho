@@ -21285,13 +21285,12 @@ function parseExamRichLines(richLines) {
                                     var sg = (window.CODE129Bank && typeof CODE129Bank.getStudentGrade === 'function') ? CODE129Bank.getStudentGrade() : 0;
                                     if (sg > 0) sgs = [sg];
                                 }
-                                if (sgs && sgs.length) {
-                                    var tg = String(t.grade || '').match(/\d+/);
-                                    if (tg && sgs.indexOf(parseInt(tg[0], 10)) === -1) return false;
-                                }
+                                if (!sgs || !sgs.length) return false;
+                                var tg = String(t.grade || '').match(/\d+/);
+                                if (!tg || sgs.indexOf(parseInt(tg[0], 10)) === -1) return false;
                             } else if (pm.gradeMode === 'custom_grades' && Array.isArray(pm.customGrades)) {
                                 var tg2 = String(t.grade || '').match(/\d+/);
-                                if (tg2 && pm.customGrades.indexOf(parseInt(tg2[0], 10)) === -1) return false;
+                                if (!tg2 || pm.customGrades.indexOf(parseInt(tg2[0], 10)) === -1) return false;
                             }
                         }
                     } catch (e) {}
