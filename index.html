@@ -32671,21 +32671,34 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return h;
     }
 
-    function openFromClass(dropId) {
-        var myName = '';
+    function getLoggedInStudentInfo() {
+        var name = '', code = '';
         try {
-            var inp = document.getElementById('main-fullname-input');
-            if (inp && inp.value) myName = inp.value.trim();
+            var raw = localStorage.getItem('matrix_active_session_v1');
+            if (raw) {
+                var o = JSON.parse(raw);
+                if (o && o.role === 'HS') {
+                    name = String(o.fullName || '').trim();
+                    code = String(o.username || '').trim();
+                }
+            }
         } catch (e) {}
-        openStudentPage(dropId, { fromClassModal: true, prefillName: myName });
+        if (!name) {
+            try {
+                var inp = document.getElementById('main-fullname-input');
+                if (inp && inp.value) name = inp.value.trim();
+            } catch (e) {}
+        }
+        return { name: name, code: code };
+    }
+
+    function openFromClass(dropId) {
+        var info = getLoggedInStudentInfo();
+        openStudentPage(dropId, { fromClassModal: true, prefillName: info.name, prefillCode: info.code });
     }
 
     function openFreeBox(classId, className) {
-        var myName = '';
-        try {
-            var inp = document.getElementById('main-fullname-input');
-            if (inp && inp.value) myName = inp.value.trim();
-        } catch (e) {}
+        var info = getLoggedInStudentInfo();
         var ck = freeClassKey(className || classId);
         S.isFreeBox = true;
         S.freeClassKey = ck;
@@ -32696,7 +32709,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         S.matchedStu = null;
         S.useListMode = false;
         S.fromClassModal = true;
-        S.prefillName = myName;
+        S.prefillName = info.name;
+        S.prefillCode = info.code;
         S.meta = {
             id: S.dropId,
             classId: classId || '',
@@ -32728,16 +32742,27 @@ function enHeader(doc, cfg, ver, withAns, total) {
             fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(ck)) + '/index').catch(function () { return {}; })
         ]).then(function (res) {
             _freeIndexCache[ck] = normalizeFreeIdx(res[1]);
-            if (S.prefillName && Array.isArray(S.meta.students)) {
-                var normPre = normVi(S.prefillName).toLowerCase().replace(/\s+/g, ' ').trim();
+            var preCode = String(S.prefillCode || '').trim().toUpperCase();
+            var normPre = S.prefillName ? normVi(S.prefillName).toLowerCase().replace(/\s+/g, ' ').trim() : '';
+            if (Array.isArray(S.meta.students)) {
                 for (var i = 0; i < S.meta.students.length; i++) {
                     var st = S.meta.students[i];
-                    if (st && normVi(st.name).toLowerCase().replace(/\s+/g, ' ').trim() === normPre) {
+                    if (!st) continue;
+                    var stCode = String(st.code || '').trim().toUpperCase();
+                    var stNorm = normVi(st.name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                    if ((preCode && stCode && stCode === preCode) || (normPre && stNorm === normPre)) {
                         var k = encKey(st.code || st.name || ('hs_' + i));
                         S.matchedStu = { stuKey: k, name: st.name, code: st.code || '' };
                         break;
                     }
                 }
+            }
+            if (!S.matchedStu && S.prefillName) {
+                S.matchedStu = {
+                    stuKey: encKey(S.prefillCode || S.prefillName),
+                    name: S.prefillName,
+                    code: S.prefillCode || ''
+                };
             }
             renderStudentForm();
         });
@@ -32951,6 +32976,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         S.useListMode = false;
         S.fromClassModal = !!opts.fromClassModal;
         S.prefillName = String(opts.prefillName || '').trim();
+        S.prefillCode = String(opts.prefillCode || '').trim();
         var lm = $('login-modal');
         if (lm) lm.classList.add('hidden');
         try { if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI('HS'); } catch (e) {}
@@ -32985,16 +33011,27 @@ function enHeader(doc, cfg, ver, withAns, total) {
             S.indexMap = (res[1] && typeof res[1] === 'object') ? res[1] : {};
             var refreshRosterPromise = refreshMetaRoster(S.meta, null);
             return refreshRosterPromise.then(function () {
-                if (S.prefillName && Array.isArray(S.meta.students)) {
-                    var normPre = normVi(S.prefillName).toLowerCase().replace(/\s+/g, ' ').trim();
+                var preCode = String(S.prefillCode || '').trim().toUpperCase();
+                var normPre = S.prefillName ? normVi(S.prefillName).toLowerCase().replace(/\s+/g, ' ').trim() : '';
+                if (Array.isArray(S.meta.students)) {
                     for (var i = 0; i < S.meta.students.length; i++) {
                         var st = S.meta.students[i];
-                        if (st && normVi(st.name).toLowerCase().replace(/\s+/g, ' ').trim() === normPre) {
+                        if (!st) continue;
+                        var stCode = String(st.code || '').trim().toUpperCase();
+                        var stNorm = normVi(st.name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+                        if ((preCode && stCode && stCode === preCode) || (normPre && stNorm === normPre)) {
                             var k = encKey(st.code || st.name || ('hs_' + i));
                             S.matchedStu = { stuKey: k, name: st.name, code: st.code || '' };
                             break;
                         }
                     }
+                }
+                if (!S.matchedStu && S.fromClassModal && S.prefillName) {
+                    S.matchedStu = {
+                        stuKey: encKey(S.prefillCode || S.prefillName),
+                        name: S.prefillName,
+                        code: S.prefillCode || ''
+                    };
                 }
                 renderStudentForm();
             });
@@ -33055,7 +33092,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         var hasCodes = roster.some(function (st) { return !!(st && st.code); });
         var stuSelectHtml = '';
-        if (roster.length) {
+        if (S.matchedStu && S.fromClassModal) {
+            var initials = String(S.matchedStu.name || 'HS').trim().split(/\s+/).slice(-2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+            stuSelectHtml =
+                '<div class="pdfd-idcard">' +
+                    '<div class="pdfd-avatar">' + esc(initials) + '</div>' +
+                    '<div style="min-width:0;flex:1">' +
+                        '<div style="font-weight:900;font-size:15.5px;color:#0f172a">' + esc(S.matchedStu.name) + '</div>' +
+                        '<div style="font-size:12.5px;color:#475569;font-weight:600">' + (S.matchedStu.code ? 'Mã HS: <b>' + esc(S.matchedStu.code) + '</b> • ' : '') + 'Lớp ' + esc(meta.className) + '</div>' +
+                    '</div>' +
+                '</div>';
+        } else if (roster.length) {
             var opts = '<option value="">-- Chọn tên của em --</option>' + roster.map(function (st, i) {
                 var k = encKey(st.code || st.name || ('hs_' + i));
                 var done = S.indexMap[k] ? ' ✓ (Đã nộp)' : '';
@@ -33136,10 +33183,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '</div>' +
                 '<div class="pdfd-sbody">' +
                     stuSelectHtml +
-                    (S.isFreeBox
-                        ? '<div><div class="pdfd-step-lbl"><span>Tên bài tập / Ghi chú (không bắt buộc)</span></div>' +
-                          '<input id="pdf-stu-freetitle" type="text" placeholder="VD: BTVN ngày 20/12, Phiếu luyện tập..." class="pdfd-input"></div>'
-                        : '') +
                     uploadHtml +
                     '<div id="pdf-stu-err" class="hidden pdfd-err"></div>' +
                     '<button type="button" id="pdf-stu-submit" onclick="PdfDrop.submitStudentPdf()" class="pdfd-btn pdfd-btn-primary" style="width:100%;padding:14px 16px;border-radius:16px;font-size:15.5px">📤 NỘP BÀI LÀM</button>' +
@@ -33348,7 +33391,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function resetStudentForm() {
         S.selectedFile = null;
         S.selectedPhotos = [];
-        openStudentPage(S.dropId);
+        if (S.isFreeBox && S.meta) {
+            openFreeBox(S.meta.classId, S.meta.className);
+        } else {
+            openStudentPage(S.dropId, { fromClassModal: S.fromClassModal, prefillName: S.prefillName, prefillCode: S.prefillCode });
+        }
     }
 
     function submitStudentPdf() {
@@ -33362,7 +33409,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var roster = Array.isArray(S.meta.students) ? S.meta.students : [];
         var stuKey = '', stuName = '', stuCode = '';
 
-        if (roster.length) {
+        if (S.matchedStu && S.fromClassModal) {
+            stuKey = S.matchedStu.stuKey;
+            stuName = S.matchedStu.name;
+            stuCode = S.matchedStu.code || '';
+        } else if (roster.length) {
             var hasCodes = roster.some(function (st) { return !!(st && st.code); });
             if (hasCodes && !S.useListMode) {
                 if (!S.matchedStu) {
@@ -33447,7 +33498,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
             };
             if (btn) btn.textContent = '⏳ Đang gửi bài lên máy chủ...';
             if (S.isFreeBox && S.freeClassKey) {
-                var freeTitle = (($('pdf-stu-freetitle') && $('pdf-stu-freetitle').value) || '').trim() || 'Bài tập tự nộp';
+                var dNow = new Date(now);
+                var freeTitle = 'Bài tập ngày ' + String(dNow.getDate()).padStart(2, '0') + '/' + String(dNow.getMonth() + 1).padStart(2, '0') + '/' + dNow.getFullYear();
                 var subId = String(now);
                 var freeIdx = Object.assign({ subId: subId, title: freeTitle }, indexPayload);
                 var dId = freeDropId(S.freeClassKey), ik = freeItemKey(stuKey, subId);
