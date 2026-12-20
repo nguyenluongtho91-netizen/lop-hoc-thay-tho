@@ -32375,9 +32375,41 @@ function enHeader(doc, cfg, ver, withAns, total) {
     var _freeIndexCache = {};
     var _dropsSyncing = false;
 
+    var _freeLoadingKeys = {};
     function freeClassKey(nameOrId) {
         var s = String(nameOrId || '').trim().replace(/^\s*l[oớ]p\s+/i, '');
         return encKey(normVi(s).toLowerCase().replace(/\s+/g, ''));
+    }
+    function freeDropId(ck) { return 'free_' + ck; }
+    function freeItemKey(sk, subId) { return sk + '__' + subId; }
+    function normalizeFreeIdx(raw) {
+        var out = {};
+        if (!raw || typeof raw !== 'object') return out;
+        Object.keys(raw).forEach(function (k) {
+            var it = raw[k];
+            if (!it || typeof it !== 'object') return;
+            var sk = it.stuKey || k.split('__')[0] || k;
+            var sid = it.subId || k.split('__')[1] || k;
+            out[sk] = out[sk] || {};
+            out[sk][sid] = Object.assign({ stuKey: sk, subId: sid }, it);
+        });
+        return out;
+    }
+    function ensureFreeLoaded(cl) {
+        if (!cl) return;
+        var ck = freeClassKey(cl.name || cl.id);
+        if (!ck || _freeIndexCache[ck] !== undefined || _freeLoadingKeys[ck]) return;
+        _freeLoadingKeys[ck] = true;
+        fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(ck)) + '/index').then(function (raw) {
+            _freeIndexCache[ck] = normalizeFreeIdx(raw);
+            _freeLoadingKeys[ck] = false;
+            if (window.ClassNet && ClassNet.setClassTab) {
+                try { var cur = document.getElementById('student-class-modal'); if (cur && !cur.classList.contains('hidden')) ClassNet.refreshS && ClassNet.refreshS(); } catch (e) {}
+            }
+        }).catch(function () {
+            _freeIndexCache[ck] = {};
+            _freeLoadingKeys[ck] = false;
+        });
     }
 
     function getMyFreeSubs(cl, identity) {
@@ -32413,6 +32445,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function syncStudentDrops(onDone) {
         if (_dropsSyncing) return;
         _dropsSyncing = true;
+        var myClassKeys = [];
+        try {
+            var cached = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '[]');
+            if (Array.isArray(cached)) cached.forEach(function (c) { if (c && (c.name || c.id)) myClassKeys.push(freeClassKey(c.name || c.id)); });
+        } catch (e) {}
+        myClassKeys = myClassKeys.filter(function (v, i, a) { return v && a.indexOf(v) === i; });
         Promise.all([
             fbReq('GET', 'pdf_drops_list').then(function (data) {
                 var arr = [];
@@ -32429,9 +32467,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     }).catch(function () {});
                 }));
             }).catch(function () {}),
-            fbReq('GET', 'pdf_free_index').then(function (fdata) {
-                _freeIndexCache = (fdata && typeof fdata === 'object') ? fdata : {};
-            }).catch(function () {})
+            Promise.all(myClassKeys.map(function (ck) {
+                return fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(ck)) + '/index').then(function (raw) {
+                    _freeIndexCache[ck] = normalizeFreeIdx(raw);
+                }).catch(function () {});
+            }))
         ]).then(function () {
             _dropsSyncing = false;
             if (typeof onDone === 'function') onDone();
@@ -32465,6 +32505,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return { total: matched.length, pending: pending };
     }
     function classDropsHtml(cl, identity) {
+        ensureFreeLoaded(cl);
         var matched = _dropsCache.filter(function (d) { return matchDropToClass(d, cl); });
         var myFreeSubs = getMyFreeSubs(cl, identity);
         var clsDisplayName = window.cmFormatClassName ? window.cmFormatClassName(cl.name) : ('Lớp ' + cl.name);
@@ -32664,10 +32705,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         Promise.all([
             refreshMetaRoster(S.meta, null),
-            fbReq('GET', 'pdf_free_index/' + encodeURIComponent(ck)).catch(function () { return {}; })
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(ck)) + '/index').catch(function () { return {}; })
         ]).then(function (res) {
-            var clsIdx = (res[1] && typeof res[1] === 'object') ? res[1] : {};
-            _freeIndexCache[ck] = clsIdx;
+            _freeIndexCache[ck] = normalizeFreeIdx(res[1]);
             if (S.prefillName && Array.isArray(S.meta.students)) {
                 var normPre = normVi(S.prefillName).toLowerCase().replace(/\s+/g, ' ').trim();
                 for (var i = 0; i < S.meta.students.length; i++) {
@@ -32685,7 +32725,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function viewFreeFile(classKey, stuKey, subId) {
         toast('⏳ Đang tải bài nộp...', 'info');
-        fbReq('GET', 'pdf_free_files/' + encodeURIComponent(classKey) + '/' + encodeURIComponent(stuKey) + '/' + encodeURIComponent(subId)).then(function (data) {
+        fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(classKey)) + '/files/' + encodeURIComponent(freeItemKey(stuKey, subId))).then(function (data) {
             if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file.');
             var bytes = base64ToUint8(data.b64);
             var u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
@@ -32697,7 +32737,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function downloadFreeFile(classKey, stuKey, subId, label) {
         toast('⏳ Đang tải bài nộp...', 'info');
-        fbReq('GET', 'pdf_free_files/' + encodeURIComponent(classKey) + '/' + encodeURIComponent(stuKey) + '/' + encodeURIComponent(subId)).then(function (data) {
+        fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(classKey)) + '/files/' + encodeURIComponent(freeItemKey(stuKey, subId))).then(function (data) {
             if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file.');
             var bytes = base64ToUint8(data.b64);
             var a = document.createElement('a');
@@ -32711,9 +32751,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function deleteFreeFile(classKey, stuKey, subId, clsId, clsName) {
         if (!confirm('Xóa bài nộp này khỏi mục của học sinh?')) return;
+        var dId = freeDropId(classKey), ik = freeItemKey(stuKey, subId);
         Promise.all([
-            fbReq('DELETE', 'pdf_free_files/' + encodeURIComponent(classKey) + '/' + encodeURIComponent(stuKey) + '/' + encodeURIComponent(subId)),
-            fbReq('DELETE', 'pdf_free_index/' + encodeURIComponent(classKey) + '/' + encodeURIComponent(stuKey) + '/' + encodeURIComponent(subId))
+            fbReq('DELETE', 'pdf_drops/' + encodeURIComponent(dId) + '/files/' + encodeURIComponent(ik)),
+            fbReq('DELETE', 'pdf_drops/' + encodeURIComponent(dId) + '/index/' + encodeURIComponent(ik)),
+            fbReq('DELETE', 'pdf_drops/' + encodeURIComponent(dId) + '/grades/' + encodeURIComponent(ik)).catch(function () {})
         ]).then(function () {
             toast('Đã xóa bài nộp', 'info');
             openFreeClass(clsId || '', clsName || classKey);
@@ -32733,9 +32775,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var tempMeta = { classId: clsId || '', className: clsName || ck, students: [] };
         Promise.all([
             refreshMetaRoster(tempMeta, null),
-            fbReq('GET', 'pdf_free_index/' + encodeURIComponent(ck)).catch(function () { return {}; })
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(ck)) + '/index').catch(function () { return {}; })
         ]).then(function (res) {
-            var clsIdx = (res[1] && typeof res[1] === 'object') ? res[1] : {};
+            var clsIdx = normalizeFreeIdx(res[1]);
             _freeIndexCache[ck] = clsIdx;
             var roster = Array.isArray(tempMeta.students) ? tempMeta.students : [];
             var seenKeys = {};
@@ -33387,9 +33429,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 var freeTitle = (($('pdf-stu-freetitle') && $('pdf-stu-freetitle').value) || '').trim() || 'Bài tập tự nộp';
                 var subId = String(now);
                 var freeIdx = Object.assign({ subId: subId, title: freeTitle }, indexPayload);
-                return fbReq('PUT', 'pdf_free_files/' + encodeURIComponent(S.freeClassKey) + '/' + encodeURIComponent(stuKey) + '/' + encodeURIComponent(subId), filePayload)
+                var dId = freeDropId(S.freeClassKey), ik = freeItemKey(stuKey, subId);
+                return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dId) + '/files/' + encodeURIComponent(ik), filePayload)
                     .then(function () {
-                        return fbReq('PUT', 'pdf_free_index/' + encodeURIComponent(S.freeClassKey) + '/' + encodeURIComponent(stuKey) + '/' + encodeURIComponent(subId), freeIdx);
+                        return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dId) + '/index/' + encodeURIComponent(ik), freeIdx);
                     })
                     .then(function () {
                         _freeIndexCache[S.freeClassKey] = _freeIndexCache[S.freeClassKey] || {};
@@ -34351,8 +34394,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang lưu...'; }
         var saveJobs = G.isFree
             ? [
-                fbReq('PUT', 'pdf_free_grades/' + encodeURIComponent(G.freeClassKey) + '/' + encodeURIComponent(G.stuKey) + '/' + encodeURIComponent(G.freeSubId), payload),
-                fbReq('PATCH', 'pdf_free_index/' + encodeURIComponent(G.freeClassKey) + '/' + encodeURIComponent(G.stuKey) + '/' + encodeURIComponent(G.freeSubId), idxPatch)
+                fbReq('PUT', 'pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/grades/' + encodeURIComponent(freeItemKey(G.stuKey, G.freeSubId)), payload),
+                fbReq('PATCH', 'pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/index/' + encodeURIComponent(freeItemKey(G.stuKey, G.freeSubId)), idxPatch)
               ]
             : [
                 fbReq('PUT', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/grades/' + encodeURIComponent(G.stuKey), payload),
@@ -34712,10 +34755,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
         renderGraderChrome();
 
         var fileReq = G.isFree
-            ? fbReq('GET', 'pdf_free_files/' + encodeURIComponent(G.freeClassKey) + '/' + encodeURIComponent(G.stuKey) + '/' + encodeURIComponent(G.freeSubId))
+            ? fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/files/' + encodeURIComponent(freeItemKey(G.stuKey, G.freeSubId)))
             : fbReq('GET', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/files/' + encodeURIComponent(G.stuKey));
         var gradeReq = G.isFree
-            ? fbReq('GET', 'pdf_free_grades/' + encodeURIComponent(G.freeClassKey) + '/' + encodeURIComponent(G.stuKey) + '/' + encodeURIComponent(G.freeSubId)).catch(function () { return null; })
+            ? fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/grades/' + encodeURIComponent(freeItemKey(G.stuKey, G.freeSubId))).catch(function () { return null; })
             : fbReq('GET', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/grades/' + encodeURIComponent(G.stuKey)).catch(function () { return null; });
 
         Promise.all([
