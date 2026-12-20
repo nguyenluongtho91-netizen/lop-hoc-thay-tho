@@ -25462,11 +25462,12 @@ function parseExamRichLines(richLines) {
         window.openStudentClasses = function () {
             var m = document.getElementById('student-class-modal'); if (!m) return;
             m.classList.remove('hidden'); requestAnimationFrame(function () { m.classList.remove('opacity-0'); });
-            state.msg = ''; state.view = 'mine'; loadClasses();
+            state.msg = ''; state.view = 'mine'; state.openClasses = {}; loadClasses();
             try { if (window.PdfDrop && PdfDrop.syncStudentDrops) PdfDrop.syncStudentDrops(function () { render(); }); } catch (e) {}
             try { window.CloudSync.sync(); } catch (e) {}
         };
         window.closeStudentClasses = function () {
+            state.openClasses = {};
             var m = document.getElementById('student-class-modal'); if (!m) return;
             m.classList.add('opacity-0'); setTimeout(function () { m.classList.add('hidden'); }, 250);
         };
