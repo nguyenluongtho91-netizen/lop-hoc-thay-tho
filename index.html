@@ -31022,11 +31022,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
 #pdf-drop-student-overlay .pdfd-linkbtn{background:none;border:none;padding:0;color:#2563eb;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline}
 #pdf-grader-modal{position:fixed;inset:0;z-index:100020;background:#0b1120;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;color:#f8fafc}
 #pdf-grader-modal.hidden{display:none!important}
-#pdf-grader-modal .pg-hdr{background:rgba(15,23,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;flex-wrap:wrap}
-#pdf-grader-modal .pg-avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#e11d48,#f43f5e);color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(225,29,72,.35)}
-#pdf-grader-modal .pg-toolbar{background:rgba(20,29,47,.95);backdrop-filter:blur(12px);padding:8px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
-#pdf-grader-modal .pg-sep{width:1px;height:22px;background:rgba(255,255,255,.12);margin:0 3px;flex-shrink:0}
-#pdf-grader-modal .pg-tbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);color:#cbd5e1;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .14s ease}
+#pdf-grader-modal .pg-hdr{background:rgba(15,23,42,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;flex-wrap:wrap}
+#pdf-grader-modal .pg-avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#e11d48,#f43f5e);color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(225,29,72,.35)}
+#pdf-grader-modal .pg-toolbar{background:rgba(20,29,47,.95);backdrop-filter:blur(12px);padding:7px 12px;display:flex;align-items:center;justify-content:safe center;gap:5px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#pdf-grader-modal .pg-sep{width:1px;height:20px;background:rgba(255,255,255,.12);margin:0 2px;flex-shrink:0}
+#pdf-grader-modal .pg-tbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);color:#cbd5e1;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .14s ease;flex-shrink:0}
 #pdf-grader-modal .pg-tbtn:hover{background:rgba(255,255,255,.12);color:#fff}
 #pdf-grader-modal .pg-tbtn:disabled{opacity:.35;cursor:not-allowed}
 #pdf-grader-modal .pg-tbtn.active{background:linear-gradient(135deg,#e11d48,#db2777);border-color:rgba(251,113,133,.6);color:#fff;box-shadow:0 4px 14px rgba(225,29,72,.38)}
@@ -33334,7 +33334,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         'brightness(1.22) contrast(1.38) saturate(0.85)',
         'grayscale(1) brightness(1.30) contrast(1.78)'
     ];
-    var ENHANCE_LABELS = ['✨ Làm sáng', '✨ Đang sáng & rõ', '🔆 Siêu nét (Scan)'];
+    var ENHANCE_LABELS = ['✨ Sáng', '✨ Sáng+', '🔆 Scan'];
 
     function applyEnhanceFilter() {
         var f = ENHANCE_FILTERS[G.enhance] || 'none';
@@ -33645,47 +33645,46 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         var hdrHtml =
             '<div class="pg-hdr">' +
-                '<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">' +
-                    '<button type="button" id="pg-btn-close" class="pg-tbtn" style="background:rgba(255,255,255,.1)">✕ Đóng</button>' +
+                '<div style="display:flex;align-items:center;gap:9px;min-width:170px;flex:1 1 200px">' +
+                    '<button type="button" id="pg-btn-close" class="pg-tbtn" style="background:rgba(255,255,255,.1)">✕</button>' +
                     '<div class="pg-avatar">' + esc(initials) + '</div>' +
-                    '<div style="min-width:0">' +
-                        '<div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px">' +
-                            '<span>' + esc(stuName) + '</span>' +
-                            (sub.code ? '<span style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#cbd5e1;font-weight:800">' + esc(sub.code) + '</span>' : '') +
+                    '<div style="min-width:0;flex:1">' +
+                        '<div style="font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+                            esc(stuName) + (sub.code ? ' <span style="font-size:11.5px;color:#94a3b8;font-weight:700">(' + esc(sub.code) + ')</span>' : '') +
                         '</div>' +
-                        '<div id="pg-page-status" style="font-size:11.5px;color:#94a3b8;font-weight:700">Đang tải PDF...</div>' +
+                        '<div id="pg-page-status" style="font-size:11.5px;color:#94a3b8;font-weight:700;white-space:nowrap">Đang tải PDF...</div>' +
                     '</div>' +
                 '</div>' +
-                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;max-width:100%">' +
                     (!G.readOnly && G.stuList.length > 1
-                        ? '<button type="button" id="pg-btn-prev" class="pg-tbtn"' + (hasPrev ? '' : ' disabled') + '>⬅️ Trước</button>' +
-                          '<span style="font-size:12px;font-weight:800;color:#e2e8f0;padding:0 4px">' + (G.stuIdx + 1) + ' / ' + G.stuList.length + '</span>' +
-                          '<button type="button" id="pg-btn-next" class="pg-tbtn"' + (hasNext ? '' : ' disabled') + '>Tiếp ➡️</button>' +
+                        ? '<button type="button" id="pg-btn-prev" class="pg-tbtn"' + (hasPrev ? '' : ' disabled') + '>◀</button>' +
+                          '<span style="font-size:12px;font-weight:800;color:#e2e8f0;padding:0 3px;white-space:nowrap">' + (G.stuIdx + 1) + '/' + G.stuList.length + '</span>' +
+                          '<button type="button" id="pg-btn-next" class="pg-tbtn"' + (hasNext ? '' : ' disabled') + '>▶</button>' +
                           '<span class="pg-sep"></span>'
                         : '') +
-                    '<button type="button" id="pg-btn-enhance" class="pg-tbtn" title="Bấm để chuyển chế độ: Gốc → Sáng & Rõ → Siêu nét (Scan)">✨ Làm sáng</button>' +
-                    '<button type="button" id="pg-zoom-out" class="pg-tbtn" title="Thu nhỏ">🔍-</button>' +
-                    '<span id="pg-zoom-lbl" style="font-size:12px;font-weight:800;min-width:42px;text-align:center">100%</span>' +
-                    '<button type="button" id="pg-zoom-in" class="pg-tbtn" title="Phóng to">🔍+</button>' +
-                    '<button type="button" id="pg-toggle-side" class="pg-tbtn" title="Ẩn/Hiện bảng điểm để mở rộng giấy">' + (G.sideHidden ? '◧ Hiện bảng điểm' : '◨ Mở rộng giấy') + '</button>' +
+                    '<button type="button" id="pg-btn-enhance" class="pg-tbtn" title="Làm sáng & rõ ảnh">✨ Sáng</button>' +
+                    '<button type="button" id="pg-zoom-out" class="pg-tbtn" title="Thu nhỏ">−</button>' +
+                    '<span id="pg-zoom-lbl" style="font-size:12px;font-weight:800;min-width:38px;text-align:center">100%</span>' +
+                    '<button type="button" id="pg-zoom-in" class="pg-tbtn" title="Phóng to">+</button>' +
+                    '<button type="button" id="pg-toggle-side" class="pg-tbtn" title="Ẩn/Hiện bảng điểm">' + (G.sideHidden ? '🎯 Điểm' : '◨ Giấy rộng') + '</button>' +
                 '</div>' +
             '</div>';
 
         var tbHtml = G.readOnly ? '' :
             '<div class="pg-toolbar">' +
-                '<button type="button" data-pg-mode="both" class="pg-tbtn" title="Dùng cả bút, ngón tay hoặc chuột để viết">✏️ Bút + Chạm</button>' +
-                '<button type="button" data-pg-mode="penOnly" class="pg-tbtn" title="Chỉ nhận Apple Pencil/Bút; ngón tay dùng để cuộn và phóng to, chống tì tay">🖊️ Chỉ bút (Chống tì tay)</button>' +
+                '<button type="button" data-pg-mode="both" class="pg-tbtn" title="Viết bằng tay & bút">✏️ Tay+Bút</button>' +
+                '<button type="button" data-pg-mode="penOnly" class="pg-tbtn" title="Chỉ nhận Apple Pencil (Chống tì tay)">🖊️ Chỉ bút</button>' +
                 '<span class="pg-sep"></span>' +
-                '<button type="button" data-pg-tool="pen_red" class="pg-tbtn"><span class="pg-dot" style="background:#dc2626"></span>Đỏ</button>' +
-                '<button type="button" data-pg-tool="pen_blue" class="pg-tbtn"><span class="pg-dot" style="background:#2563eb"></span>Xanh</button>' +
-                '<button type="button" data-pg-tool="pen_purple" class="pg-tbtn"><span class="pg-dot" style="background:#7c3aed"></span>Tím</button>' +
-                '<button type="button" data-pg-tool="hl" class="pg-tbtn"><span class="pg-dot" style="background:#facc15"></span>Dạ quang</button>' +
+                '<button type="button" data-pg-tool="pen_red" class="pg-tbtn" title="Bút đỏ"><span class="pg-dot" style="background:#dc2626"></span></button>' +
+                '<button type="button" data-pg-tool="pen_blue" class="pg-tbtn" title="Bút xanh"><span class="pg-dot" style="background:#2563eb"></span></button>' +
+                '<button type="button" data-pg-tool="pen_purple" class="pg-tbtn" title="Bút tím"><span class="pg-dot" style="background:#7c3aed"></span></button>' +
+                '<button type="button" data-pg-tool="hl" class="pg-tbtn" title="Dạ quang vàng"><span class="pg-dot" style="background:#facc15"></span></button>' +
                 '<span class="pg-sep"></span>' +
-                '<button type="button" data-pg-tool="check" class="pg-tbtn" style="color:#4ade80" title="Chạm 1 lần = ✓ Đúng · Chạm lần 2 = ✕ Sai">✓ Đúng (2x Sai)</button>' +
-                '<button type="button" data-pg-tool="cross" class="pg-tbtn" style="color:#fb7185" title="Đóng dấu ✕ Sai trực tiếp">✕ Sai</button>' +
-                '<button type="button" data-pg-tool="txt" class="pg-tbtn">🔤 Chữ</button>' +
-                '<button type="button" data-pg-tool="eraser" class="pg-tbtn">🧹 Tẩy</button>' +
-                '<button type="button" data-pg-tool="pan" class="pg-tbtn">🖐️ Cuộn</button>' +
+                '<button type="button" data-pg-tool="check" class="pg-tbtn" style="color:#4ade80;font-weight:900" title="Chạm 1 lần = ✓ Đúng · Chạm lần 2 = ✕ Sai">✓</button>' +
+                '<button type="button" data-pg-tool="cross" class="pg-tbtn" style="color:#fb7185;font-weight:900" title="Đóng dấu ✕ Sai">✕ Sai</button>' +
+                '<button type="button" data-pg-tool="txt" class="pg-tbtn" title="Viết chữ">T</button>' +
+                '<button type="button" data-pg-tool="eraser" class="pg-tbtn" title="Tẩy nét">🧹</button>' +
+                '<button type="button" data-pg-tool="pan" class="pg-tbtn" title="Cuộn trang">🖐️</button>' +
                 '<span class="pg-sep"></span>' +
                 '<button type="button" data-pg-size="0.7" class="pg-tbtn" title="Nét nhỏ"><span class="pg-sz" style="width:5px;height:5px"></span></button>' +
                 '<button type="button" data-pg-size="1" class="pg-tbtn" title="Nét vừa"><span class="pg-sz" style="width:9px;height:9px"></span></button>' +
@@ -33772,7 +33771,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var cb = $('pg-compact-bar');
             if (sp) sp.classList.toggle('collapsed', G.sideHidden);
             if (cb) cb.classList.toggle('hidden', !G.sideHidden);
-            this.textContent = G.sideHidden ? '◧ Hiện bảng điểm' : '◨ Mở rộng giấy';
+            this.textContent = G.sideHidden ? '🎯 Điểm' : '◨ Giấy rộng';
             setTimeout(applyStageZoom, 50);
         };
         if ($('pg-compact-expand')) $('pg-compact-expand').onclick = function () { $('pg-toggle-side').click(); };
@@ -34081,7 +34080,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             G.pdfDoc = pdf;
             G.pageCount = pdf.numPages || 1;
             var stEl = $('pg-page-status');
-            if (stEl) stEl.textContent = G.pageCount + ' trang • ' + (G.readOnly ? 'Chế độ xem bài đã chấm' : 'Hỗ trợ Apple Pencil, cảm ứng & chuột');
+            if (stEl) stEl.textContent = G.pageCount + ' trang';
             var stage = $('pg-stage');
             if (!stage) return;
             stage.innerHTML = '';
