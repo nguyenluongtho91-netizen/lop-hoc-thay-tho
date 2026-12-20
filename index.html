@@ -26247,20 +26247,20 @@ function parseExamRichLines(richLines) {
         s += '<div class="sp-actions">' +
              '<button type="button" class="sp-act cls" data-c83="myclasses">' +
                '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#10b981 0%,#059669 60%,#047857 100%) !important;box-shadow:0 8px 18px rgba(16,185,129,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M24 8L4 18l20 10 20-10L24 8z" fill="#fff" fill-opacity="0.96"/><path d="M12 22.5v9.5c0 3.2 5.4 6 12 6s12-2.8 12-6v-9.5L24 28.5 12 22.5z" fill="#d1fae5"/><path d="M40 20v11" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="33" r="3" fill="#facc15"/><circle cx="24" cy="18" r="2.2" fill="#059669"/></svg></span>' +
-               '<span class="sp-act-tx"><b>LỚP HỌC CỦA EM</b></span>' +
+               '<span class="sp-act-tx"><b>LỚP HỌC CỦA EM</b><small>Đề thi &amp; phiếu bài tập thầy giao</small></span>' +
                '<span class="sp-act-go">›</span>' +
              '</button>';
         if (bankOk) {
             s += '<button type="button" class="sp-act bank" data-c83="bank">' +
                  '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#fb923c 0%,#f97316 55%,#ea580c 100%) !important;box-shadow:0 8px 18px rgba(249,115,22,.35),inset 0 2px 3px rgba(255,255,255,.45) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M8 12c0-1.7 1.3-3 3-3h9c2.2 0 4 1.8 4 4v25c-1.5-1.3-3.5-2-5.5-2H11c-1.7 0-3-1.3-3-3V12z" fill="#fff" fill-opacity="0.96"/><path d="M40 12c0-1.7-1.3-3-3-3h-9c-2.2 0-4 1.8-4 4v25c1.5-1.3 3.5-2 5.5-2H37c1.7 0 3-1.3 3-3V12z" fill="#ffedd5"/><path d="M13 16h6M13 22h6M13 28h5" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/><path d="M29 16h6M29 22h6" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round"/><path d="M31 27l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L31 27z" fill="#facc15"/></svg></span>' +
-                 '<span class="sp-act-tx"><b>TỰ LUYỆN THEO BÀI</b></span>' +
+                 '<span class="sp-act-tx"><b>TỰ LUYỆN THEO BÀI</b><small>Ôn tập kiến thức theo từng chương</small></span>' +
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
         if (libOk || bankOk) {
             s += '<button type="button" class="sp-act lib" data-c83="exams">' +
                  '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#6366f1 0%,#4f46e5 55%,#3730a3 100%) !important;box-shadow:0 8px 18px rgba(79,70,229,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M15 9h18v12c0 5-4 9-9 9s-9-4-9-9V9z" fill="#fde047"/><path d="M15 12h-4c0 5 2 8 5 8.5M33 12h4c0 5-2 8-5 8.5" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/><rect x="21" y="29" width="6" height="6" fill="#facc15"/><rect x="16" y="34" width="16" height="5" rx="2.5" fill="#fff"/><path d="M24 13l1.6 3.2 3.5.5-2.6 2.5.6 3.5-3.1-1.6-3.1 1.6.6-3.5-2.6-2.5 3.5-.5L24 13z" fill="#4f46e5"/><circle cx="38" cy="10" r="2" fill="#fff"/><circle cx="10" cy="8" r="1.5" fill="#fde047"/></svg></span>' +
-                 '<span class="sp-act-tx"><b>RÈN LUYỆN CÁC KÌ THI</b></span>' +
+                 '<span class="sp-act-tx"><b>RÈN LUYỆN CÁC KÌ THI</b><small>Đề thi thử &amp; kiểm tra định kì</small></span>' +
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
@@ -26281,11 +26281,12 @@ function parseExamRichLines(richLines) {
                 });
             }
         } catch (e) {}
+        s += '<div class="sp-bento"><div class="sp-bento-left">';
         if (examCnt > 0 || pdfPending > 0) {
             var alertParts = [];
             if (examCnt > 0) alertParts.push('<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#9a3412;"><span>📝</span><span>Có <b style="color:#dc2626;">' + N(examCnt) + ' đề thi trực tuyến</b> được giao — em hãy vào làm đúng hạn!</span></div>');
             if (pdfPending > 0) alertParts.push('<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#9f1239;"><span>📄</span><span>Có <b style="color:#dc2626;">' + N(pdfPending) + ' phiếu bài tập PDF</b> chưa nộp — em nhớ hoàn thành và nộp ảnh/PDF nhé!</span></div>');
-            s += '<section aria-label="Thông báo bài tập" style="margin-top:14px;background:linear-gradient(135deg,#fff7ed 0%,#fef2f2 100%);border:2.5px solid #ea580c;border-left:8px solid #dc2626;border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(220,38,38,.12);display:flex;flex-direction:column;gap:12px;">' +
+            s += '<section aria-label="Thông báo bài tập" style="background:linear-gradient(135deg,#fff7ed 0%,#fef2f2 100%);border:2.5px solid #ea580c;border-left:8px solid #dc2626;border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(220,38,38,.12);display:flex;flex-direction:column;gap:12px;">' +
                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
                    '<div style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;color:#b91c1c;text-transform:uppercase;letter-spacing:.02em;">' +
                      '<span class="sp-bell-ring" style="font-size:24px;">🔔</span><span>Thông báo: Em có bài tập cần hoàn thành!</span>' +
@@ -26298,11 +26299,21 @@ function parseExamRichLines(richLines) {
                  '</div>' +
                  '</section>';
         } else {
-            s += '<section aria-label="Thông báo bài tập" style="margin-top:14px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
+            s += '<section aria-label="Thông báo bài tập" style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
                  '<div style="display:flex;align-items:center;gap:10px;color:#065f46;font-weight:800;font-size:14.5px;"><span style="font-size:20px;">✅</span><span>Hiện tại em chưa có đề thi hoặc phiếu bài tập mới cần hoàn thành.</span></div>' +
                  '<button type="button" data-c83="myclasses" style="background:#059669;color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:800;cursor:pointer;">Xem Lớp học của em →</button>' +
                  '</section>';
         }
+        s += '<section class="sp-sec" aria-label="Tổng quan học tập">' +
+             '<div class="sp-sec-hd"><h3>📊 Tổng quan của em</h3><span class="sp-sec-cnt">' + H(stuCls ? cmFormatClassName(stuCls) : 'Học sinh') + '</span></div>' +
+             '<div class="sp-kpi-grid">' +
+               '<div class="sp-kpi" style="background:#eff6ff;border-color:#bfdbfe"><b style="color:#1d4ed8">' + N(d.myCount || 0) + '</b><span>Lớp đang học</span></div>' +
+               '<div class="sp-kpi" style="background:#fefce8;border-color:#fde047"><b style="color:#b45309">' + N(examCnt) + '</b><span>Đề cần làm</span></div>' +
+               '<div class="sp-kpi" style="background:#fff1f2;border-color:#fecdd3"><b style="color:#be123c">' + N(pdfPending) + '</b><span>Phiếu chưa nộp</span></div>' +
+               '<div class="sp-kpi" style="background:#ecfdf5;border-color:#a7f3d0"><b style="color:#047857">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
+             '</div>' +
+             '</section>';
+        s += '</div><div class="sp-bento-right">' + honorHtml(d) + '</div></div>';
         s += '<footer aria-label="Hỗ trợ" style="margin-top:2px;background:rgba(255,255,255,.88);border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(15,23,42,.04);">' +
              '<div style="font-size:13.5px;font-weight:700;color:#334155;">👨‍🏫 Hỗ trợ học tập &amp; kỹ thuật — <b style="color:#0f172a;">Thầy Thọ: 0345.833.133</b></div>' +
              '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
@@ -36450,14 +36461,44 @@ body.is-student:not(.layout-portrait) #code83-home.c85-stu {
 }
 body.is-student:not(.layout-portrait) .sp-wrap {
     width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
+    max-width: 1180px !important;
+    margin: 0 auto !important;
 }
 body.is-student:not(.layout-portrait) .sp-actions {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 14px !important;
+    gap: 16px !important;
 }
+.sp-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+.sp-bento-left, .sp-bento-right {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+.sp-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+.sp-kpi {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.sp-kpi b { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.sp-kpi span { font-size: 12px; font-weight: 700; color: #475569; }
+body.layout-portrait .sp-bento { grid-template-columns: 1fr; }
+body.layout-portrait .sp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.is-student .sp-wrap footer[aria-label="Hỗ trợ"],
 body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap footer[aria-label="Hỗ trợ"] {
     position: static !important;
