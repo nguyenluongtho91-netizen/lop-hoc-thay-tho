@@ -26319,48 +26319,48 @@ function parseExamRichLines(richLines) {
                 });
             }
         } catch (e) {}
-        s += '<div class="sp-bento"><div class="sp-bento-left">';
+        s += '<div class="sp-bento">';
         if (examCnt > 0 || pdfPending > 0) {
             var alertParts = [];
-            if (examCnt > 0) alertParts.push('<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#9a3412;"><span>📝</span><span>Có <b style="color:#dc2626;">' + N(examCnt) + ' đề thi trực tuyến</b> được giao — em hãy vào làm đúng hạn!</span></div>');
-            if (pdfPending > 0) alertParts.push('<div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#9f1239;"><span>📄</span><span>Có <b style="color:#dc2626;">' + N(pdfPending) + ' phiếu bài tập PDF</b> chưa nộp — em nhớ hoàn thành và nộp ảnh/PDF nhé!</span></div>');
-            s += '<section aria-label="Thông báo bài tập" style="background:linear-gradient(135deg,#fff7ed 0%,#fef2f2 100%);border:2.5px solid #ea580c;border-left:8px solid #dc2626;border-radius:18px;padding:18px 20px;box-shadow:0 8px 24px rgba(220,38,38,.12);display:flex;flex-direction:column;gap:12px;">' +
-                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
-                   '<div style="display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;color:#b91c1c;text-transform:uppercase;letter-spacing:.02em;">' +
-                     '<span class="sp-bell-ring" style="font-size:24px;">🔔</span><span>Thông báo: Em có bài tập cần hoàn thành!</span>' +
+            if (examCnt > 0) alertParts.push('<div style="display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:#9a3412;"><span>📝</span><span>Có <b style="color:#dc2626;">' + N(examCnt) + ' đề thi trực tuyến</b> được giao — em hãy vào làm đúng hạn!</span></div>');
+            if (pdfPending > 0) alertParts.push('<div style="display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;color:#9f1239;"><span>📄</span><span>Có <b style="color:#dc2626;">' + N(pdfPending) + ' phiếu bài tập PDF</b> chưa nộp — em nhớ hoàn thành và nộp ảnh/PDF nhé!</span></div>');
+            s += '<section class="sp-sec sp-alert-card" aria-label="Thông báo bài tập" style="background:linear-gradient(135deg,#fffaf5 0%,#fff1f2 100%);border:1px solid #fed7aa;box-shadow:0 8px 24px rgba(234,88,12,.07);display:flex;flex-direction:column;justify-content:space-between;gap:12px;">' +
+                 '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                   '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+                     '<div style="display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:900;color:#c2410c;letter-spacing:.01em;">' +
+                       '<span class="sp-bell-ring" style="font-size:21px;">🔔</span><span>Bài tập cần hoàn thành</span>' +
+                     '</div>' +
+                     '<span style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;">Cần làm ngay</span>' +
                    '</div>' +
-                   '<span style="background:#dc2626;color:#fff;font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px;">CẦN LÀM NGAY</span>' +
+                   '<div style="display:flex;flex-direction:column;gap:6px;">' + alertParts.join('') + '</div>' +
                  '</div>' +
-                 '<div style="display:flex;flex-direction:column;gap:6px;">' + alertParts.join('') + '</div>' +
                  '<div>' +
-                   '<button type="button" data-c83="myclasses" style="background:linear-gradient(90deg,#dc2626,#ea580c);color:#fff;border:0;border-radius:12px;padding:11px 22px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.3);">Vào Lớp Học Để Hoàn Thành Ngay →</button>' +
+                   '<button type="button" data-c83="myclasses" style="background:linear-gradient(90deg,#ef4444,#f97316);color:#fff;border:0;border-radius:12px;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(239,68,68,.24);transition:transform .15s;">Vào Lớp Học Để Hoàn Thành Ngay →</button>' +
                  '</div>' +
                  '</section>';
         } else {
-            s += '<section aria-label="Thông báo bài tập" style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:18px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
-                 '<div style="display:flex;align-items:center;gap:10px;color:#065f46;font-weight:800;font-size:14.5px;"><span style="font-size:20px;">✅</span><span>Hiện tại em chưa có đề thi hoặc phiếu bài tập mới cần hoàn thành.</span></div>' +
-                 '<button type="button" data-c83="myclasses" style="background:#059669;color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:800;cursor:pointer;">Xem Lớp học của em →</button>' +
+            s += '<section class="sp-sec" aria-label="Thông báo bài tập" style="background:linear-gradient(135deg,#f0fdf4 0%,#ecfeff 100%);border:1px solid #bbf7d0;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">' +
+                 '<div style="display:flex;align-items:center;gap:10px;color:#065f46;font-weight:800;font-size:14.5px;"><span style="font-size:22px;">✅</span><span>Hiện tại em đã hoàn thành hết đề thi và phiếu bài tập được giao.</span></div>' +
+                 '<div><button type="button" data-c83="myclasses" style="background:#059669;color:#fff;border:0;border-radius:12px;padding:9px 18px;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.2);">Xem Lớp học của em →</button></div>' +
                  '</section>';
         }
-        s += '</div><div class="sp-bento-right">';
-        s += '<section class="sp-sec" aria-label="Tổng quan học tập">' +
-             '<div class="sp-sec-hd"><h3>📊 Tổng quan của em</h3><span class="sp-sec-cnt">' + H(stuCls ? cmFormatClassName(stuCls) : 'Học sinh') + '</span></div>' +
+        s += '<section class="sp-sec" aria-label="Tổng quan học tập" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">' +
+             '<div class="sp-sec-hd" style="margin-bottom:0"><h3>📊 Tổng quan của em</h3><span class="sp-sec-cnt">' + H(stuCls ? cmFormatClassName(stuCls) : 'Học sinh') + '</span></div>' +
              '<div class="sp-kpi-grid">' +
-               '<div class="sp-kpi" style="background:#eff6ff;border-color:#bfdbfe"><b style="color:#1d4ed8">' + N(d.myCount || 0) + '</b><span>Lớp đang học</span></div>' +
-               '<div class="sp-kpi" style="background:#fefce8;border-color:#fde047"><b style="color:#b45309">' + N(examCnt) + '</b><span>Đề cần làm</span></div>' +
-               '<div class="sp-kpi" style="background:#fff1f2;border-color:#fecdd3"><b style="color:#be123c">' + N(pdfPending) + '</b><span>Phiếu chưa nộp</span></div>' +
-               '<div class="sp-kpi" style="background:#ecfdf5;border-color:#a7f3d0"><b style="color:#047857">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
+               '<div class="sp-kpi" style="background:#f0f7ff;border-color:#dbeafe"><b style="color:#1d4ed8">' + N(d.myCount || 0) + '</b><span>Lớp đang học</span></div>' +
+               '<div class="sp-kpi" style="background:#fefce8;border-color:#fef08a"><b style="color:#b45309">' + N(examCnt) + '</b><span>Đề cần làm</span></div>' +
+               '<div class="sp-kpi" style="background:#fff1f2;border-color:#ffe4e6"><b style="color:#be123c">' + N(pdfPending) + '</b><span>Phiếu chưa nộp</span></div>' +
+               '<div class="sp-kpi" style="background:#ecfdf5;border-color:#d1fae5"><b style="color:#047857">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
              '</div>' +
              '</section>';
-        s += '<section class="sp-sec" aria-label="Hướng dẫn nhanh" style="background:linear-gradient(135deg,#f8fafc 0%,#f0f9ff 100%)">' +
-             '<div class="sp-sec-hd"><h3>💡 Góc học tập của em</h3></div>' +
-             '<div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:#334155;font-weight:600;line-height:1.45">' +
-               '<div>1️⃣ Bấm <b>Lớp học của em</b> để làm đề và nộp ảnh/PDF bài tập.</div>' +
-               '<div>2️⃣ Chụp bài làm đủ sáng, thẳng trang để Thầy chấm rõ nét.</div>' +
-               '<div>3️⃣ Dùng <b>Tự luyện theo bài</b> để ôn chắc kiến thức từng chương.</div>' +
+        s += '</div>';
+        s += '<section class="sp-sec sp-tips-bar" aria-label="Hướng dẫn nhanh" style="background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%)">' +
+             '<div class="sp-tips-grid">' +
+               '<div class="sp-tip-item"><span class="sp-tip-num">1</span><span>Vào <b>Lớp học của em</b> để làm đề và nộp ảnh/PDF bài tập.</span></div>' +
+               '<div class="sp-tip-item"><span class="sp-tip-num">2</span><span>Chụp bài làm đủ sáng, thẳng trang để Thầy chấm rõ nét.</span></div>' +
+               '<div class="sp-tip-item"><span class="sp-tip-num">3</span><span>Dùng <b>Tự luyện theo bài</b> để ôn chắc kiến thức từng chương.</span></div>' +
              '</div>' +
              '</section>';
-        s += '</div></div>';
         s += '<footer aria-label="Hỗ trợ" style="margin-top:2px;background:rgba(255,255,255,.88);border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(15,23,42,.04);">' +
              '<div style="font-size:13.5px;font-weight:700;color:#334155;">👨‍🏫 Hỗ trợ học tập &amp; kỹ thuật — <b style="color:#0f172a;">Thầy Thọ: 0345.833.133</b></div>' +
              '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
@@ -36530,38 +36530,65 @@ body.is-student:not(.layout-portrait) .sp-actions {
     gap: 12px !important;
 }
 body.is-student:not(.layout-portrait) .sp-act {
-    padding: 13px 16px !important;
+    padding: 14px 18px !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(226, 232, 240, 0.95) !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
 }
 body.is-student:not(.layout-portrait) .sp-bento {
-    gap: 12px !important;
-}
-body.is-student:not(.layout-portrait) .sp-bento-left,
-body.is-student:not(.layout-portrait) .sp-bento-right {
-    gap: 10px !important;
+    gap: 14px !important;
 }
 body.is-student:not(.layout-portrait) .sp-sec {
-    padding: 12px 16px !important;
+    padding: 14px 18px !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(226, 232, 240, 0.95) !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
 }
 body.is-student:not(.layout-portrait) .sp-sec-hd {
     margin-bottom: 8px !important;
 }
 body.is-student:not(.layout-portrait) .sp-kpi {
-    padding: 9px 8px !important;
+    padding: 10px 8px !important;
 }
 body.is-student:not(.layout-portrait) .sp-wrap footer[aria-label="Hỗ trợ"] {
     padding: 10px 18px !important;
 }
 .sp-bento {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 16px;
-    align-items: start;
-}
-.sp-bento-left, .sp-bento-right {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-    min-width: 0;
+    align-items: stretch;
+}
+.sp-tips-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.sp-tip-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.4;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 12px;
+}
+.sp-tip-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 .sp-kpi-grid {
     display: grid;
@@ -36569,15 +36596,19 @@ body.is-student:not(.layout-portrait) .sp-wrap footer[aria-label="Hỗ trợ"] {
     gap: 10px;
 }
 .sp-kpi {
-    border: 1.5px solid #e2e8f0;
+    border: 1px solid #e2e8f0;
     border-radius: 14px;
-    padding: 12px 10px;
+    padding: 10px 8px;
     text-align: center;
     display: flex;
     flex-direction: column;
     gap: 3px;
 }
 .sp-kpi b { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.sp-kpi span { font-size: 12px; font-weight: 700; color: #475569; }
+body.layout-portrait .sp-bento { grid-template-columns: 1fr; }
+body.layout-portrait .sp-tips-grid { grid-template-columns: 1fr; }
+body.layout-portrait .sp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sp-kpi span { font-size: 12px; font-weight: 700; color: #475569; }
 body.layout-portrait .sp-bento { grid-template-columns: 1fr; }
 body.layout-portrait .sp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
