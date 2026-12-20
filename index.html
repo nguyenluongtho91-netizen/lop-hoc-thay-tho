@@ -5612,12 +5612,13 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         if (!force && now - _lastSessCheckTs < 15000) return;
         var sess = readLocalSession();
         if (!sess || !sess.code || !sess.sid || sess.code === 'thaytho') return;
+        if (sess.ts && now - sess.ts < 5000) return;
         _sessCheckBusy = true;
         _lastSessCheckTs = now;
         api().req('GET', 's', 'hs_sec/' + api().enc(sess.code) + '?cb=' + now).then(function (sec) {
             _sessCheckBusy = false;
             if (!sec || typeof sec !== 'object') return;
-            if (sec.activeSession && sec.activeSession !== sess.sid) {
+            if (sec.activeSession && sec.activeSession !== sess.sid && (!sess.ts || !sec.updatedAt || sec.updatedAt > sess.ts)) {
                 try { localStorage.removeItem(LS_SESS_ID); } catch (e) {}
                 if (typeof logoutApp === 'function') logoutApp();
                 alert('⚠️ Tài khoản vừa được đăng nhập trên một thiết bị khác nên máy này đã tự động đăng xuất!');
