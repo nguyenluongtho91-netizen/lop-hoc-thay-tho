@@ -1365,6 +1365,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     <span class="sb-txt mob-full">QUẢN LÍ LỚP HỌC</span><span class="sb-txt mob-short">LỚP HỌC</span>
                 </button>
+                <!-- [Mắt thần: Giáo viên xem trang học sinh] -->
+                <button id="btn-teacher-peek" type="button" onclick="openTeacherPeekPicker()" title="Mắt thần: xem giao diện như học sinh" class="side-btn teacher-only-btn bg-gradient-to-r from-indigo-500 to-purple-600">
+                    <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span class="sb-txt">MẮT THẦN</span>
+                </button>
                 <!-- [Teacher Only: Quản lý học phí] -->
                 <button id="btn-tuition-manager" type="button" onclick="openTuitionManager()" title="Quản lý học phí" class="side-btn teacher-only-btn">
                     💰 QUẢN LÝ HỌC PHÍ
@@ -5607,6 +5612,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
     }
     var _sessCheckBusy = false, _lastSessCheckTs = 0;
     function checkActiveStudentSession(force) {
+        if (window.__TEACHER_PEEK__) return;
         if (_sessCheckBusy || typeof isStudentMode === 'undefined' || !isStudentMode || !cloudOn()) return;
         var now = Date.now();
         if (!force && now - _lastSessCheckTs < 15000) return;
@@ -12400,6 +12406,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     createBtn.hidden = true;
                     createBtn.style.setProperty('display', 'none', 'important');
                 }
+                const peekBtn = document.getElementById('btn-teacher-peek');
+                if (peekBtn) {
+                    peekBtn.classList.add('hidden');
+                    peekBtn.hidden = true;
+                    peekBtn.style.setProperty('display', 'none', 'important');
+                }
                 const tuitionBtn = document.getElementById('btn-tuition-manager');
                 if (tuitionBtn) {
                     tuitionBtn.classList.add('hidden');
@@ -12436,6 +12448,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     createBtn.classList.remove('hidden');
                     createBtn.hidden = false;
                     createBtn.style.removeProperty('display');
+                }
+                const peekBtn = document.getElementById('btn-teacher-peek');
+                if (peekBtn) {
+                    peekBtn.classList.remove('hidden');
+                    peekBtn.hidden = false;
+                    peekBtn.style.removeProperty('display');
                 }
                 if (pdfBtn) pdfBtn.classList.remove('hidden');
                 if (libBtn) {
@@ -22328,7 +22346,8 @@ function parseExamRichLines(richLines) {
                     <td class="text-center whitespace-nowrap">${stt.submitted}/${cls.assignments.length}</td>
                     <td class="text-center"><span class="cm-chip ${cmScoreColor(stt.avg)}">${cmFmt(stt.avg)}</span></td>
                     <td><input type="text" value="${_escHtml(s.note || '')}" placeholder="Nhận xét / ghi chú..." onchange="cmSetStudentNote('${s.id}', this.value)" class="cm-inp w-full"></td>
-                    <td class="text-center whitespace-nowrap" style="width:126px">
+                    <td class="text-center whitespace-nowrap" style="width:162px">
+                        <button type="button" onclick="cmPreviewAsStudent('${s.id}')" title="Mắt thần: xem giao diện như học sinh này" class="cm-btn bg-indigo-50 text-indigo-700 border-indigo-200 mr-1" style="padding:3px 8px">👁️</button>
                         <button type="button" onclick="cmResetStudentPass('${s.id}')" title="Cấp lại mật khẩu (về 222 hoặc đặt mới)" class="cm-btn bg-amber-50 text-amber-700 border-amber-200 mr-1" style="padding:3px 8px">🔑</button>
                         <button type="button" onclick="cmUnlockStudentDevice('${s.id}')" title="Mở khóa tài khoản &amp; đặt lại giới hạn 2 thiết bị" class="cm-btn bg-emerald-50 text-emerald-700 border-emerald-200 mr-1" style="padding:3px 8px">🔓</button>
                         <button type="button" onclick="cmRemoveStudent('${s.id}')" title="Xóa học sinh" class="cm-btn bg-red-50 text-red-600 border-red-200" style="padding:3px 9px">🗑</button>
@@ -22418,6 +22437,136 @@ function parseExamRichLines(richLines) {
                 </div>
                 <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo Số báo danh (Mã HS). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
         }
+        function cmPreviewAsStudent(stuId) {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const s = (cls.students || []).find(x => x.id === stuId);
+            if (!s) return;
+            const cr = cmParseStudentCreds(s);
+            enterTeacherPeek(s.name, cls.name, cr.code || '');
+        }
+
+        function enterTeacherPeek(name, clsName, code) {
+            try {
+                if (!window.__TEACHER_PEEK_BACKUP__) {
+                    window.__TEACHER_PEEK_BACKUP__ = {
+                        activeSess: localStorage.getItem('matrix_active_session_v1'),
+                        myClasses: localStorage.getItem('matrix_my_classes_v1'),
+                        userName: document.getElementById('user-name') ? document.getElementById('user-name').textContent : 'NGUYỄN LƯƠNG THỌ'
+                    };
+                }
+                window.__TEACHER_PEEK__ = { name: name || 'Học sinh', cls: clsName || '', code: code || '' };
+                localStorage.setItem('matrix_active_session_v1', JSON.stringify({
+                    role: 'HS',
+                    fullName: name || 'Học sinh',
+                    className: clsName || '',
+                    username: code || '',
+                    savedAt: Date.now(),
+                    _peek: true
+                }));
+                if (typeof classesData !== 'undefined' && Array.isArray(classesData)) {
+                    const myObj = {};
+                    const normN = String(name || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+                    const normC = String(code || '').trim().toUpperCase();
+                    classesData.forEach(c => {
+                        if (!c || !c.id) return;
+                        const hit = (Array.isArray(c.students) && c.students.some(st => {
+                            if (!st) return false;
+                            const sc = String(st.code || '').trim().toUpperCase();
+                            const sn = String(st.name || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+                            return (normC && sc && sc === normC) || (normN && sn === normN);
+                        })) || (clsName && typeof cmClassEq === 'function' && cmClassEq(c.name, clsName));
+                        if (hit) myObj[c.id] = 'approved';
+                    });
+                    localStorage.setItem('matrix_my_classes_v1', JSON.stringify(myObj));
+                }
+            } catch (e) {}
+
+            try { if (typeof closeClassManager === 'function') closeClassManager(); } catch (e) {}
+            const pm = document.getElementById('teacher-peek-modal');
+            if (pm) pm.remove();
+
+            let bar = document.getElementById('teacher-peek-banner');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'teacher-peek-banner';
+                bar.className = 'no-print';
+                bar.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);color:#fff;padding:8px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(49,46,129,.38);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;max-width:94vw;flex-wrap:wrap;justify-content:center;border:1.5px solid rgba(255,255,255,.35);';
+                document.body.appendChild(bar);
+            }
+            bar.innerHTML = '<span>👁️ MẮT THẦN: Đang xem trang của <b>' + _escHtml(name) + '</b> (' + _escHtml(clsName || '—') + (code ? ' · ' + _escHtml(code) : '') + ')</span>' +
+                '<button type="button" onclick="exitTeacherPeek()" style="background:#fff;color:#312e81;border:none;border-radius:999px;padding:4px 12px;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap;">↩️ Quay lại Giáo viên</button>';
+
+            try { if (typeof syncUserInfoToHome === 'function') syncUserInfoToHome(name, clsName, 'HS'); } catch (e) {}
+            try { if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI('HS'); } catch (e) {}
+            try { if (typeof goHome === 'function') goHome(); } catch (e) {}
+            try { if (window.ClassNet && ClassNet.refreshS) ClassNet.refreshS(); } catch (e) {}
+        }
+
+        function exitTeacherPeek() {
+            const bk = window.__TEACHER_PEEK_BACKUP__;
+            window.__TEACHER_PEEK__ = null;
+            window.__TEACHER_PEEK_BACKUP__ = null;
+            const bar = document.getElementById('teacher-peek-banner');
+            if (bar) bar.remove();
+            try {
+                if (bk) {
+                    if (bk.activeSess !== null && bk.activeSess !== undefined) localStorage.setItem('matrix_active_session_v1', bk.activeSess);
+                    else localStorage.removeItem('matrix_active_session_v1');
+                    if (bk.myClasses !== null && bk.myClasses !== undefined) localStorage.setItem('matrix_my_classes_v1', bk.myClasses);
+                    else localStorage.removeItem('matrix_my_classes_v1');
+                }
+            } catch (e) {}
+            const gvName = (bk && bk.userName) || 'NGUYỄN LƯƠNG THỌ';
+            try { if (typeof syncUserInfoToHome === 'function') syncUserInfoToHome(gvName, '', 'GV'); } catch (e) {}
+            try { if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI('GV'); } catch (e) {}
+            try { if (typeof goHome === 'function') goHome(); } catch (e) {}
+        }
+
+        function openTeacherPeekPicker() {
+            if (isStudentMode && !window.__TEACHER_PEEK__) return;
+            const old = document.getElementById('teacher-peek-modal');
+            if (old) old.remove();
+            const list = (typeof classesData !== 'undefined' && Array.isArray(classesData) && classesData.length)
+                ? classesData
+                : (Array.isArray(window.VERCEL_DEFAULT_CLASSES) ? window.VERCEL_DEFAULT_CLASSES : []);
+            const m = document.createElement('div');
+            m.id = 'teacher-peek-modal';
+            m.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+            const clsHtml = list.length ? list.map(c => {
+                const stus = Array.isArray(c.students) ? c.students : [];
+                const first = stus[0];
+                const firstCr = first ? cmParseStudentCreds(first) : { code: '' };
+                const firstBtn = first
+                    ? `<button type="button" onclick="enterTeacherPeek('${_escHtml(first.name).replace(/'/g, "\\'")}','${_escHtml(c.name).replace(/'/g, "\\'")}','${_escHtml(firstCr.code || '').replace(/'/g, "\\'")}')" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;">👁️ Xem lớp ${_escHtml(c.name)}</button>`
+                    : `<button type="button" onclick="enterTeacherPeek('Học sinh thử','${_escHtml(c.name).replace(/'/g, "\\'")}','')" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;">👁️ Xem lớp ${_escHtml(c.name)}</button>`;
+                const opts = stus.map(st => {
+                    const cr = cmParseStudentCreds(st);
+                    return `<option value="${_escHtml(st.name)}|${_escHtml(c.name)}|${_escHtml(cr.code || '')}">${_escHtml(st.name)}${cr.code ? ' (' + _escHtml(cr.code) + ')' : ''}</option>`;
+                }).join('');
+                return `<div style="border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                        <span style="font-weight:900;color:#0f172a;font-size:14.5px;">🎓 ${_escHtml(cmFormatClassName(c.name))} <span style="font-size:12px;color:#64748b;font-weight:700;">(${stus.length} HS)</span></span>
+                        ${firstBtn}
+                    </div>
+                    ${stus.length ? `<div style="display:flex;gap:6px;align-items:center;">
+                        <select onchange="if(this.value){var p=this.value.split('|');enterTeacherPeek(p[0],p[1],p[2]);}" style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;font-size:13px;background:#fff;">
+                            <option value="">-- Hoặc chọn 1 học sinh cụ thể --</option>${opts}
+                        </select>
+                    </div>` : ''}
+                </div>`;
+            }).join('') : '<div style="text-align:center;color:#64748b;font-weight:700;padding:20px;">Chưa có lớp học nào.</div>';
+
+            m.innerHTML = `<div style="background:#fff;border-radius:20px;max-width:540px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.3);">
+                <div style="background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="font-weight:900;font-size:16px;">👁️ MẮT THẦN — XEM TRANG HỌC SINH</div>
+                    <button type="button" onclick="document.getElementById('teacher-peek-modal').remove()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:10px;padding:5px 10px;font-weight:900;cursor:pointer;">✕ Đóng</button>
+                </div>
+                <div style="padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">${clsHtml}</div>
+            </div>`;
+            m.onclick = function (e) { if (e.target === m) m.remove(); };
+            document.body.appendChild(m);
+        }
+
         function cmUnlockStudentDevice(stuId) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const s = (cls.students || []).find(x => x.id === stuId);
