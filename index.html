@@ -26304,6 +26304,7 @@ function parseExamRichLines(richLines) {
                  '<button type="button" data-c83="myclasses" style="background:#059669;color:#fff;border:0;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:800;cursor:pointer;">Xem Lớp học của em →</button>' +
                  '</section>';
         }
+        s += '</div><div class="sp-bento-right">';
         s += '<section class="sp-sec" aria-label="Tổng quan học tập">' +
              '<div class="sp-sec-hd"><h3>📊 Tổng quan của em</h3><span class="sp-sec-cnt">' + H(stuCls ? cmFormatClassName(stuCls) : 'Học sinh') + '</span></div>' +
              '<div class="sp-kpi-grid">' +
@@ -26313,7 +26314,15 @@ function parseExamRichLines(richLines) {
                '<div class="sp-kpi" style="background:#ecfdf5;border-color:#a7f3d0"><b style="color:#047857">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
              '</div>' +
              '</section>';
-        s += '</div><div class="sp-bento-right">' + honorHtml(d) + '</div></div>';
+        s += '<section class="sp-sec" aria-label="Hướng dẫn nhanh" style="background:linear-gradient(135deg,#f8fafc 0%,#f0f9ff 100%)">' +
+             '<div class="sp-sec-hd"><h3>💡 Góc học tập của em</h3></div>' +
+             '<div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:#334155;font-weight:600;line-height:1.45">' +
+               '<div>1️⃣ Bấm <b>Lớp học của em</b> để làm đề và nộp ảnh/PDF bài tập.</div>' +
+               '<div>2️⃣ Chụp bài làm đủ sáng, thẳng trang để Thầy chấm rõ nét.</div>' +
+               '<div>3️⃣ Dùng <b>Tự luyện theo bài</b> để ôn chắc kiến thức từng chương.</div>' +
+             '</div>' +
+             '</section>';
+        s += '</div></div>';
         s += '<footer aria-label="Hỗ trợ" style="margin-top:2px;background:rgba(255,255,255,.88);border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(15,23,42,.04);">' +
              '<div style="font-size:13.5px;font-weight:700;color:#334155;">👨‍🏫 Hỗ trợ học tập &amp; kỹ thuật — <b style="color:#0f172a;">Thầy Thọ: 0345.833.133</b></div>' +
              '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
