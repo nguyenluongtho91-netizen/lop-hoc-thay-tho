@@ -1,6 +1,201 @@
 <!DOCTYPE html>
 <html lang="vi"><head>
 <meta charset="UTF-8">
+<script id="fb-auth-guard">
+(function () {
+    'use strict';
+    if (window.FbAuth) return;
+    var API_KEY = 'AIzaSyDfrv65BDKyrRom9DbJcskw0BZz6ZqdbpQ';
+    var TEACHER_UID = 'TRjeX6U1UBRwu28kCBXaUpL63l32';
+    var DB_HOST = 'apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app';
+    var LS_KEY = 'lhtt_fb_auth_v1';
+    var _origFetch = window.fetch.bind(window);
+    var _OrigES = window.EventSource;
+    var _inflight = null;
+    var _promptOpen = false;
+
+    function readSess() {
+        try {
+            var raw = localStorage.getItem(LS_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+    }
+    function writeSess(s) {
+        try {
+            if (s) localStorage.setItem(LS_KEY, JSON.stringify(s));
+            else localStorage.removeItem(LS_KEY);
+        } catch (e) {}
+    }
+    function isValid(s) {
+        return !!(s && s.idToken && s.expiresAt && Date.now() < (s.expiresAt - 120000));
+    }
+    function refreshSess(s) {
+        return _origFetch('https://securetoken.googleapis.com/v1/token?key=' + API_KEY, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(s.refreshToken)
+        }).then(function (r) {
+            if (!r.ok) throw new Error('refresh_failed');
+            return r.json();
+        }).then(function (d) {
+            var next = {
+                idToken: d.id_token,
+                refreshToken: d.refresh_token || s.refreshToken,
+                uid: d.user_id || s.uid,
+                isTeacher: !!s.isTeacher && (d.user_id || s.uid) === TEACHER_UID,
+                expiresAt: Date.now() + (Number(d.expires_in) || 3600) * 1000
+            };
+            writeSess(next);
+            return next.idToken;
+        });
+    }
+    function signInAnon() {
+        return _origFetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + API_KEY, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ returnSecureToken: true })
+        }).then(function (r) {
+            if (!r.ok) throw new Error('anon_failed');
+            return r.json();
+        }).then(function (d) {
+            var next = {
+                idToken: d.idToken,
+                refreshToken: d.refreshToken,
+                uid: d.localId,
+                isTeacher: false,
+                expiresAt: Date.now() + (Number(d.expiresIn) || 3600) * 1000
+            };
+            writeSess(next);
+            return next.idToken;
+        });
+    }
+    function ensureToken() {
+        var s = readSess();
+        if (isValid(s)) return Promise.resolve(s.idToken);
+        if (_inflight) return _inflight;
+        _inflight = (s && s.refreshToken ? refreshSess(s).catch(function () { return signInAnon(); }) : signInAnon())
+            .catch(function () { return ''; })
+            .then(function (tok) { _inflight = null; return tok; });
+        return _inflight;
+    }
+    function signInTeacher(email, password) {
+        return _origFetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + API_KEY, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+        }).then(function (r) {
+            return r.json().then(function (d) {
+                if (!r.ok) throw new Error((d && d.error && d.error.message) || 'Sai email hoặc mật khẩu');
+                var next = {
+                    idToken: d.idToken,
+                    refreshToken: d.refreshToken,
+                    uid: d.localId,
+                    isTeacher: d.localId === TEACHER_UID,
+                    expiresAt: Date.now() + (Number(d.expiresIn) || 3600) * 1000
+                };
+                writeSess(next);
+                return next;
+            });
+        });
+    }
+    function promptTeacherLogin(force) {
+        var s = readSess();
+        if (!force && s && s.isTeacher && s.uid === TEACHER_UID && s.refreshToken) return Promise.resolve(s);
+        if (_promptOpen || !document.body) return Promise.resolve(null);
+        _promptOpen = true;
+        return new Promise(function (resolve) {
+            var ov = document.createElement('div');
+            ov.id = 'fb-teacher-auth-modal';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:100090;background:rgba(15,23,42,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Roboto,sans-serif';
+            ov.innerHTML =
+                '<div style="width:100%;max-width:410px;background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden">' +
+                    '<div style="padding:18px 20px;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff">' +
+                        '<div style="font-weight:900;font-size:17px">🔐 Xác thực Giáo viên (Firebase)</div>' +
+                        '<div style="font-size:12.5px;opacity:.92;margin-top:3px">Đăng nhập 1 lần trên thiết bị này để bảo mật dữ liệu lớp học</div>' +
+                    '</div>' +
+                    '<div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">' +
+                        '<div><label style="display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:4px">Email giáo viên</label>' +
+                        '<input id="fba-email" type="email" value="nguyenluongtho91@gmail.com" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;font-weight:700;box-sizing:border-box"></div>' +
+                        '<div><label style="display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:4px">Mật khẩu Firebase</label>' +
+                        '<input id="fba-pass" type="password" placeholder="Nhập mật khẩu vừa tạo ở Firebase..." style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;font-weight:700;box-sizing:border-box"></div>' +
+                        '<div id="fba-err" style="display:none;padding:8px 10px;border-radius:8px;background:#fef2f2;color:#b91c1c;font-size:12.5px;font-weight:700"></div>' +
+                        '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">' +
+                            '<button type="button" id="fba-skip" style="padding:9px 14px;border-radius:10px;border:none;background:#f1f5f9;color:#475569;font-weight:800;cursor:pointer">Để sau</button>' +
+                            '<button type="button" id="fba-go" style="padding:9px 18px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-weight:900;cursor:pointer">Đăng nhập</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            document.body.appendChild(ov);
+            var goBtn = document.getElementById('fba-go');
+            var passInp = document.getElementById('fba-pass');
+            var errEl = document.getElementById('fba-err');
+            function submit() {
+                var em = (document.getElementById('fba-email').value || '').trim();
+                var pw = passInp.value || '';
+                if (!em || !pw) { errEl.textContent = 'Vui lòng nhập đủ email và mật khẩu.'; errEl.style.display = 'block'; return; }
+                goBtn.disabled = true; goBtn.textContent = '⏳ Đang xác thực...';
+                signInTeacher(em, pw).then(function (sess) {
+                    _promptOpen = false;
+                    ov.remove();
+                    resolve(sess);
+                }).catch(function (err) {
+                    goBtn.disabled = false; goBtn.textContent = 'Đăng nhập';
+                    errEl.textContent = '❌ ' + (err && err.message || 'Đăng nhập thất bại');
+                    errEl.style.display = 'block';
+                });
+            }
+            goBtn.onclick = submit;
+            passInp.onkeydown = function (e) { if (e.key === 'Enter') submit(); };
+            document.getElementById('fba-skip').onclick = function () { _promptOpen = false; ov.remove(); resolve(null); };
+            setTimeout(function () { passInp.focus(); }, 60);
+        });
+    }
+    function appendAuth(url, tok) {
+        if (!tok || url.indexOf('auth=') !== -1) return url;
+        return url + (url.indexOf('?') === -1 ? '?' : '&') + 'auth=' + encodeURIComponent(tok);
+    }
+
+    window.fetch = function (input, init) {
+        var url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        if (url && url.indexOf(DB_HOST) !== -1 && url.indexOf('auth=') === -1) {
+            return ensureToken().then(function (tok) {
+                var nextUrl = appendAuth(url, tok);
+                if (typeof input === 'string') return _origFetch(nextUrl, init);
+                return _origFetch(new Request(nextUrl, input), init);
+            });
+        }
+        return _origFetch(input, init);
+    };
+
+    if (_OrigES) {
+        window.EventSource = function (url, cfg) {
+            var u = String(url || '');
+            if (u.indexOf(DB_HOST) !== -1) {
+                var s = readSess();
+                if (s && s.idToken) u = appendAuth(u, s.idToken);
+            }
+            return new _OrigES(u, cfg);
+        };
+        window.EventSource.prototype = _OrigES.prototype;
+    }
+
+    window.FbAuth = {
+        ensureToken: ensureToken,
+        signInTeacher: signInTeacher,
+        promptTeacherLogin: promptTeacherLogin,
+        isTeacher: function () { var s = readSess(); return !!(s && s.isTeacher && s.uid === TEACHER_UID); },
+        getUid: function () { var s = readSess(); return s ? s.uid : ''; },
+        logout: function () { writeSess(null); }
+    };
+
+    ensureToken();
+    document.addEventListener('DOMContentLoaded', function () {
+        if (/[?&]gv=1(?:&|$)/.test(location.search) && !window.FbAuth.isTeacher()) {
+            setTimeout(function () { promptTeacherLogin(false); }, 600);
+        }
+    });
+})();
+</script>
 <!-- [PWA Support] Manifest, Icons, Theme -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2563eb">
