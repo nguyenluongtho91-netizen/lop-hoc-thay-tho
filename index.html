@@ -31047,10 +31047,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
 #pdf-grader-modal .pg-side.collapsed{display:none!important}
 #pdf-grader-modal .pg-card{background:rgba(30,41,59,.72);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:13px}
 #pdf-grader-modal .pg-score-big{font-size:32px;font-weight:900;line-height:1;letter-spacing:-.5px;color:#34d399;text-align:center;padding:6px 0}
-@media (max-width:920px){
+@media (max-width:1024px){
   #pdf-grader-modal .pg-main{flex-direction:column}
-  #pdf-grader-modal .pg-side{width:100%;border-left:none;border-top:1px solid rgba(255,255,255,.1);max-height:40vh;padding:12px;gap:10px}
+  #pdf-grader-modal .pg-stage{padding:8px 6px 24px}
+  #pdf-grader-modal .pg-side{width:100%;border-left:none;border-top:1px solid rgba(255,255,255,.12);max-height:46vh;padding:12px;gap:10px}
 }
+#pdf-grader-modal .pg-compact-bar{background:rgba(15,23,42,.96);border-top:1px solid rgba(255,255,255,.12);padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+#pdf-grader-modal .pg-compact-bar.hidden{display:none!important}
 #pdf-grader-modal .pg-chip{padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer;transition:.12s}
 #pdf-grader-modal .pg-chip:hover{background:rgba(255,255,255,.14);color:#fff}
 #pdf-grader-modal .pg-inp{width:100%;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(255,255,255,.12);background:rgba(15,23,42,.85);color:#fff;font-size:14px;font-weight:700;outline:none;box-sizing:border-box;transition:border-color .15s}
@@ -33569,7 +33572,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function applyStageZoom() {
         var stage = $('pg-stage');
         if (!stage) return;
-        var baseW = Math.min(880, Math.max(300, stage.clientWidth - 28));
+        var baseW = Math.min(1150, Math.max(300, stage.clientWidth - 16));
         var targetW = Math.round(baseW * G.zoom);
         Object.keys(G.canvases).forEach(function (k) {
             var cObj = G.canvases[k];
@@ -33714,11 +33717,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '</div>' +
               '</div>';
 
+        var compactBarHtml = G.readOnly ? '' :
+            '<div id="pg-compact-bar" class="pg-compact-bar' + (G.sideHidden ? '' : ' hidden') + '">' +
+                '<span style="font-size:12px;font-weight:800;color:#94a3b8">🎯 Điểm:</span>' +
+                '<input id="pg-compact-score" type="text" placeholder="9.5" class="pg-inp" style="width:74px;padding:7px 8px;text-align:center;font-size:15px">' +
+                '<button type="button" id="pg-compact-save" class="pdfd-btn pdfd-btn-primary" style="padding:8px 14px;font-size:13px">💾 Lưu</button>' +
+                (hasNext ? '<button type="button" id="pg-compact-next" class="pdfd-btn pdfd-btn-blue" style="padding:8px 14px;font-size:13px">💾 Lưu &amp; Tiếp ➡️</button>' : '') +
+                '<button type="button" id="pg-compact-expand" class="pg-tbtn" style="margin-left:auto">💬 Lời phê / Điểm nhanh ▲</button>' +
+            '</div>';
+
         m.innerHTML = hdrHtml + tbHtml +
             '<div class="pg-main">' +
                 '<div id="pg-stage" class="pg-stage"><div style="color:#cbd5e1;font-weight:800;padding:40px 0">⏳ Đang tải bài làm của học sinh...</div></div>' +
                 sideHtml +
-            '</div>';
+            '</div>' + compactBarHtml;
         m.classList.remove('hidden');
 
         $('pg-btn-close').onclick = function () {
@@ -33735,10 +33747,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
         $('pg-toggle-side').onclick = function () {
             G.sideHidden = !G.sideHidden;
             var sp = $('pg-side-panel');
+            var cb = $('pg-compact-bar');
             if (sp) sp.classList.toggle('collapsed', G.sideHidden);
+            if (cb) cb.classList.toggle('hidden', !G.sideHidden);
             this.textContent = G.sideHidden ? '◧ Hiện bảng điểm' : '◨ Mở rộng giấy';
             setTimeout(applyStageZoom, 50);
         };
+        if ($('pg-compact-expand')) $('pg-compact-expand').onclick = function () { $('pg-toggle-side').click(); };
+        if ($('pg-compact-score') && $('pg-inp-score')) {
+            $('pg-compact-score').oninput = function () {
+                $('pg-inp-score').value = this.value;
+                G.dirty = true;
+                updateScorePreview();
+            };
+        }
+        if ($('pg-compact-save')) $('pg-compact-save').onclick = function () { saveGrade(false); };
+        if ($('pg-compact-next')) $('pg-compact-next').onclick = function () { saveGrade(true); };
 
         if (!G.readOnly) {
             m.querySelectorAll('[data-pg-tool]').forEach(function (b) {
@@ -33756,7 +33780,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
             m.querySelectorAll('[data-pg-step]').forEach(function (b) {
                 b.onclick = function () { stepScore(Number(b.getAttribute('data-pg-step'))); };
             });
-            if ($('pg-inp-score')) $('pg-inp-score').oninput = function () { G.dirty = true; updateScorePreview(); };
+            if ($('pg-inp-score')) $('pg-inp-score').oninput = function () {
+                if ($('pg-compact-score')) $('pg-compact-score').value = this.value;
+                G.dirty = true;
+                updateScorePreview();
+            };
             if ($('pg-inp-note')) $('pg-inp-note').oninput = function () { G.dirty = true; };
             m.querySelectorAll('[data-pg-qnote]').forEach(function (b) {
                 b.onclick = function () {
@@ -33988,6 +34016,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         G.pdfDoc = null;
         G.canvases = {};
         G.zoom = 1;
+        G.sideHidden = window.innerWidth <= 1024;
         G.dirty = false;
 
         var idxMap = (_dropsIndexCache[G.dropId] || (T.meta && T.meta.id === G.dropId ? T.indexMap : null) || {});
@@ -34018,6 +34047,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     if ($('pg-ro-note')) $('pg-ro-note').textContent = gradeData.note || 'Không có lời phê thêm.';
                 } else {
                     if ($('pg-inp-score')) $('pg-inp-score').value = gradeData.score || '';
+                    if ($('pg-compact-score')) $('pg-compact-score').value = gradeData.score || '';
                     if ($('pg-inp-note')) $('pg-inp-note').value = gradeData.note || '';
                     updateScorePreview();
                 }
@@ -34035,7 +34065,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             stage.innerHTML = '';
 
             var dpr = Math.min(2, window.devicePixelRatio || 1);
-            var baseW = Math.min(880, Math.max(300, stage.clientWidth - 28));
+            var baseW = Math.min(1150, Math.max(300, stage.clientWidth - 16));
             var seq = Promise.resolve();
 
             for (var p = 1; p <= G.pageCount; p++) {
