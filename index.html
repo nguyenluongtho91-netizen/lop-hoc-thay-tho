@@ -36441,6 +36441,20 @@ body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap {
     padding: 0 0 12px !important;
     gap: 16px !important;
 }
+body.is-student:not(.layout-portrait) #code83-home.c85-stu {
+    width: 100% !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+body.is-student:not(.layout-portrait) .sp-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+}
+body.is-student:not(.layout-portrait) .sp-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+}
 body.is-student .sp-wrap footer[aria-label="Hỗ trợ"],
 body.is-student.layout-portrait:not(.printing-a4):not(.in-exam-mode) .sp-wrap footer[aria-label="Hỗ trợ"] {
     position: static !important;
