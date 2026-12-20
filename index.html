@@ -31254,17 +31254,26 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         w = Math.round(w * sc);
                         h = Math.round(h * sc);
                     }
+                    var autoRot = w > h;
+                    var cw = autoRot ? h : w;
+                    var ch = autoRot ? w : h;
                     var canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
+                    canvas.width = cw;
+                    canvas.height = ch;
                     var ctx = canvas.getContext('2d');
                     ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, w, h);
-                    ctx.drawImage(img, 0, 0, w, h);
+                    ctx.fillRect(0, 0, cw, ch);
+                    if (autoRot) {
+                        ctx.translate(cw / 2, ch / 2);
+                        ctx.rotate(Math.PI / 2);
+                        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+                    } else {
+                        ctx.drawImage(img, 0, 0, w, h);
+                    }
                     var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
                     var bytes = dataUrlToUint8(dataUrl);
                     if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
-                    resolve({ w: w, h: h, bytes: bytes, previewUrl: dataUrl, name: file.name || 'anh.jpg' });
+                    resolve({ w: cw, h: ch, bytes: bytes, previewUrl: dataUrl, name: file.name || 'anh.jpg' });
                 } catch (err) {
                     if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
                     reject(err);
@@ -33307,6 +33316,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                               '</span>'
                             : '') +
                     '</div>' +
+                    '<button type="button" onclick="PdfDrop.rotatePhoto(' + i + ')" title="Xoay ảnh 90°" style="position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;border:none;font-size:12px;font-weight:900;cursor:pointer;line-height:1">🔄</button>' +
                     '<button type="button" onclick="PdfDrop.removePhoto(' + i + ')" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:999px;background:#ef4444;color:#fff;border:none;font-size:12px;font-weight:900;cursor:pointer;line-height:1">✕</button>' +
                 '</div>';
             });
@@ -33340,6 +33350,36 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (area) area.innerHTML = renderPhotoPickerHtml();
             showStuErr(err && err.message || 'Không xử lý được ảnh.');
         });
+    }
+
+    function rotatePhoto(idx) {
+        if (!Array.isArray(S.selectedPhotos) || !S.selectedPhotos[idx]) return;
+        var p = S.selectedPhotos[idx];
+        var img = new Image();
+        img.onload = function () {
+            var w = img.naturalWidth || img.width || p.w;
+            var h = img.naturalHeight || img.height || p.h;
+            var canvas = document.createElement('canvas');
+            canvas.width = h;
+            canvas.height = w;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, h, w);
+            ctx.translate(h / 2, w / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.drawImage(img, -w / 2, -h / 2, w, h);
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            S.selectedPhotos[idx] = {
+                w: h,
+                h: w,
+                bytes: dataUrlToUint8(dataUrl),
+                previewUrl: dataUrl,
+                name: p.name || 'anh.jpg'
+            };
+            var area = $('pdf-stu-upload-area');
+            if (area) area.innerHTML = renderPhotoPickerHtml();
+        };
+        img.src = p.previewUrl;
     }
 
     function removePhoto(idx) {
@@ -34951,6 +34991,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         onStudentSelectChange: onStudentSelectChange,
         setUploadMode: setUploadMode,
         onPhotosPicked: onPhotosPicked,
+        rotatePhoto: rotatePhoto,
         removePhoto: removePhoto,
         movePhoto: movePhoto,
         onFilePicked: onFilePicked,
