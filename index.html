@@ -26368,20 +26368,13 @@ function parseExamRichLines(richLines) {
         s += '<section class="sp-sec" aria-label="Tổng quan học tập" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">' +
              '<div class="sp-sec-hd" style="margin-bottom:0"><h3>📊 Tổng quan của em</h3><span class="sp-sec-cnt">' + H(stuCls ? cmFormatClassName(stuCls) : 'Học sinh') + '</span></div>' +
              '<div class="sp-kpi-grid">' +
-               '<div class="sp-kpi" style="background:#f0f7ff;border-color:#dbeafe"><b style="color:#1d4ed8">' + N(d.myCount || 0) + '</b><span>Lớp đang học</span></div>' +
-               '<div class="sp-kpi" style="background:#fefce8;border-color:#fef08a"><b style="color:#b45309">' + N(examCnt) + '</b><span>Đề cần làm</span></div>' +
-               '<div class="sp-kpi" style="background:#fff1f2;border-color:#ffe4e6"><b style="color:#be123c">' + N(pdfPending) + '</b><span>Phiếu chưa nộp</span></div>' +
-               '<div class="sp-kpi" style="background:#ecfdf5;border-color:#d1fae5"><b style="color:#047857">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
+               '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:#1d4ed8">' + N(d.myCount || 0) + '</b><span>Lớp đang học</span></div>' +
+               '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:' + (examCnt > 0 ? '#d97706' : '#0f172a') + '">' + N(examCnt) + '</b><span>Đề cần làm</span></div>' +
+               '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:' + (pdfPending > 0 ? '#e11d48' : '#0f172a') + '">' + N(pdfPending) + '</b><span>Phiếu chưa nộp</span></div>' +
+               '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:#059669">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
              '</div>' +
              '</section>';
         s += '</div>';
-        s += '<section class="sp-sec sp-tips-bar" aria-label="Hướng dẫn nhanh" style="background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%)">' +
-             '<div class="sp-tips-grid">' +
-               '<div class="sp-tip-item"><span class="sp-tip-num">1</span><span>Vào <b>Lớp học của em</b> để làm đề và nộp ảnh/PDF bài tập.</span></div>' +
-               '<div class="sp-tip-item"><span class="sp-tip-num">2</span><span>Chụp bài làm đủ sáng, thẳng trang để Thầy chấm rõ nét.</span></div>' +
-               '<div class="sp-tip-item"><span class="sp-tip-num">3</span><span>Dùng <b>Tự luyện theo bài</b> để ôn chắc kiến thức từng chương.</span></div>' +
-             '</div>' +
-             '</section>';
         s += '<footer aria-label="Hỗ trợ" style="margin-top:2px;background:rgba(255,255,255,.88);border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(15,23,42,.04);">' +
              '<div style="font-size:13.5px;font-weight:700;color:#334155;">👨‍🏫 Hỗ trợ học tập &amp; kỹ thuật — <b style="color:#0f172a;">Thầy Thọ: 0345.833.133</b></div>' +
              '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
