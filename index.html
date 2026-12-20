@@ -32957,6 +32957,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
+    function goHomeFromDrop() {
+        try {
+            var sp = new URLSearchParams(location.search);
+            sp.delete('nop');
+            var qs = sp.toString();
+            location.href = location.pathname + (qs ? '?' + qs : '');
+        } catch (e) {
+            location.href = location.pathname;
+        }
+    }
+
     function closeStudentOverlay() {
         var ov = $('pdf-drop-student-overlay');
         if (ov) ov.classList.add('hidden');
@@ -33050,7 +33061,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '<div class="text-4xl">⚠️</div>' +
                     '<div class="font-black text-lg text-red-700">Không kết nối được máy chủ</div>' +
                     '<p class="text-sm text-slate-600">' + esc(err && err.message || '') + '</p>' +
-                    '<button type="button" onclick="PdfDrop.openStudentPage(\'' + esc(S.dropId) + '\')" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Thử lại</button>' +
+                    '<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">' +
+                        '<button type="button" onclick="PdfDrop.openStudentPage(\'' + esc(S.dropId) + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:10px 16px">🔄 Thử lại</button>' +
+                        '<button type="button" onclick="PdfDrop.goHomeFromDrop()" class="pdfd-btn pdfd-btn-soft-slate" style="padding:10px 16px">🏠 Về trang chủ</button>' +
+                    '</div>' +
                 '</div>';
         });
     }
@@ -33077,7 +33091,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '<button type="button" onclick="PdfDrop.resetStudentForm()" class="pdfd-btn pdfd-btn-soft-slate" style="padding:11px 18px">' + (S.isFreeBox ? '📤 Gửi thêm bài khác' : 'Nộp lại / Nộp cho bạn khác') + '</button>' +
                         (S.fromClassModal
                             ? '<button type="button" onclick="PdfDrop.closeStudentOverlay()" class="pdfd-btn pdfd-btn-primary" style="padding:11px 18px">← Quay lại Lớp học</button>'
-                            : '<button type="button" onclick="location.href=location.pathname" class="pdfd-btn pdfd-btn-primary" style="padding:11px 18px">🏠 Về trang chủ / Vào lớp học</button>') +
+                            : '<button type="button" onclick="PdfDrop.goHomeFromDrop()" class="pdfd-btn pdfd-btn-primary" style="padding:11px 18px">🏠 Về trang chủ / Vào lớp học</button>') +
                     '</div>' +
                 '</div>';
             return;
@@ -33094,7 +33108,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '<p style="font-size:12.5px;color:#64748b;margin:0 0 14px">Không thể nộp bài được nữa. Liên hệ thầy Thọ nếu cần gia hạn hoặc mở lại.</p>' +
                     (S.fromClassModal
                         ? '<button type="button" onclick="PdfDrop.closeStudentOverlay()" class="pdfd-btn pdfd-btn-soft-slate" style="padding:10px 18px">← Quay lại Lớp học</button>'
-                        : '<button type="button" onclick="location.href=location.pathname" class="pdfd-btn pdfd-btn-primary" style="padding:10px 18px">🏠 Về trang chủ / Vào lớp học</button>') +
+                        : '<button type="button" onclick="PdfDrop.goHomeFromDrop()" class="pdfd-btn pdfd-btn-primary" style="padding:10px 18px">🏠 Về trang chủ / Vào lớp học</button>') +
                 '</div>';
             return;
         }
@@ -34983,6 +34997,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         downloadFreeFile: downloadFreeFile,
         deleteFreeFile: deleteFreeFile,
         closeStudentOverlay: closeStudentOverlay,
+        goHomeFromDrop: goHomeFromDrop,
         syncStudentDrops: syncStudentDrops,
         classDropsHtml: classDropsHtml,
         toggleListMode: toggleListMode,
