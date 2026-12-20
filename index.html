@@ -21881,17 +21881,7 @@ function parseExamRichLines(richLines) {
                 }
             });
 
-            if (window.VERCEL_DEFAULT_CLASSES && Array.isArray(window.VERCEL_DEFAULT_CLASSES)) {
-                window.VERCEL_DEFAULT_CLASSES.forEach(function(vc) {
-                    var clean = (window.cmCleanClassName ? window.cmCleanClassName(vc.name) : vc.name.replace(/^(lớp|lop)\s*/i, '')).trim();
-                    var key = clean.toLowerCase();
-                    if (!mergedMap.has(key)) {
-                        var clone = JSON.parse(JSON.stringify(vc));
-                        clone.name = clean;
-                        mergedMap.set(key, clone);
-                    }
-                });
-            }
+            /* Không tự động thêm lại các lớp từ VERCEL_DEFAULT_CLASSES khi đã có dữ liệu, tránh làm sống lại các lớp giáo viên đã xóa */
 
             var sorted = Array.from(mergedMap.values());
             sorted.sort(function(a, b) {
@@ -22331,6 +22321,14 @@ function parseExamRichLines(richLines) {
             if (!c) return;
             if (!confirm(`Xóa ${cmFormatClassName(c.name)} (${c.students.length} học sinh, ${c.assignments.length} đề đã giao)?\nKết quả làm bài trong Thư viện vẫn được giữ lại.`)) return;
             classesData = classesData.filter(x => x.id !== id);
+            try {
+                var del = JSON.parse(localStorage.getItem('matrix_deleted_classes_v1') || '[]');
+                if (!Array.isArray(del)) del = [];
+                var key = (window.cmCleanClassName ? window.cmCleanClassName(c.name) : String(c.name || '').replace(/^(lớp|lop)\s*/i, '')).trim().toLowerCase();
+                if (del.indexOf(id) < 0) del.push(id);
+                if (key && del.indexOf(key) < 0) del.push(key);
+                localStorage.setItem('matrix_deleted_classes_v1', JSON.stringify(del));
+            } catch (e) {}
             cmSave();
             cmRender();
             try { ClassNet.classDeleted(id); } catch (e) {}   // [CODE79] gỡ lớp khỏi máy chủ để học sinh không còn thấy
