@@ -32493,12 +32493,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '</summary>' +
                         '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">' +
                             myFreeSubs.map(function (it) {
+                                var gBadge = it.graded
+                                    ? '<div style="margin-top:4px;padding:5px 8px;border-radius:8px;background:#fefce8;border:1px solid #fde047;font-size:12px;color:#854d0e;font-weight:700">' +
+                                        '🎯 <b>Đã chấm' + (it.score ? ': ' + esc(it.score) + ' điểm' : '') + '</b>' +
+                                        (it.note ? '<div style="margin-top:2px;font-weight:600;color:#713f12">💬 ' + esc(it.note) + '</div>' : '') +
+                                      '</div>'
+                                    : '';
                                 return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #e0f2fe;border-radius:10px;padding:8px 10px">' +
                                     '<div style="min-width:0;flex:1">' +
                                         '<div style="font-weight:800;color:#0f172a;font-size:13px">' + esc(it.title || 'Bài tập tự nộp') + '</div>' +
                                         '<div style="font-size:11.5px;color:#64748b;font-weight:600">🕒 ' + esc(fmtTime(it.submittedAt)) + ' · ' + esc(fmtSize(it.size)) + '</div>' +
+                                        gBadge +
                                     '</div>' +
-                                    '<button type="button" onclick="PdfDrop.viewFreeFile(\'' + esc(it.classKey) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px">👁️ Xem lại</button>' +
+                                    '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+                                        (it.graded ? '<button type="button" onclick="PdfDrop.viewFreeGradedFile(\'' + esc(it.classKey) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-green" style="padding:6px 10px;font-size:12px">📝 Xem bài đã chấm</button>' : '') +
+                                        '<button type="button" onclick="PdfDrop.viewFreeFile(\'' + esc(it.classKey) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px">👁️ Xem lại</button>' +
+                                    '</div>' +
                                 '</div>';
                             }).join('') +
                         '</div>' +
@@ -32819,12 +32829,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             '</summary>' +
                             '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">' +
                                 st.subs.map(function (it) {
+                                    var grBadge = it.graded
+                                        ? ' <span class="pdfd-badge" style="background:#fef08a;color:#854d0e;border:1px solid #fde047">🎯 ' + (it.score ? esc(it.score) + 'đ' : 'Đã chấm') + '</span>'
+                                        : '';
                                     return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #dcfce7;border-radius:10px;padding:8px 10px">' +
                                         '<div style="min-width:0;flex:1">' +
-                                            '<div style="font-weight:800;color:#0f172a;font-size:13px">' + esc(it.title || 'Bài tập tự nộp') + '</div>' +
-                                            '<div style="font-size:11.5px;color:#64748b;font-weight:600">🕒 ' + esc(fmtTime(it.submittedAt)) + ' · ' + esc(fmtSize(it.size)) + '</div>' +
+                                            '<div style="font-weight:800;color:#0f172a;font-size:13px">' + esc(it.title || 'Bài tập tự nộp') + grBadge + '</div>' +
+                                            '<div style="font-size:11.5px;color:#64748b;font-weight:600">🕒 ' + esc(fmtTime(it.submittedAt)) + ' · ' + esc(fmtSize(it.size)) + (it.note ? ' · 💬 ' + esc(it.note) : '') + '</div>' +
                                         '</div>' +
                                         '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+                                            '<button type="button" onclick="PdfDrop.openFreeGrader(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\',\'' + esc(clsId || '') + '\',\'' + esc(clsName || '') + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:6px 10px;font-size:12px">✏️ Chấm bài</button>' +
                                             '<button type="button" onclick="PdfDrop.viewFreeFile(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px">👁️ Xem</button>' +
                                             '<button type="button" onclick="PdfDrop.downloadFreeFile(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\',\'' + esc(st.name + '_' + (it.title || 'BaiTap')) + '\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:6px 10px;font-size:12px">⬇️ Tải</button>' +
                                             '<button type="button" onclick="PdfDrop.deleteFreeFile(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\',\'' + esc(clsId || '') + '\',\'' + esc(clsName || '') + '\')" class="pdfd-btn pdfd-btn-soft-red" style="padding:6px 10px;font-size:12px">🗑️</button>' +
@@ -34304,7 +34318,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function navigateGrader(delta) {
         if (G.dirty && !confirm('Chưa lưu nét chấm hiện tại. Chuyển sang học sinh khác?')) return;
         var next = G.stuList[G.stuIdx + delta];
-        if (next) openGrader(G.dropId, next.stuKey);
+        if (!next) return;
+        if (G.isFree) {
+            openFreeGrader(G.freeClassKey, next.stuKey, next.subId, G.freeClassId, G.freeClassName);
+        } else {
+            openGrader(G.dropId, next.stuKey);
+        }
     }
 
     function saveGrade(goNext) {
@@ -34326,11 +34345,32 @@ function enHeader(doc, cfg, ver, withAns, total) {
         };
         var btn = $('pg-btn-save');
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang lưu...'; }
-        Promise.all([
-            fbReq('PUT', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/grades/' + encodeURIComponent(G.stuKey), payload),
-            fbReq('PATCH', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/index/' + encodeURIComponent(G.stuKey), idxPatch)
-        ]).then(function () {
+        var saveJobs = G.isFree
+            ? [
+                fbReq('PUT', 'pdf_free_grades/' + encodeURIComponent(G.freeClassKey) + '/' + encodeURIComponent(G.stuKey) + '/' + encodeURIComponent(G.freeSubId), payload),
+                fbReq('PATCH', 'pdf_free_index/' + encodeURIComponent(G.freeClassKey) + '/' + encodeURIComponent(G.stuKey) + '/' + encodeURIComponent(G.freeSubId), idxPatch)
+              ]
+            : [
+                fbReq('PUT', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/grades/' + encodeURIComponent(G.stuKey), payload),
+                fbReq('PATCH', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/index/' + encodeURIComponent(G.stuKey), idxPatch)
+              ];
+        Promise.all(saveJobs).then(function () {
             G.dirty = false;
+            if (G.isFree) {
+                if (_freeIndexCache[G.freeClassKey] && _freeIndexCache[G.freeClassKey][G.stuKey] && _freeIndexCache[G.freeClassKey][G.stuKey][G.freeSubId]) {
+                    Object.assign(_freeIndexCache[G.freeClassKey][G.stuKey][G.freeSubId], idxPatch);
+                }
+                toast('✅ Đã lưu bài chấm!', 'success');
+                var mgr = $('pdf-drop-manager-modal');
+                if (mgr && !mgr.classList.contains('hidden')) {
+                    openFreeClass(G.freeClassId, G.freeClassName);
+                }
+                if (goNext && G.stuIdx < G.stuList.length - 1) {
+                    var nxt = G.stuList[G.stuIdx + 1];
+                    openFreeGrader(G.freeClassKey, nxt.stuKey, nxt.subId, G.freeClassId, G.freeClassName);
+                }
+                return;
+            }
             if (T.indexMap && T.indexMap[G.stuKey]) Object.assign(T.indexMap[G.stuKey], idxPatch);
             if (_dropsIndexCache[G.dropId] && _dropsIndexCache[G.dropId][G.stuKey]) {
                 Object.assign(_dropsIndexCache[G.dropId][G.stuKey], idxPatch);
@@ -34603,7 +34643,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
-    function openGraderSession(dropId, stuKey, readOnly) {
+    function openGraderSession(dropId, stuKey, readOnly, freeOpts) {
+        G.isFree = Boolean(freeOpts && freeOpts.classKey);
+        G.freeClassKey = G.isFree ? String(freeOpts.classKey) : '';
+        G.freeSubId = G.isFree ? String(freeOpts.subId || '') : '';
+        G.freeClassId = G.isFree ? String(freeOpts.clsId || '') : '';
+        G.freeClassName = G.isFree ? String(freeOpts.clsName || '') : '';
         G.dropId = String(dropId || '').trim();
         G.stuKey = String(stuKey || '').trim();
         G.readOnly = !!readOnly;
@@ -34617,20 +34662,44 @@ function enHeader(doc, cfg, ver, withAns, total) {
         G.sideHidden = window.innerWidth <= 1024;
         G.dirty = false;
 
-        var idxMap = (_dropsIndexCache[G.dropId] || (T.meta && T.meta.id === G.dropId ? T.indexMap : null) || {});
-        var list = Object.keys(idxMap).filter(function (k) { return !!idxMap[k]; }).map(function (k) {
-            return Object.assign({ stuKey: k }, idxMap[k]);
-        });
-        G.stuList = list;
-        G.stuIdx = list.findIndex(function (x) { return x.stuKey === G.stuKey; });
-        G.stuInfo = (G.stuIdx >= 0 ? list[G.stuIdx] : idxMap[G.stuKey]) || { stuKey: G.stuKey };
+        var list = [];
+        var info = { stuKey: G.stuKey };
+        if (G.isFree) {
+            var clsIdx = _freeIndexCache[G.freeClassKey] || {};
+            Object.keys(clsIdx).forEach(function (sk) {
+                var b = clsIdx[sk];
+                if (!b || typeof b !== 'object') return;
+                Object.keys(b).forEach(function (sid) {
+                    if (b[sid]) list.push(Object.assign({ stuKey: sk, subId: sid }, b[sid]));
+                });
+            });
+            list.sort(function (a, b) { return (b.submittedAt || 0) - (a.submittedAt || 0); });
+            G.stuList = list;
+            G.stuIdx = list.findIndex(function (x) { return x.stuKey === G.stuKey && x.subId === G.freeSubId; });
+            G.stuInfo = (G.stuIdx >= 0 ? list[G.stuIdx] : (clsIdx[G.stuKey] && clsIdx[G.stuKey][G.freeSubId])) || info;
+        } else {
+            var idxMap = (_dropsIndexCache[G.dropId] || (T.meta && T.meta.id === G.dropId ? T.indexMap : null) || {});
+            list = Object.keys(idxMap).filter(function (k) { return !!idxMap[k]; }).map(function (k) {
+                return Object.assign({ stuKey: k }, idxMap[k]);
+            });
+            G.stuList = list;
+            G.stuIdx = list.findIndex(function (x) { return x.stuKey === G.stuKey; });
+            G.stuInfo = (G.stuIdx >= 0 ? list[G.stuIdx] : idxMap[G.stuKey]) || info;
+        }
 
         renderGraderChrome();
 
+        var fileReq = G.isFree
+            ? fbReq('GET', 'pdf_free_files/' + encodeURIComponent(G.freeClassKey) + '/' + encodeURIComponent(G.stuKey) + '/' + encodeURIComponent(G.freeSubId))
+            : fbReq('GET', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/files/' + encodeURIComponent(G.stuKey));
+        var gradeReq = G.isFree
+            ? fbReq('GET', 'pdf_free_grades/' + encodeURIComponent(G.freeClassKey) + '/' + encodeURIComponent(G.stuKey) + '/' + encodeURIComponent(G.freeSubId)).catch(function () { return null; })
+            : fbReq('GET', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/grades/' + encodeURIComponent(G.stuKey)).catch(function () { return null; });
+
         Promise.all([
             ensurePdfJs(),
-            fbReq('GET', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/files/' + encodeURIComponent(G.stuKey)),
-            fbReq('GET', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/grades/' + encodeURIComponent(G.stuKey)).catch(function () { return null; })
+            fileReq,
+            gradeReq
         ]).then(function (res) {
             var pdfjsLib = res[0];
             var fileData = res[1];
@@ -34682,9 +34751,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function openGrader(dropId, stuKey) { openGraderSession(dropId, stuKey, false); }
     function viewGradedFile(dropId, stuKey) { openGraderSession(dropId, stuKey, true); }
+    function openFreeGrader(classKey, stuKey, subId, clsId, clsName) {
+        openGraderSession('free_' + classKey, stuKey, false, { classKey: classKey, subId: subId, clsId: clsId, clsName: clsName });
+    }
+    function viewFreeGradedFile(classKey, stuKey, subId) {
+        openGraderSession('free_' + classKey, stuKey, true, { classKey: classKey, subId: subId });
+    }
 
     window.PdfDrop = {
         openManager: openManager,
+        openFreeGrader: openFreeGrader,
+        viewFreeGradedFile: viewFreeGradedFile,
         quickEditDrop: quickEditDrop,
         syncTeacherDrops: syncTeacherDrops,
         syncClassRoster: syncClassRoster,
