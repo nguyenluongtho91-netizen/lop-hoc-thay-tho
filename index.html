@@ -33492,16 +33492,38 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 return;
             }
             if (G.tool === 'check' || G.tool === 'cross') {
+                if (G.tool === 'check') {
+                    var arr = G.pages[key];
+                    for (var si = arr.length - 1; si >= 0; si--) {
+                        var ex = arr[si];
+                        if (ex && ex.t === 'txt' && (ex.v === '✓' || ex.v === '✕ Sai') && Math.hypot(pt[0] - ex.x, pt[1] - ex.y) <= 0.045) {
+                            if (ex.v === '✓') {
+                                ex.v = '✕ Sai';
+                                ex.c = '#dc2626';
+                                ex.s = 0.032 * G.sizeMul;
+                            } else {
+                                ex.v = '✓';
+                                ex.c = '#16a34a';
+                                ex.s = 0.042 * G.sizeMul;
+                            }
+                            G.dirty = true;
+                            redrawPage(pageNo);
+                            return;
+                        }
+                    }
+                }
+                var isCross = G.tool === 'cross';
                 var sItem = {
                     t: 'txt',
-                    c: G.tool === 'check' ? '#16a34a' : '#dc2626',
-                    s: 0.045 * G.sizeMul,
+                    c: isCross ? '#dc2626' : '#16a34a',
+                    s: (isCross ? 0.032 : 0.042) * G.sizeMul,
                     x: pt[0],
                     y: pt[1],
-                    v: G.tool === 'check' ? '✓' : '✕'
+                    v: isCross ? '✕ Sai' : '✓'
                 };
                 G.pages[key].push(sItem);
                 G.history.push({ pageNo: key, item: sItem });
+                G.redoStack = [];
                 G.dirty = true;
                 redrawPage(pageNo);
                 return;
@@ -33659,8 +33681,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '<button type="button" data-pg-tool="pen_purple" class="pg-tbtn"><span class="pg-dot" style="background:#7c3aed"></span>Tím</button>' +
                 '<button type="button" data-pg-tool="hl" class="pg-tbtn"><span class="pg-dot" style="background:#facc15"></span>Dạ quang</button>' +
                 '<span class="pg-sep"></span>' +
-                '<button type="button" data-pg-tool="check" class="pg-tbtn" style="color:#4ade80">✓ Đúng</button>' +
-                '<button type="button" data-pg-tool="cross" class="pg-tbtn" style="color:#fb7185">✕ Sai</button>' +
+                '<button type="button" data-pg-tool="check" class="pg-tbtn" style="color:#4ade80" title="Chạm 1 lần = ✓ Đúng · Chạm lần 2 = ✕ Sai">✓ Đúng (2x Sai)</button>' +
+                '<button type="button" data-pg-tool="cross" class="pg-tbtn" style="color:#fb7185" title="Đóng dấu ✕ Sai trực tiếp">✕ Sai</button>' +
                 '<button type="button" data-pg-tool="txt" class="pg-tbtn">🔤 Chữ</button>' +
                 '<button type="button" data-pg-tool="eraser" class="pg-tbtn">🧹 Tẩy</button>' +
                 '<button type="button" data-pg-tool="pan" class="pg-tbtn">🖐️ Cuộn</button>' +
