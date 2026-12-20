@@ -32749,7 +32749,15 @@ function enHeader(doc, cfg, ver, withAns, total) {
             list.forEach(function (p, i) {
                 thumbs += '<div style="position:relative;border-radius:12px;overflow:hidden;border:1.5px solid #86efac;background:#f8fafc;aspect-ratio:3/4">' +
                     '<img src="' + p.previewUrl + '" style="width:100%;height:100%;object-fit:cover">' +
-                    '<span style="position:absolute;bottom:4px;left:4px;background:rgba(15,23,42,.75);color:#fff;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px">Trang ' + (i + 1) + '</span>' +
+                    '<div style="position:absolute;bottom:4px;left:4px;right:4px;display:flex;align-items:center;justify-content:space-between;gap:2px">' +
+                        '<span style="background:rgba(15,23,42,.82);color:#fff;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px">Trang ' + (i + 1) + '</span>' +
+                        (list.length > 1
+                            ? '<span style="display:flex;gap:2px">' +
+                                (i > 0 ? '<button type="button" onclick="PdfDrop.movePhoto(' + i + ',-1)" title="Đưa lên trước" style="width:20px;height:20px;border-radius:6px;background:rgba(15,23,42,.82);color:#fff;border:none;font-size:10px;font-weight:900;cursor:pointer">◀</button>' : '') +
+                                (i < list.length - 1 ? '<button type="button" onclick="PdfDrop.movePhoto(' + i + ',1)" title="Đưa ra sau" style="width:20px;height:20px;border-radius:6px;background:rgba(15,23,42,.82);color:#fff;border:none;font-size:10px;font-weight:900;cursor:pointer">▶</button>' : '') +
+                              '</span>'
+                            : '') +
+                    '</div>' +
                     '<button type="button" onclick="PdfDrop.removePhoto(' + i + ')" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:999px;background:#ef4444;color:#fff;border:none;font-size:12px;font-weight:900;cursor:pointer;line-height:1">✕</button>' +
                 '</div>';
             });
@@ -32759,8 +32767,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '<label class="pdfd-dropzone' + (list.length ? ' has-file' : '') + '">' +
                 '<input id="pdf-stu-photos" type="file" accept="image/*" multiple onchange="PdfDrop.onPhotosPicked(this)" class="hidden">' +
                 '<div style="font-size:30px;margin-bottom:4px">📷</div>' +
-                '<div style="font-weight:900;color:' + (list.length ? '#047857' : '#be123c') + ';font-size:14.5px">' + (list.length ? '➕ Thêm ảnh trang khác (đã chọn ' + list.length + ' ảnh)' : 'Bấm để chụp hoặc chọn nhiều ảnh bài làm') + '</div>' +
-                '<div style="font-size:12px;color:#64748b;margin-top:2px">Hệ thống tự nén nhẹ &amp; ghép thành 1 file PDF</div>' +
+                '<div style="font-weight:900;color:' + (list.length ? '#047857' : '#be123c') + ';font-size:14.5px">' + (list.length ? '➕ Thêm ảnh trang ' + (list.length + 1) + ' (đã chọn ' + list.length + ' trang)' : 'Bấm để chụp hoặc chọn ảnh Trang 1') + '</div>' +
+                '<div style="font-size:12px;color:#64748b;margin-top:2px">Bấm chọn ảnh nào trước sẽ là Trang 1, ảnh sau là Trang 2 (có nút ◀ ▶ để đổi thứ tự)</div>' +
             '</label>';
     }
 
@@ -32788,6 +32796,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function removePhoto(idx) {
         if (!Array.isArray(S.selectedPhotos)) return;
         S.selectedPhotos.splice(idx, 1);
+        var area = $('pdf-stu-upload-area');
+        if (area) area.innerHTML = renderPhotoPickerHtml();
+    }
+
+    function movePhoto(idx, delta) {
+        if (!Array.isArray(S.selectedPhotos)) return;
+        var target = idx + delta;
+        if (target < 0 || target >= S.selectedPhotos.length) return;
+        var tmp = S.selectedPhotos[idx];
+        S.selectedPhotos[idx] = S.selectedPhotos[target];
+        S.selectedPhotos[target] = tmp;
         var area = $('pdf-stu-upload-area');
         if (area) area.innerHTML = renderPhotoPickerHtml();
     }
@@ -32822,6 +32841,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     }
     function resetStudentForm() {
         S.selectedFile = null;
+        S.selectedPhotos = [];
         openStudentPage(S.dropId);
     }
 
@@ -34081,6 +34101,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         setUploadMode: setUploadMode,
         onPhotosPicked: onPhotosPicked,
         removePhoto: removePhoto,
+        movePhoto: movePhoto,
         onFilePicked: onFilePicked,
         submitStudentPdf: submitStudentPdf,
         resetStudentForm: resetStudentForm
