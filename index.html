@@ -33955,9 +33955,23 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
-    function copyGradedToClipboard() {
+    function buildParentMessage() {
+        var sub = G.stuInfo || {};
+        var stuName = sub.name || G.stuKey || 'cháu';
+        var scoreVal = G.readOnly
+            ? ($('pg-ro-score') ? $('pg-ro-score').textContent : '')
+            : (($('pg-inp-score') ? $('pg-inp-score').value : '').trim());
+        var noteVal = G.readOnly
+            ? ($('pg-ro-note') ? $('pg-ro-note').textContent : '')
+            : (($('pg-inp-note') ? $('pg-inp-note').value : '').trim());
+        var scPart = (scoreVal && scoreVal !== '—' && scoreVal !== 'Chưa ghi điểm') ? (' (' + scoreVal + (String(scoreVal).indexOf('điểm') === -1 ? ' điểm' : '') + ')') : '';
+        var ntPart = (noteVal && noteVal !== 'Không có lời phê thêm.') ? (' Nhận xét: ' + noteVal + '.') : '';
+        return 'Chào phụ huynh, thầy gửi bài và điểm của cháu ' + stuName + scPart + '.' + ntPart + ' Nhờ phụ huynh cho cháu xem để kiểm tra lại chỗ đúng, chỗ sai của cháu phụ huynh nhé!';
+    }
+
+    function buildStitchedPngBlob() {
         var canvases = buildCompositePageCanvases();
-        if (!canvases.length) return;
+        if (!canvases.length) return Promise.resolve(null);
         var st = canvases[0];
         if (canvases.length > 1) {
             var maxW = canvases.reduce(function (m, c) { return Math.max(m, c.width); }, 0);
@@ -33977,18 +33991,35 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 y += h;
             });
         }
-        st.toBlob(function (blob) {
+        return new Promise(function (res) {
+            st.toBlob(function (b) { res(b || null); }, 'image/png');
+        });
+    }
+
+    function writeGradedClipboard(blob, msg) {
+        if (!blob || !navigator.clipboard || !window.ClipboardItem) return Promise.resolve(false);
+        var txtBlob = new Blob([msg], { type: 'text/plain' });
+        return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob, 'text/plain': txtBlob })])
+            .then(function () { return true; })
+            .catch(function () {
+                return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+                    .then(function () { return true; })
+                    .catch(function () { return false; });
+            });
+    }
+
+    function copyGradedToClipboard() {
+        var msg = buildParentMessage();
+        buildStitchedPngBlob().then(function (blob) {
             if (!blob) return;
-            if (navigator.clipboard && window.ClipboardItem) {
-                navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
-                    toast('📋 Đã copy bài đã chấm! Sang Zalo bấm Dán (Ctrl+V) để gửi.', 'success');
-                }).catch(function () {
+            writeGradedClipboard(blob, msg).then(function (ok) {
+                if (ok) {
+                    toast('📋 Đã copy bài & lời nhắn gửi phụ huynh! Sang Zalo bấm Dán để gửi.', 'success');
+                } else {
                     exportGradedPdf();
-                });
-            } else {
-                exportGradedPdf();
-            }
-        }, 'image/png');
+                }
+            });
+        });
     }
 
     function exportGradedPdf() {
@@ -33997,6 +34028,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         toast('⏳ Đang tạo file PDF bài đã chấm...', 'info');
         var sub = G.stuInfo || {};
         var fileName = safeFilePart((sub.code ? sub.code + '_' : '') + (sub.name || G.stuKey)) + '_da_cham.pdf';
+        var msg = buildParentMessage();
         Promise.all(canvases.map(function (c) {
             return new Promise(function (res) {
                 c.toBlob(function (b) {
@@ -34010,13 +34042,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var blob = new Blob([pdfBytes], { type: 'application/pdf' });
             var file = new File([blob], fileName, { type: 'application/pdf' });
             if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
-                return navigator.share({ files: [file], title: fileName }).catch(function () {});
+                return navigator.share({ files: [file], title: fileName, text: msg }).catch(function () {});
             }
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = fileName;
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            toast('📄 Đã tải file PDF bài đã chấm!', 'success');
+            copyText(msg);
+            toast('📄 Đã tải PDF & copy sẵn lời nhắn gửi phụ huynh!', 'success');
         });
     }
 
@@ -34039,36 +34072,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var sub = G.stuInfo || {};
         var code = String(sub.code || '').trim().toLowerCase();
         var nameNorm = normVi(sub.name || '').toLowerCase().trim();
-        var canvases = buildCompositePageCanvases();
+        var msg = buildParentMessage();
 
-        var copyPromise = Promise.resolve(false);
-        if (canvases.length && navigator.clipboard && window.ClipboardItem) {
-            var st = canvases[0];
-            if (canvases.length > 1) {
-                var maxW = canvases.reduce(function (m, c) { return Math.max(m, c.width); }, 0);
-                var totalH = canvases.reduce(function (s, c) { return s + c.height; }, 0);
-                var scale = totalH > 6000 ? (6000 / totalH) : 1;
-                st = document.createElement('canvas');
-                st.width = Math.round(maxW * scale);
-                st.height = Math.round(totalH * scale);
-                var ctx = st.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, st.width, st.height);
-                var y = 0;
-                canvases.forEach(function (c) {
-                    var w = Math.round(c.width * scale);
-                    var h = Math.round(c.height * scale);
-                    ctx.drawImage(c, 0, y, w, h);
-                    y += h;
-                });
-            }
-            copyPromise = new Promise(function (res) {
-                st.toBlob(function (blob) {
-                    if (!blob) return res(false);
-                    navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { res(true); }, function () { res(false); });
-                }, 'image/png');
-            });
-        }
+        var copyPromise = buildStitchedPngBlob().then(function (blob) {
+            return writeGradedClipboard(blob, msg);
+        });
 
         Promise.all([copyPromise, fetchStudentProfiles()]).then(function (rs) {
             var copied = rs[0];
