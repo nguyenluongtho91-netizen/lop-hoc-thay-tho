@@ -25400,7 +25400,7 @@ function parseExamRichLines(richLines) {
                                 (examPending > 0 ? '<span style="padding:1px 7px;border-radius:999px;font-size:11px;background:#fef3c7;color:#b45309;">' + examPending + ' chưa làm</span>' : '') +
                             '</button>' +
                             '<button type="button" onclick="ClassNet.setClassTab(\'' + E(cl.id) + '\',\'pdf\')" style="flex:1;min-width:150px;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:12px 12px 0 0;font-weight:900;font-size:13.5px;cursor:pointer;border:1.5px solid ' + (activeTab === 'pdf' ? '#e11d48' : 'transparent') + ';border-bottom:' + (activeTab === 'pdf' ? '3px solid #e11d48' : '1.5px solid transparent') + ';background:' + (activeTab === 'pdf' ? '#fff' : 'transparent') + ';color:' + (activeTab === 'pdf' ? '#be123c' : '#475569') + ';">' +
-                                '<span>📄 PHIẾU BÀI TẬP VỀ NHÀ</span>' +
+                                '<span>📄 PHIẾU GỬI BÀI</span>' +
                                 (pdfStats.total > 0 ? '<span style="padding:1px 7px;border-radius:999px;font-size:11.5px;background:' + (activeTab === 'pdf' ? '#ffe4e6' : '#e2e8f0') + ';color:' + (activeTab === 'pdf' ? '#be123c' : '#334155') + ';">' + pdfStats.total + '</span>' : '') +
                                 (pdfStats.pending > 0 ? '<span style="padding:1px 7px;border-radius:999px;font-size:11px;background:#ffe4e6;color:#be123c;">' + pdfStats.pending + ' chưa nộp</span>' : '') +
                             '</button>' +
