@@ -33734,17 +33734,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '<div style="display:flex;flex-direction:column;gap:8px;margin-top:auto">' +
                     '<button type="button" id="pg-btn-save" class="pdfd-btn pdfd-btn-primary" style="width:100%;padding:12px;font-size:14px;border-radius:12px">💾 Lưu bài chấm</button>' +
                     (hasNext ? '<button type="button" id="pg-btn-save-next" class="pdfd-btn pdfd-btn-blue" style="width:100%;padding:11px;font-size:13.5px;border-radius:12px">💾 Lưu &amp; Sang HS tiếp ➡️</button>' : '') +
-                    '<button type="button" id="pg-btn-export" class="pdfd-btn pdfd-btn-green" style="width:100%;padding:11px;font-size:13.5px;border-radius:12px">📤 Tải / Gửi Zalo bài đã chấm</button>' +
+                    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+                        '<button type="button" id="pg-btn-copy" class="pdfd-btn pdfd-btn-soft-blue" style="padding:10px;font-size:13px;border-radius:12px" title="Copy ảnh bài chấm để dán thẳng vào Zalo">📋 Copy</button>' +
+                        '<button type="button" id="pg-btn-export" class="pdfd-btn pdfd-btn-green" style="padding:10px;font-size:13px;border-radius:12px" title="Tải hoặc chia sẻ file PDF đã chấm">📄 Xuất PDF</button>' +
+                    '</div>' +
                 '</div>' +
               '</div>';
 
         var compactBarHtml = G.readOnly ? '' :
             '<div id="pg-compact-bar" class="pg-compact-bar' + (G.sideHidden ? '' : ' hidden') + '">' +
-                '<span style="font-size:12px;font-weight:800;color:#94a3b8">🎯 Điểm:</span>' +
-                '<input id="pg-compact-score" type="text" placeholder="9.5" class="pg-inp" style="width:74px;padding:7px 8px;text-align:center;font-size:15px">' +
-                '<button type="button" id="pg-compact-save" class="pdfd-btn pdfd-btn-primary" style="padding:8px 14px;font-size:13px">💾 Lưu</button>' +
-                (hasNext ? '<button type="button" id="pg-compact-next" class="pdfd-btn pdfd-btn-blue" style="padding:8px 14px;font-size:13px">💾 Lưu &amp; Tiếp ➡️</button>' : '') +
-                '<button type="button" id="pg-compact-expand" class="pg-tbtn" style="margin-left:auto">💬 Lời phê / Điểm nhanh ▲</button>' +
+                '<span style="font-size:12px;font-weight:800;color:#94a3b8">🎯</span>' +
+                '<input id="pg-compact-score" type="text" placeholder="Điểm" class="pg-inp" style="width:62px;padding:7px 6px;text-align:center;font-size:14px">' +
+                '<button type="button" id="pg-compact-save" class="pdfd-btn pdfd-btn-primary" style="padding:8px 12px;font-size:13px">💾 Lưu</button>' +
+                (hasNext ? '<button type="button" id="pg-compact-next" class="pdfd-btn pdfd-btn-blue" style="padding:8px 12px;font-size:13px">💾 Tiếp ➡️</button>' : '') +
+                '<button type="button" id="pg-compact-copy" class="pg-tbtn" title="Copy ảnh bài chấm để dán vào Zalo">📋 Copy</button>' +
+                '<button type="button" id="pg-compact-pdf" class="pg-tbtn" style="background:#059669;color:#fff;border-color:#10b981" title="Gửi / Tải file PDF đã chấm">📄 PDF</button>' +
+                '<button type="button" id="pg-compact-expand" class="pg-tbtn" style="margin-left:auto">💬 ▲</button>' +
             '</div>';
 
         m.innerHTML = hdrHtml + tbHtml +
@@ -33784,6 +33789,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         }
         if ($('pg-compact-save')) $('pg-compact-save').onclick = function () { saveGrade(false); };
         if ($('pg-compact-next')) $('pg-compact-next').onclick = function () { saveGrade(true); };
+        if ($('pg-compact-copy')) $('pg-compact-copy').onclick = copyGradedToClipboard;
+        if ($('pg-compact-pdf')) $('pg-compact-pdf').onclick = exportGradedPdf;
 
         if (!G.readOnly) {
             m.querySelectorAll('[data-pg-tool]').forEach(function (b) {
@@ -33848,7 +33855,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if ($('pg-btn-next')) $('pg-btn-next').onclick = function () { navigateGrader(1); };
             updateGraderToolbarUI();
         }
-        if ($('pg-btn-export')) $('pg-btn-export').onclick = exportGradedImages;
+        if ($('pg-btn-copy')) $('pg-btn-copy').onclick = copyGradedToClipboard;
+        if ($('pg-btn-export')) $('pg-btn-export').onclick = exportGradedPdf;
     }
 
     function navigateGrader(delta) {
@@ -33898,11 +33906,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
-    function exportGradedImages() {
+    function buildCompositePageCanvases() {
         var keys = Object.keys(G.canvases).sort(function (a, b) { return Number(a) - Number(b); });
-        if (!keys.length) return;
-        var sub = G.stuInfo || {};
-        var baseName = safeFilePart((sub.code ? sub.code + '_' : '') + (sub.name || G.stuKey)) + '_da_cham';
         var scoreVal = G.readOnly
             ? ($('pg-ro-score') ? $('pg-ro-score').textContent : '')
             : (($('pg-inp-score') ? $('pg-inp-score').value : '').trim());
@@ -33910,7 +33915,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             ? ($('pg-ro-note') ? $('pg-ro-note').textContent : '')
             : (($('pg-inp-note') ? $('pg-inp-note').value : '').trim());
 
-        var blobs = keys.map(function (k, idx) {
+        return keys.map(function (k, idx) {
             var cObj = G.canvases[k];
             var pc = cObj.pdfCanvas;
             var dc = cObj.drawCanvas;
@@ -33942,23 +33947,72 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 ctx.fillText(label, pad * 1.6, pad + fs * 0.95, out.width - pad * 3);
                 ctx.restore();
             }
-            return new Promise(function (res) {
-                out.toBlob(function (b) { res({ blob: b, name: baseName + (keys.length > 1 ? '_trang' + k : '') + '.png' }); }, 'image/png');
-            });
+            return out;
         });
+    }
 
-        Promise.all(blobs).then(function (items) {
-            var files = items.map(function (it) { return new File([it.blob], it.name, { type: 'image/png' }); });
-            if (navigator.canShare && navigator.share && navigator.canShare({ files: files })) {
-                return navigator.share({ files: files, title: baseName }).catch(function () {});
-            }
-            items.forEach(function (it) {
-                var a = document.createElement('a');
-                a.href = URL.createObjectURL(it.blob);
-                a.download = it.name;
-                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    function copyGradedToClipboard() {
+        var canvases = buildCompositePageCanvases();
+        if (!canvases.length) return;
+        var st = canvases[0];
+        if (canvases.length > 1) {
+            var maxW = canvases.reduce(function (m, c) { return Math.max(m, c.width); }, 0);
+            var totalH = canvases.reduce(function (s, c) { return s + c.height; }, 0);
+            var scale = totalH > 6000 ? (6000 / totalH) : 1;
+            st = document.createElement('canvas');
+            st.width = Math.round(maxW * scale);
+            st.height = Math.round(totalH * scale);
+            var ctx = st.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, st.width, st.height);
+            var y = 0;
+            canvases.forEach(function (c) {
+                var w = Math.round(c.width * scale);
+                var h = Math.round(c.height * scale);
+                ctx.drawImage(c, 0, y, w, h);
+                y += h;
             });
-            toast('✓ Đã tải ảnh bài đã chấm (' + items.length + ' trang)!', 'success');
+        }
+        st.toBlob(function (blob) {
+            if (!blob) return;
+            if (navigator.clipboard && window.ClipboardItem) {
+                navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+                    toast('📋 Đã copy bài đã chấm! Sang Zalo bấm Dán (Ctrl+V) để gửi.', 'success');
+                }).catch(function () {
+                    exportGradedPdf();
+                });
+            } else {
+                exportGradedPdf();
+            }
+        }, 'image/png');
+    }
+
+    function exportGradedPdf() {
+        var canvases = buildCompositePageCanvases();
+        if (!canvases.length) return;
+        toast('⏳ Đang tạo file PDF bài đã chấm...', 'info');
+        var sub = G.stuInfo || {};
+        var fileName = safeFilePart((sub.code ? sub.code + '_' : '') + (sub.name || G.stuKey)) + '_da_cham.pdf';
+        Promise.all(canvases.map(function (c) {
+            return new Promise(function (res) {
+                c.toBlob(function (b) {
+                    var fr = new FileReader();
+                    fr.onload = function () { res({ bytes: new Uint8Array(fr.result), w: c.width, h: c.height }); };
+                    fr.readAsArrayBuffer(b);
+                }, 'image/jpeg', 0.90);
+            });
+        })).then(function (pages) {
+            var pdfBytes = buildPdfFromJpegs(pages);
+            var blob = new Blob([pdfBytes], { type: 'application/pdf' });
+            var file = new File([blob], fileName, { type: 'application/pdf' });
+            if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+                return navigator.share({ files: [file], title: fileName }).catch(function () {});
+            }
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = fileName;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            toast('📄 Đã tải file PDF bài đã chấm!', 'success');
         });
     }
 
