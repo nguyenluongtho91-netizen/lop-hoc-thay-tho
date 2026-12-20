@@ -34523,15 +34523,33 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var pdfBytes = buildPdfFromJpegs(pages);
             var blob = new Blob([pdfBytes], { type: 'application/pdf' });
             var file = new File([blob], fileName, { type: 'application/pdf' });
-            if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+            var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            if (isMobile && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
                 return navigator.share({ files: [file], title: fileName, text: msg }).catch(function () {});
             }
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = fileName;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            copyText(msg);
-            toast('📄 Đã tải PDF & copy sẵn lời nhắn gửi phụ huynh!', 'success');
+            var tryPdfClip = (navigator.clipboard && window.ClipboardItem && typeof ClipboardItem.supports === 'function' && ClipboardItem.supports('application/pdf'))
+                ? navigator.clipboard.write([new ClipboardItem({ 'application/pdf': blob })]).then(function () { return true; }).catch(function () { return false; })
+                : Promise.resolve(false);
+            return tryPdfClip.then(function (pdfCopied) {
+                if (pdfCopied) {
+                    toast('📋 Đã copy thẳng file PDF vào bộ nhớ tạm! Sang Zalo bấm Ctrl+V để gửi phụ huynh.', 'success');
+                    return;
+                }
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = fileName;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                return buildStitchedPngBlob().then(function (pngBlob) {
+                    return writeGradedClipboard(pngBlob, msg);
+                }).then(function (imgCopied) {
+                    if (imgCopied) {
+                        toast('📄 Đã tải file PDF & copy sẵn ảnh bài chấm + lời nhắn! Sang Zalo bấm Ctrl+V hoặc kéo file PDF vừa tải để gửi phụ huynh.', 'success');
+                    } else {
+                        copyText(msg);
+                        toast('📄 Đã tải file PDF & copy sẵn lời nhắn gửi phụ huynh!', 'success');
+                    }
+                });
+            });
         });
     }
 
