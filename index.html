@@ -21916,27 +21916,6 @@ function parseExamRichLines(richLines) {
             if (!classesData.length && window.VERCEL_DEFAULT_CLASSES && Array.isArray(window.VERCEL_DEFAULT_CLASSES) && window.VERCEL_DEFAULT_CLASSES.length) {
                 classesData = JSON.parse(JSON.stringify(window.VERCEL_DEFAULT_CLASSES));
             }
-            
-            // Tự động bổ sung học sinh mới thêm từ students-db.js (tránh ghi đè hoặc khôi phục HS giáo viên đã xóa)
-            if (window.VERCEL_DEFAULT_CLASSES && Array.isArray(window.VERCEL_DEFAULT_CLASSES)) {
-                window.VERCEL_DEFAULT_CLASSES.forEach(defC => {
-                    if (!defC || !defC.name || !Array.isArray(defC.students)) return;
-                    const defKey = cmNormLoose(defC.name).replace(/^lop\s*/, '').replace(/\s+/g, '');
-                    let loc = classesData.find(c => c.id === defC.id || cmNormLoose(c.name).replace(/^lop\s*/, '').replace(/\s+/g, '') === defKey);
-                    if (!loc) return;
-                    if (!Array.isArray(loc.students)) loc.students = [];
-                    const removed = Array.isArray(loc.removed) ? loc.removed : [];
-                    defC.students.forEach(ds => {
-                        if (!ds || !ds.code) return;
-                        const codeU = String(ds.code).trim().toUpperCase();
-                        const nmL = cmNormLoose(ds.name);
-                        const isRem = removed.some(r => r && ((r.code && String(r.code).trim().toUpperCase() === codeU) || (r.nm && r.nm === nmL)));
-                        if (isRem) return;
-                        const exists = loc.students.some(ls => (ls.code && String(ls.code).trim().toUpperCase() === codeU) || (ls.note && String(ls.note).toUpperCase().includes('MÃ HS: ' + codeU)));
-                        if (!exists) loc.students.push(JSON.parse(JSON.stringify(ds)));
-                    });
-                });
-            }
 
             // Tự động chuẩn hóa tên lớp, loại bỏ lớp trống mẫu cũ và hợp nhất lớp trùng lặp
             classesData = cmDeduplicateClasses(classesData);
