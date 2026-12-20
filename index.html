@@ -25416,7 +25416,11 @@ function parseExamRichLines(richLines) {
                     '<button type="button" class="cm-btn bg-emerald-600 text-white mt-3" style="padding:10px 24px;border-radius:10px;font-weight:900" onclick="ClassNet.useCode()">Kết nối</button></div>';
                 body.innerHTML = h; return;
             }
-            var my = myMap(), mine = state.classes.filter(function (c) { return my[c.id] === 'approved'; });
+            var my = myMap(), mine = state.classes.filter(function (c) {
+                if (my[c.id] !== 'approved') return false;
+                if (c.id === 'c_gen_57382079' || (/^c_gen_/i.test(c.id || '') && /^khối\s*\d+$/i.test(String(c.name || '').trim()) && !(c.as && c.as.length))) return false;
+                return true;
+            });
             h = '';
             if (state.msg) h += '<div class="p-3 mb-3 rounded-lg bg-red-50 text-red-700 font-bold">⚠️ ' + E(state.msg) + '</div>';
             if (state.loading) h += '<div class="font-bold text-slate-500">Đang tải…</div>';
