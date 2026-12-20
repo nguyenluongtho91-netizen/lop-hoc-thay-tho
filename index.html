@@ -32395,6 +32395,26 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
         return out;
     }
+    var _freeMetaEnsured = {};
+    function ensureFreeDropMeta(ck, classId, className) {
+        if (!ck) return Promise.resolve();
+        if (_freeMetaEnsured[ck]) return Promise.resolve();
+        var dId = freeDropId(ck);
+        return fbReq('GET', 'pdf_drops/' + encodeURIComponent(dId) + '/meta').then(function (m) {
+            if (m && m.id) { _freeMetaEnsured[ck] = true; return; }
+            return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dId) + '/meta', {
+                id: dId,
+                classId: classId || '',
+                className: className || ck,
+                title: 'Mục nộp bài tập tự do',
+                maxSizeMB: 8,
+                allowFreeName: true,
+                closed: false,
+                isFreeBox: true,
+                createdAt: Date.now()
+            }).then(function () { _freeMetaEnsured[ck] = true; }).catch(function () {});
+        }).catch(function () {});
+    }
     function ensureFreeLoaded(cl) {
         if (!cl) return;
         var ck = freeClassKey(cl.name || cl.id);
@@ -32770,6 +32790,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var backBtn = $('pdf-mgr-back');
         if (backBtn) backBtn.classList.remove('hidden');
         var ck = freeClassKey(clsName || clsId);
+        ensureFreeDropMeta(ck, clsId, clsName);
         $('pdf-mgr-title').textContent = '📥 BÀI TẬP TỰ DO — LỚP ' + (clsName || ck).toUpperCase();
         body.innerHTML = '<div class="text-center py-8 text-slate-500 font-bold">⏳ Đang tải mục nộp bài của từng học sinh...</div>';
         var tempMeta = { classId: clsId || '', className: clsName || ck, students: [] };
@@ -33430,7 +33451,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 var subId = String(now);
                 var freeIdx = Object.assign({ subId: subId, title: freeTitle }, indexPayload);
                 var dId = freeDropId(S.freeClassKey), ik = freeItemKey(stuKey, subId);
-                return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dId) + '/files/' + encodeURIComponent(ik), filePayload)
+                return ensureFreeDropMeta(S.freeClassKey, S.meta.classId, S.meta.className)
+                    .then(function () {
+                        return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dId) + '/files/' + encodeURIComponent(ik), filePayload);
+                    })
                     .then(function () {
                         return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dId) + '/index/' + encodeURIComponent(ik), freeIdx);
                     })
