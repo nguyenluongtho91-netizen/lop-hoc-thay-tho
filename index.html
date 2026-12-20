@@ -31020,28 +31020,40 @@ function enHeader(doc, cfg, ver, withAns, total) {
 #pdf-drop-student-overlay .pdfd-dropzone.has-file{border-color:#10b981;background:#ecfdf5}
 #pdf-drop-student-overlay .pdfd-err{padding:11px 14px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;font-weight:700}
 #pdf-drop-student-overlay .pdfd-linkbtn{background:none;border:none;padding:0;color:#2563eb;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline}
-#pdf-grader-modal{position:fixed;inset:0;z-index:100020;background:#0f172a;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#pdf-grader-modal{position:fixed;inset:0;z-index:100020;background:#0b1120;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;color:#f8fafc}
 #pdf-grader-modal.hidden{display:none!important}
-#pdf-grader-modal .pg-hdr{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #334155;flex-shrink:0;flex-wrap:wrap}
-#pdf-grader-modal .pg-toolbar{background:#1e293b;padding:8px 12px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #334155;flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
-#pdf-grader-modal .pg-tbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.12s}
-#pdf-grader-modal .pg-tbtn:hover{background:#334155}
-#pdf-grader-modal .pg-tbtn.active{background:#e11d48;border-color:#fb7185;color:#fff;box-shadow:0 2px 10px rgba(225,29,72,.35)}
-#pdf-grader-modal .pg-tbtn.active-blue{background:#2563eb;border-color:#60a5fa;color:#fff}
-#pdf-grader-modal .pg-tbtn.active-teal{background:#0d9488;border-color:#2dd4bf;color:#fff}
+#pdf-grader-modal .pg-hdr{background:rgba(15,23,42,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;flex-wrap:wrap}
+#pdf-grader-modal .pg-avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#e11d48,#f43f5e);color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(225,29,72,.35)}
+#pdf-grader-modal .pg-toolbar{background:rgba(20,29,47,.95);backdrop-filter:blur(12px);padding:8px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#pdf-grader-modal .pg-sep{width:1px;height:22px;background:rgba(255,255,255,.12);margin:0 3px;flex-shrink:0}
+#pdf-grader-modal .pg-tbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.05);color:#cbd5e1;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .14s ease}
+#pdf-grader-modal .pg-tbtn:hover{background:rgba(255,255,255,.12);color:#fff}
+#pdf-grader-modal .pg-tbtn:disabled{opacity:.35;cursor:not-allowed}
+#pdf-grader-modal .pg-tbtn.active{background:linear-gradient(135deg,#e11d48,#db2777);border-color:rgba(251,113,133,.6);color:#fff;box-shadow:0 4px 14px rgba(225,29,72,.38)}
+#pdf-grader-modal .pg-tbtn.active-blue{background:linear-gradient(135deg,#2563eb,#3b82f6);border-color:rgba(96,165,250,.6);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+#pdf-grader-modal .pg-tbtn.active-teal{background:linear-gradient(135deg,#0d9488,#14b8a6);border-color:rgba(45,212,191,.6);color:#fff;box-shadow:0 4px 12px rgba(13,148,136,.35)}
+#pdf-grader-modal .pg-dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid rgba(255,255,255,.75);flex-shrink:0}
+#pdf-grader-modal .pg-sz{display:inline-block;border-radius:50%;background:currentColor}
 #pdf-grader-modal .pg-main{flex:1;display:flex;min-height:0;overflow:hidden}
-#pdf-grader-modal .pg-stage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:16px;background:#1e293b}
-#pdf-grader-modal .pg-page-wrap{position:relative;background:#fff;box-shadow:0 12px 36px rgba(0,0,0,.45);border-radius:4px;overflow:hidden;flex-shrink:0}
+#pdf-grader-modal .pg-stage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;background-color:#151e30;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
+#pdf-grader-modal .pg-page-shell{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0}
+#pdf-grader-modal .pg-page-bar{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#94a3b8;padding:0 4px;box-sizing:border-box}
+#pdf-grader-modal .pg-rot-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.12s}
+#pdf-grader-modal .pg-rot-btn:hover{background:rgba(255,255,255,.16);color:#fff}
+#pdf-grader-modal .pg-page-wrap{position:relative;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.5);border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
 #pdf-grader-modal .pg-pdf-canvas{display:block;width:100%;height:auto;pointer-events:none}
 #pdf-grader-modal .pg-draw-canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
-#pdf-grader-modal .pg-side{width:310px;background:#0f172a;border-left:1px solid #334155;color:#f8fafc;padding:14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex-shrink:0}
-@media (max-width:900px){
+#pdf-grader-modal .pg-side{width:330px;background:#0f172a;border-left:1px solid rgba(255,255,255,.08);color:#f8fafc;padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;flex-shrink:0;transition:width .2s}
+#pdf-grader-modal .pg-side.collapsed{display:none!important}
+#pdf-grader-modal .pg-card{background:rgba(30,41,59,.72);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:13px}
+#pdf-grader-modal .pg-score-big{font-size:32px;font-weight:900;line-height:1;letter-spacing:-.5px;color:#34d399;text-align:center;padding:6px 0}
+@media (max-width:920px){
   #pdf-grader-modal .pg-main{flex-direction:column}
-  #pdf-grader-modal .pg-side{width:100%;border-left:none;border-top:1px solid #334155;max-height:38vh;padding:10px 12px;gap:8px}
+  #pdf-grader-modal .pg-side{width:100%;border-left:none;border-top:1px solid rgba(255,255,255,.1);max-height:40vh;padding:12px;gap:10px}
 }
-#pdf-grader-modal .pg-chip{padding:5px 9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer}
-#pdf-grader-modal .pg-chip:hover{background:#334155}
-#pdf-grader-modal .pg-inp{width:100%;padding:9px 11px;border-radius:10px;border:1.5px solid #334155;background:#1e293b;color:#fff;font-size:14px;font-weight:700;outline:none;box-sizing:border-box}
+#pdf-grader-modal .pg-chip{padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#e2e8f0;font-size:12px;font-weight:700;cursor:pointer;transition:.12s}
+#pdf-grader-modal .pg-chip:hover{background:rgba(255,255,255,.14);color:#fff}
+#pdf-grader-modal .pg-inp{width:100%;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(255,255,255,.12);background:rgba(15,23,42,.85);color:#fff;font-size:14px;font-weight:700;outline:none;box-sizing:border-box;transition:border-color .15s}
 #pdf-grader-modal .pg-inp:focus{border-color:#fb7185}
 </style>
 <script id="pdf-drop-module">
@@ -33280,12 +33292,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
         sizeMul: 1,
         zoom: 1,
         pages: {},        // { "1": [item, ...] }
+        rot: {},          // { "1": 0|90|180|270 }
         history: [],      // [{ pageNo, item }]
+        redoStack: [],    // [{ pageNo, item }]
+        pdfDoc: null,
         pageCount: 0,
-        canvases: {},     // { "1": { pdfCanvas, drawCanvas, wrap } }
+        canvases: {},     // { "1": { pdfCanvas, drawCanvas, wrap, shell } }
         stuList: [],
         stuIdx: -1,
         stuInfo: null,
+        sideHidden: false,
         dirty: false
     };
 
@@ -33313,10 +33329,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
             ctx.moveTo(pts[0][0] * W, pts[0][1] * H);
             if (pts.length === 1) {
                 ctx.lineTo(pts[0][0] * W + 0.1, pts[0][1] * H + 0.1);
+            } else if (pts.length === 2) {
+                ctx.lineTo(pts[1][0] * W, pts[1][1] * H);
             } else {
-                for (var i = 1; i < pts.length; i++) {
-                    ctx.lineTo(pts[i][0] * W, pts[i][1] * H);
+                for (var i = 1; i < pts.length - 1; i++) {
+                    var mx = (pts[i][0] + pts[i + 1][0]) * 0.5 * W;
+                    var my = (pts[i][1] + pts[i + 1][1]) * 0.5 * H;
+                    ctx.quadraticCurveTo(pts[i][0] * W, pts[i][1] * H, mx, my);
                 }
+                var lastPt = pts[pts.length - 1];
+                ctx.lineTo(lastPt[0] * W, lastPt[1] * H);
             }
             ctx.stroke();
         } else if (item.t === 'txt') {
@@ -33443,14 +33465,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
             activePtrId = ev.pointerId;
             try { drawCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
             var isHl = G.tool === 'hl';
+            var penColor = isHl ? '#facc15' : (G.tool === 'pen_blue' ? '#2563eb' : (G.tool === 'pen_purple' ? '#7c3aed' : '#dc2626'));
             curStroke = {
                 t: isHl ? 'hl' : 'pen',
-                c: isHl ? '#facc15' : (G.tool === 'pen_blue' ? '#2563eb' : '#dc2626'),
+                c: penColor,
                 w: (isHl ? 0.026 : 0.0042) * G.sizeMul,
                 pts: [pt]
             };
             G.pages[key].push(curStroke);
             G.history.push({ pageNo: key, item: curStroke });
+            G.redoStack = [];
             G.dirty = true;
             redrawPage(pageNo);
         });
@@ -33506,37 +33530,76 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var baseW = Math.min(880, Math.max(300, stage.clientWidth - 28));
         var targetW = Math.round(baseW * G.zoom);
         Object.keys(G.canvases).forEach(function (k) {
-            G.canvases[k].wrap.style.width = targetW + 'px';
+            var cObj = G.canvases[k];
+            cObj.wrap.style.width = targetW + 'px';
+            if (cObj.shell) cObj.shell.style.width = targetW + 'px';
         });
         var zLbl = $('pg-zoom-lbl');
         if (zLbl) zLbl.textContent = Math.round(G.zoom * 100) + '%';
     }
 
+    function updateScorePreview() {
+        var inp = $('pg-inp-score');
+        var box = $('pg-score-live');
+        if (!inp || !box) return;
+        var raw = (inp.value || '').trim();
+        if (!raw) {
+            box.textContent = '—';
+            box.style.color = '#94a3b8';
+            return;
+        }
+        box.textContent = raw + ' đ';
+        var num = parseFloat(raw.replace(',', '.'));
+        if (!isNaN(num)) {
+            box.style.color = num >= 8 ? '#34d399' : (num >= 5 ? '#fbbf24' : '#fb7185');
+        } else {
+            box.style.color = '#60a5fa';
+        }
+    }
+
+    function stepScore(delta) {
+        var inp = $('pg-inp-score');
+        if (!inp) return;
+        var cur = parseFloat((inp.value || '').replace(',', '.'));
+        if (isNaN(cur)) cur = 8;
+        var next = Math.max(0, Math.min(10, Math.round((cur + delta) * 100) / 100));
+        inp.value = String(next);
+        G.dirty = true;
+        updateScorePreview();
+    }
+
     function renderGraderChrome() {
         var m = getGraderModal();
         var sub = G.stuInfo || {};
-        var titleName = (sub.name || G.stuKey) + (sub.code ? ' (' + sub.code + ')' : '');
+        var stuName = sub.name || G.stuKey;
+        var initials = stuName.trim().split(/\s+/).slice(-2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'HS';
         var hasPrev = !G.readOnly && G.stuIdx > 0;
         var hasNext = !G.readOnly && G.stuIdx >= 0 && G.stuIdx < G.stuList.length - 1;
 
         var hdrHtml =
             '<div class="pg-hdr">' +
-                '<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;flex-wrap:wrap">' +
-                    '<button type="button" id="pg-btn-close" class="pg-tbtn" style="background:#334155">✕ Đóng</button>' +
+                '<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">' +
+                    '<button type="button" id="pg-btn-close" class="pg-tbtn" style="background:rgba(255,255,255,.1)">✕ Đóng</button>' +
+                    '<div class="pg-avatar">' + esc(initials) + '</div>' +
                     '<div style="min-width:0">' +
-                        '<div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (G.readOnly ? '📝 Bài đã chấm: ' : '✍️ Chấm bài: ') + esc(titleName) + '</div>' +
+                        '<div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px">' +
+                            '<span>' + esc(stuName) + '</span>' +
+                            (sub.code ? '<span style="font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#cbd5e1;font-weight:800">' + esc(sub.code) + '</span>' : '') +
+                        '</div>' +
                         '<div id="pg-page-status" style="font-size:11.5px;color:#94a3b8;font-weight:700">Đang tải PDF...</div>' +
                     '</div>' +
                 '</div>' +
                 '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
                     (!G.readOnly && G.stuList.length > 1
-                        ? '<button type="button" id="pg-btn-prev" class="pg-tbtn"' + (hasPrev ? '' : ' disabled style="opacity:.4"') + '>⬅️ HS trước</button>' +
-                          '<span style="font-size:12px;font-weight:800;color:#cbd5e1">' + (G.stuIdx + 1) + '/' + G.stuList.length + '</span>' +
-                          '<button type="button" id="pg-btn-next" class="pg-tbtn"' + (hasNext ? '' : ' disabled style="opacity:.4"') + '>HS tiếp ➡️</button>'
+                        ? '<button type="button" id="pg-btn-prev" class="pg-tbtn"' + (hasPrev ? '' : ' disabled') + '>⬅️ Trước</button>' +
+                          '<span style="font-size:12px;font-weight:800;color:#e2e8f0;padding:0 4px">' + (G.stuIdx + 1) + ' / ' + G.stuList.length + '</span>' +
+                          '<button type="button" id="pg-btn-next" class="pg-tbtn"' + (hasNext ? '' : ' disabled') + '>Tiếp ➡️</button>' +
+                          '<span class="pg-sep"></span>'
                         : '') +
-                    '<button type="button" id="pg-zoom-out" class="pg-tbtn">🔍-</button>' +
+                    '<button type="button" id="pg-zoom-out" class="pg-tbtn" title="Thu nhỏ">🔍-</button>' +
                     '<span id="pg-zoom-lbl" style="font-size:12px;font-weight:800;min-width:42px;text-align:center">100%</span>' +
-                    '<button type="button" id="pg-zoom-in" class="pg-tbtn">🔍+</button>' +
+                    '<button type="button" id="pg-zoom-in" class="pg-tbtn" title="Phóng to">🔍+</button>' +
+                    '<button type="button" id="pg-toggle-side" class="pg-tbtn" title="Ẩn/Hiện bảng điểm để mở rộng giấy">' + (G.sideHidden ? '◧ Hiện bảng điểm' : '◨ Mở rộng giấy') + '</button>' +
                 '</div>' +
             '</div>';
 
@@ -33544,56 +33607,67 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '<div class="pg-toolbar">' +
                 '<button type="button" data-pg-mode="both" class="pg-tbtn" title="Dùng cả bút, ngón tay hoặc chuột để viết">✏️ Bút + Chạm</button>' +
                 '<button type="button" data-pg-mode="penOnly" class="pg-tbtn" title="Chỉ nhận Apple Pencil/Bút; ngón tay dùng để cuộn và phóng to, chống tì tay">🖊️ Chỉ bút (Chống tì tay)</button>' +
-                '<span style="width:1px;height:22px;background:#334155;margin:0 2px"></span>' +
-                '<button type="button" data-pg-tool="pen_red" class="pg-tbtn">🔴 Bút đỏ</button>' +
-                '<button type="button" data-pg-tool="pen_blue" class="pg-tbtn">🔵 Bút xanh</button>' +
-                '<button type="button" data-pg-tool="hl" class="pg-tbtn">🖍️ Dạ quang</button>' +
-                '<button type="button" data-pg-tool="check" class="pg-tbtn">✓ Tích đúng</button>' +
-                '<button type="button" data-pg-tool="cross" class="pg-tbtn">✕ Gạch sai</button>' +
-                '<button type="button" data-pg-tool="txt" class="pg-tbtn">🔤 Viết chữ</button>' +
+                '<span class="pg-sep"></span>' +
+                '<button type="button" data-pg-tool="pen_red" class="pg-tbtn"><span class="pg-dot" style="background:#dc2626"></span>Đỏ</button>' +
+                '<button type="button" data-pg-tool="pen_blue" class="pg-tbtn"><span class="pg-dot" style="background:#2563eb"></span>Xanh</button>' +
+                '<button type="button" data-pg-tool="pen_purple" class="pg-tbtn"><span class="pg-dot" style="background:#7c3aed"></span>Tím</button>' +
+                '<button type="button" data-pg-tool="hl" class="pg-tbtn"><span class="pg-dot" style="background:#facc15"></span>Dạ quang</button>' +
+                '<span class="pg-sep"></span>' +
+                '<button type="button" data-pg-tool="check" class="pg-tbtn" style="color:#4ade80">✓ Đúng</button>' +
+                '<button type="button" data-pg-tool="cross" class="pg-tbtn" style="color:#fb7185">✕ Sai</button>' +
+                '<button type="button" data-pg-tool="txt" class="pg-tbtn">🔤 Chữ</button>' +
                 '<button type="button" data-pg-tool="eraser" class="pg-tbtn">🧹 Tẩy</button>' +
                 '<button type="button" data-pg-tool="pan" class="pg-tbtn">🖐️ Cuộn</button>' +
-                '<span style="width:1px;height:22px;background:#334155;margin:0 2px"></span>' +
-                '<button type="button" data-pg-size="0.7" class="pg-tbtn">Nét nhỏ</button>' +
-                '<button type="button" data-pg-size="1" class="pg-tbtn">Vừa</button>' +
-                '<button type="button" data-pg-size="1.6" class="pg-tbtn">To</button>' +
-                '<span style="width:1px;height:22px;background:#334155;margin:0 2px"></span>' +
-                '<button type="button" id="pg-btn-undo" class="pg-tbtn">↩️ Hoàn tác</button>' +
-                '<button type="button" id="pg-btn-clear" class="pg-tbtn" style="color:#fca5a5">🗑️ Xóa nét</button>' +
+                '<span class="pg-sep"></span>' +
+                '<button type="button" data-pg-size="0.7" class="pg-tbtn" title="Nét nhỏ"><span class="pg-sz" style="width:5px;height:5px"></span></button>' +
+                '<button type="button" data-pg-size="1" class="pg-tbtn" title="Nét vừa"><span class="pg-sz" style="width:9px;height:9px"></span></button>' +
+                '<button type="button" data-pg-size="1.6" class="pg-tbtn" title="Nét to"><span class="pg-sz" style="width:13px;height:13px"></span></button>' +
+                '<span class="pg-sep"></span>' +
+                '<button type="button" id="pg-btn-undo" class="pg-tbtn" title="Hoàn tác">↩️</button>' +
+                '<button type="button" id="pg-btn-redo" class="pg-tbtn" title="Làm lại">↪️</button>' +
+                '<button type="button" id="pg-btn-clear" class="pg-tbtn" style="color:#fda4af" title="Xóa hết nét">🗑️</button>' +
             '</div>';
 
         var sideHtml = G.readOnly
-            ? '<div class="pg-side">' +
-                '<div style="background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px">' +
-                    '<div style="font-size:12px;font-weight:800;color:#94a3b8;text-transform:uppercase">Kết quả thầy chấm</div>' +
-                    '<div id="pg-ro-score" style="font-size:24px;font-weight:900;color:#fbbf24;margin-top:4px">—</div>' +
-                    '<div id="pg-ro-note" style="font-size:13.5px;color:#e2e8f0;margin-top:6px;line-height:1.5"></div>' +
+            ? '<div id="pg-side-panel" class="pg-side' + (G.sideHidden ? ' collapsed' : '') + '">' +
+                '<div class="pg-card">' +
+                    '<div style="font-size:11.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px">Kết quả thầy chấm</div>' +
+                    '<div id="pg-ro-score" class="pg-score-big" style="text-align:left;color:#fbbf24;margin-top:4px">—</div>' +
+                    '<div id="pg-ro-note" style="font-size:13.5px;color:#e2e8f0;margin-top:8px;line-height:1.55"></div>' +
                 '</div>' +
-                '<button type="button" id="pg-btn-export" class="pdfd-btn pdfd-btn-green" style="width:100%;padding:12px;font-size:14px">📤 Tải / Chia sẻ bài đã chấm</button>' +
+                '<button type="button" id="pg-btn-export" class="pdfd-btn pdfd-btn-green" style="width:100%;padding:12px;font-size:14px;border-radius:12px">📤 Tải / Chia sẻ bài đã chấm</button>' +
               '</div>'
-            : '<div class="pg-side">' +
-                '<div>' +
-                    '<div style="font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:5px;text-transform:uppercase">🎯 Điểm số</div>' +
-                    '<input id="pg-inp-score" type="text" placeholder="VD: 9.5" class="pg-inp">' +
-                    '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' +
+            : '<div id="pg-side-panel" class="pg-side' + (G.sideHidden ? ' collapsed' : '') + '">' +
+                '<div class="pg-card">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
+                        '<span style="font-size:11.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px">🎯 Điểm số</span>' +
+                        '<span id="pg-score-live" style="font-size:20px;font-weight:900;color:#94a3b8">—</span>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:6px;align-items:center">' +
+                        '<input id="pg-inp-score" type="text" placeholder="VD: 9.5" class="pg-inp" style="flex:1;text-align:center;font-size:16px">' +
+                        '<button type="button" data-pg-step="-0.5" class="pg-chip">-0.5</button>' +
+                        '<button type="button" data-pg-step="0.25" class="pg-chip">+0.25</button>' +
+                        '<button type="button" data-pg-step="0.5" class="pg-chip">+0.5</button>' +
+                    '</div>' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">' +
                         ['10', '9.5', '9', '8.5', '8', '7.5', '7', '6', '5'].map(function (sc) {
                             return '<button type="button" data-pg-qscore="' + sc + '" class="pg-chip">' + sc + '</button>';
                         }).join('') +
                     '</div>' +
                 '</div>' +
-                '<div>' +
-                    '<div style="font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:5px;text-transform:uppercase">💬 Lời phê của thầy</div>' +
-                    '<textarea id="pg-inp-note" rows="2" placeholder="Nhận xét bài làm..." class="pg-inp" style="resize:vertical"></textarea>' +
-                    '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' +
-                        ['Làm tốt!', 'Trình bày sạch đẹp', 'Cẩn thận tính toán', 'Xem lại bài'].map(function (nt) {
+                '<div class="pg-card">' +
+                    '<div style="font-size:11.5px;font-weight:800;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">💬 Lời phê của thầy</div>' +
+                    '<textarea id="pg-inp-note" rows="3" placeholder="Nhận xét bài làm..." class="pg-inp" style="resize:vertical"></textarea>' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">' +
+                        ['Làm tốt!', 'Trình bày sạch đẹp', 'Cẩn thận tính toán', 'Thiếu đơn vị', 'Xem lại bài'].map(function (nt) {
                             return '<button type="button" data-pg-qnote="' + esc(nt) + '" class="pg-chip">' + esc(nt) + '</button>';
                         }).join('') +
                     '</div>' +
                 '</div>' +
                 '<div style="display:flex;flex-direction:column;gap:8px;margin-top:auto">' +
-                    '<button type="button" id="pg-btn-save" class="pdfd-btn pdfd-btn-primary" style="width:100%;padding:11px;font-size:14px">💾 Lưu bài chấm</button>' +
-                    (hasNext ? '<button type="button" id="pg-btn-save-next" class="pdfd-btn pdfd-btn-blue" style="width:100%;padding:10px;font-size:13.5px">💾 Lưu &amp; Sang HS tiếp ➡️</button>' : '') +
-                    '<button type="button" id="pg-btn-export" class="pdfd-btn pdfd-btn-green" style="width:100%;padding:10px;font-size:13.5px">📤 Tải / Gửi Zalo bài đã chấm</button>' +
+                    '<button type="button" id="pg-btn-save" class="pdfd-btn pdfd-btn-primary" style="width:100%;padding:12px;font-size:14px;border-radius:12px">💾 Lưu bài chấm</button>' +
+                    (hasNext ? '<button type="button" id="pg-btn-save-next" class="pdfd-btn pdfd-btn-blue" style="width:100%;padding:11px;font-size:13.5px;border-radius:12px">💾 Lưu &amp; Sang HS tiếp ➡️</button>' : '') +
+                    '<button type="button" id="pg-btn-export" class="pdfd-btn pdfd-btn-green" style="width:100%;padding:11px;font-size:13.5px;border-radius:12px">📤 Tải / Gửi Zalo bài đã chấm</button>' +
                 '</div>' +
               '</div>';
 
@@ -33610,6 +33684,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
         };
         $('pg-zoom-out').onclick = function () { G.zoom = Math.max(0.6, +(G.zoom - 0.15).toFixed(2)); applyStageZoom(); };
         $('pg-zoom-in').onclick = function () { G.zoom = Math.min(2.4, +(G.zoom + 0.15).toFixed(2)); applyStageZoom(); };
+        $('pg-toggle-side').onclick = function () {
+            G.sideHidden = !G.sideHidden;
+            var sp = $('pg-side-panel');
+            if (sp) sp.classList.toggle('collapsed', G.sideHidden);
+            this.textContent = G.sideHidden ? '◧ Hiện bảng điểm' : '◨ Mở rộng giấy';
+            setTimeout(applyStageZoom, 50);
+        };
 
         if (!G.readOnly) {
             m.querySelectorAll('[data-pg-tool]').forEach(function (b) {
@@ -33622,8 +33703,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 b.onclick = function () { G.sizeMul = Number(b.getAttribute('data-pg-size')); updateGraderToolbarUI(); };
             });
             m.querySelectorAll('[data-pg-qscore]').forEach(function (b) {
-                b.onclick = function () { $('pg-inp-score').value = b.getAttribute('data-pg-qscore'); G.dirty = true; };
+                b.onclick = function () { $('pg-inp-score').value = b.getAttribute('data-pg-qscore'); G.dirty = true; updateScorePreview(); };
             });
+            m.querySelectorAll('[data-pg-step]').forEach(function (b) {
+                b.onclick = function () { stepScore(Number(b.getAttribute('data-pg-step'))); };
+            });
+            if ($('pg-inp-score')) $('pg-inp-score').oninput = function () { G.dirty = true; updateScorePreview(); };
+            if ($('pg-inp-note')) $('pg-inp-note').oninput = function () { G.dirty = true; };
             m.querySelectorAll('[data-pg-qnote]').forEach(function (b) {
                 b.onclick = function () {
                     var inp = $('pg-inp-note');
@@ -33638,13 +33724,24 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 var arr = G.pages[last.pageNo] || [];
                 var idx = arr.lastIndexOf(last.item);
                 if (idx >= 0) arr.splice(idx, 1);
+                G.redoStack.push(last);
                 G.dirty = true;
                 redrawPage(Number(last.pageNo));
+            };
+            $('pg-btn-redo').onclick = function () {
+                if (!G.redoStack.length) return;
+                var itemObj = G.redoStack.pop();
+                if (!G.pages[itemObj.pageNo]) G.pages[itemObj.pageNo] = [];
+                G.pages[itemObj.pageNo].push(itemObj.item);
+                G.history.push(itemObj);
+                G.dirty = true;
+                redrawPage(Number(itemObj.pageNo));
             };
             $('pg-btn-clear').onclick = function () {
                 if (!confirm('Xóa toàn bộ nét chấm trên tất cả các trang?')) return;
                 G.pages = {};
                 G.history = [];
+                G.redoStack = [];
                 G.dirty = true;
                 Object.keys(G.canvases).forEach(function (k) { redrawPage(Number(k)); });
             };
@@ -33671,7 +33768,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
             score: scoreVal,
             note: noteVal,
             gradedAt: now,
-            pages: G.pages
+            pages: G.pages,
+            rot: G.rot
         };
         var idxPatch = {
             graded: true,
@@ -33764,12 +33862,78 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
+    function renderSinglePdfPage(pageNo, baseW, dpr) {
+        if (!G.pdfDoc) return Promise.resolve();
+        return G.pdfDoc.getPage(pageNo).then(function (page) {
+            var extraRot = Number(G.rot[String(pageNo)] || 0);
+            var rot = ((page.rotate || 0) + extraRot) % 360;
+            var vp1 = page.getViewport({ scale: 1, rotation: rot });
+            var scale = (baseW * dpr) / (vp1.width || 600);
+            var vp = page.getViewport({ scale: scale, rotation: rot });
+
+            var cObj = G.canvases[pageNo];
+            if (!cObj) {
+                var shell = document.createElement('div');
+                shell.className = 'pg-page-shell';
+                shell.style.width = Math.round(baseW * G.zoom) + 'px';
+
+                var pbar = document.createElement('div');
+                pbar.className = 'pg-page-bar';
+                pbar.innerHTML = '<span>Trang ' + pageNo + ' / ' + G.pageCount + '</span>' +
+                    (G.readOnly ? '' : '<button type="button" class="pg-rot-btn" title="Xoay trang 90° nếu ảnh bị nghiêng">↻ Xoay 90°</button>');
+
+                var wrap = document.createElement('div');
+                wrap.className = 'pg-page-wrap';
+                wrap.style.width = '100%';
+
+                var pc = document.createElement('canvas');
+                pc.className = 'pg-pdf-canvas';
+
+                var dc = document.createElement('canvas');
+                dc.className = 'pg-draw-canvas';
+
+                wrap.appendChild(pc);
+                wrap.appendChild(dc);
+                shell.appendChild(pbar);
+                shell.appendChild(wrap);
+                $('pg-stage').appendChild(shell);
+
+                cObj = { pdfCanvas: pc, drawCanvas: dc, wrap: wrap, shell: shell };
+                G.canvases[pageNo] = cObj;
+                attachDrawEvents(dc, pageNo);
+                if (!G.readOnly) {
+                    var rBtn = pbar.querySelector('.pg-rot-btn');
+                    if (rBtn) rBtn.onclick = function () {
+                        G.rot[String(pageNo)] = (Number(G.rot[String(pageNo)] || 0) + 90) % 360;
+                        G.dirty = true;
+                        var st = $('pg-stage');
+                        var bw = Math.min(880, Math.max(300, (st ? st.clientWidth : 800) - 28));
+                        renderSinglePdfPage(pageNo, bw, Math.min(2, window.devicePixelRatio || 1));
+                    };
+                }
+            }
+
+            cObj.pdfCanvas.width = Math.round(vp.width);
+            cObj.pdfCanvas.height = Math.round(vp.height);
+            cObj.drawCanvas.width = cObj.pdfCanvas.width;
+            cObj.drawCanvas.height = cObj.pdfCanvas.height;
+
+            applyCanvasTouchPolicy();
+            redrawPage(pageNo);
+
+            return page.render({ canvasContext: cObj.pdfCanvas.getContext('2d'), viewport: vp }).promise;
+        });
+    }
+
     function openGraderSession(dropId, stuKey, readOnly) {
         G.dropId = String(dropId || '').trim();
         G.stuKey = String(stuKey || '').trim();
         G.readOnly = !!readOnly;
         G.pages = {};
+        G.rot = {};
         G.history = [];
+        G.redoStack = [];
+        G.pdfDoc = null;
         G.canvases = {};
         G.zoom = 1;
         G.dirty = false;
@@ -33796,18 +33960,21 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
             if (gradeData && typeof gradeData === 'object') {
                 G.pages = (gradeData.pages && typeof gradeData.pages === 'object') ? gradeData.pages : {};
+                G.rot = (gradeData.rot && typeof gradeData.rot === 'object') ? gradeData.rot : {};
                 if (G.readOnly) {
                     if ($('pg-ro-score')) $('pg-ro-score').textContent = gradeData.score ? (gradeData.score + ' điểm') : 'Đã chấm';
                     if ($('pg-ro-note')) $('pg-ro-note').textContent = gradeData.note || 'Không có lời phê thêm.';
                 } else {
                     if ($('pg-inp-score')) $('pg-inp-score').value = gradeData.score || '';
                     if ($('pg-inp-note')) $('pg-inp-note').value = gradeData.note || '';
+                    updateScorePreview();
                 }
             }
 
             var bytes = base64ToUint8(fileData.b64);
             return pdfjsLib.getDocument({ data: bytes }).promise;
         }).then(function (pdf) {
+            G.pdfDoc = pdf;
             G.pageCount = pdf.numPages || 1;
             var stEl = $('pg-page-status');
             if (stEl) stEl.textContent = G.pageCount + ' trang • ' + (G.readOnly ? 'Chế độ xem bài đã chấm' : 'Hỗ trợ Apple Pencil, cảm ứng & chuột');
@@ -33822,36 +33989,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             for (var p = 1; p <= G.pageCount; p++) {
                 (function (pageNo) {
                     seq = seq.then(function () {
-                        return pdf.getPage(pageNo).then(function (page) {
-                            var vp1 = page.getViewport({ scale: 1 });
-                            var scale = (baseW * dpr) / (vp1.width || 600);
-                            var vp = page.getViewport({ scale: scale });
-
-                            var wrap = document.createElement('div');
-                            wrap.className = 'pg-page-wrap';
-                            wrap.style.width = Math.round(baseW * G.zoom) + 'px';
-
-                            var pc = document.createElement('canvas');
-                            pc.className = 'pg-pdf-canvas';
-                            pc.width = Math.round(vp.width);
-                            pc.height = Math.round(vp.height);
-
-                            var dc = document.createElement('canvas');
-                            dc.className = 'pg-draw-canvas';
-                            dc.width = pc.width;
-                            dc.height = pc.height;
-
-                            wrap.appendChild(pc);
-                            wrap.appendChild(dc);
-                            stage.appendChild(wrap);
-
-                            G.canvases[pageNo] = { pdfCanvas: pc, drawCanvas: dc, wrap: wrap };
-                            attachDrawEvents(dc, pageNo);
-                            applyCanvasTouchPolicy();
-                            redrawPage(pageNo);
-
-                            return page.render({ canvasContext: pc.getContext('2d'), viewport: vp }).promise;
-                        });
+                        return renderSinglePdfPage(pageNo, baseW, dpr);
                     });
                 })(p);
             }
