@@ -3818,6 +3818,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
     function deletedHas(kind, key) {
         if (kind === 'topics') return arr('deletedTopicIds').indexOf(key) >= 0;
         if (kind === 'folders') return arr('deletedFolderIds').indexOf(key) >= 0;
+        if (kind === 'classes') {
+            var dc = arr('matrix_deleted_classes_v1');
+            return dc.indexOf(key) >= 0 || dc.indexOf(normStr(key)) >= 0;
+        }
         return false;
     }
 
@@ -4032,6 +4036,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             if (j >= 0) F[j] = obj; else F.push(obj);
             var DF = g('deletedFolderIds'); if (Array.isArray(DF) && DF.indexOf(key) >= 0) { (0, eval)('deletedFolderIds = deletedFolderIds.filter(function(x){return x!==' + JSON.stringify(key) + '})'); }
         } else if (kind === 'classes') {
+            if (deletedHas('classes', key) || deletedHas('classes', normStr(obj && obj.name))) return;
             var C = g('classesData'), k = C.findIndex(function (c) { return c && c.id === key; });
             if (!Array.isArray(obj.students)) obj.students = []; if (!Array.isArray(obj.assignments)) obj.assignments = [];
             if (k >= 0) C[k] = obj;
@@ -4065,7 +4070,15 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             var F = g('libraryFolders'); var j = F.findIndex(function (f) { return f && f.id === key; }); if (j >= 0) F.splice(j, 1);
             (0, eval)('deletedFolderIds = Array.from(new Set(deletedFolderIds.concat([' + JSON.stringify(key) + '])))');
         } else if (kind === 'classes') {
-            var C = g('classesData'); var k = C.findIndex(function (c) { return c && c.id === key; }); if (k >= 0) C.splice(k, 1);
+            var C = g('classesData'); var k = C.findIndex(function (c) { return c && c.id === key; });
+            var delName = (k >= 0 && C[k] && C[k].name) ? normStr(C[k].name) : '';
+            if (k >= 0) C.splice(k, 1);
+            try {
+                var dc = arr('matrix_deleted_classes_v1').slice();
+                if (dc.indexOf(key) < 0) dc.push(key);
+                if (delName && dc.indexOf(delName) < 0) dc.push(delName);
+                localStorage.setItem('matrix_deleted_classes_v1', JSON.stringify(dc));
+            } catch (e) {}
         } else if (kind === 'results') {
             var tid = key.slice(0, key.indexOf('|')), rid = key.slice(key.indexOf('|') + 1), R = g('studentResultsByTopic');
             if (Array.isArray(R[tid])) R[tid] = R[tid].filter(function (r) { return !(r && r.id === rid); });
@@ -22370,6 +22383,7 @@ function parseExamRichLines(richLines) {
             cmSave();
             cmRender();
             try { ClassNet.classDeleted(id); } catch (e) {}   // [CODE79] gỡ lớp khỏi máy chủ để học sinh không còn thấy
+            try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
         }
 
         // ---------- Tab: Học sinh ----------
@@ -23251,6 +23265,7 @@ function parseExamRichLines(richLines) {
             cmTombStudent(cls, s);
             cmSave(); cmRender();
             try { ClassNet.studentRemoved(cls.id, s.name); } catch (e) {}   // [CODE79] báo cho máy học sinh
+            try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
         }
 
         // ---------- Tab: Giao đề ----------
