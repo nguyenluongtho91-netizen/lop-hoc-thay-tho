@@ -34449,7 +34449,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function applyStageZoom() {
         var stage = $('pg-stage');
         if (!stage) return;
-        var baseW = Math.min(1150, Math.max(300, stage.clientWidth - 16));
+        var baseW = Math.min(2000, Math.max(300, stage.clientWidth - 24));
         var targetW = Math.round(baseW * G.zoom);
         Object.keys(G.canvases).forEach(function (k) {
             var cObj = G.canvases[k];
@@ -35045,7 +35045,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         G.rot[String(pageNo)] = (Number(G.rot[String(pageNo)] || 0) + 90) % 360;
                         G.dirty = true;
                         var st = $('pg-stage');
-                        var bw = Math.min(880, Math.max(300, (st ? st.clientWidth : 800) - 28));
+                        var bw = Math.min(2000, Math.max(300, (st ? st.clientWidth : 800) - 24));
                         renderSinglePdfPage(pageNo, bw, Math.min(2, window.devicePixelRatio || 1));
                     };
                 }
@@ -35153,7 +35153,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             stage.innerHTML = '';
 
             var dpr = Math.min(2, window.devicePixelRatio || 1);
-            var baseW = Math.min(1150, Math.max(300, stage.clientWidth - 16));
+            var baseW = Math.min(2000, Math.max(300, stage.clientWidth - 24));
             var seq = Promise.resolve();
 
             for (var p = 1; p <= G.pageCount; p++) {
