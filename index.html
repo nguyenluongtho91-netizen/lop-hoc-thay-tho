@@ -25679,11 +25679,13 @@ function parseExamRichLines(richLines) {
                     var allDone = totalAs > 0 && doneCount === totalAs;
                     var stuId = getStudentIdentity();
                     var pdfStats = (window.PdfDrop && PdfDrop.classDropsStats) ? PdfDrop.classDropsStats(cl, stuId) : { total: 0, pending: 0 };
+                    var freeStats = (window.PdfDrop && PdfDrop.classFreeStats) ? PdfDrop.classFreeStats(cl, stuId) : { count: 0 };
                     var hasPdf = pdfStats.total > 0 || Boolean(window.PdfDrop && PdfDrop.classDropsHtml);
+                    var hasFree = Boolean(window.PdfDrop && PdfDrop.classFreeBoxHtml);
                     var activeTab = (state.classTabs && state.classTabs[cl.id]) || ((examPending === 0 && pdfStats.pending > 0) ? 'pdf' : (totalAs === 0 ? 'pdf' : 'exam'));
                     var clsLabel = window.cmFormatClassName ? window.cmFormatClassName(cl.name) : ('Lớp ' + cl.name);
                     var isOpen = Boolean(state.openClasses && state.openClasses[cl.id]);
-                    var tabBar = (totalAs > 0 || hasPdf)
+                    var tabBar = (totalAs > 0 || hasPdf || hasFree)
                         ? '<div class="sc-tab-bar">' +
                             '<button type="button" onclick="ClassNet.setClassTab(\'' + E(cl.id) + '\',\'exam\')" class="sc-tab-btn ' + (activeTab === 'exam' ? 'is-active' : '') + '" style="border:1.5px solid ' + (activeTab === 'exam' ? '#3b82f6' : 'transparent') + ';color:' + (activeTab === 'exam' ? '#1d4ed8' : '#475569') + ';">' +
                                 '<span>📬 PHIẾU GỬI BÀI</span>' +
@@ -25699,6 +25701,12 @@ function parseExamRichLines(richLines) {
                                     (pdfStats.pending > 0 ? '<span style="padding:2px 8px;border-radius:999px;font-size:11px;background:#ffe4e6;color:#be123c;">' + pdfStats.pending + ' chưa nộp</span>' : '') +
                                 '</span>' +
                             '</button>' +
+                            (hasFree ? '<button type="button" onclick="ClassNet.setClassTab(\'' + E(cl.id) + '\',\'free\')" class="sc-tab-btn ' + (activeTab === 'free' ? 'is-active' : '') + '" style="border:1.5px solid ' + (activeTab === 'free' ? '#0284c7' : 'transparent') + ';color:' + (activeTab === 'free' ? '#0369a1' : '#475569') + ';">' +
+                                '<span>📤 NỘP BÀI TỰ DO</span>' +
+                                '<span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center">' +
+                                    (freeStats.count > 0 ? '<span style="padding:2px 8px;border-radius:999px;font-size:11px;background:' + (activeTab === 'free' ? '#e0f2fe' : '#e2e8f0') + ';color:' + (activeTab === 'free' ? '#0369a1' : '#334155') + ';">' + freeStats.count + ' đã gửi</span>' : '<span style="padding:2px 8px;border-radius:999px;font-size:11px;background:#e0f2fe;color:#0369a1;">Gửi bài riêng</span>') +
+                                '</span>' +
+                            '</button>' : '') +
                         '</div>'
                         : '';
                     h += '<div class="sc-cls-card bg-white mb-4 overflow-hidden">' +
@@ -25722,7 +25730,11 @@ function parseExamRichLines(richLines) {
                         '</div>';
                     if (isOpen) {
                         h += tabBar + '<div class="p-4">';
-                        if (activeTab === 'pdf') {
+                        if (activeTab === 'free') {
+                            h += hasFree && window.PdfDrop && PdfDrop.classFreeBoxHtml
+                                ? PdfDrop.classFreeBoxHtml(cl, stuId)
+                                : '<div class="text-slate-400 font-bold py-4 text-center">Chưa có bài tập tự do nào.</div>';
+                        } else if (activeTab === 'pdf') {
                             h += hasPdf && window.PdfDrop && PdfDrop.classDropsHtml
                                 ? PdfDrop.classDropsHtml(cl, stuId)
                                 : '<div class="text-slate-400 font-bold py-4 text-center">Chưa có phiếu bài tập PDF nào được giao.</div>';
@@ -32804,30 +32816,25 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
         return { total: matched.length, pending: pending };
     }
-    function classDropsHtml(cl, identity) {
+    function classFreeStats(cl, identity) {
         ensureFreeLoaded(cl);
-        var matched = _dropsCache.filter(function (d) { return matchDropToClass(d, cl); });
+        var myFreeSubs = getMyFreeSubs(cl, identity);
+        return { count: myFreeSubs.length };
+    }
+    function classFreeBoxHtml(cl, identity) {
+        ensureFreeLoaded(cl);
         var myFreeSubs = getMyFreeSubs(cl, identity);
         var clsDisplayName = window.cmFormatClassName ? window.cmFormatClassName(cl.name) : ('Lớp ' + cl.name);
-        var hasActiveDrops = matched.some(function (d) { return !d.closed && !(d.deadline && Date.now() > d.deadline); });
-        var freeBoxTitle = hasActiveDrops
-            ? '📥 Nộp bài tự do (ngoài phiếu trên)'
-            : '📥 Mục nộp bài tập của em (' + esc(clsDisplayName) + ')';
-        var freeBoxSub = hasActiveDrops
-            ? 'Chỉ dùng khi Thầy dặn nộp bài riêng không có trong phiếu ở trên'
-            : 'Chụp ảnh hoặc chọn PDF gửi trực tiếp cho Thầy bất cứ lúc nào';
-        var freeBoxBtnLabel = hasActiveDrops ? '📤 Gửi bài tự do' : '📤 Gửi bài tập ngay';
-        var freeBoxHtml =
-            '<div style="border:1.5px solid #bae6fd;border-radius:14px;background:linear-gradient(135deg,#f0f9ff 0%,#ecfeff 100%);padding:12px 14px;' + (hasActiveDrops ? 'margin-top:12px;' : 'margin-bottom:12px;') + '">' +
+        return '<div style="border:1.5px solid #bae6fd;border-radius:14px;background:linear-gradient(135deg,#f0f9ff 0%,#ecfeff 100%);padding:14px 16px;">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
                     '<div style="min-width:0;flex:1">' +
-                        '<div style="font-weight:900;color:#0c4a6e;font-size:14.5px">' + freeBoxTitle + '</div>' +
-                        '<div style="font-size:12px;font-weight:600;color:#0369a1;margin-top:2px">' + freeBoxSub + '</div>' +
+                        '<div style="font-weight:900;color:#0c4a6e;font-size:15px">📥 Nộp bài tự do (' + esc(clsDisplayName) + ')</div>' +
+                        '<div style="font-size:12.5px;font-weight:600;color:#0369a1;margin-top:2px">Chụp ảnh hoặc chọn PDF gửi trực tiếp cho Thầy bất cứ lúc nào</div>' +
                     '</div>' +
-                    '<button type="button" onclick="PdfDrop.openFreeBox(\'' + esc(cl.id) + '\',\'' + esc(cl.name) + '\')" class="pdfd-btn" style="background:#0284c7;color:#fff;padding:9px 14px;font-size:13px;white-space:nowrap">' + freeBoxBtnLabel + '</button>' +
+                    '<button type="button" onclick="PdfDrop.openFreeBox(\'' + esc(cl.id) + '\',\'' + esc(cl.name) + '\')" class="pdfd-btn" style="background:#0284c7;color:#fff;padding:9px 14px;font-size:13px;white-space:nowrap">📤 Gửi bài tự do</button>' +
                 '</div>' +
                 (myFreeSubs.length
-                    ? '<details style="margin-top:10px;border-top:1px solid #bae6fd;padding-top:8px">' +
+                    ? '<details open style="margin-top:12px;border-top:1px solid #bae6fd;padding-top:10px">' +
                         '<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:#0369a1">' +
                             '<span>📂 Bài em đã gửi (' + myFreeSubs.length + ')</span>' +
                             '<span>Mở ▾</span>' +
@@ -32856,7 +32863,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                       '</details>'
                     : '') +
             '</div>';
-        if (!matched.length) return freeBoxHtml;
+    }
+    function classDropsHtml(cl, identity) {
+        var matched = _dropsCache.filter(function (d) { return matchDropToClass(d, cl); });
+        if (!matched.length) return '<div class="text-slate-400 font-bold py-4 text-center">Chưa có phiếu bài tập về nhà nào được giao.</div>';
         var groups = {}, order = [];
         matched.forEach(function (d) {
             var subj = String(d.subject || '').trim().toUpperCase();
@@ -32864,7 +32874,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (!groups[key]) { groups[key] = { subj: subj, items: [] }; order.push(key); }
             groups[key].items.push(d);
         });
-        var h = '<div>' + (hasActiveDrops ? '' : freeBoxHtml);
+        var h = '<div>';
         order.forEach(function (key) {
             var g = groups[key];
             var headLabel = g.subj
@@ -32946,7 +32956,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '</details>';
             }
         });
-        if (hasActiveDrops) h += freeBoxHtml;
         h += '</div>';
         return h;
     }
@@ -35271,6 +35280,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         goHomeFromDrop: goHomeFromDrop,
         syncStudentDrops: syncStudentDrops,
         classDropsHtml: classDropsHtml,
+        classFreeStats: classFreeStats,
+        classFreeBoxHtml: classFreeBoxHtml,
         toggleListMode: toggleListMode,
         onCodeLookup: onCodeLookup,
         filterStudentOptions: filterStudentOptions,
