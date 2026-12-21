@@ -21934,7 +21934,15 @@ function parseExamRichLines(richLines) {
 
             /* Không tự động thêm lại các lớp từ VERCEL_DEFAULT_CLASSES khi đã có dữ liệu, tránh làm sống lại các lớp giáo viên đã xóa */
 
-            var sorted = Array.from(mergedMap.values());
+            var delList = [];
+            try { delList = JSON.parse(localStorage.getItem('matrix_deleted_classes_v1') || '[]'); } catch (e) {}
+            if (!Array.isArray(delList)) delList = [];
+            var sorted = Array.from(mergedMap.values()).filter(function(c) {
+                if (!c) return false;
+                if (c.id === 'c_gen_57382079' || c.id === 'c_gen_19954201' || c.id === 'c_gen_62741729') return false;
+                var k = (window.cmCleanClassName ? window.cmCleanClassName(c.name) : String(c.name || '').replace(/^(lớp|lop)\s*/i, '')).trim().toLowerCase();
+                return delList.indexOf(c.id) < 0 && (!k || delList.indexOf(k) < 0);
+            });
             sorted.sort(function(a, b) {
                 var na = a.name, nb = b.name;
                 var ma = na.match(/^(\d+)(.*)$/);
