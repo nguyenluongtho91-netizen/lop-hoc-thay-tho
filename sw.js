@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.375 — Bỏ tổng số phiếu trên tab BTVN, chỉ giữ số chưa nộp; đổi nhãn Đề OL cần làm)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.375';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.376 — Hiệu ứng 3D và icon động cho 3 tab lớp học)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.376';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
