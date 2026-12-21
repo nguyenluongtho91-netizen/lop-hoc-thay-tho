@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.378 — Nâng cấp hình nền mesh gradient và màu sắc sang trọng cho 3 tab)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.378';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.379 — Rút gọn tiêu đề nhóm môn học cho học sinh)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.379';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

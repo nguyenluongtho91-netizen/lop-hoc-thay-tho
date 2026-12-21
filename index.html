@@ -25629,24 +25629,23 @@ function parseExamRichLines(richLines) {
         }
         /* gom các bài giao theo MÔN HỌC (giống Thư viện bên giáo viên) */
         function assignGroupsHtml(cl, as) {
-            /* [CODE119] Gom theo MÔN HỌC rồi tới THƯ MỤC CON (đồng bộ từ Thư viện): tiêu đề "📚 MÔN › 📁 thư mục"; trên điện thoại bỏ số bài và các nhãn Lớp/thư mục trong từng bài để tiết kiệm chỗ */
+            /* Gom gọn theo MÔN HỌC để tiêu đề ngắn gọn, dễ đọc cho học sinh */
             var groups = {}, order = [];
             as.forEach(function (x) {
-                var k = subjOf(x), f = String(x.fp || '').trim(), key = k + '\u0001' + f;
-                if (!groups[key]) { groups[key] = { k: k, f: f, items: [] }; order.push(key); }
+                var k = subjOf(x), key = k || '';
+                if (!groups[key]) { groups[key] = { k: k, items: [] }; order.push(key); }
                 groups[key].items.push(x);
             });
             order.sort(function (a, b) {
                 var A = groups[a], B = groups[b];
                 if (!A.k && B.k) return 1; if (A.k && !B.k) return -1;
-                return A.k.localeCompare(B.k, 'vi') || A.f.localeCompare(B.f, 'vi');
+                return A.k.localeCompare(B.k, 'vi');
             });
             var first = groups[order[0]];
-            var showHead = order.length > 1 || (order.length === 1 && (first.k || first.f));
+            var showHead = order.length > 1 || (order.length === 1 && first.k);
             return order.map(function (key) {
                 var g = groups[key];
-                var head = showHead ? '<div class="sc-subj-head mt-3 mb-1 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 font-black uppercase" style="font-size:15px;line-height:1.35">\uD83D\uDCDA ' + E(g.k ? (SUBJ_LABEL[g.k] || g.k) : 'Bài khác') +
-                    (g.f ? ' <span class="sc-fp-inline normal-case text-amber-800" style="font-size:.92em;overflow-wrap:anywhere">\u203A \uD83D\uDCC1 ' + E(g.f) + '</span>' : '') +
+                var head = showHead ? '<div class="sc-subj-head mt-3 mb-1 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 font-black uppercase" style="font-size:14.5px;line-height:1.35">\uD83D\uDCDA ' + E(g.k ? (SUBJ_LABEL[g.k] || g.k) : 'Bài khác') +
                     ' <span class="sc-cnt text-teal-600 normal-case">(' + g.items.length + ' bài)</span></div>' : '';
                 return head + g.items.map(function (x, idx) { return rowHtml(cl, x, idx, g.items.length); }).join('');
             }).join('');
@@ -32981,8 +32980,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         order.forEach(function (key) {
             var g = groups[key];
             var headLabel = g.subj
-                ? '📚 ' + esc(g.subj) + ' › 📝 BÀI TẬP GIẤY · CHỤP ẢNH NỘP (' + g.items.length + ')'
-                : '📝 BÀI TẬP GIẤY · CHỤP ẢNH NỘP (' + g.items.length + ')';
+                ? '📚 ' + esc(g.subj) + ' (' + g.items.length + ')'
+                : '📝 CHỤP ẢNH NỘP BÀI (' + g.items.length + ')';
             var activeHtml = '';
             g.items.forEach(function (d, idx) {
                 var mySub = findMySubInDrop(d, identity);
