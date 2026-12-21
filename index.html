@@ -32880,7 +32880,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var headLabel = g.subj
                 ? '📚 ' + esc(g.subj) + ' › 📝 BÀI TẬP GIẤY · CHỤP ẢNH NỘP (' + g.items.length + ')'
                 : '📝 BÀI TẬP GIẤY · CHỤP ẢNH NỘP (' + g.items.length + ')';
-            h += '<div class="sc-subj-head mt-2 mb-2 px-3 py-1.5 rounded-lg" style="background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-weight:900;font-size:13.5px;line-height:1.35">' + headLabel + '</div>';
             var activeHtml = '';
             var expiredCards = [];
             g.items.forEach(function (d, idx) {
@@ -32899,7 +32898,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             ? '<div style="font-size:12px;font-weight:800;color:#047857;margin-top:3px">✅ Đã nộp · ' + esc(fmtSize(mySub.size)) + ' (' + esc(fmtTime(mySub.submittedAt)) + ')</div>'
                             : '<div style="font-size:12px;font-weight:800;color:#d97706;margin-top:3px">⏳ Chưa nộp bài</div>'));
                 var dlHtml = d.deadline
-                    ? '<div style="font-size:12px;font-weight:700;color:#dc2626;margin-top:2px">Hạn nộp: ' + esc(fmtDeadline(d.deadline)) + (isPastDue ? ' (Hết hạn)' : '') + '</div>'
+                    ? (isPastDue
+                        ? '<div style="font-size:12px;font-weight:700;color:#64748b;margin-top:2px">Hạn nộp: ' + esc(fmtDeadline(d.deadline)) + ' <span style="color:#dc2626;font-weight:800">(Hết hạn)</span></div>'
+                        : '<div style="font-size:12px;font-weight:700;color:#dc2626;margin-top:2px">Hạn nộp: ' + esc(fmtDeadline(d.deadline)) + '</div>')
                     : '';
                 var gradeInfoHtml = (mySub && mySub.graded)
                     ? '<div style="margin-top:6px;padding:7px 10px;border-radius:10px;background:#fefce8;border:1px solid #fde047;font-size:12.5px;color:#854d0e;font-weight:700">' +
@@ -32942,15 +32943,19 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     activeHtml += cardHtml;
                 }
             });
+            var headStyle = activeHtml
+                ? 'background:#fff1f2;border:1px solid #fecdd3;color:#be123c;'
+                : 'background:#f1f5f9;border:1px solid #e2e8f0;color:#334155;';
+            h += '<div class="sc-subj-head mt-2 mb-2 px-3 py-1.5 rounded-lg" style="' + headStyle + 'font-weight:900;font-size:13.5px;line-height:1.35">' + headLabel + '</div>';
             h += activeHtml;
             if (expiredCards.length) {
-                h += '<details style="margin-bottom:8px;border:1px solid #fecaca;border-radius:12px;background:#fef2f2;padding:8px 10px;">' +
+                h += '<details style="margin-bottom:8px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:8px 10px;">' +
                     '<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px;">' +
                         '<span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap;">' +
-                            '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#fee2e2;color:#b91c1c;">⏰ Đã hết hạn (' + expiredCards.length + ')</span>' +
-                            '<b style="font-size:13.5px;color:#7f1d1d;">Các bài nộp đã hết hạn</b>' +
+                            '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#f1f5f9;border:1px solid #e2e8f0;color:#dc2626;">⏰ Đã hết hạn (' + expiredCards.length + ')</span>' +
+                            '<b style="font-size:13.5px;color:#475569;">Các bài nộp đã hết hạn</b>' +
                         '</span>' +
-                        '<span style="font-size:11.5px;font-weight:800;color:#991b1b;white-space:nowrap;">Mở ▾</span>' +
+                        '<span style="font-size:11.5px;font-weight:800;color:#64748b;white-space:nowrap;">Mở ▾</span>' +
                     '</summary>' +
                     '<div style="margin-top:8px;">' + expiredCards.join('') + '</div>' +
                 '</details>';

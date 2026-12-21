@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.371 — Đổi nhãn tab bài tập online cho học sinh)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.371';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.372 — Bỏ nền/viền đỏ ở mục đã hết hạn, chỉ giữ màu đỏ cho chữ hết hạn)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.372';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
