@@ -31335,7 +31335,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 #pdf-grader-modal .pg-dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid rgba(255,255,255,.75);flex-shrink:0}
 #pdf-grader-modal .pg-sz{display:inline-block;border-radius:50%;background:currentColor}
 #pdf-grader-modal .pg-main{flex:1;display:flex;min-height:0;overflow:hidden}
-#pdf-grader-modal .pg-stage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 14px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;background-color:#151e30;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
+#pdf-grader-modal .pg-stage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 6px 40px;display:flex;flex-direction:column;align-items:center;gap:20px;background-color:#151e30;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px}
 #pdf-grader-modal .pg-page-shell{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0}
 #pdf-grader-modal .pg-page-bar{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#94a3b8;padding:0 4px;box-sizing:border-box}
 #pdf-grader-modal .pg-rot-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#e2e8f0;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.12s}
@@ -34449,7 +34449,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function applyStageZoom() {
         var stage = $('pg-stage');
         if (!stage) return;
-        var baseW = Math.min(2000, Math.max(300, stage.clientWidth - 24));
+        var baseW = Math.max(300, stage.clientWidth - 16);
         var targetW = Math.round(baseW * G.zoom);
         Object.keys(G.canvases).forEach(function (k) {
             var cObj = G.canvases[k];
@@ -35045,7 +35045,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         G.rot[String(pageNo)] = (Number(G.rot[String(pageNo)] || 0) + 90) % 360;
                         G.dirty = true;
                         var st = $('pg-stage');
-                        var bw = Math.min(2000, Math.max(300, (st ? st.clientWidth : 800) - 24));
+                        var bw = Math.max(300, (st ? st.clientWidth : 800) - 16);
                         renderSinglePdfPage(pageNo, bw, Math.min(2, window.devicePixelRatio || 1));
                     };
                 }
@@ -35153,7 +35153,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             stage.innerHTML = '';
 
             var dpr = Math.min(2, window.devicePixelRatio || 1);
-            var baseW = Math.min(2000, Math.max(300, stage.clientWidth - 24));
+            var baseW = Math.max(300, stage.clientWidth - 16);
             var seq = Promise.resolve();
 
             for (var p = 1; p <= G.pageCount; p++) {
