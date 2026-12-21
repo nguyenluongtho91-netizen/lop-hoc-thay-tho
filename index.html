@@ -1312,8 +1312,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             background: rgba(239, 68, 68, 0.35);
             border-color: rgba(252, 165, 165, 0.5);
         }
+        body:not(.layout-portrait) #student-class-modal #sc-body {
+            padding: 24px 28px 40px !important;
+        }
         body:not(.layout-portrait) #student-class-modal #sc-body > * {
-            max-width: 1100px;
+            max-width: 1220px;
             margin-left: auto;
             margin-right: auto;
         }
@@ -2512,11 +2515,13 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     } catch (_) {}
                     const escH = function(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); };
                     slot.innerHTML =
-                        '<div style="margin-bottom:14px;padding:14px 18px;border-radius:18px;border:1.5px solid #bfdbfe;background:linear-gradient(135deg,#eff6ff 0%,#f0fdfa 100%);box-shadow:0 4px 14px rgba(37,99,235,.07);display:flex;align-items:flex-start;gap:12px;">' +
-                            '<div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 4px 10px rgba(37,99,235,.22);">💬</div>' +
+                        '<div style="margin-bottom:12px;padding:15px 20px;border-radius:18px;border:1.5px solid #bfdbfe;background:linear-gradient(135deg,rgba(255,255,255,0.96) 0%,#eff6ff 55%,#f0fdfa 100%);box-shadow:0 6px 20px rgba(30,58,138,.06);display:flex;align-items:center;gap:14px;">' +
+                            '<div style="width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 14px rgba(37,99,235,.24);">' +
+                                '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>' +
+                            '</div>' +
                             '<div style="min-width:0;flex:1;">' +
-                                '<div style="font-weight:900;font-size:13px;color:#1d4ed8;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px;">Lời nhắn của Thầy</div>' +
-                                '<div style="font-size:14px;color:#1e293b;font-weight:600;line-height:1.55;white-space:pre-line;">' + escH(noteText) + '</div>' +
+                                '<div style="font-weight:900;font-size:12.5px;color:#1d4ed8;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px;">Lời nhắn của Thầy</div>' +
+                                '<div style="font-size:14.5px;color:#1e293b;font-weight:600;line-height:1.55;white-space:pre-line;">' + escH(noteText) + '</div>' +
                             '</div>' +
                         '</div>';
                 } catch (e) {}
@@ -25749,8 +25754,8 @@ function parseExamRichLines(richLines) {
                 setTimeout(function () { if (window.refreshStudentClassNote) window.refreshStudentClassNote(); }, 20);
                 if (!mine.length) h += '<div class="text-center p-8 bg-white rounded-2xl border border-slate-200 shadow-sm my-4"><div class="text-5xl mb-3">🏫</div><div class="text-xl font-black text-slate-700 mb-2">Em chưa tham gia lớp học nào</div><div class="text-sm font-bold text-slate-500 max-w-md mx-auto leading-relaxed">Em hãy quét mã QR hoặc bấm vào đường link vào lớp do Thầy gửi để tham gia lớp học nhé!</div></div>';
                 if (mine.length > 0) {
-                    h += '<div class="mb-3 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200/80 text-teal-900 font-extrabold text-xs sm:text-sm flex items-center justify-between gap-2 shadow-sm">' +
-                        '<span class="flex items-center gap-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#0d9488;color:#fff;font-size:14px">🏫</span><span>Em đang tham gia <b>' + mine.length + ' lớp</b> — Bấm vào từng lớp để mở bài</span></span>' +
+                    h += '<div class="mb-3.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-teal-50/95 to-emerald-50/95 border border-teal-200/80 text-teal-900 font-extrabold text-[13.5px] sm:text-[14px] flex items-center justify-between gap-3 shadow-sm">' +
+                        '<span class="flex items-center gap-3"><span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#10b981,#0d9488);color:#fff;flex-shrink:0;box-shadow:0 3px 8px rgba(13,148,136,.24);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span>Em đang tham gia <b>' + mine.length + ' lớp</b> — Bấm vào từng lớp để mở bài</span></span>' +
                         '</div>';
                 }
                 mine.forEach(function (cl) {
@@ -25795,15 +25800,15 @@ function parseExamRichLines(richLines) {
                         '</div>'
                         : '';
                     h += '<div class="sc-cls-card bg-white mb-4 overflow-hidden">' +
-                        '<div role="button" tabindex="0" onclick="ClassNet.toggleClass(\'' + E(cl.id) + '\')" style="cursor:pointer;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#0f766e 100%);padding:14px 16px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
-                            '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
-                                '<div style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🎓</div>' +
+                        '<div role="button" tabindex="0" onclick="ClassNet.toggleClass(\'' + E(cl.id) + '\')" style="cursor:pointer;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#0f766e 100%);padding:16px 20px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">' +
+                            '<div style="display:flex;align-items:center;gap:14px;min-width:0;">' +
+                                '<div style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>' +
                                 '<div style="min-width:0;">' +
                                     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                                        '<span style="font-size:19px;font-weight:900;letter-spacing:.02em;">' + E(clsLabel) + '</span>' +
-                                        (cl.grade ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);">Khối ' + E(cl.grade) + '</span>' : '') +
+                                        '<span style="font-size:20px;font-weight:900;letter-spacing:.02em;line-height:1.2;">' + E(clsLabel) + '</span>' +
+                                        (cl.grade ? '<span style="font-size:11.5px;font-weight:800;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);">Khối ' + E(cl.grade) + '</span>' : '') +
                                     '</div>' +
-                                    '<div style="font-size:12.5px;font-weight:700;color:#cbd5e1;margin-top:2px;">👨‍🏫 GV: ' + E(cl.teacher || 'Nguyễn Lương Thọ') + '</div>' +
+                                    '<div style="font-size:12.5px;font-weight:700;color:#cbd5e1;margin-top:3px;display:flex;align-items:center;gap:5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>GV: ' + E(cl.teacher || 'Nguyễn Lương Thọ') + '</span></div>' +
                                 '</div>' +
                             '</div>' +
                             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
