@@ -3819,8 +3819,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         if (kind === 'topics') return arr('deletedTopicIds').indexOf(key) >= 0;
         if (kind === 'folders') return arr('deletedFolderIds').indexOf(key) >= 0;
         if (kind === 'classes') {
+            if (key === 'c_gen_57382079' || key === 'c_gen_19954201' || key === 'c_gen_62741729') return true;
+            var nk = normStr(key);
+            if (/^khối\s*(7|9|10)$/.test(nk)) return true;
             var dc = arr('matrix_deleted_classes_v1');
-            return dc.indexOf(key) >= 0 || dc.indexOf(normStr(key)) >= 0;
+            return dc.indexOf(key) >= 0 || dc.indexOf(nk) >= 0;
         }
         return false;
     }
@@ -13467,6 +13470,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         const cMap = new Map(classesData.map(c => [c.id, c]));
                         parsedFile.classes.forEach(c => { if (c && c.id && c.name) cMap.set(c.id, c); });
                         classesData = Array.from(cMap.values());
+                        classesData = cmDeduplicateClasses(classesData);
                         cmSave();
                     }
                     const importedIds = new Set(imported.map(item => item && item.id).filter(Boolean));
@@ -21940,6 +21944,7 @@ function parseExamRichLines(richLines) {
             var sorted = Array.from(mergedMap.values()).filter(function(c) {
                 if (!c) return false;
                 if (c.id === 'c_gen_57382079' || c.id === 'c_gen_19954201' || c.id === 'c_gen_62741729') return false;
+                if (/^khối\s*(7|9|10)$/i.test(String(c.name || '').trim())) return false;
                 var k = (window.cmCleanClassName ? window.cmCleanClassName(c.name) : String(c.name || '').replace(/^(lớp|lop)\s*/i, '')).trim().toLowerCase();
                 return delList.indexOf(c.id) < 0 && (!k || delList.indexOf(k) < 0);
             });
@@ -22251,6 +22256,7 @@ function parseExamRichLines(richLines) {
         function cmRender() {
             const body = cmById('cm-body');
             if (!body) return;
+            classesData = cmDeduplicateClasses(classesData);
             const tabs = cmById('cm-tabs'), back = cmById('cm-back-btn'), title = cmById('cm-title'), badge = cmById('cm-badge');
             loadStudentResultsFromStorage();
             let cls = cmView === 'class' ? cmGetClass(cmClassId) : null;
