@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.386 — Xóa badge Khối trên thẻ lớp học)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.386';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.387 — Tăng cỡ chữ, cân đối và làm đẹp màn hình nộp bài học sinh)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.387';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

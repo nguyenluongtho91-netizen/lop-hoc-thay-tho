@@ -31496,17 +31496,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
 .pdfd-table tbody tr:hover{background:#f8fafc}
 .pdfd-pbar{height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden;width:180px;max-width:100%}
 .pdfd-pbar > div{height:100%;background:linear-gradient(90deg,#10b981,#0d9488);border-radius:999px;transition:width .3s}
-#pdf-drop-student-overlay{position:fixed;inset:0;z-index:99999;background:#fff;overflow-y:auto;padding:0;display:flex;align-items:stretch;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#pdf-drop-student-overlay{position:fixed;inset:0;z-index:99999;background:#f8fafc;overflow-y:auto;padding:0;display:flex;align-items:stretch;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #pdf-drop-student-overlay.hidden{display:none!important}
-#pdf-drop-student-overlay .pdfd-scard{width:100%;max-width:100%;min-height:100%;background:#fff;border-radius:0;box-shadow:none;border:none;overflow:visible;margin:0;display:flex;flex-direction:column}
-#pdf-drop-student-overlay .pdfd-shdr{background:linear-gradient(135deg,#be123c 0%,#e11d48 55%,#db2777 100%);color:#fff;padding:max(22px, calc(env(safe-area-inset-top, 0px) + 14px)) 24px 22px;text-align:center}
-#pdf-drop-student-overlay .pdfd-sbody{padding:26px 24px 36px;display:flex;flex-direction:column;gap:20px;width:100%;max-width:820px;margin:0 auto;box-sizing:border-box;flex:1}
-#pdf-drop-student-overlay .pdfd-step-lbl{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:.35px;margin-bottom:8px}
-#pdf-drop-student-overlay .pdfd-code-inp{width:100%;padding:12px 14px;border-radius:14px;border:2px solid #cbd5e1;background:#f8fafc;font-size:16px;font-weight:800;color:#0f172a;letter-spacing:.6px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s;box-sizing:border-box}
+#pdf-drop-student-overlay .pdfd-scard{width:100%;max-width:100%;min-height:100%;background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%);border-radius:0;box-shadow:none;border:none;overflow:visible;margin:0;display:flex;flex-direction:column}
+#pdf-drop-student-overlay .pdfd-shdr{background:linear-gradient(135deg,#9f1239 0%,#be123c 48%,#e11d48 100%);color:#fff;padding:max(26px, calc(env(safe-area-inset-top, 0px) + 18px)) 28px 26px;text-align:center;box-shadow:0 6px 24px rgba(190,18,60,.22)}
+#pdf-drop-student-overlay .pdfd-sbody{padding:32px 28px 44px;display:flex;flex-direction:column;gap:24px;width:100%;max-width:900px;margin:0 auto;box-sizing:border-box;flex:1}
+#pdf-drop-student-overlay .pdfd-step-lbl{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:800;color:#1e293b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:12px}
+#pdf-drop-student-overlay .pdfd-code-inp{width:100%;padding:14px 16px;border-radius:14px;border:2px solid #cbd5e1;background:#fff;font-size:17px;font-weight:800;color:#0f172a;letter-spacing:.6px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s;box-sizing:border-box}
 #pdf-drop-student-overlay .pdfd-code-inp:focus{border-color:#e11d48;background:#fff;box-shadow:0 0 0 4px rgba(225,29,72,.12)}
-#pdf-drop-student-overlay .pdfd-idcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#f0fdf4,#ecfeff);border:1.5px solid #86efac;margin-top:10px}
-#pdf-drop-student-overlay .pdfd-avatar{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#059669,#0d9488);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-#pdf-drop-student-overlay .pdfd-dropzone{display:block;border:2px dashed #fda4af;background:#fff1f2;border-radius:16px;padding:22px 14px;text-align:center;cursor:pointer;transition:.15s}
+#pdf-drop-student-overlay .pdfd-idcard{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:18px;background:linear-gradient(135deg,#f0fdf4,#ecfeff);border:1.5px solid #86efac;margin-top:4px;box-shadow:0 4px 14px rgba(16,185,129,.08)}
+#pdf-drop-student-overlay .pdfd-avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#059669,#0d9488);color:#fff;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(5,150,105,.25)}
+#pdf-drop-student-overlay .pdfd-dropzone{display:block;border:2px dashed #fda4af;background:#fff1f2;border-radius:20px;padding:40px 24px;text-align:center;cursor:pointer;transition:.16s}
 #pdf-drop-student-overlay .pdfd-dropzone:hover{border-color:#e11d48;background:#ffe4e6}
 #pdf-drop-student-overlay .pdfd-dropzone.has-file{border-color:#10b981;background:#ecfdf5}
 #pdf-drop-student-overlay .pdfd-err{padding:11px 14px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;font-weight:700}
@@ -33548,8 +33548,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '<div class="pdfd-idcard">' +
                     '<div class="pdfd-avatar">' + esc(initials) + '</div>' +
                     '<div style="min-width:0;flex:1">' +
-                        '<div style="font-weight:900;font-size:15.5px;color:#0f172a">' + esc(S.matchedStu.name) + '</div>' +
-                        '<div style="font-size:12.5px;color:#475569;font-weight:600">' + (S.matchedStu.code ? 'Mã HS: <b>' + esc(S.matchedStu.code) + '</b> • ' : '') + 'Lớp ' + esc(meta.className) + '</div>' +
+                        '<div style="font-weight:900;font-size:18px;color:#0f172a;line-height:1.3">' + esc(S.matchedStu.name) + '</div>' +
+                        '<div style="font-size:14px;color:#475569;font-weight:600;margin-top:2px">' + (S.matchedStu.code ? 'Mã HS: <b>' + esc(S.matchedStu.code) + '</b> • ' : '') + 'Lớp ' + esc(meta.className) + '</div>' +
                     '</div>' +
                 '</div>';
         } else if (roster.length) {
@@ -33609,10 +33609,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         var uploadHtml =
             '<div>' +
-                '<div class="pdfd-step-lbl"><span>2. Chọn bài làm (Ảnh chụp hoặc PDF)</span><span style="color:#64748b;font-weight:600;text-transform:none">Tối đa ' + maxMB + ' MB</span></div>' +
-                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
-                    '<button type="button" onclick="PdfDrop.setUploadMode(\'photo\')" class="pdfd-btn" style="padding:9px 10px;font-size:12.5px;' + (S.uploadMode === 'photo' ? 'background:#be123c;color:#fff' : 'background:#f1f5f9;color:#475569') + '">📷 Chụp / Chọn ảnh</button>' +
-                    '<button type="button" onclick="PdfDrop.setUploadMode(\'pdf\')" class="pdfd-btn" style="padding:9px 10px;font-size:12.5px;' + (S.uploadMode === 'pdf' ? 'background:#be123c;color:#fff' : 'background:#f1f5f9;color:#475569') + '">📄 Chọn file PDF</button>' +
+                '<div class="pdfd-step-lbl"><span>2. Chọn bài làm (Ảnh chụp hoặc PDF)</span><span style="color:#64748b;font-weight:700;text-transform:none;font-size:13.5px">Tối đa ' + maxMB + ' MB</span></div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">' +
+                    '<button type="button" onclick="PdfDrop.setUploadMode(\'photo\')" class="pdfd-btn" style="padding:13px 16px;font-size:15px;border-radius:14px;' + (S.uploadMode === 'photo' ? 'background:#be123c;color:#fff;box-shadow:0 4px 12px rgba(190,18,60,.24)' : 'background:#f1f5f9;color:#475569;border:1px solid #e2e8f0') + '">📷 Chụp / Chọn ảnh</button>' +
+                    '<button type="button" onclick="PdfDrop.setUploadMode(\'pdf\')" class="pdfd-btn" style="padding:13px 16px;font-size:15px;border-radius:14px;' + (S.uploadMode === 'pdf' ? 'background:#be123c;color:#fff;box-shadow:0 4px 12px rgba(190,18,60,.24)' : 'background:#f1f5f9;color:#475569;border:1px solid #e2e8f0') + '">📄 Chọn file PDF</button>' +
                 '</div>' +
                 '<div id="pdf-stu-upload-area">' +
                     (S.uploadMode === 'photo' ? renderPhotoPickerHtml() : renderPdfPickerHtml(maxMB)) +
@@ -33622,20 +33622,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
         ov.innerHTML =
             '<div class="pdfd-scard">' +
                 '<div class="pdfd-shdr" style="position:relative">' +
-                    (S.fromClassModal ? '<button type="button" onclick="PdfDrop.closeStudentOverlay()" style="position:absolute;top:12px;right:12px;background:rgba(255,255,255,.22);color:#fff;border:none;border-radius:10px;padding:6px 11px;font-weight:900;font-size:12px;cursor:pointer">✕ Đóng</button>' : '') +
-                    '<div style="display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.22);font-size:11.5px;font-weight:900;letter-spacing:.4px;margin-bottom:8px">LỚP HỌC THẦY THỌ • NỘP BÀI LÀM</div>' +
-                    '<h2 style="font-weight:900;font-size:21px;margin:0;line-height:1.25">' + esc(meta.title) + '</h2>' +
-                    '<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap">' +
-                        '<span style="padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);font-size:13px;font-weight:800">Lớp ' + esc(meta.className) + (meta.subject ? ' • ' + esc(meta.subject) : '') + '</span>' +
-                        (roster.length ? '<span style="padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12.5px;font-weight:700">' + submittedCount + '/' + roster.length + ' bạn đã nộp</span>' : '') +
+                    (S.fromClassModal ? '<button type="button" onclick="PdfDrop.closeStudentOverlay()" style="position:absolute;top:16px;right:20px;background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:8px 16px;font-weight:900;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)">✕ Đóng</button>' : '') +
+                    '<div style="display:inline-block;padding:5px 16px;border-radius:999px;background:rgba(255,255,255,.22);font-size:13px;font-weight:900;letter-spacing:.5px;margin-bottom:10px">LỚP HỌC THẦY THỌ • NỘP BÀI LÀM</div>' +
+                    '<h2 style="font-weight:900;font-size:clamp(22px, 3vw, 28px);margin:0;line-height:1.25">' + esc(meta.title) + '</h2>' +
+                    '<div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap">' +
+                        '<span style="padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.2);font-size:14.5px;font-weight:800">Lớp ' + esc(meta.className) + (meta.subject ? ' • ' + esc(meta.subject) : '') + '</span>' +
+                        (roster.length ? '<span style="padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.2);font-size:14px;font-weight:700">' + submittedCount + '/' + roster.length + ' bạn đã nộp</span>' : '') +
                     '</div>' +
-                    (meta.deadline ? '<div style="margin-top:6px;font-size:12px;font-weight:700;color:#ffe4e6">⏰ Hạn nộp: ' + esc(fmtDeadline(meta.deadline)) + '</div>' : '') +
+                    (meta.deadline ? '<div style="margin-top:8px;font-size:14px;font-weight:700;color:#ffe4e6">⏰ Hạn nộp: ' + esc(fmtDeadline(meta.deadline)) + '</div>' : '') +
                 '</div>' +
                 '<div class="pdfd-sbody">' +
                     stuSelectHtml +
                     uploadHtml +
                     '<div id="pdf-stu-err" class="hidden pdfd-err"></div>' +
-                    '<button type="button" id="pdf-stu-submit" onclick="PdfDrop.submitStudentPdf()" class="pdfd-btn pdfd-btn-primary" style="width:100%;padding:14px 16px;border-radius:16px;font-size:15.5px">📤 NỘP BÀI LÀM</button>' +
+                    '<button type="button" id="pdf-stu-submit" onclick="PdfDrop.submitStudentPdf()" class="pdfd-btn pdfd-btn-primary" style="width:100%;padding:17px 22px;border-radius:16px;font-size:17px;box-shadow:0 8px 22px rgba(225,29,72,.28)">📤 NỘP BÀI LÀM</button>' +
                 '</div>' +
             '</div>';
         if (S.matchedStu && $('pdf-stu-code-lookup')) {
@@ -33677,7 +33677,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '<div class="pdfd-idcard">' +
                         '<div class="pdfd-avatar">' + esc(initials) + '</div>' +
                         '<div style="min-width:0;flex:1">' +
-                            '<div style="font-weight:900;font-size:15.5px;color:#0f172a">' + esc(found.name) + '</div>' +
+                            '<div style="font-weight:900;font-size:18px;color:#0f172a;line-height:1.3">' + esc(found.name) + '</div>' +
                             '<div style="font-size:12.5px;color:#475569;font-weight:600">Mã HS: <b>' + esc(found.code) + '</b> • Lớp ' + esc(S.meta.className) + '</div>' +
                             stBadge +
                         '</div>' +
@@ -33734,8 +33734,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '<input id="pdf-stu-file" type="file" accept=".pdf,application/pdf" onchange="PdfDrop.onFilePicked(this)" class="hidden">' +
             '<div id="pdf-stu-file-label">' +
                 (S.selectedFile
-                    ? '<div style="font-size:32px;margin-bottom:4px">📑</div><div style="font-weight:900;color:#047857;font-size:14px;word-break:break-all">' + esc(S.selectedFile.name) + '</div><div style="font-size:12px;color:#475569;font-weight:700;margin-top:2px">' + esc(fmtSize(S.selectedFile.size)) + ' — Bấm để chọn lại</div>'
-                    : '<div style="font-size:32px;margin-bottom:4px">📄</div><div style="font-weight:900;color:#be123c;font-size:14.5px">Bấm vào đây để chọn file PDF</div><div style="font-size:12px;color:#64748b;margin-top:2px">Chỉ nhận định dạng .pdf (tối đa ' + maxMB + ' MB)</div>') +
+                    ? '<div style="font-size:40px;margin-bottom:8px">📑</div><div style="font-weight:900;color:#047857;font-size:17px;word-break:break-all">' + esc(S.selectedFile.name) + '</div><div style="font-size:13.5px;color:#475569;font-weight:700;margin-top:4px">' + esc(fmtSize(S.selectedFile.size)) + ' — Bấm để chọn lại</div>'
+                    : '<div style="font-size:40px;margin-bottom:8px">📄</div><div style="font-weight:900;color:#be123c;font-size:17px">Bấm vào đây để chọn file PDF</div><div style="font-size:13.5px;color:#64748b;margin-top:4px">Chỉ nhận định dạng .pdf (tối đa ' + maxMB + ' MB)</div>') +
             '</div>' +
         '</label>';
     }
@@ -33766,9 +33766,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return thumbs +
             '<label class="pdfd-dropzone' + (list.length ? ' has-file' : '') + '">' +
                 '<input id="pdf-stu-photos" type="file" accept="image/*" multiple onchange="PdfDrop.onPhotosPicked(this)" class="hidden">' +
-                '<div style="font-size:30px;margin-bottom:4px">📷</div>' +
-                '<div style="font-weight:900;color:' + (list.length ? '#047857' : '#be123c') + ';font-size:14.5px">' + (list.length ? '➕ Thêm ảnh trang ' + (list.length + 1) + ' (đã chọn ' + list.length + ' trang)' : 'Bấm để chụp hoặc chọn ảnh Trang 1') + '</div>' +
-                '<div style="font-size:12px;color:#64748b;margin-top:2px">Bấm chọn ảnh nào trước sẽ là Trang 1, ảnh sau là Trang 2 (có nút ◀ ▶ để đổi thứ tự)</div>' +
+                '<div style="font-size:40px;margin-bottom:8px">📷</div>' +
+                '<div style="font-weight:900;color:' + (list.length ? '#047857' : '#be123c') + ';font-size:17px">' + (list.length ? '➕ Thêm ảnh trang ' + (list.length + 1) + ' (đã chọn ' + list.length + ' trang)' : 'Bấm để chụp hoặc chọn ảnh Trang 1') + '</div>' +
+                '<div style="font-size:13.5px;color:#64748b;margin-top:4px">Bấm chọn ảnh nào trước sẽ là Trang 1, ảnh sau là Trang 2 (có nút ◀ ▶ để đổi thứ tự)</div>' +
             '</label>';
     }
 
