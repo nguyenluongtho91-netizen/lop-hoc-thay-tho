@@ -1318,7 +1318,12 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             margin-right: auto;
         }
         #student-class-modal #sc-body {
-            background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 100%) !important;
+            background-color: #eef2f7 !important;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(30, 58, 138, 0.11) 0px, transparent 48%),
+                radial-gradient(at 88% 14%, rgba(13, 148, 136, 0.12) 0px, transparent 46%),
+                radial-gradient(at 50% 92%, rgba(59, 130, 246, 0.08) 0px, transparent 52%),
+                linear-gradient(180deg, #eef2f7 0%, #f8fafc 100%) !important;
         }
         #student-class-modal details > summary::-webkit-details-marker {
             display: none !important;
@@ -1336,8 +1341,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             display: flex !important;
             gap: 10px !important;
             padding: 12px 14px !important;
-            background: linear-gradient(180deg, #eef2f7 0%, #f8fafc 100%) !important;
-            border-bottom: 1px solid #e2e8f0 !important;
+            background: linear-gradient(180deg, #e8eef5 0%, #f4f7fb 100%) !important;
+            border-bottom: 1px solid #dbe4ee !important;
             perspective: 900px !important;
         }
         body.is-student #student-class-modal .sc-tab-btn {
@@ -1352,8 +1357,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             gap: 6px !important;
             padding: 11px 10px !important;
             border-radius: 16px !important;
-            border: 1.5px solid #e2e8f0 !important;
-            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+            border: 1.5px solid #dbe4ee !important;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, #eef2f7 100%) !important;
             box-shadow: 0 4px 0 #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.07), inset 0 1px 0 #ffffff !important;
             font-weight: 900 !important;
             font-size: 12.5px !important;
@@ -1365,37 +1370,52 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         }
         body.is-student #student-class-modal .sc-tab-btn:hover {
             transform: translateY(-2px) !important;
-            box-shadow: 0 6px 0 #cbd5e1, 0 12px 22px rgba(15, 23, 42, 0.11), inset 0 1px 0 #ffffff !important;
+            box-shadow: 0 6px 0 #cbd5e1, 0 12px 22px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff !important;
         }
         body.is-student #student-class-modal .sc-tab-btn:active {
             transform: translateY(2px) !important;
             box-shadow: 0 2px 0 #cbd5e1, 0 3px 8px rgba(15, 23, 42, 0.08) !important;
         }
         body.is-student #student-class-modal .sc-tab-btn .sc-tab-ico3d {
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             border-radius: 11px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16), inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18), inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
             transition: transform 0.22s ease;
         }
         body.is-student #student-class-modal .sc-tab-btn.is-active {
             transform: translateY(-2px) !important;
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+            color: #ffffff !important;
+            text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25) !important;
         }
         body.is-student #student-class-modal .sc-tab-btn.is-active[data-tab="exam"] {
-            border-color: #3b82f6 !important;
-            box-shadow: 0 5px 0 #2563eb, 0 12px 24px rgba(37, 99, 235, 0.22), inset 0 1px 0 #ffffff !important;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 65%, #3b82f6 100%) !important;
+            border-color: #60a5fa !important;
+            box-shadow: 0 5px 0 #1e40af, 0 12px 24px rgba(37, 99, 235, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
         }
         body.is-student #student-class-modal .sc-tab-btn.is-active[data-tab="pdf"] {
-            border-color: #f43f5e !important;
-            box-shadow: 0 5px 0 #e11d48, 0 12px 24px rgba(225, 29, 72, 0.22), inset 0 1px 0 #ffffff !important;
+            background: linear-gradient(135deg, #9f1239 0%, #e11d48 65%, #f43f5e 100%) !important;
+            border-color: #fda4af !important;
+            box-shadow: 0 5px 0 #881337, 0 12px 24px rgba(225, 29, 72, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
         }
         body.is-student #student-class-modal .sc-tab-btn.is-active[data-tab="free"] {
-            border-color: #0ea5e9 !important;
-            box-shadow: 0 5px 0 #0284c7, 0 12px 24px rgba(2, 132, 199, 0.22), inset 0 1px 0 #ffffff !important;
+            background: linear-gradient(135deg, #0f766e 0%, #0284c7 65%, #0ea5e9 100%) !important;
+            border-color: #7dd3fc !important;
+            box-shadow: 0 5px 0 #0369a1, 0 12px 24px rgba(2, 132, 199, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+        }
+        body.is-student #student-class-modal .sc-tab-btn.is-active .sc-tab-ico3d {
+            background: rgba(255, 255, 255, 0.18) !important;
+            border: 1px solid rgba(255, 255, 255, 0.32) !important;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+            animation: scFloat3d 2.4s ease-in-out infinite;
+        }
+        body.is-student #student-class-modal .sc-tab-btn.is-active .sc-tab-pulse,
+        body.is-student #student-class-modal .sc-tab-btn.is-active[data-tab="free"] span[style*="border-radius:999px"] {
+            background: rgba(255, 255, 255, 0.94) !important;
+            border-color: rgba(255, 255, 255, 0.9) !important;
         }
         body.is-student #student-class-modal .sc-tab-btn.is-active::after {
             content: '';
@@ -1404,13 +1424,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             left: -75%;
             width: 50%;
             height: 100%;
-            background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+            background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
             transform: skewX(-18deg);
             animation: scTabShine 3.6s ease-in-out infinite;
             pointer-events: none;
-        }
-        body.is-student #student-class-modal .sc-tab-btn.is-active .sc-tab-ico3d {
-            animation: scFloat3d 2.4s ease-in-out infinite;
         }
         body.is-student #student-class-modal .sc-tab-pulse {
             animation: scPulseBadge 1.8s ease-in-out infinite;
