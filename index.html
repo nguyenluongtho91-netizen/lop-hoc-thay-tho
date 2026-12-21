@@ -32878,8 +32878,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         order.forEach(function (key) {
             var g = groups[key];
             var headLabel = g.subj
-                ? '📚 ' + esc(g.subj) + ' › 📝 PHIẾU BÀI TẬP SCAN (' + g.items.length + ')'
-                : '📝 PHIẾU BÀI TẬP SCAN (' + g.items.length + ')';
+                ? '📚 ' + esc(g.subj) + ' › 📝 BÀI TẬP GIẤY · CHỤP ẢNH NỘP (' + g.items.length + ')'
+                : '📝 BÀI TẬP GIẤY · CHỤP ẢNH NỘP (' + g.items.length + ')';
             h += '<div class="sc-subj-head mt-2 mb-2 px-3 py-1.5 rounded-lg" style="background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-weight:900;font-size:13.5px;line-height:1.35">' + headLabel + '</div>';
             var activeHtml = '';
             var expiredCards = [];
