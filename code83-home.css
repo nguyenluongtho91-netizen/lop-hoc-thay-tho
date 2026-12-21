@@ -245,11 +245,9 @@ body.layout-portrait.is-student #lib-title{font-size:15px !important;padding:3px
 .c83-orbit .c83-mixbtn{display:flex;align-items:center;justify-content:center;border-radius:14px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff !important;background:linear-gradient(90deg,#ec4899,#8b5cf6 55%,#4f46e5) !important;border:3px solid #fbbf24 !important;box-shadow:0 0 0 3px rgba(79,70,229,.30),0 6px 16px rgba(124,58,237,.45);text-shadow:0 1px 2px rgba(0,0,0,.25);cursor:pointer}
 .c83-orbit .c83-mixbtn:hover{filter:brightness(1.08)}
 
-/* [CODE102] (1) Học sinh - Thư viện: bỏ nút ĐÓNG ở chân (đã có nút ✕ và 🏠 trên đầu); (2) tiêu đề LỚP HỌC CỦA TÔI đóng khung, đổi nền; (3) tên lớp (VD 12A2) đóng khung, nền nổi bật */
+/* [CODE102] (1) Học sinh - Thư viện: bỏ nút ĐÓNG ở chân; (2) tên lớp (VD 12A2) đóng khung, nền nổi bật */
 body.is-student #lib-footer{display:none !important}
-#sc-title{display:inline-block;padding:6px 20px;border:3px solid #fff;border-radius:14px;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:0 3px 10px rgba(234,88,12,.4);line-height:1.25}
 .sc-clname{display:inline-block;padding:4px 18px;margin-bottom:4px;border:3px solid #fbbf24;border-radius:12px;background:linear-gradient(90deg,#8b5cf6,#4f46e5);color:#fff;font-size:20px;font-weight:900;line-height:1.3;box-shadow:0 0 0 3px rgba(79,70,229,.2),0 4px 10px rgba(79,70,229,.35);text-shadow:0 1px 2px rgba(0,0,0,.25)}
-body.layout-portrait #sc-title{font-size:15px !important;padding:3px 10px;border-width:2px}
 body.layout-portrait .sc-clname{font-size:17px;padding:3px 12px}
 
 /* [CODE101] Khu vực tạo đề nhanh: 3 nút xếp vòng tròn quanh dấu + */

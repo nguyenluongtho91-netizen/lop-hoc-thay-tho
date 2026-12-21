@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.367 — Đồng bộ cập nhật đổi Mã HS khi Tải từ máy chủ)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.367';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.368 — Cập nhật giao diện header Lớp học của tôi phía học sinh)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.368';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

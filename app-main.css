@@ -905,7 +905,7 @@
         #class-modal .cm-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
         #class-modal .cm-tab { padding: 8px 16px; border-radius: 999px; font-weight: 900; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; color: #475569; background: #e2e8f0; white-space: nowrap; }
         #class-modal .cm-tab.on { color: #fff; background: linear-gradient(90deg, #0d9488, #0891b2); box-shadow: 0 2px 6px rgba(8,145,178,.35); }
-        /* [CODE91] ĐIỆN THOẠI (học sinh): "Lớp học của tôi" - tiêu đề + 🏠 + ✕ nằm trên 1 hàng, khung chiếm trọn màn hình; Thư viện bỏ nút "Quay lại" */
+        /* [CODE91] ĐIỆN THOẠI (học sinh): "Lớp học của tôi" - header tràn viền liền mạch, gọn gàng */
         @media screen and (max-width: 700px) {
             #student-class-modal > div {
                 width: 100% !important;
@@ -913,15 +913,15 @@
                 height: 100% !important;
                 max-height: 100% !important;
                 border-radius: 0 !important;
-                padding-top: max(calc(env(safe-area-inset-top, 0px) + 6px), 14px) !important;
+                padding-top: 0 !important;
                 box-sizing: border-box !important;
-                background: #059669 !important;
+                background: #f8fafc !important;
             }
             #student-class-modal .sc-head {
                 flex-wrap: nowrap !important;
                 gap: 8px;
-                padding: 6px 12px 10px 12px !important;
-                min-height: 48px !important;
+                padding: max(calc(env(safe-area-inset-top, 0px) + 10px), 16px) 12px 12px 12px !important;
+                min-height: 54px !important;
                 align-items: center !important;
             }
             #student-class-modal #sc-title {
@@ -929,7 +929,7 @@
                 flex: 1 1 auto;
                 min-width: 0;
                 font-size: 16px !important;
-                line-height: 1.2;
+                line-height: 1.25;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -937,11 +937,11 @@
             #student-class-modal .sc-head > div { flex: 0 0 auto; display: flex; flex-wrap: nowrap; gap: 6px; }
             #student-class-modal .sc-head button {
                 white-space: nowrap;
-                padding: 6px 14px !important;
-                font-size: 14px !important;
-                font-weight: 900 !important;
+                padding: 7px 11px !important;
+                font-size: 13px !important;
+                font-weight: 800 !important;
                 line-height: 1.2;
-                border-radius: 9999px !important;
+                border-radius: 11px !important;
             }
             #student-class-modal .sc-lbl { display: inline !important; }
             #student-class-modal #sc-body { padding: 12px !important; }
