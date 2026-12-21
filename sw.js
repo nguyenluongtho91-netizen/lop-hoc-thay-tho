@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.370 — Đổi nhãn PHIẾU BÀI TẬP SCAN thành dễ hiểu cho học sinh)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.370';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.371 — Đổi nhãn tab bài tập online cho học sinh)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.371';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
