@@ -25641,8 +25641,7 @@ function parseExamRichLines(richLines) {
                 if (!A.k && B.k) return 1; if (A.k && !B.k) return -1;
                 return A.k.localeCompare(B.k, 'vi');
             });
-            var first = groups[order[0]];
-            var showHead = order.length > 1 || (order.length === 1 && first.k);
+            var showHead = order.length > 1;
             return order.map(function (key) {
                 var g = groups[key];
                 var head = showHead ? '<div class="sc-subj-head mt-3 mb-1 px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 font-black uppercase" style="font-size:14.5px;line-height:1.35">\uD83D\uDCDA ' + E(g.k ? (SUBJ_LABEL[g.k] || g.k) : 'Bài khác') +
@@ -32977,6 +32976,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
         var h = '<div>';
         var allExpiredCards = [];
+        var activeSections = [];
         order.forEach(function (key) {
             var g = groups[key];
             var headLabel = g.subj
@@ -33045,9 +33045,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 }
             });
             if (activeHtml) {
-                h += '<div class="sc-subj-head mt-2 mb-2 px-3 py-1.5 rounded-lg" style="background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-weight:900;font-size:13.5px;line-height:1.35">' + headLabel + '</div>';
-                h += activeHtml;
+                activeSections.push({ headLabel: headLabel, html: activeHtml });
             }
+        });
+        activeSections.forEach(function (sec) {
+            if (activeSections.length > 1) {
+                h += '<div class="sc-subj-head mt-2 mb-2 px-3 py-1.5 rounded-lg" style="background:#fff1f2;border:1px solid #fecdd3;color:#be123c;font-weight:900;font-size:13.5px;line-height:1.35">' + sec.headLabel + '</div>';
+            }
+            h += sec.html;
         });
         if (allExpiredCards.length) {
             h += '<details style="margin-top:6px;margin-bottom:8px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:8px 10px;">' +
