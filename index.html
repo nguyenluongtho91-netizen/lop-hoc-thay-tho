@@ -25675,7 +25675,7 @@ function parseExamRichLines(richLines) {
                     var as = (cl.as || []).slice().sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
                     var doneCount = as.filter(function (x) { return attemptInfo(x.t).n > 0; }).length;
                     var totalAs = as.length;
-                    var examPending = Math.max(0, totalAs - doneCount);
+                    var examPending = as.filter(function (x) { return attemptInfo(x.t).n === 0 && !(x.d && Date.now() > x.d); }).length;
                     var allDone = totalAs > 0 && doneCount === totalAs;
                     var stuId = getStudentIdentity();
                     var pdfStats = (window.PdfDrop && PdfDrop.classDropsStats) ? PdfDrop.classDropsStats(cl, stuId) : { total: 0, pending: 0 };
@@ -25689,10 +25689,7 @@ function parseExamRichLines(richLines) {
                         ? '<div class="sc-tab-bar">' +
                             '<button type="button" onclick="ClassNet.setClassTab(\'' + E(cl.id) + '\',\'exam\')" class="sc-tab-btn ' + (activeTab === 'exam' ? 'is-active' : '') + '" style="border:1.5px solid ' + (activeTab === 'exam' ? '#3b82f6' : 'transparent') + ';color:' + (activeTab === 'exam' ? '#1d4ed8' : '#475569') + ';">' +
                                 '<span>💻 BÀI TẬP ONLINE</span>' +
-                                '<span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center">' +
-                                    '<span style="padding:2px 8px;border-radius:999px;font-size:11px;background:' + (activeTab === 'exam' ? '#dbeafe' : '#e2e8f0') + ';color:' + (activeTab === 'exam' ? '#1d4ed8' : '#334155') + ';">' + totalAs + '</span>' +
-                                    (examPending > 0 ? '<span style="padding:2px 8px;border-radius:999px;font-size:11px;background:#fef3c7;color:#b45309;">' + examPending + ' chưa làm</span>' : '') +
-                                '</span>' +
+                                (examPending > 0 ? '<span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center"><span style="padding:2px 8px;border-radius:999px;font-size:11px;background:#fef3c7;color:#b45309;">' + examPending + ' chưa làm</span></span>' : '') +
                             '</button>' +
                             '<button type="button" onclick="ClassNet.setClassTab(\'' + E(cl.id) + '\',\'pdf\')" class="sc-tab-btn ' + (activeTab === 'pdf' ? 'is-active' : '') + '" style="border:1.5px solid ' + (activeTab === 'pdf' ? '#f43f5e' : 'transparent') + ';color:' + (activeTab === 'pdf' ? '#be123c' : '#475569') + ';">' +
                                 '<span>📄 PHIẾU BÀI TẬP VỀ NHÀ</span>' +
@@ -26125,6 +26122,21 @@ function parseExamRichLines(richLines) {
             classSubj = [];
         }
         var assignedCount = 0; for (var ak in asgSet) assignedCount++;
+        var examPendingCount = 0;
+        if (stu) {
+            var myAttemptedTopics = {}, seenExamPending = {};
+            Object.keys(resMap).forEach(function (k) {
+                if (arr(resMap[k]).some(function (r) { return r && mine(r); })) myAttemptedTopics[k] = 1;
+            });
+            myCls.forEach(function (c) {
+                arr(c.as).forEach(function (x) {
+                    if (!x || !x.t || seenExamPending[x.t]) return;
+                    seenExamPending[x.t] = 1;
+                    var expired = Boolean(x.d && now > x.d);
+                    if (!myAttemptedTopics[x.t] && !expired) examPendingCount++;
+                });
+            });
+        }
 
         var bankTotal = 0, bankTopics = 0;
         try {
@@ -26138,7 +26150,7 @@ function parseExamRichLines(richLines) {
         } catch (e) {}
 
         return {
-            stu: stu, cap: cap, assignedCount: assignedCount, lbAll: lbAll, lbWeek: lbWeek, myCount: myCls.length,
+            stu: stu, cap: cap, assignedCount: assignedCount, examPendingCount: examPendingCount, lbAll: lbAll, lbWeek: lbWeek, myCount: myCls.length,
             sigExtra: cloud.ts + '|' + boardMode + '|' + myCls.length + '|' + assignedCount + '|' + lbAll.length + '|' + lbWeek.length + '|' + me,
             classSubj: classSubj, topics: topics, byId: byId, subjList: subjList, newDaily: newDaily, newCount: newCount,
             classes: classes, studentsPerClass: studentsPerClass, studentsTotal: studentsTotal,
@@ -26411,8 +26423,8 @@ function parseExamRichLines(richLines) {
         }
         s += '</div>';
 
-        // 3. Thông báo nổi bật khi có đề thi hoặc phiếu bài tập PDF cần hoàn thành
-        var examCnt = assignedList.length;
+        // 3. Thông báo nổi bật khi có đề thi hoặc phiếu bài tập PDF cần hoàn thành (ẩn khi đã làm hoặc hết hạn)
+        var examCnt = (typeof d.examPendingCount === 'number') ? d.examPendingCount : 0;
         var pdfPending = 0;
         try {
             if (window.PdfDrop && PdfDrop.classDropsStats) {

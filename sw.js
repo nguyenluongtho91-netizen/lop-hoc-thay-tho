@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.373 — Gộp tất cả bài hết hạn vào 1 mục duy nhất)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.373';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.374 — Ẩn thông báo/số đếm khi học sinh đã làm 1 lần hoặc hết hạn)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.374';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
