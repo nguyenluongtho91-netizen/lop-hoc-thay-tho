@@ -25693,10 +25693,7 @@ function parseExamRichLines(richLines) {
                             '</button>' +
                             '<button type="button" onclick="ClassNet.setClassTab(\'' + E(cl.id) + '\',\'pdf\')" class="sc-tab-btn ' + (activeTab === 'pdf' ? 'is-active' : '') + '" style="border:1.5px solid ' + (activeTab === 'pdf' ? '#f43f5e' : 'transparent') + ';color:' + (activeTab === 'pdf' ? '#be123c' : '#475569') + ';">' +
                                 '<span>📄 PHIẾU BÀI TẬP VỀ NHÀ</span>' +
-                                '<span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center">' +
-                                    (pdfStats.total > 0 ? '<span style="padding:2px 8px;border-radius:999px;font-size:11px;background:' + (activeTab === 'pdf' ? '#ffe4e6' : '#e2e8f0') + ';color:' + (activeTab === 'pdf' ? '#be123c' : '#334155') + ';">' + pdfStats.total + '</span>' : '') +
-                                    (pdfStats.pending > 0 ? '<span style="padding:2px 8px;border-radius:999px;font-size:11px;background:#ffe4e6;color:#be123c;">' + pdfStats.pending + ' chưa nộp</span>' : '') +
-                                '</span>' +
+                                (pdfStats.pending > 0 ? '<span style="display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center"><span style="padding:2px 8px;border-radius:999px;font-size:11px;background:#ffe4e6;color:#be123c;">' + pdfStats.pending + ' chưa nộp</span></span>' : '') +
                             '</button>' +
                             (hasFree ? '<button type="button" onclick="ClassNet.setClassTab(\'' + E(cl.id) + '\',\'free\')" class="sc-tab-btn ' + (activeTab === 'free' ? 'is-active' : '') + '" style="border:1.5px solid ' + (activeTab === 'free' ? '#0284c7' : 'transparent') + ';color:' + (activeTab === 'free' ? '#0369a1' : '#475569') + ';">' +
                                 '<span>📤 NỘP BÀI TỰ DO</span>' +
@@ -26467,7 +26464,7 @@ function parseExamRichLines(richLines) {
              '<div class="sp-sec-hd" style="margin-bottom:0"><h3>📊 Tổng quan của em</h3><span class="sp-sec-cnt">' + H(stuCls ? cmFormatClassName(stuCls) : 'Học sinh') + '</span></div>' +
              '<div class="sp-kpi-grid">' +
                '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:#1d4ed8">' + N(d.myCount || 0) + '</b><span>Lớp đang học</span></div>' +
-               '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:' + (examCnt > 0 ? '#d97706' : '#0f172a') + '">' + N(examCnt) + '</b><span>Đề cần làm</span></div>' +
+               '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:' + (examCnt > 0 ? '#d97706' : '#0f172a') + '">' + N(examCnt) + '</b><span>Đề OL cần làm</span></div>' +
                '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:' + (pdfPending > 0 ? '#e11d48' : '#0f172a') + '">' + N(pdfPending) + '</b><span>Phiếu chưa nộp</span></div>' +
                '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:#059669">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
              '</div>' +
