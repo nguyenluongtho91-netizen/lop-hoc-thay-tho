@@ -25851,13 +25851,30 @@ function parseExamRichLines(richLines) {
             if (!state.noConn && state.view === 'find') { state.view = 'mine'; state.q = ''; render(); return; }
             window.closeStudentClasses();
         }
-        window.openStudentClasses = function () {
+        window.openStudentClasses = function (opts) {
             var m = document.getElementById('student-class-modal'); if (!m) return;
             m.classList.remove('hidden'); requestAnimationFrame(function () { m.classList.remove('opacity-0'); });
-            state.msg = ''; state.view = 'mine'; state.openClasses = {}; loadClasses();
+            state.msg = ''; state.view = 'mine';
+            state.openClasses = {};
+            if (opts && opts.classId) {
+                state.openClasses[opts.classId] = true;
+                if (opts.tab) {
+                    state.classTabs = state.classTabs || {};
+                    state.classTabs[opts.classId] = opts.tab;
+                }
+            }
+            loadClasses();
             try { if (window.PdfDrop && PdfDrop.syncStudentDrops) PdfDrop.syncStudentDrops(function () { render(); }); } catch (e) {}
             try { window.CloudSync.sync(); } catch (e) {}
         };
+        function openToPending(classId, tab, dropId) {
+            window.openStudentClasses({ classId: classId, tab: tab });
+            if (dropId && window.PdfDrop && PdfDrop.openFromClass) {
+                setTimeout(function () {
+                    try { PdfDrop.openFromClass(dropId); } catch (e) {}
+                }, 80);
+            }
+        }
         window.closeStudentClasses = function () {
             state.openClasses = {};
             var m = document.getElementById('student-class-modal'); if (!m) return;
@@ -25866,7 +25883,7 @@ function parseExamRichLines(richLines) {
 
         window.ClassNet = {
             bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, useCode: useCode,
-            leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep,   /* [CODE78] */
+            leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep, openToPending: openToPending,   /* [CODE78] */
             studentRemoved: studentRemoved, classDeleted: classDeleted,   /* [CODE79] */
             _rosterHas: rosterHas,
             setView: function (v) {
@@ -26210,7 +26227,7 @@ function parseExamRichLines(richLines) {
             classSubj = [];
         }
         var assignedCount = 0; for (var ak in asgSet) assignedCount++;
-        var examPendingCount = 0;
+        var examPendingCount = 0, firstPendingExam = null;
         if (stu) {
             var myAttemptedTopics = {}, seenExamPending = {};
             Object.keys(resMap).forEach(function (k) {
@@ -26221,7 +26238,10 @@ function parseExamRichLines(richLines) {
                     if (!x || !x.t || seenExamPending[x.t]) return;
                     seenExamPending[x.t] = 1;
                     var expired = Boolean(x.d && now > x.d);
-                    if (!myAttemptedTopics[x.t] && !expired) examPendingCount++;
+                    if (!myAttemptedTopics[x.t] && !expired) {
+                        examPendingCount++;
+                        if (!firstPendingExam) firstPendingExam = { classId: c.id, topicId: x.t, startTs: x.s || 0 };
+                    }
                 });
             });
         }
@@ -26238,7 +26258,7 @@ function parseExamRichLines(richLines) {
         } catch (e) {}
 
         return {
-            stu: stu, cap: cap, assignedCount: assignedCount, examPendingCount: examPendingCount, lbAll: lbAll, lbWeek: lbWeek, myCount: myCls.length,
+            stu: stu, cap: cap, assignedCount: assignedCount, examPendingCount: examPendingCount, firstPendingExam: firstPendingExam, lbAll: lbAll, lbWeek: lbWeek, myCount: myCls.length,
             sigExtra: cloud.ts + '|' + boardMode + '|' + myCls.length + '|' + assignedCount + '|' + lbAll.length + '|' + lbWeek.length + '|' + me,
             classSubj: classSubj, topics: topics, byId: byId, subjList: subjList, newDaily: newDaily, newCount: newCount,
             classes: classes, studentsPerClass: studentsPerClass, studentsTotal: studentsTotal,
@@ -26513,7 +26533,7 @@ function parseExamRichLines(richLines) {
 
         // 3. Thông báo nổi bật khi có đề thi hoặc phiếu bài tập PDF cần hoàn thành (ẩn khi đã làm hoặc hết hạn)
         var examCnt = (typeof d.examPendingCount === 'number') ? d.examPendingCount : 0;
-        var pdfPending = 0;
+        var pdfPending = 0, firstPdfClsId = '', firstPdfDropId = '';
         try {
             if (window.PdfDrop && PdfDrop.classDropsStats) {
                 var _myCache = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '[]');
@@ -26522,10 +26542,26 @@ function parseExamRichLines(richLines) {
                 (Array.isArray(_myCache) ? _myCache : []).forEach(function (cl) {
                     if (!cl || !cl.id || _seenDropCls[cl.id]) return;
                     _seenDropCls[cl.id] = true;
-                    pdfPending += (PdfDrop.classDropsStats(cl, _stuId).pending || 0);
+                    var st = PdfDrop.classDropsStats(cl, _stuId);
+                    pdfPending += (st.pending || 0);
+                    if (st.pending > 0 && !firstPdfClsId) {
+                        firstPdfClsId = cl.id;
+                        firstPdfDropId = st.firstPendingId || '';
+                    }
                 });
             }
         } catch (e) {}
+        var alertBtnClick = 'if(window.openStudentClasses)openStudentClasses()';
+        if (pdfPending > 0 && examCnt === 0 && firstPdfClsId) {
+            var _dropArg = (pdfPending === 1 && firstPdfDropId) ? ('\'' + firstPdfDropId.replace(/'/g, '') + '\'') : '\'\'';
+            alertBtnClick = 'if(window.ClassNet&&ClassNet.openToPending)ClassNet.openToPending(\'' + firstPdfClsId.replace(/'/g, '') + '\',\'pdf\',' + _dropArg + ')';
+        } else if (examCnt > 0 && d.firstPendingExam) {
+            if (examCnt === 1 && pdfPending === 0 && window.ClassNet && ClassNet.open) {
+                alertBtnClick = 'ClassNet.open(\'' + String(d.firstPendingExam.topicId).replace(/'/g, '') + '\',' + (Number(d.firstPendingExam.startTs) || 0) + ',\'' + String(d.firstPendingExam.classId).replace(/'/g, '') + '\')';
+            } else {
+                alertBtnClick = 'if(window.ClassNet&&ClassNet.openToPending)ClassNet.openToPending(\'' + String(d.firstPendingExam.classId).replace(/'/g, '') + '\',\'exam\',\'\')';
+            }
+        }
         s += '<div class="sp-bento">';
         if (examCnt > 0 || pdfPending > 0) {
             var alertParts = [];
@@ -26542,7 +26578,7 @@ function parseExamRichLines(richLines) {
                    '<div style="display:flex;flex-direction:column;gap:6px;">' + alertParts.join('') + '</div>' +
                  '</div>' +
                  '<div>' +
-                   '<button type="button" data-c83="myclasses" style="background:linear-gradient(90deg,#ef4444,#f97316);color:#fff;border:0;border-radius:12px;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(239,68,68,.24);transition:transform .15s;">Vào Lớp Học Để Hoàn Thành Ngay →</button>' +
+                   '<button type="button" onclick="' + alertBtnClick + '" style="background:linear-gradient(90deg,#ef4444,#f97316);color:#fff;border:0;border-radius:12px;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(239,68,68,.24);transition:transform .15s;">' + ((pdfPending === 1 && examCnt === 0) ? 'Nộp Phiếu Bài Tập Ngay →' : ((examCnt === 1 && pdfPending === 0) ? 'Làm Bài Tập Ngay →' : 'Vào Lớp Học Để Hoàn Thành Ngay →')) + '</button>' +
                  '</div>' +
                  '</section>';
         } else {
@@ -32907,14 +32943,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function classDropsStats(cl, identity) {
         var matched = _dropsCache.filter(function (d) { return matchDropToClass(d, cl); });
-        var pending = 0;
+        var pending = 0, firstPendingId = '';
         var now = Date.now();
         matched.forEach(function (d) {
             var expired = Boolean(d.closed || (d.deadline && now > d.deadline));
             var mySub = findMySubInDrop(d, identity);
-            if (!mySub && !expired) pending++;
+            if (!mySub && !expired) {
+                pending++;
+                if (!firstPendingId) firstPendingId = d.id || '';
+            }
         });
-        return { total: matched.length, pending: pending };
+        return { total: matched.length, pending: pending, firstPendingId: firstPendingId };
     }
     function classFreeStats(cl, identity) {
         ensureFreeLoaded(cl);
