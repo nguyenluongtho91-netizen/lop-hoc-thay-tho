@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.385 — Mở sẵn lớp học khi vào và xóa dòng Em đang tham gia lớp)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.385';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.386 — Xóa badge Khối trên thẻ lớp học)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.386';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
