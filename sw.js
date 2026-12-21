@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.376 — Hiệu ứng 3D và icon động cho 3 tab lớp học)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.376';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.377 — Viết đầy đủ chữ Đề Online cần làm)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.377';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
