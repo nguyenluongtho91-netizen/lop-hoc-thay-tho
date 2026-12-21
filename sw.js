@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.372 — Bỏ nền/viền đỏ ở mục đã hết hạn, chỉ giữ màu đỏ cho chữ hết hạn)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.372';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.373 — Gộp tất cả bài hết hạn vào 1 mục duy nhất)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.373';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
