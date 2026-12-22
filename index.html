@@ -36208,8 +36208,16 @@ window.openExamPracticeModal = function (defaultTerm) {
         });
         ov.querySelectorAll('[data-epm-jump-school]').forEach(function (b) {
             b.onclick = function () {
-                curSchool = b.getAttribute('data-epm-jump-school') || 'all';
-                if (curSubj === 'all') curSubj = 'Toán';
+                var schId = b.getAttribute('data-epm-jump-school') || 'all';
+                curSchool = schId;
+                if (curSubj === 'all') {
+                    var schItems = itemsForTerm(tObj, true).filter(function (it) { return String(it.school || '') === schId; });
+                    var hasHoa = schItems.some(function (it) { return it.subject === 'Hóa học'; });
+                    var hasToan = schItems.some(function (it) { return it.subject === 'Toán'; });
+                    if (hasHoa && !hasToan) curSubj = 'Hóa học';
+                    else if (hasToan) curSubj = 'Toán';
+                    else curSubj = (curGrade === '10' || curGrade === '11' || curGrade === '12') ? 'Hóa học' : 'Toán';
+                }
                 render();
             };
         });
