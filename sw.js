@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.391 — Xuất Phiếu OMR tích Đúng/Sai + ghép PDF Tự luận thành 1 file)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.391';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.392 — Nhập đáp án BTVN trực tiếp từ file Word .docx)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.392';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

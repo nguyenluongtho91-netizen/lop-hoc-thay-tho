@@ -32044,6 +32044,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '<button type="button" data-hw4-mode="full_exam" onclick="PdfDrop.hwSetMode(\'full_exam\')" style="text-align:left;padding:8px 11px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:12.5px;font-weight:800;cursor:pointer">📄 Hiện cả đề trên web + Chụp Tự luận</button>' +
                 '</div>' +
                 '<div id="hw4-cfg-box" style="display:none;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-size:12px">' +
+                    '<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:8px;margin-bottom:10px">' +
+                        '<label style="display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:8px;background:linear-gradient(90deg,#059669,#10b981);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer">' +
+                            '<span>📥 Nhập đáp án nhanh từ file Word (.docx)</span>' +
+                            '<input id="hw4-word-file" type="file" accept=".docx" onchange="PdfDrop.hwImportWord(this)" style="display:none">' +
+                        '</label>' +
+                        '<div id="hw4-word-status" style="font-size:11.5px;font-weight:700;color:#047857;margin-top:5px;text-align:center">Hỗ trợ đúng mẫu Word 3 phần (gạch chân / tô đỏ / bảng Lời giải / Trả lời:)</div>' +
+                    '</div>' +
                     '<div id="hw4-full-topic-wrap" style="display:none;margin-bottom:10px">' +
                         '<label class="pdfd-label">Chọn đề Trắc nghiệm từ Thư viện</label>' +
                         '<select id="hw4-topic-sel" onchange="PdfDrop.hwOnPickTopic(this.value)" class="pdfd-select" style="font-size:12.5px">' + topicOpts + '</select>' +
@@ -32098,6 +32105,78 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 sa: { count: saCnt, points: saPts, answers: HW4.parseSaAns($('hw4-sa-ans') ? $('hw4-sa-ans').value : '', saCnt) },
                 essay: { enabled: esOn, count: esMax.length, maxPoints: esMax }
             };
+        },
+        importWordFile: async function (input) {
+            var file = input && input.files && input.files[0];
+            if (!file) return;
+            var stEl = $('hw4-word-status');
+            if (!/\.docx$/i.test(file.name || '')) {
+                if (stEl) { stEl.style.color = '#dc2626'; stEl.textContent = '⚠️ Vui lòng chọn file .docx'; }
+                return;
+            }
+            if (typeof JSZip === 'undefined' || typeof extractRichLinesFromDocxBuffer !== 'function' || typeof parseExamRichLines !== 'function') {
+                if (stEl) { stEl.style.color = '#dc2626'; stEl.textContent = '⚠️ Trình đọc Word chưa sẵn sàng.'; }
+                return;
+            }
+            try {
+                if (stEl) { stEl.style.color = '#0369a1'; stEl.textContent = '⏳ Đang đọc file "' + file.name + '"...'; }
+                var buf = await file.arrayBuffer();
+                var zip = await JSZip.loadAsync(buf);
+                var mem = { fileName: file.name, fileSize: file.size, loadedAt: Date.now(), arrayBuffer: buf, zip: zip, formulaCache: new Map() };
+                var richLines = await extractRichLinesFromDocxBuffer(mem);
+                var parsed = parseExamRichLines(richLines) || [];
+                if (!parsed.length) {
+                    if (stEl) { stEl.style.color = '#dc2626'; stEl.textContent = '⚠️ Không tìm thấy câu hỏi nào trong file Word.'; }
+                    return;
+                }
+                var info = HW4.fromTopic({ questions: parsed });
+                if ($('hw4-mc-cnt')) $('hw4-mc-cnt').value = info.mc.count;
+                if ($('hw4-mc-pts')) $('hw4-mc-pts').value = info.mc.points;
+                if ($('hw4-mc-ans')) $('hw4-mc-ans').value = info.mc.answers.join('');
+                if ($('hw4-tf-cnt')) $('hw4-tf-cnt').value = info.tf.count;
+                if ($('hw4-tf-pts')) $('hw4-tf-pts').value = info.tf.points;
+                if ($('hw4-tf-ans')) $('hw4-tf-ans').value = info.tf.answers.map(function (a) { return a.map(function (v) { return v ? 'Đ' : 'S'; }).join(''); }).join(', ');
+                if ($('hw4-sa-cnt')) $('hw4-sa-cnt').value = info.sa.count;
+                if ($('hw4-sa-pts')) $('hw4-sa-pts').value = info.sa.points;
+                if ($('hw4-sa-ans')) $('hw4-sa-ans').value = info.sa.answers.join('; ');
+
+                // Tạo sẵn topic đề nếu thầy dùng chế độ Hiện cả đề
+                var newTid = 'topic_' + Date.now() + '_hw' + Math.random().toString(36).slice(2, 6);
+                var subj = ($('pdf-new-subject') && $('pdf-new-subject').value) || 'Hóa học';
+                var title = (($('pdf-new-title') && $('pdf-new-title').value) || '').trim() || file.name.replace(/\.docx$/i, '');
+                var newTopic = {
+                    id: newTid,
+                    title: parsed.length + ' CÂU HỎI TRẮC NGHIỆM',
+                    subtitle: title,
+                    subject: subj,
+                    grade: '',
+                    timeLimit: 45,
+                    questions: parsed,
+                    updatedAt: Date.now()
+                };
+                if (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) {
+                    savedTopics.push(newTopic);
+                    try { if (typeof saveToStorage === 'function') saveToStorage(); } catch (e) {}
+                }
+                HW4.topicId = newTid;
+                var tSel = $('hw4-topic-sel');
+                if (tSel) {
+                    var opt = document.createElement('option');
+                    opt.value = newTid;
+                    opt.textContent = title + ' (' + parsed.length + ' câu)';
+                    tSel.insertBefore(opt, tSel.children[1] || null);
+                    tSel.value = newTid;
+                }
+                HW4.updateTotalPreview();
+                if (stEl) {
+                    stEl.style.color = '#047857';
+                    stEl.textContent = '✅ Đã nhập ' + parsed.length + ' câu (P.I: ' + info.mc.count + ' • P.II: ' + info.tf.count + ' • P.III: ' + info.sa.count + ')';
+                }
+            } catch (err) {
+                if (stEl) { stEl.style.color = '#dc2626'; stEl.textContent = '⚠️ Lỗi đọc Word: ' + ((err && err.message) || err); }
+            } finally {
+                if (input) input.value = '';
+            }
         },
         gradeObjective: function (cfg, stuAns) {
             stuAns = stuAns || {};
@@ -36069,6 +36148,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         hwSetMode: function (m) { HW4.setMode(m); },
         hwOnPickTopic: function (tid) { HW4.onPickTopic(tid); },
         hwUpdateTotal: function () { HW4.updateTotalPreview(); },
+        hwImportWord: function (inp) { return HW4.importWordFile(inp); },
         hwPickMc: hwPickMc,
         hwPickTf: hwPickTf,
         hwSetSa: hwSetSa,
