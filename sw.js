@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.424 — Sửa lấy đúng ID môn học pdf-new-subject khi mở Ngân hàng đề)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.424';
+// Service Worker cho Lớp Học Thọ PWA (v4.425 — Thêm chế độ xuất nhiều đề từ Ngân hàng đề)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.425';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

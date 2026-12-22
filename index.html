@@ -30261,7 +30261,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
         '<label class="xw-rd"><input id="xw-o-exam" type="checkbox" checked> Đề thi (dành cho học sinh)</label>' +
         '<label class="xw-rd"><input id="xw-o-ans" type="checkbox" checked> Đề có đáp án (dành cho giáo viên)</label>' +
         '<label class="xw-rd"><input id="xw-o-key" type="checkbox" checked> Bảng đáp án</label>' +
-        '<div class="xw-f" style="margin-top:8px"><label>Mã đề (không bắt buộc)</label><input type="text" id="xw-code" maxlength="4" inputmode="numeric" placeholder="VD: 0101 — để trống nếu không cần"></div></div>' +
+        '<div class="xw-f" style="margin-top:8px;display:grid;grid-template-columns:1.3fr 1fr;gap:8px">' +
+        '<div><label>Mã đề (không bắt buộc)</label><input type="text" id="xw-code" maxlength="4" inputmode="numeric" placeholder="VD: 0101"></div>' +
+        '<div><label>Số lượng đề</label><input type="number" id="xw-count" min="1" max="20" value="1" onfocus="this.select()"></div>' +
+        '</div></div>' +
         '</div></div>' +
         '<div class="xw-foot"><button type="button" class="xw-btn gry" onclick="CODE162.close()">Hủy</button>' +
         '<button type="button" class="xw-btn go" id="xw-do" onclick="CODE162.doExport()">📄 Xuất file Word</button>' +
@@ -30496,32 +30499,62 @@ function enHeader(doc, cfg, ver, withAns, total) {
     }
     async function doExport() {
         if (S.busy) return;
-        var pk = pick(); if (!pk) return;
-        var opt = { exam: chk('xw-o-exam'), ans: chk('xw-o-ans'), key: chk('xw-o-key'), code: val('xw-code').replace(/\D/g, '').slice(0, 4) };
+        var pk0 = pick(); if (!pk0) return;
+        var baseCode = val('xw-code').replace(/\D/g, '').slice(0, 4);
+        var numExams = Math.max(1, Math.min(20, parseInt(val('xw-count') || '1', 10) || 1));
+        var opt = { exam: chk('xw-o-exam'), ans: chk('xw-o-ans'), key: chk('xw-o-key'), code: baseCode };
         if (!opt.exam && !opt.ans && !opt.key) { note('Chưa chọn tệp xuất', 'Hãy tích chọn ít nhất một loại: Đề thi / Đề có đáp án / Bảng đáp án.'); return; }
         var M = window.CODE93Mix;
         if (!M || !M.bankWord) { note('Chưa sẵn sàng', 'Chưa nạp được bộ xuất Word. Hãy tải lại trang rồi thử lại.'); return; }
         var info = readInfo(); saveInfo();
-        var tn = titleName(pk.sl);
+        var tn = titleName(pk0.sl);
         var base = 'De_' + safe(info.subject || S.sj, 'de_thi') + '_lop_' + safe(info.grade || String(S.g), '') + '_' + safe(tn, 'ngan_hang');
         opt.base = base.replace(/_+/g, '_').replace(/_$/, '');
         var btn = $('xw-do'); if (btn) btn.disabled = true;
         S.busy = true; progress('Đang chuẩn bị…');
         try {
             await ensureZip();
-            var files = await M.bankWord(pk.list, info, opt, progress);
-            var lackTxt = (pk.lack.length ? '\nLưu ý – không đủ câu: ' + pk.lack.join('; ') + '.' : '') + (pk.stat ? '\n' + pk.stat : ''), name;
-            if (files.length === 1) {
-                name = files[0].name;
-                download(new Blob([files[0].data], { type: DOCX }), name);
-                S.busy = false; note('Đã xuất file Word', 'Đã tải về “' + name + '” (' + pk.list.length + ' câu).' + lackTxt, true);
+            if (numExams === 1) {
+                var files = await M.bankWord(pk0.list, info, opt, progress);
+                var lackTxt = (pk0.lack.length ? '\nLưu ý – không đủ câu: ' + pk0.lack.join('; ') + '.' : '') + (pk0.stat ? '\n' + pk0.stat : ''), name;
+                if (files.length === 1) {
+                    name = files[0].name;
+                    download(new Blob([files[0].data], { type: DOCX }), name);
+                    S.busy = false; note('Đã xuất file Word', 'Đã tải về “' + name + '” (' + pk0.list.length + ' câu).' + lackTxt, true);
+                } else {
+                    progress('Đang nén thành 1 thư mục…');
+                    var root = 'Xuat_' + opt.base, zip = new JSZip();
+                    files.forEach(function (f) { zip.file(root + '/' + f.dir + '/' + f.name, f.data); });
+                    var blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+                    download(blob, root + '.zip');
+                    S.busy = false; note('Đã xuất file Word', 'Đã tải về “' + root + '.zip” (' + pk0.list.length + ' câu). Giải nén sẽ được thư mục “' + root + '” gồm ' + files.length + ' file Word.' + lackTxt, true);
+                }
             } else {
-                progress('Đang nén thành 1 thư mục…');
-                var root = 'Xuat_' + opt.base, zip = new JSZip();
-                files.forEach(function (f) { zip.file(root + '/' + f.dir + '/' + f.name, f.data); });
-                var blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
-                download(blob, root + '.zip');
-                S.busy = false; note('Đã xuất file Word', 'Đã tải về “' + root + '.zip” (' + pk.list.length + ' câu). Giải nén sẽ được thư mục “' + root + '” gồm ' + files.length + ' file Word.' + lackTxt, true);
+                var rootMulti = 'Xuat_' + opt.base + '_' + numExams + '_de';
+                var zipMulti = new JSZip();
+                var totalFiles = 0;
+                for (var ei = 0; ei < numExams; ei++) {
+                    progress('Đang tạo đề ' + (ei + 1) + '/' + numExams + '…');
+                    var pk = (ei === 0) ? pk0 : pick();
+                    if (!pk) break;
+                    var curCode = '';
+                    if (baseCode) {
+                        var nCode = parseInt(baseCode, 10) + ei;
+                        curCode = String(nCode).padStart(baseCode.length, '0');
+                    }
+                    var subDir = curCode ? ('Ma_' + curCode) : ('De_' + String(ei + 1).padStart(2, '0'));
+                    var curOpt = { exam: opt.exam, ans: opt.ans, key: opt.key, code: curCode, base: opt.base + (curCode ? ('_' + curCode) : ('_de' + (ei + 1))) };
+                    var eFiles = await M.bankWord(pk.list, info, curOpt, function () {});
+                    eFiles.forEach(function (f) {
+                        zipMulti.file(rootMulti + '/' + subDir + '/' + f.dir + '/' + f.name, f.data);
+                        totalFiles++;
+                    });
+                }
+                progress('Đang nén ' + numExams + ' đề thành 1 file ZIP…');
+                var multiBlob = await zipMulti.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+                download(multiBlob, rootMulti + '.zip');
+                S.busy = false;
+                note('Đã xuất ' + numExams + ' đề Word', 'Đã tải về “' + rootMulti + '.zip” gồm ' + numExams + ' đề (' + totalFiles + ' file Word, mỗi đề ' + pk0.list.length + ' câu).', true);
             }
         } catch (err) {
             console.error('[CODE162] export', err);
