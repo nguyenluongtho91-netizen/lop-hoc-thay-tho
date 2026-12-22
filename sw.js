@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.402 — Mở rộng Phiếu làm bài học sinh toàn màn hình)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.402';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.403 — Cân đối đều 4 cột Phần I & ghép ngang Phần II + III chuyên nghiệp)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.403';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
