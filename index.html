@@ -34559,12 +34559,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '</div>' +
                     '<div style="display:grid;grid-template-columns:' + (isFull ? '1fr' : 'repeat(auto-fit,minmax(160px,1fr))') + ';gap:10px;flex:1;align-content:start">' + saRows.join('') + '</div></div>';
             }
-            if (tfBlockHtml && saBlockHtml && !isFull && hwCfg.sa.count <= 4 && window.innerWidth >= 960) {
-                partsHtml += '<div style="display:grid;grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr);gap:14px;align-items:stretch;margin-bottom:14px">' + tfBlockHtml + saBlockHtml + '</div>';
-            } else {
-                if (tfBlockHtml) partsHtml += '<div style="margin-bottom:14px">' + tfBlockHtml + '</div>';
-                if (saBlockHtml) partsHtml += '<div style="margin-bottom:14px">' + saBlockHtml + '</div>';
-            }
+            if (tfBlockHtml) partsHtml += '<div style="margin-bottom:14px">' + tfBlockHtml + '</div>';
+            if (saBlockHtml) partsHtml += '<div style="margin-bottom:14px">' + saBlockHtml + '</div>';
             hwQuizHtml = '<div><div class="pdfd-step-lbl"><span>2. Phần Trắc nghiệm (' + (hwCfg.mode === 'sheet_only' ? 'Điền đáp án theo phiếu giấy' : 'Trả lời trực tiếp') + ')</span></div>' + partsHtml + '</div>';
         }
 
