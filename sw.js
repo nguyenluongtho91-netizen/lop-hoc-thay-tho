@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.419 — Đổi icon và tên Mắt thần thành Kính lúp / XEM NHƯ HS)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.419';
+// Service Worker cho Lớp Học Thọ PWA (v4.420 — Nâng cấp giao diện bảng Danh sách HS sang trọng, đồng bộ icon SVG)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.420';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
