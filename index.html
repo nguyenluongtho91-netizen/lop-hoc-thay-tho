@@ -35180,12 +35180,37 @@ function enHeader(doc, cfg, ver, withAns, total) {
         el.classList.toggle('hidden');
     }
 
+    function fetchDropPdfFallback(dropId, stuKey) {
+        var cachedMeta = (T.drops || _dropsCache || []).find(function (d) { return d && d.id === dropId; });
+        var cachedIdx = _dropsIndexCache[dropId] && _dropsIndexCache[dropId][stuKey];
+        var pMeta = (cachedMeta && cachedMeta.hwConfig) ? Promise.resolve(cachedMeta) : fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta');
+        var pIdx = (cachedIdx && cachedIdx.objAnswers) ? Promise.resolve(cachedIdx) : fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/index/' + encodeURIComponent(stuKey));
+        return Promise.all([pMeta, pIdx]).then(function (res) {
+            var meta = res[0], idx = res[1];
+            if (meta && meta.hwConfig && idx && idx.objAnswers && typeof HW4 !== 'undefined' && HW4.buildSummarySheetCanvas) {
+                var totalSc = (idx.score !== undefined && idx.score !== '') ? idx.score : (idx.objScore !== undefined ? String(idx.objScore) : '');
+                var c = HW4.buildSummarySheetCanvas(meta, idx, idx.essayScores, totalSc, idx.note || '');
+                if (c) {
+                    var bytes = buildPdfFromJpegs([{ dataUrl: c.toDataURL('image/jpeg', 0.92), w: c.width, h: c.height }]);
+                    return new Blob([bytes], { type: 'application/pdf' });
+                }
+            }
+            throw new Error('Không tìm thấy dữ liệu file.');
+        });
+    }
+
     function viewDropFile(dropId, stuKey) {
         toast('⏳ Đang tải file PDF...', 'info');
-        fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
-            if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file.');
-            var bytes = base64ToUint8(data.b64);
-            var u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        var cachedIdx = _dropsIndexCache[dropId] && _dropsIndexCache[dropId][stuKey];
+        var p = (cachedIdx && !cachedIdx.size && cachedIdx.objAnswers)
+            ? fetchDropPdfFallback(dropId, stuKey)
+            : fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
+                if (!data || !data.b64) return fetchDropPdfFallback(dropId, stuKey);
+                var bytes = base64ToUint8(data.b64);
+                return new Blob([bytes], { type: 'application/pdf' });
+            });
+        p.then(function (blob) {
+            var u = URL.createObjectURL(blob);
             window.open(u, '_blank');
         }).catch(function (err) {
             toast('Lỗi mở file: ' + (err && err.message || err), 'error');
@@ -35194,11 +35219,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function downloadDropFile(dropId, stuKey, label) {
         toast('⏳ Đang tải file PDF...', 'info');
-        fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
-            if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file.');
-            var bytes = base64ToUint8(data.b64);
+        var cachedIdx = _dropsIndexCache[dropId] && _dropsIndexCache[dropId][stuKey];
+        var p = (cachedIdx && !cachedIdx.size && cachedIdx.objAnswers)
+            ? fetchDropPdfFallback(dropId, stuKey)
+            : fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
+                if (!data || !data.b64) return fetchDropPdfFallback(dropId, stuKey);
+                var bytes = base64ToUint8(data.b64);
+                return new Blob([bytes], { type: 'application/pdf' });
+            });
+        p.then(function (blob) {
             var a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            a.href = URL.createObjectURL(blob);
             a.download = safeFilePart(label || stuKey) + '.pdf';
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
         }).catch(function (err) {
