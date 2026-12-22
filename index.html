@@ -34481,33 +34481,38 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var saQs = qsList.filter(function (q) { return q && q.type === 'sa'; });
             var partsHtml = '';
             if (hwCfg.mc && hwCfg.mc.count > 0) {
+                var mcPickedCount = 0;
+                for (var mpi = 0; mpi < hwCfg.mc.count; mpi++) { if (S.hwAns.mc[mpi]) mcPickedCount++; }
                 var mcRows = [];
                 for (var mi = 0; mi < hwCfg.mc.count; mi++) {
                     var qObj = mcQs[mi];
                     var picked = S.hwAns.mc[mi] || '';
                     if (isFull && qObj) {
-                        mcRows.push('<div style="padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px">' +
-                            '<div style="font-weight:800;font-size:14px;color:#0f172a;margin-bottom:6px">Câu ' + (mi + 1) + ': ' + qObj.text + '</div>' +
-                            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px">' +
+                        mcRows.push('<div style="padding:12px 14px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;margin-bottom:8px;box-shadow:0 2px 6px rgba(15,23,42,.03)">' +
+                            '<div style="font-weight:800;font-size:14.5px;color:#0f172a;margin-bottom:8px;line-height:1.45">Câu ' + (mi + 1) + ': ' + qObj.text + '</div>' +
+                            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">' +
                             (qObj.options || []).map(function (o) {
                                 var on = picked === o.letter;
-                                return '<button type="button" data-hw4-mc="' + mi + '" data-val="' + o.letter + '" onclick="PdfDrop.hwPickMc(' + mi + ',\'' + o.letter + '\')" style="text-align:left;padding:8px 10px;border-radius:9px;border:1.5px solid ' + (on ? '#2563eb' : '#cbd5e1') + ';background:' + (on ? '#eff6ff' : '#f8fafc') + ';font-weight:700;font-size:13px;cursor:pointer"><b>' + o.letter + '.</b> ' + o.text + '</button>';
+                                return '<button type="button" data-hw4-mc="' + mi + '" data-val="' + o.letter + '" onclick="PdfDrop.hwPickMc(' + mi + ',\'' + o.letter + '\')" style="text-align:left;padding:9px 12px;border-radius:10px;border:1.5px solid ' + (on ? '#2563eb' : '#cbd5e1') + ';background:' + (on ? '#eff6ff' : '#f8fafc') + ';color:' + (on ? '#1e40af' : '#1e293b') + ';font-weight:700;font-size:13.5px;cursor:pointer;transition:all .15s"><b>' + o.letter + '.</b> ' + o.text + '</button>';
                             }).join('') +
                             '</div></div>');
                     } else {
-                        mcRows.push('<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px">' +
-                            '<span style="font-weight:800;font-size:13px;color:#334155;min-width:52px">Câu ' + (mi + 1) + '</span>' +
-                            '<div style="display:flex;gap:6px">' +
+                        mcRows.push('<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#fff;border:1.5px solid ' + (picked ? '#93c5fd' : '#e2e8f0') + ';border-radius:12px;box-shadow:0 2px 6px rgba(15,23,42,.03)">' +
+                            '<span style="font-weight:900;font-size:13.5px;color:#1e293b;min-width:50px">Câu ' + (mi + 1) + '</span>' +
+                            '<div style="display:flex;gap:7px">' +
                             ['A', 'B', 'C', 'D'].map(function (lt) {
                                 var on = picked === lt;
-                                return '<button type="button" data-hw4-mc="' + mi + '" data-val="' + lt + '" onclick="PdfDrop.hwPickMc(' + mi + ',\'' + lt + '\')" style="width:36px;height:32px;border-radius:8px;border:1.5px solid ' + (on ? '#2563eb' : '#cbd5e1') + ';background:' + (on ? '#2563eb' : '#f8fafc') + ';color:' + (on ? '#fff' : '#334155') + ';font-weight:900;font-size:13px;cursor:pointer">' + lt + '</button>';
+                                return '<button type="button" data-hw4-mc="' + mi + '" data-val="' + lt + '" onclick="PdfDrop.hwPickMc(' + mi + ',\'' + lt + '\')" style="width:34px;height:34px;border-radius:50%;border:1.5px solid ' + (on ? '#2563eb' : '#cbd5e1') + ';background:' + (on ? 'linear-gradient(135deg,#2563eb,#1d4ed8)' : '#f8fafc') + ';color:' + (on ? '#fff' : '#334155') + ';font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:' + (on ? '0 3px 8px rgba(37,99,235,.3)' : 'none') + ';transition:all .15s">' + lt + '</button>';
                             }).join('') +
                             '</div></div>');
                     }
                 }
-                partsHtml += '<div style="background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:14px;padding:12px;margin-bottom:12px">' +
-                    '<div style="font-weight:900;font-size:14px;color:#0369a1;margin-bottom:8px">📘 PHẦN I. TRẮC NGHIỆM (' + hwCfg.mc.count + ' câu — ' + hwCfg.mc.points + ' điểm)</div>' +
-                    '<div style="display:grid;grid-template-columns:' + (isFull ? '1fr' : 'repeat(auto-fill,minmax(220px,1fr))') + ';gap:8px">' + mcRows.join('') + '</div></div>';
+                partsHtml += '<div style="background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border:1.5px solid #bae6fd;border-radius:16px;padding:14px;margin-bottom:14px">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+                        '<span style="font-weight:900;font-size:14.5px;color:#0369a1">📘 PHẦN I. TRẮC NGHIỆM (' + hwCfg.mc.count + ' câu — ' + hwCfg.mc.points + ' điểm)</span>' +
+                        '<span id="hw4-mc-progress" style="background:#fff;color:#0284c7;border:1px solid #7dd3fc;font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px">Đã chọn ' + mcPickedCount + '/' + hwCfg.mc.count + '</span>' +
+                    '</div>' +
+                    '<div style="display:grid;grid-template-columns:' + (isFull ? '1fr' : 'repeat(auto-fill,minmax(230px,1fr))') + ';gap:9px">' + mcRows.join('') + '</div></div>';
             }
             if (hwCfg.tf && hwCfg.tf.count > 0) {
                 var tfRows = [];
@@ -34515,37 +34520,41 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     var tq = tfQs[ti];
                     var tPicked = S.hwAns.tf[ti] || {};
                     var subLetters = ['a', 'b', 'c', 'd'];
-                    tfRows.push('<div style="padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px">' +
-                        '<div style="font-weight:800;font-size:14px;color:#0f172a;margin-bottom:6px">Câu ' + (ti + 1) + (isFull && tq ? ': ' + tq.text : ' (Đúng / Sai)') + '</div>' +
-                        '<div style="display:grid;grid-template-columns:' + (isFull ? '1fr' : 'repeat(auto-fit,minmax(140px,1fr))') + ';gap:6px">' +
+                    tfRows.push('<div style="background:#fff;border:1.5px solid #a7f3d0;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(5,150,105,.06)">' +
+                        '<div style="background:#d1fae5;padding:7px 12px;font-weight:900;font-size:13.5px;color:#065f46;border-bottom:1px solid #a7f3d0">Câu ' + (ti + 1) + (isFull && tq ? ': ' + tq.text : '') + '</div>' +
+                        '<div style="padding:8px 10px;display:flex;flex-direction:column;gap:6px">' +
                         subLetters.map(function (sl, sj) {
                             var curV = tPicked[sj];
-                            var optTxt = (isFull && tq && tq.options && tq.options[sj]) ? (sl + ') ' + tq.options[sj].text) : ('Ý ' + sl);
-                            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0">' +
-                                '<span style="font-size:13px;font-weight:700;color:#334155">' + optTxt + '</span>' +
-                                '<div style="display:flex;gap:4px;flex-shrink:0">' +
-                                    '<button type="button" data-hw4-tf="' + ti + '-' + sj + '-T" onclick="PdfDrop.hwPickTf(' + ti + ',' + sj + ',true)" style="padding:4px 9px;border-radius:6px;border:1.5px solid ' + (curV === true ? '#059669' : '#cbd5e1') + ';background:' + (curV === true ? '#059669' : '#fff') + ';color:' + (curV === true ? '#fff' : '#334155') + ';font-weight:900;font-size:12px;cursor:pointer">Đ</button>' +
-                                    '<button type="button" data-hw4-tf="' + ti + '-' + sj + '-F" onclick="PdfDrop.hwPickTf(' + ti + ',' + sj + ',false)" style="padding:4px 9px;border-radius:6px;border:1.5px solid ' + (curV === false ? '#dc2626' : '#cbd5e1') + ';background:' + (curV === false ? '#dc2626' : '#fff') + ';color:' + (curV === false ? '#fff' : '#334155') + ';font-weight:900;font-size:12px;cursor:pointer">S</button>' +
+                            var optTxt = (isFull && tq && tq.options && tq.options[sj]) ? (sl + ') ' + tq.options[sj].text) : ('Ý ' + sl + ')');
+                            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:#f8fafc;border-radius:9px;border:1px solid #e2e8f0">' +
+                                '<span style="font-size:13.5px;font-weight:800;color:#334155">' + optTxt + '</span>' +
+                                '<div style="display:flex;gap:6px;flex-shrink:0">' +
+                                    '<button type="button" data-hw4-tf="' + ti + '-' + sj + '-T" onclick="PdfDrop.hwPickTf(' + ti + ',' + sj + ',true)" style="width:32px;height:30px;border-radius:8px;border:1.5px solid ' + (curV === true ? '#059669' : '#cbd5e1') + ';background:' + (curV === true ? '#059669' : '#fff') + ';color:' + (curV === true ? '#fff' : '#334155') + ';font-weight:900;font-size:12.5px;cursor:pointer">Đ</button>' +
+                                    '<button type="button" data-hw4-tf="' + ti + '-' + sj + '-F" onclick="PdfDrop.hwPickTf(' + ti + ',' + sj + ',false)" style="width:32px;height:30px;border-radius:8px;border:1.5px solid ' + (curV === false ? '#dc2626' : '#cbd5e1') + ';background:' + (curV === false ? '#dc2626' : '#fff') + ';color:' + (curV === false ? '#fff' : '#334155') + ';font-weight:900;font-size:12.5px;cursor:pointer">S</button>' +
                                 '</div></div>';
                         }).join('') +
                         '</div></div>');
                 }
-                partsHtml += '<div style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:12px;margin-bottom:12px">' +
-                    '<div style="font-weight:900;font-size:14px;color:#047857;margin-bottom:8px">📗 PHẦN II. ĐÚNG / SAI (' + hwCfg.tf.count + ' câu — ' + hwCfg.tf.points + ' điểm)</div>' + tfRows.join('') + '</div>';
+                partsHtml += '<div style="background:linear-gradient(180deg,#ecfdf5 0%,#d1fae5 100%);border:1.5px solid #a7f3d0;border-radius:16px;padding:14px;margin-bottom:14px">' +
+                    '<div style="font-weight:900;font-size:14.5px;color:#047857;margin-bottom:10px">📗 PHẦN II. ĐÚNG / SAI (' + hwCfg.tf.count + ' câu — ' + hwCfg.tf.points + ' điểm)</div>' +
+                    '<div style="display:grid;grid-template-columns:' + (isFull ? '1fr' : 'repeat(auto-fit,minmax(220px,1fr))') + ';gap:10px">' + tfRows.join('') + '</div></div>';
             }
             if (hwCfg.sa && hwCfg.sa.count > 0) {
                 var saRows = [];
                 for (var si = 0; si < hwCfg.sa.count; si++) {
                     var sq = saQs[si];
                     var sVal = S.hwAns.sa[si] || '';
-                    saRows.push('<div style="display:flex;flex-direction:column;gap:4px;padding:8px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px">' +
-                        '<label style="font-weight:800;font-size:13px;color:#334155">Câu ' + (si + 1) + (isFull && sq ? ': ' + sq.text : '') + '</label>' +
-                        '<input type="text" value="' + esc(sVal) + '" oninput="PdfDrop.hwSetSa(' + si + ',this.value)" placeholder="Nhập đáp án số..." class="pdfd-input" style="padding:7px 10px;font-size:14px;font-weight:800">' +
+                    saRows.push('<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:#fff;border:1.5px solid #ddd6fe;border-radius:12px;box-shadow:0 2px 6px rgba(109,40,217,.05)">' +
+                        '<label style="font-weight:900;font-size:13.5px;color:#4c1d95">Câu ' + (si + 1) + (isFull && sq ? ': ' + sq.text : '') + '</label>' +
+                        '<input type="text" value="' + esc(sVal) + '" oninput="PdfDrop.hwSetSa(' + si + ',this.value)" placeholder="Nhập số..." class="pdfd-input" style="padding:8px 10px;font-size:15px;font-weight:900;text-align:center;letter-spacing:.5px">' +
                     '</div>');
                 }
-                partsHtml += '<div style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:14px;padding:12px;margin-bottom:12px">' +
-                    '<div style="font-weight:900;font-size:14px;color:#6d28d9;margin-bottom:8px">📙 PHẦN III. TRẢ LỜI NGẮN (' + hwCfg.sa.count + ' câu — ' + hwCfg.sa.points + ' điểm)</div>' +
-                    '<div style="display:grid;grid-template-columns:' + (isFull ? '1fr' : 'repeat(auto-fill,minmax(200px,1fr))') + ';gap:8px">' + saRows.join('') + '</div></div>';
+                partsHtml += '<div style="background:linear-gradient(180deg,#f5f3ff 0%,#ede9fe 100%);border:1.5px solid #ddd6fe;border-radius:16px;padding:14px;margin-bottom:14px">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+                        '<span style="font-weight:900;font-size:14.5px;color:#6d28d9">📙 PHẦN III. TRẢ LỜI NGẮN (' + hwCfg.sa.count + ' câu — ' + hwCfg.sa.points + ' điểm)</span>' +
+                        '<span style="font-size:12px;font-weight:700;color:#7c3aed">VD: 1256 hoặc 65,6</span>' +
+                    '</div>' +
+                    '<div style="display:grid;grid-template-columns:' + (isFull ? '1fr' : 'repeat(auto-fill,minmax(175px,1fr))') + ';gap:10px">' + saRows.join('') + '</div></div>';
             }
             hwQuizHtml = '<div><div class="pdfd-step-lbl"><span>2. Phần Trắc nghiệm (' + (hwCfg.mode === 'sheet_only' ? 'Điền đáp án theo phiếu giấy' : 'Trả lời trực tiếp') + ')</span></div>' + partsHtml + '</div>';
         }
@@ -34852,12 +34861,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (isFullBtn) {
                 b.style.borderColor = on ? '#2563eb' : '#cbd5e1';
                 b.style.background = on ? '#eff6ff' : '#f8fafc';
+                b.style.color = on ? '#1e40af' : '#1e293b';
             } else {
                 b.style.borderColor = on ? '#2563eb' : '#cbd5e1';
-                b.style.background = on ? '#2563eb' : '#f8fafc';
+                b.style.background = on ? 'linear-gradient(135deg,#2563eb,#1d4ed8)' : '#f8fafc';
                 b.style.color = on ? '#fff' : '#334155';
+                b.style.boxShadow = on ? '0 3px 8px rgba(37,99,235,.3)' : 'none';
             }
         });
+        var pr = $('hw4-mc-progress');
+        var totalMc = (S.meta && S.meta.hwConfig && S.meta.hwConfig.mc && S.meta.hwConfig.mc.count) || 0;
+        if (pr && totalMc) {
+            var cnt = Object.keys(S.hwAns.mc).filter(function (k) { return !!S.hwAns.mc[k]; }).length;
+            pr.textContent = 'Đã chọn ' + cnt + '/' + totalMc;
+        }
     }
     function hwPickTf(qi, si, val) {
         if (!S.hwAns) S.hwAns = { mc: {}, tf: {}, sa: {} };
