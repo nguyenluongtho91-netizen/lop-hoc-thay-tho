@@ -27804,6 +27804,19 @@ function parseExamRichLines(richLines) {
         emit(seg.slice(last));
         return out;
     }
+    function isChemFormulaLatex(tex) {
+        var s = String(tex || '').trim();
+        if (!s || /\\(?:frac|dfrac|tfrac|sqrt|int|sum|prod|lim|sin|cos|tan|cot|log|ln|left|right|begin|end|mathbb|vec|overline|widehat|alpha|beta|gamma|delta|theta|pi|sigma|omega|infty|le|ge|neq|approx|pm|mp)\b/i.test(s)) return false;
+        return /(?:CH|NH|OH|CO|NO|SO|PO|Cl|Br|Fe|Cu|Ag|Na|Al|Ca|Mg|Zn|Ba|Mn|Cr|Si|H_?2|O_?2|N_?2|_[nxy2-9]|\\rightleftharpoons|\\leftrightarrow|\\rightarrow)/.test(s);
+    }
+    function chemLatexToTagStr(tex) {
+        var s = String(tex || '').trim();
+        s = s.replace(/\\(?:mathrm|text|textrm|mathbf)\{([^{}]*)\}/g, '$1');
+        s = s.replace(/\\equiv/g, '\u2261').replace(/\\cdot/g, '\u00B7').replace(/\\times/g, '\u00D7').replace(/\\,/g, ' ');
+        s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>').replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>');
+        s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>').replace(/\^([0-9+\-]+)/g, '<sup>$1</sup>');
+        return chemTransform(s);
+    }
     function inlineXml(doc, str, f) {
         f = f || {};
         str = String(str == null ? '' : str).replace(new RegExp(TBL_RE_SRC, 'g'), '');
@@ -27834,7 +27847,10 @@ function parseExamRichLines(richLines) {
         out.split(/\uE000(\d+)\uE001/).forEach(function (part, idx) {
             if (idx % 2 === 0) { res += tagRuns(part, f); return; }
             var tk = toks[+part];
-            if (tk.m !== undefined) { doc.hasMath = true; var mtx = (doc.fmt === 'mathtype' && doc.mathObject) ? doc.mathObject(tk.m) : null; res += (mtx != null ? mtx : latexToOmml(tk.m)); }
+            if (tk.m !== undefined) {
+                if (isChemFormulaLatex(tk.m)) { res += tagRuns(chemLatexToTagStr(tk.m), f); }
+                else { doc.hasMath = true; var mtx = (doc.fmt === 'mathtype' && doc.mathObject) ? doc.mathObject(tk.m) : null; res += (mtx != null ? mtx : latexToOmml(tk.m)); }
+            }
             else if (tk.img) res += doc.imageRun(tk.img);
         });
         return res;
