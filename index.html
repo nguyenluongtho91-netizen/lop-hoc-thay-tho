@@ -32388,41 +32388,30 @@ function enHeader(doc, cfg, ver, withAns, total) {
             // Outer border
             rr(36, 32, W - 72, H - 64, 10, null, '#0f766e', 2.5);
 
-            // Header Box
-            rr(54, 48, W - 108, 250, 8, '#ffffff', '#0f766e', 2);
-            txt('LỚP HỌC THẦY THỌ', W / 2, 74, '900 18px Roboto, Arial, sans-serif', '#0f766e', 'center');
-            txt(String(dropMeta.title || 'PHIẾU BÀI TẬP VỀ NHÀ').toUpperCase(), W / 2, 108, '900 24px Roboto, Arial, sans-serif', '#0f172a', 'center');
+            // Header Box (trên chỉ hiển thị thông tin HS + 1 ô TỔNG ĐIỂM nổi bật)
+            rr(54, 48, W - 108, 194, 8, '#ffffff', '#0f766e', 2);
+            txt('LỚP HỌC THẦY THỌ', W / 2, 72, '900 17px Roboto, Arial, sans-serif', '#0f766e', 'center');
+            txt(String(dropMeta.title || 'PHIẾU BÀI TẬP VỀ NHÀ').toUpperCase(), W / 2, 102, '900 23px Roboto, Arial, sans-serif', '#0f172a', 'center');
 
-            var dStr = stu.submittedAt ? new Date(stu.submittedAt).toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN');
-            txt('Môn: ' + (dropMeta.subject || '—'), 74, 144, '700 17px Roboto, Arial, sans-serif', '#334155');
-            txt('Ngày: ' + dStr, W - 74, 144, '700 17px Roboto, Arial, sans-serif', '#334155', 'right');
-            txt('Họ và tên: ' + (stu.name || '—'), 74, 174, '900 19px Roboto, Arial, sans-serif', '#0f172a');
-            txt('Lớp: ' + (dropMeta.className || '—') + (stu.code ? '   •   Mã HS: ' + stu.code : ''), W - 74, 174, '700 17px Roboto, Arial, sans-serif', '#334155', 'right');
+            var dStr = stu.submittedAt ? fmtVnDateTime(stu.submittedAt) : fmtVnDateTime(Date.now());
+            txt('Họ và tên: ' + (stu.name || '—'), 74, 146, '900 20px Roboto, Arial, sans-serif', '#0f172a');
+            txt('Lớp: ' + (dropMeta.className || '—') + (stu.code ? '   •   Mã HS: ' + stu.code : '') + '   •   Môn: ' + (dropMeta.subject || '—'), 74, 178, '700 16px Roboto, Arial, sans-serif', '#334155');
+            txt('Ngày nộp: ' + dStr, 74, 208, '700 15.5px Roboto, Arial, sans-serif', '#475569');
 
-            // 5 Score Boxes: PHAN I | PHAN II | PHAN III | TU LUAN | TONG DIEM
             var esArr = Array.isArray(essayScores) && essayScores.length ? essayScores : (Array.isArray(stu.essayScores) ? stu.essayScores : []);
             var esSum = esArr.length ? r2(esArr.reduce(function (a, b) { return a + (Number(b) || 0); }, 0)) : (stu.essayTotal !== undefined ? Number(stu.essayTotal) : null);
             var esMax = (cfg.essay && cfg.essay.enabled && Array.isArray(cfg.essay.maxPoints)) ? r2(cfg.essay.maxPoints.reduce(function (a, b) { return a + (Number(b) || 0); }, 0)) : 0;
             var dispTotal = (totalScoreStr && totalScoreStr !== '—' && totalScoreStr !== 'Chưa ghi điểm') ? totalScoreStr : String(r2(gRes.objScore + (esSum || 0)));
 
-            var cols = [
-                { lbl: 'PHẦN I', val: gRes.mcScore + ' / ' + (cfg.mc ? cfg.mc.points : 0), bg: '#0f766e', fg: '#0f172a' },
-                { lbl: 'PHẦN II', val: gRes.tfScore + ' / ' + (cfg.tf ? cfg.tf.points : 0), bg: '#0f766e', fg: '#0f172a' },
-                { lbl: 'PHẦN III', val: gRes.saScore + ' / ' + (cfg.sa ? cfg.sa.points : 0), bg: '#0f766e', fg: '#0f172a' },
-                { lbl: 'TỰ LUẬN', val: (esSum !== null ? esSum : '—') + (esMax ? ' / ' + esMax : ''), bg: '#0f766e', fg: '#0f172a' },
-                { lbl: 'TỔNG ĐIỂM', val: dispTotal, bg: '#b91c1c', fg: '#b91c1c', boxBg: '#fef2f2' }
-            ];
-            var bx0 = 74, bw = (W - 148) / 5, by = 198, bh = 84;
-            cols.forEach(function (cl, idx) {
-                var x = bx0 + idx * bw;
-                rr(x + 2, by, bw - 4, 28, 4, cl.bg, cl.bg, 1);
-                txt(cl.lbl, x + bw / 2, by + 14, '900 14px Roboto, Arial, sans-serif', '#ffffff', 'center');
-                rr(x + 2, by + 28, bw - 4, bh - 28, 4, cl.boxBg || '#ffffff', cl.bg, 1.5);
-                txt(cl.val, x + bw / 2, by + 28 + (bh - 28) / 2, '900 22px Roboto, Arial, sans-serif', cl.fg, 'center');
-            });
+            // Chỉ 1 ô TỔNG ĐIỂM duy nhất ở góc phải đầu phiếu
+            var tbx = W - 294, tby = 132, tbw = 220, tbh = 92;
+            rr(tbx, tby, tbw, 28, 6, '#b91c1c', '#b91c1c', 1);
+            txt('TỔNG ĐIỂM', tbx + tbw / 2, tby + 14, '900 14px Roboto, Arial, sans-serif', '#ffffff', 'center');
+            rr(tbx, tby + 28, tbw, tbh - 28, 6, '#fef2f2', '#b91c1c', 1.8);
+            txt(dispTotal, tbx + tbw / 2, tby + 28 + (tbh - 28) / 2, '900 28px Roboto, Arial, sans-serif', '#b91c1c', 'center');
 
             // Note box
-            var curY = 312;
+            var curY = 258;
             rr(54, curY, W - 108, 60, 6, '#fffbeb', '#cbd5e1', 1.5);
             txt('Nhận xét của giáo viên:', 70, curY + 18, '800 14px Roboto, Arial, sans-serif', '#475569');
             txt((noteVal && noteVal !== 'Không có lời phê thêm.') ? noteVal : '—', 70, curY + 42, '700 16px Roboto, Arial, sans-serif', '#92400e');
@@ -32432,7 +32421,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var mcCfg = cfg.mc || { count: 0, points: 0, answers: [] };
             if (mcCfg.count > 0) {
                 rr(54, curY, W - 108, 34, 6, '#e2e8f0', '#cbd5e1', 1);
-                txt('PHẦN I. Câu hỏi nhiều phương án lựa chọn (' + gRes.mcRight + '/' + mcCfg.count + ' câu đúng — ' + gRes.mcScore + '/' + mcCfg.points + ' đ)', 70, curY + 17, '900 15px Roboto, Arial, sans-serif', '#0f172a');
+                txt('PHẦN I. Câu hỏi nhiều phương án lựa chọn (' + gRes.mcRight + '/' + mcCfg.count + ' câu đúng)', 70, curY + 17, '900 15px Roboto, Arial, sans-serif', '#0f172a');
+                rr(W - 210, curY + 4, 146, 26, 6, '#ecfdf5', '#0f766e', 1.2);
+                txt(gRes.mcScore + ' / ' + mcCfg.points + ' đ', W - 137, curY + 17, '900 14.5px Roboto, Arial, sans-serif', '#0f766e', 'center');
                 curY += 42;
                 var half = Math.ceil(mcCfg.count / 2);
                 var rowH = 36;
@@ -32473,7 +32464,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var tfCfg = cfg.tf || { count: 0, points: 0, answers: [] };
             if (tfCfg.count > 0) {
                 rr(54, curY, W - 108, 34, 6, '#e2e8f0', '#cbd5e1', 1);
-                txt('PHẦN II. Câu trắc nghiệm đúng sai (' + gRes.tfScore + '/' + tfCfg.points + ' đ)', 70, curY + 17, '900 15px Roboto, Arial, sans-serif', '#0f172a');
+                txt('PHẦN II. Câu trắc nghiệm đúng sai', 70, curY + 17, '900 15px Roboto, Arial, sans-serif', '#0f172a');
+                rr(W - 210, curY + 4, 146, 26, 6, '#ecfdf5', '#0f766e', 1.2);
+                txt(gRes.tfScore + ' / ' + tfCfg.points + ' đ', W - 137, curY + 17, '900 14.5px Roboto, Arial, sans-serif', '#0f766e', 'center');
                 curY += 42;
                 var colsPerRow = Math.min(3, tfCfg.count);
                 var cardW = (W - 108 - (colsPerRow - 1) * 14) / colsPerRow;
@@ -32515,7 +32508,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var saCfg = cfg.sa || { count: 0, points: 0, answers: [] };
             if (saCfg.count > 0) {
                 rr(54, curY, W - 108, 34, 6, '#e2e8f0', '#cbd5e1', 1);
-                txt('PHẦN III. Câu trắc nghiệm trả lời ngắn (' + gRes.saRight + '/' + saCfg.count + ' câu đúng — ' + gRes.saScore + '/' + saCfg.points + ' đ)', 70, curY + 17, '900 15px Roboto, Arial, sans-serif', '#0f172a');
+                txt('PHẦN III. Câu trắc nghiệm trả lời ngắn (' + gRes.saRight + '/' + saCfg.count + ' câu đúng)', 70, curY + 17, '900 15px Roboto, Arial, sans-serif', '#0f172a');
+                rr(W - 210, curY + 4, 146, 26, 6, '#ecfdf5', '#0f766e', 1.2);
+                txt(gRes.saScore + ' / ' + saCfg.points + ' đ', W - 137, curY + 17, '900 14.5px Roboto, Arial, sans-serif', '#0f766e', 'center');
                 curY += 42;
                 var saCols = Math.min(4, saCfg.count);
                 var saW = (W - 108 - (saCols - 1) * 12) / saCols;

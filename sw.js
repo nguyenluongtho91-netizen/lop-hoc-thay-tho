@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.411 — Nâng cấp AI chấm Tự luận độ chính xác cao khi không có đáp án mẫu)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.411';
+// Service Worker cho Lớp Học Thọ PWA (v4.412 — Phiếu kết quả: đầu phiếu chỉ có Tổng điểm, điểm từng phần đặt cạnh tiêu đề phần)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.412';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
