@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.403 — Cân đối đều 4 cột Phần I & ghép ngang Phần II + III chuyên nghiệp)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.403';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.404 — Đặt độ rộng Phiếu làm bài chuẩn 1180px cân đối)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.404';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
