@@ -33483,9 +33483,31 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
+    function buildObjectiveFallbackPdf(stuKey) {
+        var idx = T.indexMap && T.indexMap[stuKey];
+        if (T.meta && T.meta.hwConfig && idx && idx.objAnswers && typeof HW4 !== 'undefined' && HW4.buildSummarySheetCanvas) {
+            var totalSc = (idx.score !== undefined && idx.score !== '') ? idx.score : (idx.objScore !== undefined ? String(idx.objScore) : '');
+            var c = HW4.buildSummarySheetCanvas(T.meta, idx, idx.essayScores, totalSc, idx.note || '');
+            if (c) {
+                var bytes = buildPdfFromJpegs([{ dataUrl: c.toDataURL('image/jpeg', 0.92), w: c.width, h: c.height }]);
+                return { blob: new Blob([bytes], { type: 'application/pdf' }), bytes: bytes, meta: { fileName: 'Phieu_' + safeFilePart(idx.name || stuKey) + '.pdf' } };
+            }
+        }
+        return null;
+    }
+
     function fetchStudentPdfBlob(stuKey) {
+        var idx = T.indexMap && T.indexMap[stuKey];
+        if (idx && !idx.size) {
+            var fb = buildObjectiveFallbackPdf(stuKey);
+            if (fb) return Promise.resolve(fb);
+        }
         return fbReq('GET', 'pdf_drops/' + T.meta.id + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
-            if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file PDF.');
+            if (!data || !data.b64) {
+                var fb2 = buildObjectiveFallbackPdf(stuKey);
+                if (fb2) return fb2;
+                throw new Error('Không tìm thấy dữ liệu file PDF.');
+            }
             var bytes = base64ToUint8(data.b64);
             return { blob: new Blob([bytes], { type: 'application/pdf' }), bytes: bytes, meta: data };
         });

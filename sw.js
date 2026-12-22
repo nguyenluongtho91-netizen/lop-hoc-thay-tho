@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.407 — Cho phép nộp bài khi bỏ trống Tự luận 0đ)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.407';
+// Service Worker cho Lớp Học Thọ PWA (v4.408 — Tự tạo PDF phiếu bài làm khi HS không nộp ảnh Tự luận)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.408';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
