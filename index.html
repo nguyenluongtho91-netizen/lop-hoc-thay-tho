@@ -32177,7 +32177,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     var pdfjsLib = await ensurePdfJs();
                     var pBuf = await file.arrayBuffer();
                     var pdf = await pdfjsLib.getDocument({ data: new Uint8Array(pBuf) }).promise;
-                    var richPdfLines = [];
+                    var richPdfLines = [], pdfPlainLines = [];
                     for (var pn = 1; pn <= (pdf.numPages || 1); pn++) {
                         var page = await pdf.getPage(pn);
                         var tc = await page.getTextContent();
@@ -32192,12 +32192,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         });
                         if (curLine.length) rows.push(curLine.join(' ').replace(/\s+/g, ' ').trim());
                         rows.filter(Boolean).forEach(function (txtLine) {
-                            richPdfLines.push({ text: txtLine, html: esc(txtLine), runs: [{ text: txtLine }] });
+                            pdfPlainLines.push(txtLine);
+                            richPdfLines.push(txtLine.split('').map(function (ch) { return { ch: ch }; }));
                         });
                     }
                     parsed = parseExamRichLines(richPdfLines) || [];
                     // Bổ sung nhận diện bảng đáp án nhanh cuối file PDF (VD: 1A 2B 3C... hoặc 1.A 2.B...)
-                    var fullPdfTxt = richPdfLines.map(function (x) { return x.text; }).join('\n');
+                    var fullPdfTxt = pdfPlainLines.join('\n');
                     var mcQsInPdf = parsed.filter(function (q) { return q && q.type === 'mc'; });
                     if (mcQsInPdf.length) {
                         var ansMatches = [];
