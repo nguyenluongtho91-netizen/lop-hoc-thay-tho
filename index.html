@@ -33888,13 +33888,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             : '')) +
                       (mySub.size > 0 ? '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(mySub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:8px 12px;font-size:13px;white-space:nowrap">👁️ Xem lại bài nộp</button>' : ''))
                     : '';
+                var isHw4 = Boolean(d.hwConfig && d.hwConfig.mode && d.hwConfig.mode !== 'photo_only');
+                var hwBadge = isHw4 ? '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:900;background:#dbeafe;color:#1d4ed8;margin-left:6px">⚡ Trắc nghiệm + Tự luận</span>' : '';
+                var openBtnLabel = mySub ? '🔁 Làm / Nộp lại' : (isHw4 ? '📝 Làm bài &amp; Nộp ảnh' : '📤 Nộp bài (PDF/Ảnh)');
                 var btnHtml = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
                     viewBtn +
-                    (isLocked ? '' : '<button type="button" onclick="PdfDrop.openFromClass(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:8px 14px;font-size:13px;white-space:nowrap">' + (mySub ? '🔁 Nộp lại' : '📤 Nộp bài (PDF/Ảnh)') + '</button>') +
+                    (isLocked ? '' : '<button type="button" onclick="PdfDrop.openFromClass(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:8px 14px;font-size:13px;white-space:nowrap">' + openBtnLabel + '</button>') +
                     '</div>';
                 var cardHtml = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;margin-bottom:8px">' +
                     '<div style="min-width:0;flex:1">' +
-                        '<div style="font-weight:900;color:#0f172a;font-size:14.5px">' + ordBadge + esc(d.title) + newBadge + '</div>' +
+                        '<div style="font-weight:900;color:#0f172a;font-size:14.5px">' + ordBadge + esc(d.title) + hwBadge + newBadge + '</div>' +
                         crHtml +
                         dlHtml +
                         stHtml +
