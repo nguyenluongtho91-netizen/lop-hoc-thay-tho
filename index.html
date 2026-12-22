@@ -29842,7 +29842,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     /* Cây dữ liệu: [{id, n, items:[{id, n, key, cnt, lv}]}] */
     function tree(sj, g) {
         var B = bank(), out = [], cur = null;
-        if (!B || !sj || !g) return out;
+        if (!B || !sj || g === '' || g === null || g === undefined) return out;
         B.lessonsOf(sj, g).forEach(function (x) {
             if (x.h) { cur = { id: x.id, n: x.n, items: [] }; out.push(cur); return; }
             if (!cur) { cur = { id: '_0', n: '', items: [] }; out.push(cur); }
@@ -30266,7 +30266,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
         inp('xw-year', 'Năm học', 'VD: 2026 – 2027') + inp('xw-time', 'Thời gian làm bài (phút)', 'VD: 50') +
         '</div></details>' +
         '<div class="xw-main">' +
-        '<div class="xw-left"><div class="xw-bar"><label><input id="xw-all" type="checkbox" class="xw-cb" onchange="CODE162.toggleAll(this.checked)"> Chọn tất cả (cả khối)</label>' +
+        '<div class="xw-left"><div class="xw-bar"><label><input id="xw-all" type="checkbox" class="xw-cb" onchange="CODE162.toggleAll(this.checked)"> Chọn tất cả</label>' +
+        '<select id="xw-grade-sel" onchange="CODE162.switchGrade(this.value)" style="border:1px solid #a5b4fc;background:#fff;color:#312e81;border-radius:999px;font-size:13px;font-weight:900;padding:4px 10px;cursor:pointer">' +
+        '<option value="0">🌱 Củng cố nền tảng</option>' +
+        [6,7,8,9,10,11,12].map(function (g) { return '<option value="' + g + '">Lớp ' + g + '</option>'; }).join('') +
+        '</select>' +
         '<button type="button" class="xw-pill" onclick="CODE162.expandAll(true)">Mở hết chương</button><button type="button" class="xw-pill" onclick="CODE162.expandAll(false)">Thu gọn</button></div>' +
         '<div id="xw-tree" class="xw-tree"></div></div>' +
         '<div class="xw-right">' +
@@ -30337,7 +30341,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     /* ===================== Dữ liệu ngân hàng ===================== */
     function tree(sj, g) {
         var B = bank(), out = [], cur = null;
-        if (!B || !sj || !g) return out;
+        if (!B || !sj || g === '' || g === null || g === undefined) return out;
         B.lessonsOf(sj, g).forEach(function (x) {
             if (x.h) { cur = { id: x.id, n: x.n, items: [] }; out.push(cur); return; }
             if (!cur) { cur = { id: '_0', n: '', items: [] }; out.push(cur); }
@@ -30356,7 +30360,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         INFO.forEach(function (k) {
             var el = $(fieldId(k)); if (!el) return;
             if (k === 'subject') el.value = S.sj;
-            else if (k === 'grade') el.value = S.g ? String(S.g) : '';
+            else if (k === 'grade') el.value = (S.g === 0) ? 'Nền tảng' : (S.g ? String(S.g) : '');
             else el.value = own[k] != null ? own[k] : (mx[k] || '');   // lần đầu lấy thông tin trường từ mục TRỘN ĐỀ THI
         });
     }
@@ -30364,12 +30368,21 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function saveInfo() { try { var o = readInfo(); delete o.subject; delete o.grade; localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} }
     function onInfo(k) { if (k) S.touched[k] = true; saveInfo(); }
     /* ===================== Mở trang ===================== */
+    function switchGrade(gVal) {
+        var g = parseInt(gVal, 10);
+        if (isNaN(g)) return;
+        S.g = g; S.sel = {}; S.col = {};
+        tree(S.sj, S.g).forEach(function (c) { c.items.forEach(function (it) { if (it.cnt) S.sel[it.key] = true; }); });
+        fillInfo();
+        renderTree();
+    }
     function open(sj, g, kind, id) {
         var B = bank(); if (!B) return;
         build();
         S.onPick = null;
         var pkBtn = $('xw-pick-hw4'); if (pkBtn) pkBtn.style.display = 'none';
         S.sj = sj; S.g = g; S.sel = {}; S.col = {}; S.touched = {}; S.busy = false;
+        var gSel = $('xw-grade-sel'); if (gSel) gSel.value = String(g);
         tree(sj, g).forEach(function (c) {
             if (kind === 'root') c.items.forEach(function (it) { if (it.cnt) S.sel[it.key] = true; });
             if (kind === 'chap' && c.id === id) c.items.forEach(function (it) { if (it.cnt) S.sel[it.key] = true; });
@@ -30610,7 +30623,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function openForHw4(sj, g, cb) {
         var B = bank(); if (!B) { alert('Ngân hàng đề chưa sẵn sàng.'); return; }
-        open(sj || 'Toán', g || 12, 'root', '');
+        open(sj || 'Toán', (g === 0 || g) ? g : 12, 'root', '');
         S.onPick = (typeof cb === 'function') ? cb : null;
         var pkBtn = $('xw-pick-hw4');
         if (pkBtn) pkBtn.style.display = S.onPick ? 'inline-block' : 'none';
@@ -30623,7 +30636,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         if (typeof cb === 'function') cb(pk.list, info, pk);
     }
 
-    window.CODE162 = { open: open, openForHw4: openForHw4, doPickForHw4: doPickForHw4, close: close, closeNote: closeNote, onInfo: onInfo, renderTree: renderTree,
+    window.CODE162 = { open: open, openForHw4: openForHw4, doPickForHw4: doPickForHw4, switchGrade: switchGrade, close: close, closeNote: closeNote, onInfo: onInfo, renderTree: renderTree,
         toggleAll: toggleAll, expandAll: expandAll, updateSummary: updateSummary, doExport: doExport };
 })();
 </script>
