@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.389 — Phiếu BTVN 4 phần: Trắc nghiệm + Tự luận chụp ảnh & chấm chạm)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.389';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.390 — Gấp gọn danh sách đợt thu phiếu đã tạo)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.390';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

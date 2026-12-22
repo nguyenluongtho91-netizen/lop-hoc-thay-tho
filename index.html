@@ -32200,16 +32200,30 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '<button type="button" onclick="PdfDrop.createDrop()" class="pdfd-btn pdfd-btn-primary w-full" style="width:100%;padding:12px 16px;font-size:14px">✨ TẠO LINK NỘP BÀI</button>' +
             '</div>';
 
+        var openDropsCount = 0, closedDropsCount = 0;
+        T.drops.forEach(function (d) {
+            var isExp = Boolean(d.deadline && Date.now() > d.deadline);
+            if (d.closed || isExp) closedDropsCount++; else openDropsCount++;
+        });
+        var isExpanded = !!T.dropsExpanded;
         var listHtml = '<div class="pdfd-card">' +
-            '<div class="flex items-center justify-between" style="margin-bottom:16px">' +
-                '<div class="pdfd-card-title" style="margin:0">📂 CÁC ĐỢT THU PHIẾU ĐÃ TẠO (' + T.drops.length + ')</div>' +
-                '<button type="button" onclick="PdfDrop.refreshList()" class="pdfd-btn pdfd-btn-soft-slate">🔄 Làm mới</button>' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap" style="margin-bottom:' + (isExpanded ? '16px' : '10px') + '">' +
+                '<div class="pdfd-card-title" style="margin:0;cursor:pointer" onclick="PdfDrop.toggleDropsList()">📂 CÁC ĐỢT THU PHIẾU ĐÃ TẠO (' + T.drops.length + ')</div>' +
+                '<div style="display:flex;align-items:center;gap:6px">' +
+                    '<button type="button" onclick="PdfDrop.toggleDropsList()" class="pdfd-btn ' + (isExpanded ? 'pdfd-btn-soft-slate' : 'pdfd-btn-primary') + '" style="padding:7px 12px;font-size:12.5px">' + (isExpanded ? '🔼 Thu gọn' : '📂 Mở danh sách (' + T.drops.length + ')') + '</button>' +
+                    '<button type="button" onclick="PdfDrop.refreshList()" class="pdfd-btn pdfd-btn-soft-slate">🔄 Làm mới</button>' +
+                '</div>' +
             '</div>';
 
         if (errMsg) {
             listHtml += '<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold">⚠️ ' + esc(errMsg) + '</div>';
         } else if (!T.drops.length) {
             listHtml += '<div class="text-center py-12 text-slate-400 font-semibold text-sm">Chưa có đợt thu phiếu nào. Thầy hãy tạo ở khung bên trái.</div>';
+        } else if (!isExpanded) {
+            listHtml += '<div onclick="PdfDrop.toggleDropsList()" style="cursor:pointer;padding:12px 14px;border-radius:12px;background:#f8fafc;border:1.5px dashed #cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+                '<span style="font-size:13px;font-weight:700;color:#334155">🟢 <b style="color:#059669">' + openDropsCount + '</b> đang mở &nbsp;•&nbsp; 🔒/⏰ <b style="color:#64748b">' + closedDropsCount + '</b> đã đóng/hết hạn</span>' +
+                '<span style="font-size:12.5px;font-weight:800;color:#be123c">Bấm để mở danh sách →</span>' +
+            '</div>';
         } else {
             listHtml += '<div style="display:flex;flex-direction:column;gap:10px">';
             T.drops.forEach(function (d) {
@@ -35855,6 +35869,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     }
 
     window.PdfDrop = {
+        toggleDropsList: function () { T.dropsExpanded = !T.dropsExpanded; renderListView(); },
         hwSetMode: function (m) { HW4.setMode(m); },
         hwOnPickTopic: function (tid) { HW4.onPickTopic(tid); },
         hwUpdateTotal: function () { HW4.updateTotalPreview(); },
