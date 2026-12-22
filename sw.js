@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.427 — Sửa công thức Hóa học trong $...$ xuất Word chữ đứng chuẩn, không nghiêng)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.427';
+// Service Worker cho Lớp Học Thọ PWA (v4.428 — Cân chỉnh tiêu đề file Word tối giản, cân đối chuẩn Bộ)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.428';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
