@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.423 — Thêm nút Chỉ Trắc nghiệm 3 phần bỏ Tự luận thang 10đ)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.423';
+// Service Worker cho Lớp Học Thọ PWA (v4.424 — Sửa lấy đúng ID môn học pdf-new-subject khi mở Ngân hàng đề)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.424';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

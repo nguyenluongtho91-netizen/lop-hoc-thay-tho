@@ -32335,8 +32335,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 alert('Bộ Ngân hàng đề chưa sẵn sàng. Vui lòng tải lại trang.');
                 return;
             }
-            var rawSubj = ($('pdf-new-subj') && $('pdf-new-subj').value) || '';
-            var subj = /hóa/i.test(rawSubj) ? 'Hóa học' : 'Toán';
+            var rawSubj = ($('pdf-new-subject') && $('pdf-new-subject').value) || ($('pdf-new-subj') && $('pdf-new-subj').value) || '';
+            var subj = /h[oó]a/i.test(rawSubj) ? 'Hóa học' : (/l[iíý]/i.test(rawSubj) ? 'Vật lí' : 'Toán');
             var rawCls = ($('pdf-new-cls') && $('pdf-new-cls').value) || '';
             var mG = rawCls.match(/(\d{1,2})/);
             var grade = mG ? parseInt(mG[1], 10) : 12;
