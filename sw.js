@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.410 — Tích hợp AI Gemini gợi ý chấm Tự luận trong Grader)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.410';
+// Service Worker cho Lớp Học Thọ PWA (v4.411 — Nâng cấp AI chấm Tự luận độ chính xác cao khi không có đáp án mẫu)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.411';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

@@ -36660,22 +36660,28 @@ function enHeader(doc, cfg, ver, withAns, total) {
         try { rubric = ($('pg-ai-rubric') && $('pg-ai-rubric').value) ? $('pg-ai-rubric').value : (localStorage.getItem('hw4_ai_rubric_' + G.dropId) || ''); } catch (e) {}
 
         var parts = [];
-        var promptTxt = 'Bạn là giáo viên chấm bài Tự luận môn ' + ((dropMeta && dropMeta.subject) || 'Toán/Hóa') + '.\n' +
-            'Hãy đọc kỹ bài làm viết tay của học sinh trong các ảnh đính kèm và chấm điểm chính xác.\n' +
+        var hasRubric = Boolean(rubric && rubric.trim());
+        var promptTxt = 'Bạn là giáo viên giỏi môn ' + ((dropMeta && dropMeta.subject) || 'Toán/Hóa') + ' (THCS/THPT), chấm bài Tự luận cực kỳ cẩn thận và chính xác.\n' +
+            (dropMeta && dropMeta.title ? ('Tên bài: ' + dropMeta.title + '\n') : '') +
             (esMaxArr.length
                 ? 'Phần Tự luận có ' + esMaxArr.length + ' câu với điểm tối đa lần lượt là: [' + esMaxArr.join(', ') + '] điểm.\n'
                 : 'Hãy chấm tổng điểm bài làm trên thang điểm 10 (hoặc theo thang điểm trong đáp án mẫu).\n') +
-            (rubric ? ('ĐÁP ÁN & THANG ĐIỂM MẪU CỦA GIÁO VIÊN:\n' + rubric + '\n') : '') +
-            'Quy tắc chấm:\n' +
-            '- Chấp nhận các cách giải đúng khác với đáp án mẫu.\n' +
-            '- Phần học sinh gạch bỏ không chấm; câu nào không làm cho 0 điểm.\n' +
+            (hasRubric
+                ? ('ĐÁP ÁN & THANG ĐIỂM MẪU CỦA GIÁO VIÊN:\n' + rubric.trim() + '\n')
+                : 'CHƯA CÓ ĐÁP ÁN MẪU — BẮT BUỘC thực hiện 2 bước:\n' +
+                  'Bước 1: Đọc kỹ đề bài (nếu thấy trong ảnh hoặc từ nội dung bài làm) và TỰ GIẢI CHÍNH XÁC từng câu ra nháp (kiểm tra lại phép tính, cân bằng phương trình hóa học, điều kiện, đơn vị).\n' +
+                  'Bước 2: So sánh từng bước bài làm viết tay của học sinh với lời giải chuẩn vừa tính để chấm điểm công bằng.\n') +
+            'Quy tắc chấm nghiêm ngặt:\n' +
+            '- Chấp nhận mọi cách giải đúng hợp lệ khác với cách thông thường.\n' +
+            '- Phần học sinh gạch bỏ không chấm; câu bỏ trống cho 0 điểm.\n' +
+            '- Chỉ trừ điểm đúng bước bị sai (sai dấu, tính nhầm số, thiếu cân bằng PT, thiếu điều kiện/đơn vị); các bước đúng trước đó hoặc hướng đúng vẫn cho điểm thành phần.\n' +
             '- Điểm mỗi câu làm tròn đến 0.25 (VD: 0, 0.25, 0.5, 0.75, 1).\n' +
-            '- Trả về DUY NHẤT JSON theo mẫu: {"essayScores": [diem_cau_1, ...], "totalScore": tong_diem_tu_luan, "comment": "Nhận xét ngắn gọn từng câu đúng/sai chỗ nào để thầy duyệt"}';
+            '- Trả về DUY NHẤT JSON theo mẫu: {"solutionSummary": "Tóm tắt đáp số chuẩn từng câu", "essayScores": [diem_cau_1, ...], "totalScore": tong_diem_tu_luan, "comment": "Nhận xét rõ từng câu đúng/sai ở bước nào (kèm đáp số đúng nếu HS làm sai)"}';
         parts.push({ text: promptTxt });
 
         pageNums.slice(0, 6).forEach(function (pn) {
             var cv = G.canvases[pn];
-            var dataUrl = cv.toDataURL('image/jpeg', 0.85);
+            var dataUrl = cv.toDataURL('image/jpeg', 0.92);
             var b64 = dataUrl.split(',')[1];
             if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
         });
@@ -36687,7 +36693,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 contents: [{ parts: parts }],
-                generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+                generationConfig: { temperature: 0, responseMimeType: 'application/json' }
             })
         }).then(function (r) {
             if (!r.ok) return r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || ('HTTP ' + r.status)); });
