@@ -35513,7 +35513,8 @@ window.openExamPracticeModal = function (defaultTerm) {
     }
     function schoolLabel(sch) {
         if (!sch) return '';
-        return sch.id || sch.name || '';
+        if (!sch.name || sch.name === sch.id) return sch.id;
+        return sch.id + ' — ' + sch.name;
     }
     function findSchoolName(g, schId) {
         if (!schId) return '';
@@ -35609,7 +35610,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 subject: sj,
                 grade: g,
                 cls: it.cls || '',
-                school: String(it.school || ''),
+                school: String(it.school || '') || ((g === '10' || g === '11' || g === '12') ? 'THAY_THO' : ''),
                 slot: Number(it.slot) || 0,
                 nq: Number(it.nq) || 0,
                 timeLimit: 45,
@@ -35635,7 +35636,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 title: t.subtitle || t.title || 'Đề thi',
                 subject: sj,
                 grade: g,
-                school: '',
+                school: (g === '10' || g === '11' || g === '12') ? 'THAY_THO' : '',
                 nq: Array.isArray(t.questions) ? t.questions.length : 0,
                 timeLimit: 45,
                 fromCloud: false,
@@ -35792,7 +35793,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 '<button type="button" data-epm-school="all" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (curSchool === 'all' ? '#7c3aed' : '#cbd5e1') + ';background:' + (curSchool === 'all' ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (curSchool === 'all' ? '#fff' : '#334155') + ';white-space:nowrap;">Tất cả trường</button>' +
                 gradeSchools.map(function (sch) {
                     var son = curSchool === sch.id;
-                    return '<button type="button" data-epm-school="' + esc(sch.id) + '" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (son ? '#7c3aed' : '#cbd5e1') + ';background:' + (son ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (son ? '#fff' : '#334155') + ';white-space:nowrap;">' + esc(sch.id) + '</button>';
+                    return '<button type="button" data-epm-school="' + esc(sch.id) + '" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (son ? '#7c3aed' : '#cbd5e1') + ';background:' + (son ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (son ? '#fff' : '#334155') + ';white-space:nowrap;">' + esc(sch.id) + (sch.name && sch.name !== sch.id ? ' (' + esc(sch.name) + ')' : '') + '</button>';
                 }).join('') +
                 (isTeacher ? '<button type="button" id="epm-add-school-btn" style="padding:6px 11px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;border:1.5px dashed #8b5cf6;background:#f5f3ff;color:#6d28d9;white-space:nowrap;">+ Thêm trường</button>' : '') +
             '</div>';
@@ -35829,8 +35830,9 @@ window.openExamPracticeModal = function (defaultTerm) {
                 return '<option value="' + esc(t.id) + '">' + esc(lbl) + '</option>';
             }).join('');
             var addDefGrade = curGrade !== 'all' ? curGrade : '11';
+            var addDefSchool = curSchool !== 'all' ? curSchool : ((addDefGrade === '10' || addDefGrade === '11' || addDefGrade === '12') ? 'THAY_THO' : '');
             var addSchoolOpts = '<option value="">— Chung / Không phân trường —</option>' + getSchoolsForGrade(addDefGrade).map(function (s) {
-                return '<option value="' + esc(s.id) + '"' + (curSchool === s.id ? ' selected' : '') + '>' + esc(schoolLabel(s)) + '</option>';
+                return '<option value="' + esc(s.id) + '"' + (addDefSchool === s.id ? ' selected' : '') + '>' + esc(schoolLabel(s)) + '</option>';
             }).join('');
             addFormHtml = '<div style="background:#f0fdfa;border:2px solid #5eead4;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;">' +
                 '<div style="font-weight:900;font-size:15px;color:#0f766e;">➕ Đưa đề từ Thư viện vào mục: ' + esc(tObj.label) + '</div>' +
@@ -36326,8 +36328,9 @@ window.openSendToExamPractice = function (topicId) {
         return list.map(function (x) { return (typeof x === 'string') ? { id: x, name: x } : { id: String(x.id || ''), name: String(x.name || x.id || '') }; }).filter(function (x) { return x.id; });
     }
     function renderSepSchoolOpts(g) {
+        var defSc = (g === '10' || g === '11' || g === '12') ? 'THAY_THO' : '';
         return '<option value="">— Chung / Không phân trường —</option>' + getSepSchools(g).map(function (s) {
-            return '<option value="' + esc(s.id) + '">' + esc(s.id) + '</option>';
+            return '<option value="' + esc(s.id) + '"' + (defSc === s.id ? ' selected' : '') + '>' + esc(s.id) + '</option>';
         }).join('');
     }
 
