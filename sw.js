@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.387 — Tăng cỡ chữ, cân đối và làm đẹp màn hình nộp bài học sinh)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.387';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.388 — Nâng cấp 2 đề nhỏ tương tự & phân mục trường)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.388';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
