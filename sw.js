@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.417 — Thoát Mắt thần quay lại đúng lớp & tab trước đó của GV)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.417';
+// Service Worker cho Lớp Học Thọ PWA (v4.418 — Đổi icon xem giao diện HS từ mắt sang kính lúp)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.418';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
