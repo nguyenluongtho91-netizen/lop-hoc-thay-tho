@@ -30282,6 +30282,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         '<label style="color:#1d4ed8">Phần I<input id="xw-p-mc" type="number" min="0" value="0" onfocus="this.select()" oninput="CODE162.updateSummary()"><span id="xw-pv-mc">có 0</span></label>' +
         '<label style="color:#047857">Phần II<input id="xw-p-tf" type="number" min="0" value="0" onfocus="this.select()" oninput="CODE162.updateSummary()"><span id="xw-pv-tf">có 0</span></label>' +
         '<label style="color:#c2410c">Phần III<input id="xw-p-sa" type="number" min="0" value="0" onfocus="this.select()" oninput="CODE162.updateSummary()"><span id="xw-pv-sa">có 0</span></label></div>' +
+        '<div id="xw-page-est" style="margin:6px 0 4px;padding:7px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12.5px;font-weight:800;line-height:1.4">📄 Dự kiến: chọn bài để ước lượng số mặt A4</div>' +
         '<p class="xw-hint">Để 0 ở cả ba phần = lấy toàn bộ câu hỏi của các bài đã chọn.</p>' +
         '<p class="xw-hint">📐 Mức độ tự động theo Bộ GD&amp;ĐT: Nhận biết 40% – Thông hiểu 30% – Vận dụng 30% (thiếu mức nào thì tự bù từ mức khác).</p>' +
         '<p class="xw-hint">⚖️ Số câu chia đều giữa các chương đã chọn; trong mỗi chương chia đều giữa các bài đã chọn.</p>' +
@@ -30433,10 +30434,50 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var out = []; tree(S.sj, S.g).forEach(function (c) { c.items.forEach(function (it) { if (S.sel[it.key] && it.cnt) out.push({ it: it, chap: c }); }); }); return out;
     }
     function partOf(q) { return q && q.type === 'tf' ? 'tf' : (q && q.type === 'sa' ? 'sa' : 'mc'); }
-    function updateSummary() {   // số câu có sẵn của từng phần trong các bài đã chọn
-        var sl = selectedItems(), pc = { mc: 0, tf: 0, sa: 0 };
-        try { if (sl.length) bank().getMany(sl.map(function (x) { return x.it.key; })).forEach(function (arr) { (arr || []).forEach(function (q) { pc[partOf(q)]++; }); }); } catch (e) {}
+    function updateSummary() {   // số câu có sẵn & ước lượng số mặt A4
+        var sl = selectedItems(), pc = { mc: 0, tf: 0, sa: 0 }, lSum = { mc: 0, tf: 0, sa: 0 };
+        try {
+            if (sl.length) bank().getMany(sl.map(function (x) { return x.it.key; })).forEach(function (arr) {
+                (arr || []).forEach(function (q) {
+                    var pt = partOf(q);
+                    pc[pt]++;
+                    var txt = String((q && q.text) || '');
+                    var hasImg = /@@IMG_|<img/i.test(txt);
+                    var lines = pt === 'tf' ? 5.6 : (pt === 'sa' ? 2.2 : 2.5);
+                    if (txt.length > 130) lines += Math.ceil((txt.length - 130) / 85);
+                    if (hasImg) lines += 4.5;
+                    lSum[pt] += lines;
+                });
+            });
+        } catch (e) {}
         PART.forEach(function (p) { var a = $('xw-pv-' + p[0]); if (a) a.textContent = 'có ' + pc[p[0]]; });
+        var estEl = $('xw-page-est');
+        if (estEl) {
+            var qMc = Math.max(0, parseInt(val('xw-p-mc') || '0', 10) || 0);
+            var qTf = Math.max(0, parseInt(val('xw-p-tf') || '0', 10) || 0);
+            var qSa = Math.max(0, parseInt(val('xw-p-sa') || '0', 10) || 0);
+            var allZero = (qMc + qTf + qSa === 0);
+            var nMc = allZero ? pc.mc : Math.min(qMc, pc.mc);
+            var nTf = allZero ? pc.tf : Math.min(qTf, pc.tf);
+            var nSa = allZero ? pc.sa : Math.min(qSa, pc.sa);
+            var totQ = nMc + nTf + nSa;
+            if (!totQ) {
+                estEl.style.background = '#f8fafc'; estEl.style.borderColor = '#e2e8f0'; estEl.style.color = '#64748b';
+                estEl.textContent = '📄 Dự kiến: chọn bài có câu hỏi để ước lượng số mặt A4';
+            } else {
+                var avgMc = pc.mc ? (lSum.mc / pc.mc) : 2.6;
+                var avgTf = pc.tf ? (lSum.tf / pc.tf) : 5.6;
+                var avgSa = pc.sa ? (lSum.sa / pc.sa) : 2.2;
+                var totLines = 9 + (nMc ? 2 + nMc * avgMc : 0) + (nTf ? 2 + nTf * avgTf : 0) + (nSa ? 2 + nSa * avgSa : 0);
+                var pages = Math.max(1, Math.ceil(totLines / 40));
+                var sheets = Math.ceil(pages / 2);
+                estEl.style.background = (pages % 2 === 1 && pages > 1) ? '#fffbeb' : '#eff6ff';
+                estEl.style.borderColor = (pages % 2 === 1 && pages > 1) ? '#fcd34d' : '#bfdbfe';
+                estEl.style.color = (pages % 2 === 1 && pages > 1) ? '#92400e' : '#1e40af';
+                estEl.innerHTML = '📄 Dự kiến in ra: <b>~' + pages + ' mặt A4</b> (' + sheets + ' tờ 2 mặt) • ' + totQ + ' câu' +
+                    ((pages % 2 === 1 && pages > 1) ? '<div style="font-size:11.5px;font-weight:700;margin-top:2px">💡 Đang lẻ 1 mặt — tăng/giảm nhẹ để tròn ' + (pages - 1) + ' hoặc ' + (pages + 1) + ' mặt</div>' : '');
+            }
+        }
     }
 
     /* ===================== Chọn câu hỏi ===================== */

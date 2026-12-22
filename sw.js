@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.433 — Loại bỏ nhãn nội bộ (Câu tổng hợp #...) khi xuất Word và giao BTVN)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.433';
+// Service Worker cho Lớp Học Thọ PWA (v4.434 — Thêm ước lượng số mặt A4 khi chọn số câu xuất Word)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.434';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
