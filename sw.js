@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.397 — Sửa lỗi đọc file PDF khi nhập đáp án nhanh)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.397';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.398 — Hỗ trợ bắt bảng đáp án trực tiếp từ PDF)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.398';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

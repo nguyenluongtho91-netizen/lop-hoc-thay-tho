@@ -32212,9 +32212,50 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             mcQsInPdf.forEach(function (q, idx) { if (ansMatches[idx]) q.correct = ansMatches[idx]; });
                         }
                     }
+                    // Fallback: nếu PDF chỉ chứa bảng đáp án (1A 2B 3C... / ĐSĐS / Trả lời:) mà không tách được câu hỏi đầy đủ
+                    if (!parsed.length && fullPdfTxt.trim().length >= 10) {
+                        var fbMc = [], fbSa = [];
+                        var reFbMc = /(?:^|[\s,;])(?:Câu\s*)?(\d{1,2})\s*[.:)\-]?\s*([ABCD])(?=$|[\s,;])/gi;
+                        var mFb;
+                        while ((mFb = reFbMc.exec(fullPdfTxt)) !== null) {
+                            var idxMc = parseInt(mFb[1], 10) - 1;
+                            if (idxMc >= 0 && idxMc < 50) fbMc[idxMc] = mFb[2].toUpperCase();
+                        }
+                        var reFbSa = /Trả\s*lời\s*[:：]?\s*([^\n\r]+)/gi;
+                        var mSa;
+                        while ((mSa = reFbSa.exec(fullPdfTxt)) !== null) {
+                            fbSa.push(mSa[1].trim());
+                        }
+                        if (fbMc.filter(Boolean).length || fbSa.length) {
+                            if (fbMc.filter(Boolean).length) {
+                                var mcLen = fbMc.length;
+                                if ($('hw4-mc-cnt')) $('hw4-mc-cnt').value = mcLen;
+                                if ($('hw4-mc-ans')) $('hw4-mc-ans').value = fbMc.map(function (x) { return x || 'A'; }).join('');
+                            }
+                            if (fbSa.length) {
+                                if ($('hw4-sa-cnt')) $('hw4-sa-cnt').value = fbSa.length;
+                                if ($('hw4-sa-ans')) $('hw4-sa-ans').value = fbSa.join('; ');
+                            }
+                            HW4.updateTotalPreview();
+                            if (stEl) {
+                                stEl.style.color = '#047857';
+                                stEl.textContent = '✅ Đã bắt đáp án từ PDF (P.I: ' + fbMc.filter(Boolean).length + ' câu • P.III: ' + fbSa.length + ' câu)';
+                            }
+                            return;
+                        }
+                    }
+                    if (!parsed.length) {
+                        if (stEl) {
+                            stEl.style.color = '#dc2626';
+                            stEl.textContent = fullPdfTxt.trim().length < 20
+                                ? '⚠️ File PDF này là ảnh scan (không có chữ). Thầy chọn file Word (.docx) hoặc nhập nhanh đáp án bên dưới nhé!'
+                                : '⚠️ Không nhận diện được cấu trúc câu hỏi/đáp án trong PDF này (thầy dùng file Word .docx sẽ chuẩn 100%).';
+                        }
+                        return;
+                    }
                 }
                 if (!parsed.length) {
-                    if (stEl) { stEl.style.color = '#dc2626'; stEl.textContent = '⚠️ Không tìm thấy câu hỏi nào (nếu là PDF scan ảnh thì cần chọn file Word .docx).'; }
+                    if (stEl) { stEl.style.color = '#dc2626'; stEl.textContent = '⚠️ Không tìm thấy câu hỏi nào trong file Word.'; }
                     return;
                 }
                 var info = HW4.fromTopic({ questions: parsed });
