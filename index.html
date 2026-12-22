@@ -22666,10 +22666,16 @@ function parseExamRichLines(richLines) {
         function enterTeacherPeek(name, clsName, code) {
             try {
                 if (!window.__TEACHER_PEEK_BACKUP__) {
+                    var cmEl = document.getElementById('class-modal');
+                    var wasInCm = !!(cmEl && !cmEl.classList.contains('hidden'));
                     window.__TEACHER_PEEK_BACKUP__ = {
                         activeSess: localStorage.getItem('matrix_active_session_v1'),
                         myClasses: localStorage.getItem('matrix_my_classes_v1'),
-                        userName: document.getElementById('user-name') ? document.getElementById('user-name').textContent : 'NGUYỄN LƯƠNG THỌ'
+                        userName: document.getElementById('user-name') ? document.getElementById('user-name').textContent : 'NGUYỄN LƯƠNG THỌ',
+                        wasInCm: wasInCm,
+                        cmClassId: (typeof cmClassId !== 'undefined') ? cmClassId : null,
+                        cmView: (typeof cmView !== 'undefined') ? cmView : 'list',
+                        cmTab: (typeof cmTab !== 'undefined') ? cmTab : 'students'
                     };
                 }
                 window.__TEACHER_PEEK__ = { name: name || 'Học sinh', cls: clsName || '', code: code || '' };
@@ -22718,6 +22724,7 @@ function parseExamRichLines(richLines) {
             try { if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI('HS'); } catch (e) {}
             try { if (typeof goHome === 'function') goHome(); } catch (e) {}
             try { if (window.ClassNet && ClassNet.refreshS) ClassNet.refreshS(); } catch (e) {}
+            try { if (window.AppNav && typeof AppNav.push === 'function') AppNav.push('teacherPeek'); } catch (e) {}
         }
 
         function exitTeacherPeek() {
@@ -22738,6 +22745,17 @@ function parseExamRichLines(richLines) {
             try { if (typeof syncUserInfoToHome === 'function') syncUserInfoToHome(gvName, '', 'GV'); } catch (e) {}
             try { if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI('GV'); } catch (e) {}
             try { if (typeof goHome === 'function') goHome(); } catch (e) {}
+            if (bk && bk.wasInCm && typeof openClassManager === 'function') {
+                try {
+                    openClassManager();
+                    if (bk.cmClassId) {
+                        cmClassId = bk.cmClassId;
+                        cmView = bk.cmView || 'class';
+                        cmTab = bk.cmTab || 'students';
+                        if (typeof cmRender === 'function') cmRender();
+                    }
+                } catch (e) {}
+            }
         }
 
         function openTeacherPeekPicker() {
@@ -30892,7 +30910,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 return true;
             }
 
-            // 16. Nếu đã ở Trang chủ
+            // 16. Nếu đang ở chế độ Mắt thần (xem giao diện HS) -> Quay lại đúng nơi GV vừa vào
+            if (window.__TEACHER_PEEK__ && typeof exitTeacherPeek === 'function') {
+                exitTeacherPeek();
+                showAppToast('↩️ Đã quay lại màn hình Giáo viên');
+                return true;
+            }
+
+            // 17. Nếu đã ở Trang chủ
             showAppToast('🏠 Bạn đang ở Trang chủ');
             return false;
         }

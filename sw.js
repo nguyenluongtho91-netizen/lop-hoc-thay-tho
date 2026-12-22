@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.416 — Hoàn thiện nút Back trình duyệt/điện thoại cho cả GV và HS)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.416';
+// Service Worker cho Lớp Học Thọ PWA (v4.417 — Thoát Mắt thần quay lại đúng lớp & tab trước đó của GV)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.417';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
