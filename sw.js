@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.409 — Hỗ trợ Xem & Tải PDF phiếu 0B ngay trong tab Thu phiếu)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.409';
+// Service Worker cho Lớp Học Thọ PWA (v4.410 — Tích hợp AI Gemini gợi ý chấm Tự luận trong Grader)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.410';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

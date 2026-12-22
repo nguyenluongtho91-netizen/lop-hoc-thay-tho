@@ -35953,6 +35953,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         esBlock +
                     '</div>';
                 })() +
+                '<div class="pg-card" style="background:linear-gradient(135deg,#1e1b4b,#312e81);border-color:#4338ca">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">' +
+                        '<span style="font-size:11.5px;font-weight:900;color:#c7d2fe;text-transform:uppercase;letter-spacing:.4px">🤖 AI Chấm Tự luận</span>' +
+                        '<button type="button" onclick="PdfDrop.toggleAiRubric()" class="pg-chip" style="background:rgba(255,255,255,.12);color:#e0e7ff;border-color:rgba(255,255,255,.2);font-size:11px">📝 Đáp án mẫu</button>' +
+                    '</div>' +
+                    '<div id="pg-ai-rubric-wrap" class="hidden" style="margin-bottom:8px">' +
+                        '<textarea id="pg-ai-rubric" rows="3" oninput="PdfDrop.saveAiRubric(this.value)" placeholder="Dán đáp án / thang điểm Tự luận vào đây (tự lưu cho cả lớp)..." class="pg-inp" style="font-size:12px;resize:vertical;background:#0f172a;border-color:#4338ca;color:#f8fafc"></textarea>' +
+                    '</div>' +
+                    '<button type="button" id="pg-btn-ai-grade" onclick="PdfDrop.aiGradeEssay()" class="pdfd-btn" style="width:100%;padding:9px 12px;font-size:13px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 3px 10px rgba(99,102,241,.35)">✨ AI Chấm gợi ý Tự luận (Gemini)</button>' +
+                '</div>' +
                 '<div class="pg-card">' +
                     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
                         '<span style="font-size:11.5px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px">🎯 Điểm số</span>' +
@@ -36610,6 +36620,107 @@ function enHeader(doc, cfg, ver, withAns, total) {
         openGraderSession('free_' + classKey, stuKey, true, { classKey: classKey, subId: subId });
     }
 
+    function toggleAiRubric() {
+        var wrap = $('pg-ai-rubric-wrap');
+        var inp = $('pg-ai-rubric');
+        if (!wrap) return;
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden') && inp) {
+            try { inp.value = localStorage.getItem('hw4_ai_rubric_' + G.dropId) || ''; } catch (e) {}
+            inp.focus();
+        }
+    }
+
+    function saveAiRubric(val) {
+        try { localStorage.setItem('hw4_ai_rubric_' + G.dropId, String(val || '')); } catch (e) {}
+    }
+
+    function aiGradeEssay() {
+        var apiKey = (typeof getAIApiKey === 'function') ? getAIApiKey() : '';
+        if (!apiKey) {
+            if (typeof openAISettingsModal === 'function') {
+                openAISettingsModal(function () { aiGradeEssay(); });
+            } else {
+                toast('Chưa có Gemini API Key. Vui lòng cài đặt AI Key trước.', 'error');
+            }
+            return;
+        }
+        var pageNums = Object.keys(G.canvases || {}).map(Number).filter(function (n) { return !isNaN(n) && G.canvases[n]; }).sort(function (a, b) { return a - b; });
+        if (!pageNums.length) {
+            toast('Chưa có trang ảnh bài làm nào để AI đọc.', 'error');
+            return;
+        }
+        var btn = $('pg-btn-ai-grade');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ AI đang đọc & chấm bài...'; }
+
+        var dropMeta = (T.meta && T.meta.id === G.dropId) ? T.meta : (_dropsCache.find(function (d) { return d && d.id === G.dropId; }) || null);
+        var hwCfg = (dropMeta && dropMeta.hwConfig && dropMeta.hwConfig.mode !== 'photo_only') ? dropMeta.hwConfig : null;
+        var esMaxArr = (hwCfg && hwCfg.essay && hwCfg.essay.enabled && Array.isArray(hwCfg.essay.maxPoints)) ? hwCfg.essay.maxPoints : [];
+        var rubric = '';
+        try { rubric = ($('pg-ai-rubric') && $('pg-ai-rubric').value) ? $('pg-ai-rubric').value : (localStorage.getItem('hw4_ai_rubric_' + G.dropId) || ''); } catch (e) {}
+
+        var parts = [];
+        var promptTxt = 'Bạn là giáo viên chấm bài Tự luận môn ' + ((dropMeta && dropMeta.subject) || 'Toán/Hóa') + '.\n' +
+            'Hãy đọc kỹ bài làm viết tay của học sinh trong các ảnh đính kèm và chấm điểm chính xác.\n' +
+            (esMaxArr.length
+                ? 'Phần Tự luận có ' + esMaxArr.length + ' câu với điểm tối đa lần lượt là: [' + esMaxArr.join(', ') + '] điểm.\n'
+                : 'Hãy chấm tổng điểm bài làm trên thang điểm 10 (hoặc theo thang điểm trong đáp án mẫu).\n') +
+            (rubric ? ('ĐÁP ÁN & THANG ĐIỂM MẪU CỦA GIÁO VIÊN:\n' + rubric + '\n') : '') +
+            'Quy tắc chấm:\n' +
+            '- Chấp nhận các cách giải đúng khác với đáp án mẫu.\n' +
+            '- Phần học sinh gạch bỏ không chấm; câu nào không làm cho 0 điểm.\n' +
+            '- Điểm mỗi câu làm tròn đến 0.25 (VD: 0, 0.25, 0.5, 0.75, 1).\n' +
+            '- Trả về DUY NHẤT JSON theo mẫu: {"essayScores": [diem_cau_1, ...], "totalScore": tong_diem_tu_luan, "comment": "Nhận xét ngắn gọn từng câu đúng/sai chỗ nào để thầy duyệt"}';
+        parts.push({ text: promptTxt });
+
+        pageNums.slice(0, 6).forEach(function (pn) {
+            var cv = G.canvases[pn];
+            var dataUrl = cv.toDataURL('image/jpeg', 0.85);
+            var b64 = dataUrl.split(',')[1];
+            if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
+        });
+
+        var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: parts }],
+                generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+            })
+        }).then(function (r) {
+            if (!r.ok) return r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || ('HTTP ' + r.status)); });
+            return r.json();
+        }).then(function (res) {
+            var raw = (res && res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts && res.candidates[0].content.parts[0] && res.candidates[0].content.parts[0].text) || '';
+            var cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+            var parsed = JSON.parse(cleaned);
+            if (esMaxArr.length && Array.isArray(parsed.essayScores)) {
+                esMaxArr.forEach(function (mx, idx) {
+                    var v = Number(parsed.essayScores[idx]);
+                    if (isNaN(v)) v = 0;
+                    v = Math.max(0, Math.min(mx, Math.round(v * 4) / 4));
+                    hwPickEssay(idx, v);
+                });
+            } else if (parsed.totalScore !== undefined && parsed.totalScore !== null) {
+                var ts = r2(Number(parsed.totalScore) || 0);
+                if ($('pg-inp-score')) $('pg-inp-score').value = String(ts);
+                if ($('pg-compact-score')) $('pg-compact-score').value = String(ts);
+                updateScorePreview();
+            }
+            if (parsed.comment && $('pg-inp-note')) {
+                $('pg-inp-note').value = String(parsed.comment).trim();
+            }
+            G.dirty = true;
+            toast('✅ AI đã chấm gợi ý xong! Thầy kiểm tra lại rồi bấm Lưu.', 'success');
+        }).catch(function (err) {
+            toast('❌ Lỗi AI chấm bài: ' + ((err && err.message) || err), 'error');
+        }).then(function () {
+            if (btn) { btn.disabled = false; btn.textContent = '✨ AI Chấm gợi ý Tự luận (Gemini)'; }
+        });
+    }
+
     function hwPickEssay(idx, val) {
         if (!Array.isArray(G.essayScores)) G.essayScores = [];
         G.essayScores[idx] = val;
@@ -36773,6 +36884,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
         hwPickTf: hwPickTf,
         hwSetSa: hwSetSa,
         hwPickEssay: hwPickEssay,
+        toggleAiRubric: toggleAiRubric,
+        saveAiRubric: saveAiRubric,
+        aiGradeEssay: aiGradeEssay,
         openManager: openManager,
         openFreeGrader: openFreeGrader,
         viewFreeGradedFile: viewFreeGradedFile,
