@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.429 — Bỏ hẳn khung ô bảng tiêu đề và luôn hiện Thời gian làm bài)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.429';
+// Service Worker cho Lớp Học Thọ PWA (v4.430 — Xuất Word viết liền mạch, không tự ý ngắt trang để trống)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.430';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

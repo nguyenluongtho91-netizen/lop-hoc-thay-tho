@@ -28255,8 +28255,8 @@ function parseExamRichLines(richLines) {
             for (var j = i; j < Math.min(opts.length, i + cols); j++) row.push(one(j));
             var last = i + cols >= opts.length;
             var nRows = Math.ceil(opts.length / cols), rIdx = i / cols;
-            // [CODE115] chỉ giữ "câu dẫn + dòng đáp án đầu" và "2 dòng đáp án cuối" đi cùng nhau; phần còn lại tự trôi liền sang trang sau, không bỏ trống cuối trang
-            var kn = !last && (rIdx === 0 || rIdx === nRows - 2);
+            // Viết liền mạch, không ép giữ nhiều dòng cùng trang gây trống cuối trang
+            var kn = false;
             out.push(P(row.join('<w:r><w:tab/></w:r>'), { jc: 'left', tabs: tabs, keepNext: kn, before: 0, after: last ? 40 : 0, left: IND }));
         }
         return out;
@@ -28266,10 +28266,10 @@ function parseExamRichLines(richLines) {
         if (q.gFirst) {
             var g = q.gFirst;
             var ref = g.to > g.from ? (g.to === g.from + 1 ? 'câu ' + g.from + ' và câu ' + g.to : 'câu ' + g.from + ' đến câu ' + g.to) : 'câu ' + g.from;
-            out = out.concat(richBlock(doc, g.info || '', g.gm ? '' : C.textRun('Sử dụng thông tin sau để trả lời ' + ref + (g.info ? ': ' : '.'), { b: true, i: true }), { before: 80, keepNext: true }, {}));   // [CODE121] nhóm English: dòng dẫn đã nằm trong đề dẫn
+            out = out.concat(richBlock(doc, g.info || '', g.gm ? '' : C.textRun('Sử dụng thông tin sau để trả lời ' + ref + (g.info ? ': ' : '.'), { b: true, i: true }), { before: 80, keepNext: false }, {}));   // [CODE121] nhóm English: dòng dẫn đã nằm trong đề dẫn
         }
         var label = C.textRun(((q.en || q.gm) ? 'Question ' : 'Câu ') + num + '. ', { b: true });
-        var stem = richBlock(doc, q.text, label, { before: 80, keepNext: q.type !== 'sa' || (withAns && !!q.sa) });
+        var stem = richBlock(doc, q.text, label, { before: 80, keepNext: false });
         out = out.concat(stem);
         if (q.type === 'mc') {
             out = out.concat(optionsBlock(doc, q, withAns));
@@ -28277,7 +28277,7 @@ function parseExamRichLines(richLines) {
             q.opts.forEach(function (o, i) {
                 var on = withAns && q.tfKnown && q.tf[i];
                 var f = on ? { b: true, u: true, color: 'FF0000' } : {};
-                out.push(P(C.textRun('abcd'[i] + ') ', Object.assign({}, f, { b: true })) + inlineXml(doc, o, f), { jc: 'both', left: 284, before: 0, after: 0, keepNext: i === 0 || i === 2 || (withAns && !!q.tfSol[i]) }));
+                out.push(P(C.textRun('abcd'[i] + ') ', Object.assign({}, f, { b: true })) + inlineXml(doc, o, f), { jc: 'both', left: 284, before: 0, after: 0, keepNext: false }));
                 if (withAns && q.tfSol[i] && q.tfSol[i].trim()) out = out.concat(richBlock(doc, q.tfSol[i], C.textRun('Giải thích ý ' + 'abcd'[i] + '): ', { i: true, b: true }), { left: 284, before: 0, after: 0 }, { i: true }));
             });
         } else if (withAns) {
