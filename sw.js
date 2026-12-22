@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.421 — Giao diện 3D hiện đại cho Header, Tab và nút Quản lý lớp học)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.421';
+// Service Worker cho Lớp Học Thọ PWA (v4.422 — Thêm nút Lấy đề từ Ngân hàng đề ngay trong Thu phiếu BTVN)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.422';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

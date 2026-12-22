@@ -30164,7 +30164,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     var PART = [['mc', 'Phần I'], ['tf', 'Phần II'], ['sa', 'Phần III']];
     var LSK = 'matrix_xw_cfg_v1', DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     var INFO = ['sgd', 'school', 'exam', 'subject', 'grade', 'year', 'time'];
-    var S = { sj: '', g: 0, sel: {}, col: {}, touched: {}, busy: false, built: false };
+    var S = { sj: '', g: 0, sel: {}, col: {}, touched: {}, busy: false, built: false, onPick: null };
 
     function $(id) { return document.getElementById(id); }
     function bank() { return window.CODE129Bank && window.CODE129Bank.lessonsOf ? window.CODE129Bank : null; }
@@ -30178,7 +30178,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     var CSS = '' +
         '.bk-xw{background:linear-gradient(90deg,#2563eb,#4f46e5);color:#fff}' +
         'body.layout-portrait #bank-modal .bk-ls .bk-xw{flex:1 0 100%}' +
-        '.xw-modal{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.75);display:flex;transition:opacity .25s;font-family:Roboto,Arial,sans-serif}' +
+        '.xw-modal{position:fixed;inset:0;z-index:100050;background:rgba(0,0,0,.75);display:flex;transition:opacity .25s;font-family:Roboto,Arial,sans-serif}' +
         '.xw-modal.xw-off{display:none}.xw-modal.xw-fade{opacity:0}' +
         '.xw-panel{background:#f8fafc;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative;color:#0f172a}' +
         '.xw-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;color:#fff;background:linear-gradient(90deg,#2563eb,#4f46e5)}' +
@@ -30264,7 +30264,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         '<div class="xw-f" style="margin-top:8px"><label>Mã đề (không bắt buộc)</label><input type="text" id="xw-code" maxlength="4" inputmode="numeric" placeholder="VD: 0101 — để trống nếu không cần"></div></div>' +
         '</div></div>' +
         '<div class="xw-foot"><button type="button" class="xw-btn gry" onclick="CODE162.close()">Hủy</button>' +
-        '<button type="button" class="xw-btn go" id="xw-do" onclick="CODE162.doExport()">📄 Xuất file Word</button></div>' +
+        '<button type="button" class="xw-btn go" id="xw-do" onclick="CODE162.doExport()">📄 Xuất file Word</button>' +
+        '<button type="button" class="xw-btn" id="xw-pick-hw4" style="display:none;background:linear-gradient(90deg,#059669,#10b981)" onclick="CODE162.doPickForHw4()">✅ Nạp vào Phiếu BTVN</button></div>' +
         '<div id="xw-ov" class="xw-ov"><div id="xw-ov-b"></div></div>' +
         '</div>';
 
@@ -30338,6 +30339,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function open(sj, g, kind, id) {
         var B = bank(); if (!B) return;
         build();
+        S.onPick = null;
+        var pkBtn = $('xw-pick-hw4'); if (pkBtn) pkBtn.style.display = 'none';
         S.sj = sj; S.g = g; S.sel = {}; S.col = {}; S.touched = {}; S.busy = false;
         tree(sj, g).forEach(function (c) {
             if (kind === 'root') c.items.forEach(function (it) { if (it.cnt) S.sel[it.key] = true; });
@@ -30545,7 +30548,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var o = $('xw-ov'); if (o && o.classList.contains('show')) { if (!S.busy) closeNote(); } else close();
     });
 
-    window.CODE162 = { open: open, close: close, closeNote: closeNote, onInfo: onInfo, renderTree: renderTree,
+    function openForHw4(sj, g, cb) {
+        var B = bank(); if (!B) { alert('Ngân hàng đề chưa sẵn sàng.'); return; }
+        open(sj || 'Toán', g || 12, 'root', '');
+        S.onPick = (typeof cb === 'function') ? cb : null;
+        var pkBtn = $('xw-pick-hw4');
+        if (pkBtn) pkBtn.style.display = S.onPick ? 'inline-block' : 'none';
+    }
+    function doPickForHw4() {
+        var pk = pick(); if (!pk) return;
+        var cb = S.onPick;
+        var info = readInfo();
+        close();
+        if (typeof cb === 'function') cb(pk.list, info, pk);
+    }
+
+    window.CODE162 = { open: open, openForHw4: openForHw4, doPickForHw4: doPickForHw4, close: close, closeNote: closeNote, onInfo: onInfo, renderTree: renderTree,
         toggleAll: toggleAll, expandAll: expandAll, updateSummary: updateSummary, doExport: doExport };
 })();
 </script>
@@ -32205,6 +32223,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             '<input id="hw4-word-file" type="file" accept=".docx,.pdf" onchange="PdfDrop.hwImportWord(this)" style="display:none">' +
                         '</label>' +
                         '<div id="hw4-word-status" style="font-size:11.5px;font-weight:700;color:#047857;margin-top:5px;text-align:center">Hỗ trợ Word (.docx) và PDF có chữ (.pdf) — P.I, P.II, P.III</div>' +
+                        '<button type="button" onclick="PdfDrop.hwPickFromBank()" style="margin-top:7px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:8px;border:0;background:linear-gradient(90deg,#2563eb,#4f46e5);color:#fff;font-weight:900;font-size:12.5px;cursor:pointer">🏦 Lấy đề từ Ngân hàng đề (Nạp BTVN / In Word)</button>' +
                     '</div>' +
                     '<div id="hw4-full-topic-wrap" style="display:none;margin-bottom:10px">' +
                         '<label class="pdfd-label">Chọn đề Trắc nghiệm từ Thư viện</label>' +
@@ -32272,6 +32291,62 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 sa: { count: saCnt, points: saPts, answers: HW4.parseSaAns($('hw4-sa-ans') ? $('hw4-sa-ans').value : '', saCnt) },
                 essay: { enabled: esOn, count: esMax.length, maxPoints: esMax }
             };
+        },
+        pickFromBank: function () {
+            if (!window.CODE162 || typeof CODE162.openForHw4 !== 'function') {
+                alert('Bộ Ngân hàng đề chưa sẵn sàng. Vui lòng tải lại trang.');
+                return;
+            }
+            var rawSubj = ($('pdf-new-subj') && $('pdf-new-subj').value) || '';
+            var subj = /hóa/i.test(rawSubj) ? 'Hóa học' : 'Toán';
+            var rawCls = ($('pdf-new-cls') && $('pdf-new-cls').value) || '';
+            var mG = rawCls.match(/(\d{1,2})/);
+            var grade = mG ? parseInt(mG[1], 10) : 12;
+            if (grade < 6 || grade > 12) grade = 12;
+            CODE162.openForHw4(subj, grade, function (qs, info) {
+                if (!Array.isArray(qs) || !qs.length) return;
+                var newTid = 'hw4_bank_' + Date.now();
+                var title = 'Đề Ngân hàng (' + ((info && info.subject) || subj) + ' ' + ((info && info.grade) || grade) + ')';
+                var newTopic = {
+                    id: newTid,
+                    title: title,
+                    subtitle: 'NGÂN HÀNG ĐỀ',
+                    subject: (info && info.subject) || subj,
+                    grade: 'Lớp ' + ((info && info.grade) || grade),
+                    timeLimit: 45,
+                    questions: qs.map(function (q, i) { var c = Object.assign({}, q); c.id = i + 1; return c; }),
+                    updatedAt: Date.now()
+                };
+                if (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) {
+                    savedTopics.push(newTopic);
+                    try { if (typeof saveToStorage === 'function') saveToStorage(); } catch (e) {}
+                }
+                HW4.topicId = newTid;
+                var tSel = $('hw4-topic-sel');
+                if (tSel) {
+                    var opt = document.createElement('option');
+                    opt.value = newTid;
+                    opt.textContent = title + ' (' + qs.length + ' câu)';
+                    tSel.insertBefore(opt, tSel.children[1] || null);
+                    tSel.value = newTid;
+                }
+                var tInfo = HW4.fromTopic(newTopic);
+                if ($('hw4-mc-cnt')) $('hw4-mc-cnt').value = tInfo.mc.count;
+                if ($('hw4-mc-pts')) $('hw4-mc-pts').value = tInfo.mc.points;
+                if ($('hw4-tf-cnt')) $('hw4-tf-cnt').value = tInfo.tf.count;
+                if ($('hw4-tf-pts')) $('hw4-tf-pts').value = tInfo.tf.points;
+                if ($('hw4-sa-cnt')) $('hw4-sa-cnt').value = tInfo.sa.count;
+                if ($('hw4-sa-pts')) $('hw4-sa-pts').value = tInfo.sa.points;
+                if ($('hw4-mc-ans')) $('hw4-mc-ans').value = (tInfo.mc.answers || []).join('');
+                if ($('hw4-tf-ans')) $('hw4-tf-ans').value = (tInfo.tf.answers || []).map(function (arr) { return arr.map(function (b) { return b ? 'Đ' : 'S'; }).join(''); }).join(', ');
+                if ($('hw4-sa-ans')) $('hw4-sa-ans').value = (tInfo.sa.answers || []).join('; ');
+                HW4.updateTotalPreview();
+                var stEl = $('hw4-word-status');
+                if (stEl) {
+                    stEl.style.color = '#1d4ed8';
+                    stEl.textContent = '✅ Đã lấy từ Ngân hàng đề: ' + qs.length + ' câu (P.I: ' + tInfo.mc.count + ' • P.II: ' + tInfo.tf.count + ' • P.III: ' + tInfo.sa.count + ')';
+                }
+            });
         },
         importWordFile: async function (input) {
             var file = input && input.files && input.files[0];
@@ -37007,6 +37082,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         hwOnPickTopic: function (tid) { HW4.onPickTopic(tid); },
         hwUpdateTotal: function () { HW4.updateTotalPreview(); },
         hwImportWord: function (inp) { return HW4.importWordFile(inp); },
+        hwPickFromBank: function () { return HW4.pickFromBank(); },
         hwPickMc: hwPickMc,
         hwPickTf: hwPickTf,
         hwSetSa: hwSetSa,
