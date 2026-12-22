@@ -31943,6 +31943,33 @@ function enHeader(doc, cfg, ver, withAns, total) {
     var HW4 = {
         mode: 'photo_only',
         topicId: '',
+        promptPdf: null,
+        onPickPromptPdf: function (input) {
+            var f = input && input.files && input.files[0];
+            if (!f) return;
+            var stEl = $('hw4-prompt-pdf-status');
+            if (!/\.pdf$/i.test(f.name || '')) {
+                if (stEl) stEl.textContent = '⚠️ Vui lòng chọn file .pdf';
+                return;
+            }
+            if (f.size > 8 * 1024 * 1024) {
+                if (stEl) stEl.textContent = '⚠️ File PDF tối đa 8 MB.';
+                return;
+            }
+            readFileAsArrayBuffer(f).then(function (buf) {
+                if (!isPdfHeader(buf)) {
+                    if (stEl) stEl.textContent = '⚠️ File không đúng chuẩn PDF.';
+                    return;
+                }
+                HW4.promptPdf = { b64: abToBase64(buf), fileName: f.name, size: f.size };
+                if (stEl) stEl.innerHTML = '✅ Đã đính kèm: <b>' + esc(f.name) + '</b> (' + esc(fmtSize(f.size)) + ') <button type="button" onclick="PdfDrop.hwClearPromptPdf()" style="color:#dc2626;font-weight:900;border:0;background:transparent;cursor:pointer;margin-left:4px">✕ Gỡ</button>';
+            });
+        },
+        clearPromptPdf: function () {
+            HW4.promptPdf = null;
+            if ($('hw4-prompt-pdf')) $('hw4-prompt-pdf').value = '';
+            if ($('hw4-prompt-pdf-status')) $('hw4-prompt-pdf-status').textContent = 'HS mở phiếu sẽ thấy nút Xem / Tải đề PDF này';
+        },
         parseMcAns: function (str, count) {
             var letters = String(str || '').toUpperCase().replace(/[^ABCD]/g, '').split('');
             var out = [];
@@ -32083,6 +32110,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '<input id="hw4-es-pts" type="text" value="1, 1, 1" oninput="PdfDrop.hwUpdateTotal()" placeholder="VD: 1, 1, 1 (3 câu mỗi câu 1đ)" class="pdfd-input" style="padding:6px 8px;font-size:12px">' +
                     '</div>' +
                     '<div id="hw4-total-preview" style="margin-top:8px;font-weight:900;color:#059669;text-align:right">Tổng: 10 điểm (TN: 7đ + TL: 3đ)</div>' +
+                '</div>' +
+                '<div style="background:#eff6ff;border:1.5px dashed #93c5fd;border-radius:10px;padding:8px 10px;margin-top:8px">' +
+                    '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:12px;font-weight:800;color:#1d4ed8">' +
+                        '<span>📎 Đính kèm file đề PDF cho HS xem (tùy chọn)</span>' +
+                        '<span style="background:#2563eb;color:#fff;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:900">Chọn PDF</span>' +
+                        '<input id="hw4-prompt-pdf" type="file" accept=".pdf" onchange="PdfDrop.hwPickPromptPdf(this)" style="display:none">' +
+                    '</label>' +
+                    '<div id="hw4-prompt-pdf-status" style="font-size:11px;font-weight:600;color:#475569;margin-top:4px">HS mở phiếu sẽ thấy nút Xem / Tải đề PDF này</div>' +
                 '</div>' +
             '</div>';
         },
@@ -32747,11 +32782,19 @@ function enHeader(doc, cfg, ver, withAns, total) {
             closed: false
         };
         if (hwConfig) meta.hwConfig = hwConfig;
+        if (HW4.promptPdf && HW4.promptPdf.b64) {
+            meta.hasPromptPdf = true;
+            meta.promptPdfName = HW4.promptPdf.fileName || 'De_bai.pdf';
+            meta.promptPdfSize = HW4.promptPdf.size || 0;
+        }
 
         var jobs = [
             fbReq('PUT', 'pdf_drops_list/' + id, meta),
             fbReq('PUT', 'pdf_drops/' + id + '/meta', meta)
         ];
+        if (HW4.promptPdf && HW4.promptPdf.b64) {
+            jobs.push(fbReq('PUT', 'pdf_drops/' + id + '/prompt_pdf', HW4.promptPdf));
+        }
         if (hwConfig && hwConfig.mode === 'full_exam' && hwConfig.topicId && typeof savedTopics !== 'undefined') {
             var tp = savedTopics.find(function (x) { return x && x.id === hwConfig.topicId; });
             if (tp) {
@@ -32763,6 +32806,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         }
 
         Promise.all(jobs).then(function () {
+            HW4.promptPdf = null;
             T.drops = [meta].concat((T.drops || []).filter(function (x) { return x && x.id !== id; }));
             _dropsCache = [meta].concat((_dropsCache || []).filter(function (x) { return x && x.id !== id; }));
             try { if (typeof cmRender === 'function') cmRender(); } catch (e) {}
@@ -34454,6 +34498,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '</div>' +
             '</div>';
 
+        var promptPdfBarHtml = (meta && meta.hasPromptPdf)
+            ? '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:12px 14px">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+                    '<div style="min-width:0">' +
+                        '<div style="font-weight:900;font-size:14px;color:#1e40af">📄 ĐỀ BÀI ĐÍNH KÈM (PDF)</div>' +
+                        '<div style="font-size:12.5px;font-weight:700;color:#475569;margin-top:2px">' + esc(meta.promptPdfName || 'De_bai.pdf') + (meta.promptPdfSize ? ' • ' + esc(fmtSize(meta.promptPdfSize)) : '') + '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                        '<button type="button" id="hw4-stu-view-pdf-btn" onclick="PdfDrop.togglePromptPdfViewer()" class="pdfd-btn" style="background:#2563eb;color:#fff;padding:8px 14px;font-size:13px">👁️ Xem đề trực tiếp</button>' +
+                        '<button type="button" onclick="PdfDrop.downloadPromptPdf()" class="pdfd-btn pdfd-btn-soft-slate" style="padding:8px 12px;font-size:13px">⬇️ Tải PDF</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div id="hw4-stu-pdf-viewer" class="hidden" style="margin-top:12px;max-height:560px;overflow-y:auto;background:#334155;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center"></div>' +
+              '</div>'
+            : '';
+
         ov.innerHTML =
             '<div class="pdfd-scard">' +
                 '<div class="pdfd-shdr" style="position:relative">' +
@@ -34468,6 +34528,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '</div>' +
                 '<div class="pdfd-sbody">' +
                     stuSelectHtml +
+                    promptPdfBarHtml +
                     hwQuizHtml +
                     uploadHtml +
                     '<div id="pdf-stu-err" class="hidden pdfd-err"></div>' +
@@ -36366,8 +36427,79 @@ function enHeader(doc, cfg, ver, withAns, total) {
         updateScorePreview();
     }
 
+    function fetchPromptPdfData() {
+        if (S.promptPdfData && S.promptPdfData.dropId === S.dropId) return Promise.resolve(S.promptPdfData.data);
+        return fbReq('GET', 'pdf_drops/' + encodeURIComponent(S.dropId) + '/prompt_pdf').then(function (d) {
+            if (!d || !d.b64) throw new Error('Không tìm thấy file đề PDF trên máy chủ.');
+            S.promptPdfData = { dropId: S.dropId, data: d };
+            return d;
+        });
+    }
+    function togglePromptPdfViewer() {
+        var box = $('hw4-stu-pdf-viewer');
+        var btn = $('hw4-stu-view-pdf-btn');
+        if (!box) return;
+        if (!box.classList.contains('hidden')) {
+            box.classList.add('hidden');
+            if (btn) btn.textContent = '👁️ Xem đề trực tiếp';
+            return;
+        }
+        box.classList.remove('hidden');
+        if (btn) btn.textContent = '🔼 Ẩn đề bài';
+        if (box.getAttribute('data-loaded') === S.dropId) return;
+        box.innerHTML = '<div style="color:#fff;font-weight:800;padding:24px 0">⏳ Đang tải và hiển thị đề PDF...</div>';
+        Promise.all([ensurePdfJs(), fetchPromptPdfData()]).then(function (res) {
+            var pdfjsLib = res[0], d = res[1];
+            var bytes = base64ToUint8(d.b64);
+            return pdfjsLib.getDocument({ data: bytes }).promise;
+        }).then(function (pdf) {
+            box.innerHTML = '';
+            box.setAttribute('data-loaded', S.dropId);
+            var targetW = Math.min(820, Math.max(280, box.clientWidth - 20));
+            var seq = Promise.resolve();
+            for (var p = 1; p <= (pdf.numPages || 1); p++) {
+                (function (pn) {
+                    seq = seq.then(function () {
+                        return pdf.getPage(pn).then(function (page) {
+                            var vp0 = page.getViewport({ scale: 1 });
+                            var scale = (targetW / vp0.width) * Math.min(2, window.devicePixelRatio || 1);
+                            var vp = page.getViewport({ scale: scale });
+                            var cv = document.createElement('canvas');
+                            cv.width = Math.round(vp.width);
+                            cv.height = Math.round(vp.height);
+                            cv.style.cssText = 'width:100%;max-width:' + targetW + 'px;height:auto;border-radius:8px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.3)';
+                            box.appendChild(cv);
+                            return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+                        });
+                    });
+                })(p);
+            }
+            return seq;
+        }).catch(function (err) {
+            box.innerHTML = '<div style="color:#fecaca;font-weight:800;padding:16px">⚠️ ' + esc((err && err.message) || 'Lỗi hiển thị PDF') + '</div>';
+        });
+    }
+    function downloadPromptPdf() {
+        fetchPromptPdfData().then(function (d) {
+            var bytes = base64ToUint8(d.b64);
+            var blob = new Blob([bytes], { type: 'application/pdf' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = d.fileName || 'De_bai.pdf';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        }).catch(function (err) {
+            toast((err && err.message) || 'Lỗi tải PDF', 'error');
+        });
+    }
+
     window.PdfDrop = {
         toggleDropsList: function () { T.dropsExpanded = !T.dropsExpanded; renderListView(); },
+        hwPickPromptPdf: function (inp) { HW4.onPickPromptPdf(inp); },
+        hwClearPromptPdf: function () { HW4.clearPromptPdf(); },
+        togglePromptPdfViewer: togglePromptPdfViewer,
+        downloadPromptPdf: downloadPromptPdf,
         hwSetMode: function (m) { HW4.setMode(m); },
         hwOnPickTopic: function (tid) { HW4.onPickTopic(tid); },
         hwUpdateTotal: function () { HW4.updateTotalPreview(); },
