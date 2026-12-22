@@ -30645,6 +30645,52 @@ function enHeader(doc, cfg, ver, withAns, total) {
             } catch(e) {}
         },
         back: function(isPopstate) {
+            // 0a. Modal xem đáp án & bài làm chi tiết (HS)
+            const stuOmrModal = document.getElementById('hw4-stu-omr-modal');
+            if (stuOmrModal) {
+                stuOmrModal.remove();
+                showAppToast('↩️ Đã đóng chi tiết bài làm');
+                return true;
+            }
+
+            // 0b. Màn hình Chấm bài (GV) / Xem bài đã chấm (HS)
+            const pgOverlay = document.getElementById('pdf-grader-overlay');
+            if (pgOverlay && !pgOverlay.classList.contains('hidden')) {
+                const pgClose = document.getElementById('pg-btn-close');
+                if (pgClose) pgClose.click();
+                else pgOverlay.classList.add('hidden');
+                if (!pgOverlay.classList.contains('hidden') && isPopstate) {
+                    AppNav.push('grader');
+                    return true;
+                }
+                showAppToast('↩️ Đã trở lại danh sách bài');
+                return true;
+            }
+
+            // 0c. Màn hình Phiếu làm bài của học sinh (PdfDrop)
+            const stuDropOv = document.getElementById('pdf-drop-student-overlay');
+            if (stuDropOv && !stuDropOv.classList.contains('hidden')) {
+                if (window.PdfDrop && typeof PdfDrop.closeStudentOverlay === 'function') PdfDrop.closeStudentOverlay();
+                else stuDropOv.classList.add('hidden');
+                showAppToast('↩️ Đã trở lại lớp học');
+                return true;
+            }
+
+            // 0d. Modal Thu phiếu PDF theo lớp (GV)
+            const pdfMgrModal = document.getElementById('pdf-drop-manager-modal');
+            if (pdfMgrModal && !pdfMgrModal.classList.contains('hidden')) {
+                const backListBtn = pdfMgrModal.querySelector('button[onclick*="backToList"]');
+                if (backListBtn && window.PdfDrop && typeof PdfDrop.backToList === 'function') {
+                    PdfDrop.backToList();
+                    showAppToast('↩️ Đã trở lại danh sách đợt thu phiếu');
+                } else {
+                    if (window.PdfDrop && typeof PdfDrop.closeManager === 'function') PdfDrop.closeManager();
+                    else pdfMgrModal.classList.add('hidden');
+                    showAppToast('↩️ Đã đóng Thu phiếu');
+                }
+                return true;
+            }
+
             // 1. Modal chi tiết kết quả bài làm
             const resDetail = document.getElementById('result-detail-modal');
             if (resDetail && !resDetail.classList.contains('hidden')) {
@@ -30760,10 +30806,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
             // Nếu đang xem chi tiết lớp -> Trở lại danh sách lớp; nếu ở danh sách lớp -> Đóng Quản lí lớp
             const classModal = document.getElementById('class-modal');
             if (classModal && !classModal.classList.contains('hidden')) {
-                if (window.cmView === 'detail' || window.cmClassId) {
-                    window.cmView = 'list';
-                    window.cmClassId = null;
-                    if (typeof cmRender === 'function') cmRender();
+                const cmBackBtn = document.getElementById('cm-back-btn');
+                if (cmBackBtn && !cmBackBtn.classList.contains('hidden') && typeof cmBackToList === 'function') {
+                    cmBackToList();
                     showAppToast('↩️ Đã trở lại danh sách lớp');
                     return true;
                 } else {
@@ -30875,6 +30920,19 @@ function enHeader(doc, cfg, ver, withAns, total) {
         wrap('openWordImportModal', 'wordImport');
         wrap('openBankEditor', 'bankEditor');
         wrap('showMyResults', 'myResults');
+        wrap('cmOpenClass', 'cmClassDetail');
+        wrap('openTuitionManager', 'tuitionManager');
+        if (window.PdfDrop) {
+            ['openStudentPage', 'openManager', 'openDetail', 'openGrader', 'viewGradedFile', 'openFreeGrader', 'viewFreeGradedFile', 'viewMyOmrResult', 'openFreeBox'].forEach(function(m) {
+                if (typeof window.PdfDrop[m] === 'function') {
+                    var orig = window.PdfDrop[m];
+                    window.PdfDrop[m] = function() {
+                        try { AppNav.push('pdf_' + m); } catch(e) {}
+                        return orig.apply(this, arguments);
+                    };
+                }
+            });
+        }
     }
 
     if (document.readyState === 'loading') {
