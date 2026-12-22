@@ -35513,8 +35513,7 @@ window.openExamPracticeModal = function (defaultTerm) {
     }
     function schoolLabel(sch) {
         if (!sch) return '';
-        if (!sch.name || sch.name === sch.id) return sch.id;
-        return sch.id + ' — ' + sch.name;
+        return sch.id || sch.name || '';
     }
     function findSchoolName(g, schId) {
         if (!schId) return '';
@@ -35793,7 +35792,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 '<button type="button" data-epm-school="all" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (curSchool === 'all' ? '#7c3aed' : '#cbd5e1') + ';background:' + (curSchool === 'all' ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (curSchool === 'all' ? '#fff' : '#334155') + ';white-space:nowrap;">Tất cả trường</button>' +
                 gradeSchools.map(function (sch) {
                     var son = curSchool === sch.id;
-                    return '<button type="button" data-epm-school="' + esc(sch.id) + '" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (son ? '#7c3aed' : '#cbd5e1') + ';background:' + (son ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (son ? '#fff' : '#334155') + ';white-space:nowrap;">' + esc(sch.id) + (sch.name && sch.name !== sch.id ? ' (' + esc(sch.name) + ')' : '') + '</button>';
+                    return '<button type="button" data-epm-school="' + esc(sch.id) + '" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (son ? '#7c3aed' : '#cbd5e1') + ';background:' + (son ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (son ? '#fff' : '#334155') + ';white-space:nowrap;">' + esc(sch.id) + '</button>';
                 }).join('') +
                 (isTeacher ? '<button type="button" id="epm-add-school-btn" style="padding:6px 11px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;border:1.5px dashed #8b5cf6;background:#f5f3ff;color:#6d28d9;white-space:nowrap;">+ Thêm trường</button>' : '') +
             '</div>';
@@ -36328,8 +36327,7 @@ window.openSendToExamPractice = function (topicId) {
     }
     function renderSepSchoolOpts(g) {
         return '<option value="">— Chung / Không phân trường —</option>' + getSepSchools(g).map(function (s) {
-            var lbl = (s.name && s.name !== s.id) ? (s.id + ' — ' + s.name) : s.id;
-            return '<option value="' + esc(s.id) + '">' + esc(lbl) + '</option>';
+            return '<option value="' + esc(s.id) + '">' + esc(s.id) + '</option>';
         }).join('');
     }
 
