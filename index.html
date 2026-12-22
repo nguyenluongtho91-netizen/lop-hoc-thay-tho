@@ -28057,7 +28057,9 @@ function parseExamRichLines(richLines) {
     function gridTable(doc, rows, widths, o) {
         o = o || {};
         var tot = widths.reduce(function (a, b) { return a + b; }, 0);
-        var bd = o.noBorder ? '' : '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) { return '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="000000"/>'; }).join('') + '</w:tblBorders>';
+        var bd = o.noBorder
+            ? '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) { return '<w:' + s + ' w:val="none" w:sz="0" w:space="0" w:color="auto"/>'; }).join('') + '</w:tblBorders>'
+            : '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) { return '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="000000"/>'; }).join('') + '</w:tblBorders>';
         var out = '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>' + bd + '<w:tblLayout w:type="autofit"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
             widths.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>';
         rows.forEach(function (row) {
@@ -28304,7 +28306,7 @@ function parseExamRichLines(richLines) {
         var mon = (I.subject ? 'MÔN: ' + I.subject.toUpperCase() : '') + (I.grade ? (I.subject ? ' – ' : '') + 'LỚP ' + I.grade.toUpperCase() : '');
         if (mon) right.push(cp(mon, { b: true, sz: 24 }));
         if (I.year) right.push(cp('Năm học ' + I.year, { sz: 22 }));
-        if (I.time) right.push(cp('Thời gian làm bài: ' + I.time + ' phút', { i: true, sz: 22 }));
+        right.push(cp('Thời gian làm bài: ' + (I.time || '.....') + ' phút', { i: true, sz: 22 }));
         var w1 = 4200, w2 = TEXT_W - 4200;
         var tbl = gridTable(doc, [[{ paras: left, raw: true, jc: 'center' }, { paras: right, raw: true, jc: 'center' }]], [w1, w2], { noBorder: true });
         var out = [];
