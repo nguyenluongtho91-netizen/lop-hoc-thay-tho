@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.425 — Thêm chế độ xuất nhiều đề từ Ngân hàng đề)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.425';
+// Service Worker cho Lớp Học Thọ PWA (v4.426 — Thêm tùy chọn Chỉ xáo câu trên cùng 1 bộ đề khi xuất nhiều đề)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.426';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

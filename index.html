@@ -29193,17 +29193,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
         }
         return d;
     }
-    function bankVersion(list, code) {
+    function bankVersion(list, code, opt) {
         var src = list.map(bankToDraft).map(normQ);
         src.forEach(function (q, i) { q.idx = i; });
-        return makeVersion({ mI: false, mII: false, mIII: false, oI: false, oII: false }, seedRng(), code || '', src);
+        var mCfg = (opt && opt.shuffleOnly)
+            ? { mI: true, mII: true, mIII: true, oI: !!opt.shuffleOpts, oII: !!opt.shuffleOpts }
+            : { mI: false, mII: false, mIII: false, oI: false, oII: false };
+        return makeVersion(mCfg, seedRng(), code || '', src);
     }
     async function bankWord(list, info, opt, prog) {
         opt = opt || {};
         var cfg = Object.assign({}, loadCfg(), info || {});
         cfg.fmt = cfg.fmt === 'omml' ? 'omml' : 'mathtype';
         window.__CODE94_FMT = cfg.fmt;
-        var ver = bankVersion(list, opt.code || ''), base = opt.base || 'De_thi', out = [];
+        var ver = bankVersion(list, opt.code || '', opt), base = opt.base || 'De_thi', out = [];
         var say = function (m) { try { if (prog) prog(m); } catch (e) {} };
         if (opt.exam) { say('Đang tạo file đề thi…'); await tick(); out.push({ dir: '1_DE_THI', name: base + '.docx', data: await D.buildExamDocx(ver, cfg, false) }); }
         if (opt.ans) { say('Đang tạo file đề có đáp án…'); await tick(); out.push({ dir: '2_DE_CO_DAP_AN', name: base + '_co_dap_an.docx', data: await D.buildExamDocx(ver, cfg, true) }); }
@@ -30264,7 +30267,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
         '<div class="xw-f" style="margin-top:8px;display:grid;grid-template-columns:1.3fr 1fr;gap:8px">' +
         '<div><label>Mã đề (không bắt buộc)</label><input type="text" id="xw-code" maxlength="4" inputmode="numeric" placeholder="VD: 0101"></div>' +
         '<div><label>Số lượng đề</label><input type="number" id="xw-count" min="1" max="20" value="1" onfocus="this.select()"></div>' +
-        '</div></div>' +
+        '</div>' +
+        '<label class="xw-rd" style="margin-top:8px;font-size:13.5px;color:#3730a3"><input id="xw-same-pool" type="checkbox" onchange="var s=document.getElementById(\'xw-same-opts-wrap\');if(s)s.style.display=this.checked?\'flex\':\'none\'"> <span>Chỉ xáo câu trên cùng 1 bộ đề</span></label>' +
+        '<label id="xw-same-opts-wrap" class="xw-rd" style="display:none;margin-left:22px;font-size:13px;color:#475569"><input id="xw-same-opts" type="checkbox"> <span>Đảo thêm đáp án A/B/C/D</span></label>' +
+        '</div>' +
         '</div></div>' +
         '<div class="xw-foot"><button type="button" class="xw-btn gry" onclick="CODE162.close()">Hủy</button>' +
         '<button type="button" class="xw-btn go" id="xw-do" onclick="CODE162.doExport()">📄 Xuất file Word</button>' +
@@ -30533,9 +30539,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 var rootMulti = 'Xuat_' + opt.base + '_' + numExams + '_de';
                 var zipMulti = new JSZip();
                 var totalFiles = 0;
+                var samePool = chk('xw-same-pool');
+                var sameOpts = chk('xw-same-opts');
                 for (var ei = 0; ei < numExams; ei++) {
                     progress('Đang tạo đề ' + (ei + 1) + '/' + numExams + '…');
-                    var pk = (ei === 0) ? pk0 : pick();
+                    var pk = (ei === 0 || samePool) ? pk0 : pick();
                     if (!pk) break;
                     var curCode = '';
                     if (baseCode) {
@@ -30543,7 +30551,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         curCode = String(nCode).padStart(baseCode.length, '0');
                     }
                     var subDir = curCode ? ('Ma_' + curCode) : ('De_' + String(ei + 1).padStart(2, '0'));
-                    var curOpt = { exam: opt.exam, ans: opt.ans, key: opt.key, code: curCode, base: opt.base + (curCode ? ('_' + curCode) : ('_de' + (ei + 1))) };
+                    var curOpt = { exam: opt.exam, ans: opt.ans, key: opt.key, code: curCode, shuffleOnly: samePool, shuffleOpts: sameOpts, base: opt.base + (curCode ? ('_' + curCode) : ('_de' + (ei + 1))) };
                     var eFiles = await M.bankWord(pk.list, info, curOpt, function () {});
                     eFiles.forEach(function (f) {
                         zipMulti.file(rootMulti + '/' + subDir + '/' + f.dir + '/' + f.name, f.data);
