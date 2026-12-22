@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.414 — Xóa cột Đã nộp và Điểm TB khỏi bảng Danh sách học sinh)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.414';
+// Service Worker cho Lớp Học Thọ PWA (v4.415 — Cân chỉnh bảng Danh sách HS hiện đại: Avatar, tách cột Mã HS/MK, tìm kiếm nhanh)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.415';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

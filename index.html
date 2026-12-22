@@ -22536,23 +22536,46 @@ function parseExamRichLines(richLines) {
 
         // ---------- Tab: Học sinh ----------
         function cmStudentsHtml(cls) {
+            const avPalette = [
+                { bg: '#ccfbf1', fg: '#0f766e' },
+                { bg: '#dbeafe', fg: '#1d4ed8' },
+                { bg: '#ede9fe', fg: '#6d28d9' },
+                { bg: '#fef3c7', fg: '#b45309' },
+                { bg: '#fce7f3', fg: '#be185d' }
+            ];
             const rows = cmSortedStudents(cls).map((s, i) => {
-                return `<tr>
-                    <td class="text-center text-slate-500" style="width:52px">${i + 1}</td>
-                    <td><input type="text" value="${_escHtml(s.name)}" onchange="cmRenameStudent('${s.id}', this.value)" class="cm-inp w-full" style="border-color:transparent;background:transparent"></td>
-                    <td><input type="text" value="${_escHtml(s.note || '')}" placeholder="Nhận xét / ghi chú..." onchange="cmSetStudentNote('${s.id}', this.value)" class="cm-inp w-full"></td>
-                    <td class="text-center whitespace-nowrap" style="width:162px">
-                        <button type="button" onclick="cmPreviewAsStudent('${s.id}')" title="Mắt thần: xem giao diện như học sinh này" class="cm-btn bg-indigo-50 text-indigo-700 border-indigo-200 mr-1" style="padding:3px 8px">👁️</button>
-                        <button type="button" onclick="cmResetStudentPass('${s.id}')" title="Cấp lại mật khẩu (về 222 hoặc đặt mới)" class="cm-btn bg-amber-50 text-amber-700 border-amber-200 mr-1" style="padding:3px 8px">🔑</button>
-                        <button type="button" onclick="cmUnlockStudentDevice('${s.id}')" title="Mở khóa tài khoản &amp; đặt lại giới hạn 2 thiết bị" class="cm-btn bg-emerald-50 text-emerald-700 border-emerald-200 mr-1" style="padding:3px 8px">🔓</button>
-                        <button type="button" onclick="cmRemoveStudent('${s.id}')" title="Xóa học sinh" class="cm-btn bg-red-50 text-red-600 border-red-200" style="padding:3px 9px">🗑</button>
+                const cr = cmParseStudentCreds(s);
+                const ini = String(s.name || 'HS').trim().split(/\s+/).slice(-2).map(w => w.charAt(0)).join('').toUpperCase() || 'HS';
+                const pal = avPalette[i % avPalette.length];
+                const cleanNote = String(s.note || '').replace(/(?:mã\s*hs|mã\s*số|mã|id)\s*[:：]\s*[^\|,;\n]+/ig, '').replace(/(?:mật\s*khẩu|mk|pass(?:word)?)\s*[:：]\s*[^\|,;\n]+/ig, '').replace(/[\|\s]+/g, ' ').trim();
+                return `<tr class="cm-stu-row hover:bg-teal-50/50 transition-colors" data-stu-search="${_escHtml((s.name || '') + ' ' + (cr.code || '')).toLowerCase()}">
+                    <td class="text-center font-bold text-slate-400" style="width:52px">${i + 1}</td>
+                    <td style="min-width:220px;max-width:300px">
+                        <div class="flex items-center gap-2.5">
+                            <span style="width:32px;height:32px;border-radius:10px;background:${pal.bg};color:${pal.fg};font-weight:900;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${_escHtml(ini)}</span>
+                            <input type="text" value="${_escHtml(s.name)}" onchange="cmRenameStudent('${s.id}', this.value)" class="cm-inp w-full font-bold text-slate-800" style="border-color:transparent;background:transparent;padding:5px 8px">
+                        </div>
+                    </td>
+                    <td class="text-center whitespace-nowrap" style="width:110px">
+                        ${cr.code ? `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:12px;font-weight:900;letter-spacing:.3px">${_escHtml(cr.code)}</span>` : '<span class="text-slate-300 text-xs">—</span>'}
+                    </td>
+                    <td class="text-center whitespace-nowrap" style="width:96px">
+                        ${cr.pass ? `<span style="display:inline-block;padding:3px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:800;font-family:ui-monospace,SFMono-Regular,monospace">${_escHtml(cr.pass)}</span>` : '<span class="text-slate-300 text-xs">—</span>'}
+                    </td>
+                    <td><input type="text" value="${_escHtml(cleanNote)}" placeholder="Thêm ghi chú..." onchange="cmSetStudentNote('${s.id}', '${_escHtml((cr.code ? 'Mã HS: ' + cr.code : '') + (cr.pass ? (cr.code ? ' | ' : '') + 'Mật khẩu: ' + cr.pass : '')).replace(/'/g, '')}' + (this.value.trim() ? (' | ' + this.value.trim()) : ''))" class="cm-inp w-full text-slate-600" style="border-color:transparent;background:#f8fafc;padding:5px 10px;font-size:13px"></td>
+                    <td class="text-right whitespace-nowrap" style="width:168px">
+                        <button type="button" onclick="cmPreviewAsStudent('${s.id}')" title="Mắt thần: xem giao diện như học sinh này" class="cm-btn bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 mr-1" style="padding:4px 8px;border-radius:9px">👁️</button>
+                        <button type="button" onclick="cmResetStudentPass('${s.id}')" title="Cấp lại mật khẩu (về 222 hoặc đặt mới)" class="cm-btn bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 mr-1" style="padding:4px 8px;border-radius:9px">🔑</button>
+                        <button type="button" onclick="cmUnlockStudentDevice('${s.id}')" title="Mở khóa tài khoản &amp; đặt lại giới hạn 2 thiết bị" class="cm-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200 mr-1" style="padding:4px 8px;border-radius:9px">🔓</button>
+                        <button type="button" onclick="cmRemoveStudent('${s.id}')" title="Xóa học sinh" class="cm-btn bg-red-50 hover:bg-red-100 text-red-600 border-red-200" style="padding:4px 9px;border-radius:9px">🗑</button>
                     </td>
                 </tr>`;
             }).join('');
             const hasStu = cls.students.length > 0;
             const toolbar = `<div class="cm-card p-3 mb-3 flex flex-wrap items-center justify-between gap-2" style="background:#fff;border:1px solid #e2e8f0">
-                    <div class="flex items-center gap-2 flex-wrap">
+                    <div class="flex items-center gap-3 flex-wrap">
                         <span class="text-sm sm:text-base font-black text-teal-900">👥 Danh sách học sinh (${cls.students.length} em)</span>
+                        ${hasStu ? `<input type="text" placeholder="🔍 Tìm tên hoặc mã HS..." oninput="var q=this.value.trim().toLowerCase();document.querySelectorAll('.cm-stu-row').forEach(function(tr){tr.style.display=(!q||tr.getAttribute('data-stu-search').indexOf(q)!==-1)?'':'none';})" class="cm-inp" style="padding:5px 12px;font-size:12.5px;width:210px;background:#f8fafc">` : ''}
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         ${hasStu ? `<button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal('${_escHtml(cls.name).replace(/'/g, '')}')" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white font-black" style="padding:7px 14px" title="Xem hồ sơ, SĐT bố/mẹ (gọi & Zalo 1 chạm) của lớp này">📋 Hồ sơ lớp này</button>` : ''}
@@ -22627,7 +22650,7 @@ function parseExamRichLines(richLines) {
                 </div>` : '';
             return toolbar + addPanel + exportPanel + `
                 <div class="cm-card overflow-x-auto">
-                    ${hasStu ? `<table class="cm-table cm-stu-table"><thead><tr><th class="text-center" style="width:54px">STT</th><th>Họ và tên</th><th>Ghi chú / Mã HS</th><th style="width:162px"></th></tr></thead><tbody>${rows}</tbody></table>`
+                    ${hasStu ? `<table class="cm-table cm-stu-table"><thead><tr><th class="text-center" style="width:52px">STT</th><th>Họ và tên</th><th class="text-center" style="width:110px">Mã HS</th><th class="text-center" style="width:96px">Mật khẩu</th><th>Ghi chú</th><th class="text-right" style="width:168px">Thao tác</th></tr></thead><tbody>${rows}</tbody></table>`
                         : '<div class="p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy thêm từng em hoặc dán cả danh sách lớp ở trên.</div>'}
                 </div>
                 <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo Số báo danh (Mã HS). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
