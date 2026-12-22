@@ -36549,7 +36549,23 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var pdfjsLib = res[0];
             var fileData = res[1];
             var gradeData = res[2];
-            if (!fileData || !fileData.b64) throw new Error('Không tìm thấy file bài nộp.');
+            var bytes = null;
+            if (fileData && fileData.b64) {
+                bytes = base64ToUint8(fileData.b64);
+            } else {
+                var dm = (T.meta && T.meta.id === G.dropId) ? T.meta : (_dropsCache.find(function (d) { return d && d.id === G.dropId; }) || null);
+                var si = G.stuInfo || {};
+                if (dm && dm.hwConfig && si.objAnswers && typeof HW4 !== 'undefined' && HW4.buildSummarySheetCanvas) {
+                    var initEs = (gradeData && Array.isArray(gradeData.essayScores)) ? gradeData.essayScores : si.essayScores;
+                    var initSc = (gradeData && gradeData.score !== undefined && gradeData.score !== '') ? gradeData.score : (si.score !== undefined ? String(si.score) : (si.objScore !== undefined ? String(si.objScore) : ''));
+                    var initNote = (gradeData && gradeData.note) ? gradeData.note : (si.note || '');
+                    var fbCanvas = HW4.buildSummarySheetCanvas(dm, si, initEs, initSc, initNote);
+                    if (fbCanvas) {
+                        bytes = buildPdfFromJpegs([{ dataUrl: fbCanvas.toDataURL('image/jpeg', 0.92), w: fbCanvas.width, h: fbCanvas.height }]);
+                    }
+                }
+            }
+            if (!bytes) throw new Error('Không tìm thấy file bài nộp.');
 
             if (gradeData && typeof gradeData === 'object') {
                 G.pages = (gradeData.pages && typeof gradeData.pages === 'object') ? gradeData.pages : {};
@@ -36577,7 +36593,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 }
             }
 
-            var bytes = base64ToUint8(fileData.b64);
             return pdfjsLib.getDocument({ data: bytes }).promise;
         }).then(function (pdf) {
             G.pdfDoc = pdf;

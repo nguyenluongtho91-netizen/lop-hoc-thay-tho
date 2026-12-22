@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.412 — Phiếu kết quả: đầu phiếu chỉ có Tổng điểm, điểm từng phần đặt cạnh tiêu đề phần)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.412';
+// Service Worker cho Lớp Học Thọ PWA (v4.413 — Hiện Phiếu bài làm HS ngay trong màn hình Chấm bài khi không có ảnh Tự luận)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.413';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
