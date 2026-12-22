@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.392 — Nhập đáp án BTVN trực tiếp từ file Word .docx)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.392';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.393 — Hỗ trợ nhập đáp án BTVN từ cả Word .docx và PDF .pdf)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.393';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
