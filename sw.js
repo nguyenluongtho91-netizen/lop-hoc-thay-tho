@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.430 — Xuất Word viết liền mạch, không tự ý ngắt trang để trống)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.430';
+// Service Worker cho Lớp Học Thọ PWA (v4.431 — Sửa lỗi \overset trong công thức Hóa học khi xuất Word)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.431';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

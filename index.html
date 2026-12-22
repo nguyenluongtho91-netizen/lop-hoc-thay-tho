@@ -27806,7 +27806,8 @@ function parseExamRichLines(richLines) {
     }
     function isChemFormulaLatex(tex) {
         var s = String(tex || '').trim();
-        if (!s || /\\(?:frac|dfrac|tfrac|sqrt|int|sum|prod|lim|sin|cos|tan|cot|log|ln|left|right|begin|end|mathbb|vec|overline|widehat|alpha|beta|gamma|delta|theta|pi|sigma|omega|infty|le|ge|neq|approx|pm|mp)\b/i.test(s)) return false;
+        if (!s || /\\(?:frac|dfrac|tfrac|sqrt|int|sum|prod|lim|sin|cos|tan|cot|log|ln|left|right|begin|end|mathbb|vec|overline|widehat|overset|underset|stackrel|xrightarrow|xleftarrow|alpha|beta|gamma|delta|theta|pi|sigma|omega|infty|le|ge|neq|approx|pm|mp)\b/i.test(s)) return false;
+        if (/\\(?!(?:mathrm|text|textrm|mathbf|equiv|cdot|times|rightarrow|leftrightarrow|rightleftharpoons|leftarrow)\b)[a-zA-Z]+/.test(s)) return false;
         return /(?:CH|NH|OH|CO|NO|SO|PO|Cl|Br|Fe|Cu|Ag|Na|Al|Ca|Mg|Zn|Ba|Mn|Cr|Si|H_?2|O_?2|N_?2|_[nxy2-9]|\\rightleftharpoons|\\leftrightarrow|\\rightarrow)/.test(s);
     }
     function chemLatexToTagStr(tex) {
