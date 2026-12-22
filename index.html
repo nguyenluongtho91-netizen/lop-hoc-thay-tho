@@ -32607,58 +32607,64 @@ function enHeader(doc, cfg, ver, withAns, total) {
         }).join('');
 
         var createHtml =
-            '<div class="pdfd-card pdfd-card-accent">' +
-                '<div class="pdfd-card-title" style="color:#be123c">➕ TẠO LINK THU PHIẾU MỚI</div>' +
-                '<div class="pdfd-field">' +
-                    '<label class="pdfd-label">Chọn lớp học</label>' +
-                    '<select id="pdf-new-cls-sel" onchange="PdfDrop.onClassSelectChange()" class="pdfd-select">' + clsOpts + '</select>' +
+            '<div class="pdfd-card pdfd-card-accent" style="padding:16px 20px">' +
+                '<div class="pdfd-card-title" style="color:#be123c;margin-bottom:12px">➕ TẠO LINK THU PHIẾU MỚI</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;align-items:start">' +
+                    '<div>' +
+                        '<div class="pdfd-field" style="margin-bottom:10px">' +
+                            '<label class="pdfd-label">Chọn lớp học</label>' +
+                            '<select id="pdf-new-cls-sel" onchange="PdfDrop.onClassSelectChange()" class="pdfd-select">' + clsOpts + '</select>' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+                            '<div id="pdf-new-cls-custom-wrap" class="pdfd-field" style="margin-bottom:10px">' +
+                                '<label class="pdfd-label">Tên lớp</label>' +
+                                '<input id="pdf-new-cls-name" type="text" placeholder="VD: 7A, 10..." class="pdfd-input">' +
+                            '</div>' +
+                            '<div class="pdfd-field" style="margin-bottom:10px">' +
+                                '<label class="pdfd-label">Môn học</label>' +
+                                '<select id="pdf-new-subject" class="pdfd-select">' +
+                                    '<option value="Toán">Toán</option>' +
+                                    '<option value="Hóa học">Hóa học</option>' +
+                                    '<option value="KHTN">Khoa học tự nhiên</option>' +
+                                    '<option value="Vật lí">Vật lí</option>' +
+                                    '<option value="">Khác</option>' +
+                                '</select>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="pdfd-field" style="margin-bottom:10px">' +
+                            '<label class="pdfd-label">Tên phiếu / bài tập</label>' +
+                            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
+                                '<button type="button" onclick="PdfDrop.pickPresetTitle(\'Phiếu rèn luyện\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 9px;font-size:11.5px">Phiếu rèn luyện</button>' +
+                                '<button type="button" onclick="PdfDrop.pickPresetTitle(\'BTVN (Phiếu giấy)\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 9px;font-size:11.5px">BTVN (Phiếu giấy)</button>' +
+                                '<button type="button" onclick="PdfDrop.pickPresetTitle(\'Đề thi thử\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 9px;font-size:11.5px">Đề thi thử</button>' +
+                                '<button type="button" onclick="PdfDrop.pickPresetTitle(\'Phiếu ôn tập\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 9px;font-size:11.5px">Phiếu ôn tập</button>' +
+                            '</div>' +
+                            '<input id="pdf-new-title" type="text" placeholder="VD: Phiếu rèn luyện – 08/12/2026" class="pdfd-input">' +
+                        '</div>' +
+                        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+                            '<div class="pdfd-field" style="margin-bottom:10px">' +
+                                '<label class="pdfd-label">Hạn nộp (tùy chọn)</label>' +
+                                '<input id="pdf-new-deadline" type="datetime-local" class="pdfd-input" style="font-size:13px">' +
+                            '</div>' +
+                            '<div class="pdfd-field" style="margin-bottom:10px">' +
+                                '<label class="pdfd-label">Dung lượng tối đa</label>' +
+                                '<select id="pdf-new-maxsize" class="pdfd-select" style="font-size:13px">' +
+                                    '<option value="5">5 MB / HS</option>' +
+                                    '<option value="8" selected>8 MB / HS</option>' +
+                                    '<option value="10">10 MB / HS</option>' +
+                                '</select>' +
+                            '</div>' +
+                        '</div>' +
+                        '<label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer">' +
+                            '<input id="pdf-new-freename" type="checkbox" checked class="w-4 h-4 accent-rose-600">' +
+                            '<span>Cho phép HS tự gõ tên nếu chưa có trong danh sách</span>' +
+                        '</label>' +
+                    '</div>' +
+                    '<div>' +
+                        HW4.renderConfigHtml() +
+                        '<button type="button" onclick="PdfDrop.createDrop()" class="pdfd-btn pdfd-btn-primary w-full" style="width:100%;padding:12px 16px;font-size:14px">✨ TẠO LINK NỘP BÀI</button>' +
+                    '</div>' +
                 '</div>' +
-                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-                    '<div id="pdf-new-cls-custom-wrap" class="pdfd-field">' +
-                        '<label class="pdfd-label">Tên lớp</label>' +
-                        '<input id="pdf-new-cls-name" type="text" placeholder="VD: 7A, 10..." class="pdfd-input">' +
-                    '</div>' +
-                    '<div class="pdfd-field">' +
-                        '<label class="pdfd-label">Môn học</label>' +
-                        '<select id="pdf-new-subject" class="pdfd-select">' +
-                            '<option value="Toán">Toán</option>' +
-                            '<option value="Hóa học">Hóa học</option>' +
-                            '<option value="KHTN">Khoa học tự nhiên</option>' +
-                            '<option value="Vật lí">Vật lí</option>' +
-                            '<option value="">Khác</option>' +
-                        '</select>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="pdfd-field">' +
-                    '<label class="pdfd-label">Tên phiếu / bài tập</label>' +
-                    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px">' +
-                        '<button type="button" onclick="PdfDrop.pickPresetTitle(\'Phiếu rèn luyện\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 9px;font-size:11.5px">Phiếu rèn luyện</button>' +
-                        '<button type="button" onclick="PdfDrop.pickPresetTitle(\'BTVN (Phiếu giấy)\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 9px;font-size:11.5px">BTVN (Phiếu giấy)</button>' +
-                        '<button type="button" onclick="PdfDrop.pickPresetTitle(\'Đề thi thử\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 9px;font-size:11.5px">Đề thi thử</button>' +
-                        '<button type="button" onclick="PdfDrop.pickPresetTitle(\'Phiếu ôn tập\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 9px;font-size:11.5px">Phiếu ôn tập</button>' +
-                    '</div>' +
-                    '<input id="pdf-new-title" type="text" placeholder="VD: Phiếu rèn luyện – 08/12/2026" class="pdfd-input">' +
-                '</div>' +
-                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-                    '<div class="pdfd-field">' +
-                        '<label class="pdfd-label">Hạn nộp (tùy chọn)</label>' +
-                        '<input id="pdf-new-deadline" type="datetime-local" class="pdfd-input" style="font-size:13px">' +
-                    '</div>' +
-                    '<div class="pdfd-field">' +
-                        '<label class="pdfd-label">Dung lượng tối đa</label>' +
-                        '<select id="pdf-new-maxsize" class="pdfd-select" style="font-size:13px">' +
-                            '<option value="5">5 MB / HS</option>' +
-                            '<option value="8" selected>8 MB / HS</option>' +
-                            '<option value="10">10 MB / HS</option>' +
-                        '</select>' +
-                    '</div>' +
-                '</div>' +
-                '<label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer" style="margin-bottom:12px">' +
-                    '<input id="pdf-new-freename" type="checkbox" checked class="w-4 h-4 accent-rose-600">' +
-                    '<span>Cho phép HS tự gõ tên nếu chưa có trong danh sách</span>' +
-                '</label>' +
-                HW4.renderConfigHtml() +
-                '<button type="button" onclick="PdfDrop.createDrop()" class="pdfd-btn pdfd-btn-primary w-full" style="width:100%;padding:12px 16px;font-size:14px">✨ TẠO LINK NỘP BÀI</button>' +
             '</div>';
 
         var openDropsCount = 0, closedDropsCount = 0;
@@ -32732,7 +32738,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 : '<div class="text-xs text-slate-400 font-semibold">Chưa có lớp nào.</div>') +
         '</div>';
 
-        body.innerHTML = '<div class="pdfd-wrap"><div class="pdfd-grid">' + createHtml + '<div style="display:flex;flex-direction:column;gap:14px">' + freeBoxCard + listHtml + '</div></div></div>';
+        body.innerHTML = '<div class="pdfd-wrap" style="display:flex;flex-direction:column;gap:14px">' +
+            createHtml +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;align-items:start">' + freeBoxCard + listHtml + '</div>' +
+        '</div>';
         if (classes.length) {
             var sel = $('pdf-new-cls-sel');
             var targetCls = T.preselectClassId && classes.some(function (c) { return c.id === T.preselectClassId; })

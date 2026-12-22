@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thầy Thọ PWA (v4.398 — Hỗ trợ bắt bảng đáp án trực tiếp từ PDF)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.398';
+// Service Worker cho Lớp Học Thầy Thọ PWA (v4.399 — Bố cục bảng tạo phiếu dạng ngang thấy trọn 1 khung hình)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.399';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
