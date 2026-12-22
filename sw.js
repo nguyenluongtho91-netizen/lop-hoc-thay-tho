@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.413 — Hiện Phiếu bài làm HS ngay trong màn hình Chấm bài khi không có ảnh Tự luận)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.413';
+// Service Worker cho Lớp Học Thọ PWA (v4.414 — Xóa cột Đã nộp và Điểm TB khỏi bảng Danh sách học sinh)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.414';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

@@ -22537,12 +22537,9 @@ function parseExamRichLines(richLines) {
         // ---------- Tab: Học sinh ----------
         function cmStudentsHtml(cls) {
             const rows = cmSortedStudents(cls).map((s, i) => {
-                const stt = cmStudentStats(cls, s);
                 return `<tr>
                     <td class="text-center text-slate-500" style="width:52px">${i + 1}</td>
                     <td><input type="text" value="${_escHtml(s.name)}" onchange="cmRenameStudent('${s.id}', this.value)" class="cm-inp w-full" style="border-color:transparent;background:transparent"></td>
-                    <td class="text-center whitespace-nowrap">${stt.submitted}/${cls.assignments.length}</td>
-                    <td class="text-center"><span class="cm-chip ${cmScoreColor(stt.avg)}">${cmFmt(stt.avg)}</span></td>
                     <td><input type="text" value="${_escHtml(s.note || '')}" placeholder="Nhận xét / ghi chú..." onchange="cmSetStudentNote('${s.id}', this.value)" class="cm-inp w-full"></td>
                     <td class="text-center whitespace-nowrap" style="width:162px">
                         <button type="button" onclick="cmPreviewAsStudent('${s.id}')" title="Mắt thần: xem giao diện như học sinh này" class="cm-btn bg-indigo-50 text-indigo-700 border-indigo-200 mr-1" style="padding:3px 8px">👁️</button>
@@ -22630,7 +22627,7 @@ function parseExamRichLines(richLines) {
                 </div>` : '';
             return toolbar + addPanel + exportPanel + `
                 <div class="cm-card overflow-x-auto">
-                    ${hasStu ? `<table class="cm-table cm-stu-table"><thead><tr><th class="text-center" style="width:54px">STT</th><th>Họ và tên</th><th class="text-center" style="width:90px">Đã nộp</th><th class="text-center" style="width:96px">Điểm TB</th><th>Ghi chú / Mã HS</th><th style="width:96px"></th></tr></thead><tbody>${rows}</tbody></table>`
+                    ${hasStu ? `<table class="cm-table cm-stu-table"><thead><tr><th class="text-center" style="width:54px">STT</th><th>Họ và tên</th><th>Ghi chú / Mã HS</th><th style="width:162px"></th></tr></thead><tbody>${rows}</tbody></table>`
                         : '<div class="p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy thêm từng em hoặc dán cả danh sách lớp ở trên.</div>'}
                 </div>
                 <p class="text-xs font-bold text-slate-500 mt-2">Danh sách xếp theo Số báo danh (Mã HS). Khi làm bài, học sinh cần nhập đúng <b>Họ tên</b> và lớp <b>${_escHtml(cls.name)}</b> để điểm tự ghép vào bảng điểm.</p>`;
