@@ -32157,6 +32157,21 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         });
                     }
                     parsed = parseExamRichLines(richPdfLines) || [];
+                    // Bổ sung nhận diện bảng đáp án nhanh cuối file PDF (VD: 1A 2B 3C... hoặc 1.A 2.B...)
+                    var fullPdfTxt = richPdfLines.map(function (x) { return x.text; }).join('\n');
+                    var mcQsInPdf = parsed.filter(function (q) { return q && q.type === 'mc'; });
+                    if (mcQsInPdf.length) {
+                        var ansMatches = [];
+                        var rePair = /(?:^|\s)(\d{1,2})\s*[.:)\-]?\s*([ABCD])\b/g;
+                        var mPair;
+                        while ((mPair = rePair.exec(fullPdfTxt)) !== null) {
+                            var qNo = parseInt(mPair[1], 10);
+                            if (qNo >= 1 && qNo <= mcQsInPdf.length) ansMatches[qNo - 1] = mPair[2];
+                        }
+                        if (ansMatches.filter(Boolean).length >= Math.ceil(mcQsInPdf.length * 0.5)) {
+                            mcQsInPdf.forEach(function (q, idx) { if (ansMatches[idx]) q.correct = ansMatches[idx]; });
+                        }
+                    }
                 }
                 if (!parsed.length) {
                     if (stEl) { stEl.style.color = '#dc2626'; stEl.textContent = '⚠️ Không tìm thấy câu hỏi nào (nếu là PDF scan ảnh thì cần chọn file Word .docx).'; }
@@ -32436,6 +32451,69 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 txt(esParts || '—', 70, curY + 46, '800 15px Roboto, Arial, sans-serif', '#0f172a');
             }
             return c;
+        },
+        renderClassStatsHtml: function (meta, submittedRows) {
+            if (!meta || !meta.hwConfig || meta.hwConfig.mode === 'photo_only') return '';
+            var cfg = meta.hwConfig;
+            var objSubs = (submittedRows || []).filter(function (r) { return r && r.sub && r.sub.objAnswers; });
+            if (!objSubs.length) return '';
+            var total = objSubs.length;
+            var stats = [];
+            var mcCfg = cfg.mc || { count: 0, answers: [] };
+            for (var i = 0; i < mcCfg.count; i++) {
+                var wrong = 0, pickCounts = {};
+                var key = String((mcCfg.answers && mcCfg.answers[i]) || '').toUpperCase();
+                objSubs.forEach(function (r) {
+                    var p = String((r.sub.objAnswers.mc && r.sub.objAnswers.mc[i]) || '').toUpperCase();
+                    if (!p || p !== key) {
+                        wrong++;
+                        if (p) pickCounts[p] = (pickCounts[p] || 0) + 1;
+                    }
+                });
+                if (wrong > 0) {
+                    var topWrong = Object.keys(pickCounts).sort(function (a, b) { return pickCounts[b] - pickCounts[a]; })[0] || '';
+                    stats.push({ label: 'P.I Câu ' + (i + 1), wrong: wrong, pct: Math.round(wrong * 100 / total), note: 'ĐA: ' + key + (topWrong ? ' (hay chọn nhầm ' + topWrong + ')' : '') });
+                }
+            }
+            var tfCfg = cfg.tf || { count: 0, answers: [] };
+            for (var j = 0; j < tfCfg.count; j++) {
+                var keyArr = (tfCfg.answers && tfCfg.answers[j]) || [];
+                var tfWrong = 0;
+                objSubs.forEach(function (r) {
+                    var sArr = (r.sub.objAnswers.tf && r.sub.objAnswers.tf[j]) || {};
+                    var okAll = true;
+                    for (var k = 0; k < 4; k++) { if (sArr[k] === undefined || sArr[k] === null || Boolean(sArr[k]) !== Boolean(keyArr[k])) { okAll = false; break; } }
+                    if (!okAll) tfWrong++;
+                });
+                if (tfWrong > 0) stats.push({ label: 'P.II Câu ' + (j + 1), wrong: tfWrong, pct: Math.round(tfWrong * 100 / total), note: 'Chưa đúng cả 4 ý' });
+            }
+            var saCfg = cfg.sa || { count: 0, answers: [] };
+            var normSa = function (v) { return String(v == null ? '' : v).trim().toLowerCase().replace(/,/g, '.').replace(/\s+/g, ''); };
+            for (var m = 0; m < saCfg.count; m++) {
+                var exp = normSa(saCfg.answers && saCfg.answers[m]);
+                var saWrong = 0;
+                objSubs.forEach(function (r) {
+                    var got = normSa(r.sub.objAnswers.sa && r.sub.objAnswers.sa[m]);
+                    if (!exp || got !== exp) saWrong++;
+                });
+                if (saWrong > 0) stats.push({ label: 'P.III Câu ' + (m + 1), wrong: saWrong, pct: Math.round(saWrong * 100 / total), note: 'ĐA: ' + (saCfg.answers[m] || '—') });
+            }
+            stats.sort(function (a, b) { return b.pct - a.pct; });
+            if (!stats.length) {
+                return '<div class="pdfd-card" style="background:#ecfdf5;border-color:#a7f3d0"><div style="font-weight:800;color:#047857;font-size:13.5px">🎉 Cả ' + total + ' học sinh đã nộp đều làm đúng 100% phần Trắc nghiệm!</div></div>';
+            }
+            var top = stats.slice(0, 6);
+            return '<div class="pdfd-card" style="background:#fff7ed;border-color:#fed7aa">' +
+                '<div style="font-weight:900;color:#c2410c;font-size:13.5px;margin-bottom:8px">📊 THỐNG KÊ CÂU HAY SAI NHẤT (' + total + ' bài trắc nghiệm)</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">' +
+                    top.map(function (st) {
+                        return '<div style="background:#fff;border:1px solid #fdba74;border-radius:10px;padding:8px 10px">' +
+                            '<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#9a3412;font-size:13px">' + esc(st.label) + '</b><span style="background:#fee2e2;color:#b91c1c;font-weight:900;font-size:11.5px;padding:2px 7px;border-radius:999px">' + st.wrong + '/' + total + ' sai (' + st.pct + '%)</span></div>' +
+                            '<div style="font-size:11.5px;color:#64748b;margin-top:3px">' + esc(st.note) + '</div>' +
+                        '</div>';
+                    }).join('') +
+                '</div>' +
+            '</div>';
         }
     };
 
@@ -32949,13 +33027,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '</div>' +
                     '<div class="flex items-center gap-2 flex-wrap">' +
                         '<button type="button" id="pdf-btn-zip" onclick="PdfDrop.downloadAllZip()" ' + (submittedRows.length ? '' : 'disabled') + ' class="pdfd-btn pdfd-btn-green" style="padding:10px 18px;font-size:14px">📦 TẢI TẤT CẢ PDF (.ZIP)</button>' +
+                        ((meta.hwConfig && meta.hwConfig.mode !== 'photo_only') ? '<button type="button" id="pdf-btn-phzip" onclick="PdfDrop.exportAllParentZip()" ' + (submittedRows.length ? '' : 'disabled') + ' class="pdfd-btn" style="background:#7c3aed;color:#fff;padding:10px 14px;font-size:13px">📦 Xuất ZIP Phiếu PH</button>' : '') +
+                        '<button type="button" onclick="PdfDrop.copyRemindMissing(\'' + esc(meta.id) + '\')" class="pdfd-btn" style="background:#fef3c7;color:#92400e" title="Copy danh sách HS chưa nộp kèm link để nhắc trên Zalo">📣 Nhắc HS chưa nộp</button>' +
                         '<button type="button" onclick="PdfDrop.copyZaloReport(\'' + esc(meta.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue" title="Sao chép danh sách Đã nộp & Chưa nộp để dán gửi nhóm Zalo phụ huynh">📋 Copy báo cáo Zalo</button>' +
                         '<button type="button" onclick="PdfDrop.exportCsvReport(\'' + esc(meta.id) + '\')" class="pdfd-btn pdfd-btn-soft-slate" title="Tải file danh sách Đã nộp & Chưa nộp mở bằng Excel">📊 Tải danh sách (Excel)</button>' +
                         '<button type="button" onclick="PdfDrop.clearAllFiles()" ' + (submittedRows.length ? '' : 'disabled') + ' class="pdfd-btn pdfd-btn-soft-red" title="Xóa các file PDF sau khi đã tải ZIP để tiết kiệm dung lượng">🧹 Dọn file PDF</button>' +
                     '</div>' +
                 '</div>' +
                 '<div id="pdf-zip-progress" class="hidden text-xs font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-xl px-3 py-2"></div>' +
-            '</div>';
+            '</div>' +
+            HW4.renderClassStatsHtml(meta, submittedRows);
 
         html +=
             '<div class="pdfd-card">' +
@@ -33032,6 +33113,110 @@ function enHeader(doc, cfg, ver, withAns, total) {
             return refreshMetaRoster(meta, dropId).then(function () {
                 return { meta: meta, idx: idx };
             });
+        });
+    }
+
+    function copyRemindMissing(dropId) {
+        toast('⏳ Đang lọc danh sách chưa nộp...', 'info');
+        loadDropMetaAndIndex(dropId).then(function (data) {
+            var meta = data.meta;
+            var rows = buildRowsForDrop(meta, data.idx);
+            var todo = rows.filter(function (r) { return !r.sub; });
+            if (!todo.length) {
+                toast('🎉 Cả lớp đã nộp đủ bài rồi!', 'success');
+                return;
+            }
+            var lines = [];
+            lines.push('🔔 NHẮC NỘP BÀI: ' + (meta.title || 'Phiếu BTVN') + ' (Lớp ' + (meta.className || '') + ')');
+            if (meta.deadline) lines.push('⏰ Hạn nộp: ' + fmtDeadline(meta.deadline));
+            lines.push('⏳ Các bạn sau chưa nộp bài (' + todo.length + ' bạn):');
+            todo.forEach(function (r, i) { lines.push((i + 1) + '. ' + r.name + (r.code ? ' [' + r.code + ']' : '')); });
+            lines.push('👉 Em bấm vào link này để nộp bài ngay nhé: ' + dropShareLink(meta.id));
+            copyText(lines.join('\n')).then(function (ok) {
+                toast(ok ? '✓ Đã copy tin nhắn nhắc ' + todo.length + ' HS chưa nộp!' : 'Đã tạo danh sách', ok ? 'success' : 'info');
+            });
+        }).catch(function (err) {
+            toast('Lỗi tạo tin nhắc: ' + ((err && err.message) || err), 'error');
+        });
+    }
+
+    function exportAllParentZip() {
+        if (!T.meta || !T.meta.hwConfig || T.meta.hwConfig.mode === 'photo_only') return;
+        if (typeof JSZip === 'undefined') { toast('Thiếu thư viện JSZip.', 'error'); return; }
+        var rows = getRowsForDetail().filter(function (r) { return !!r.sub; });
+        if (!rows.length) { toast('Chưa có bài nộp nào.', 'info'); return; }
+        var prog = $('pdf-zip-progress');
+        if (prog) { prog.classList.remove('hidden'); prog.textContent = '⏳ Đang tạo Phiếu Phụ huynh (0/' + rows.length + ')...'; }
+        var zip = new JSZip();
+        var meta = T.meta;
+        var idx = 0;
+        Promise.all([
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(meta.id) + '/grades').catch(function () { return {}; })
+        ]).then(function (res) {
+            var gradesMap = (res[0] && typeof res[0] === 'object') ? res[0] : {};
+            function step() {
+                if (idx >= rows.length) return Promise.resolve();
+                var r = rows[idx++];
+                var gr = gradesMap[r.stuKey] || {};
+                var totalSc = r.sub.score !== undefined && r.sub.score !== '' ? r.sub.score : (gr.score || '');
+                var c = HW4.buildSummarySheetCanvas(meta, r.sub, gr.essayScores || r.sub.essayScores, totalSc, gr.note || r.sub.note || '');
+                if (prog) prog.textContent = '⏳ Đang tạo Phiếu Phụ huynh (' + idx + '/' + rows.length + ')...';
+                if (!c) return step();
+                return new Promise(function (resolve) {
+                    c.toBlob(function (blob) {
+                        if (blob) {
+                            var fn = String(r.stt).padStart(2, '0') + '_' + safeFilePart(r.name) + (totalSc ? '_' + String(totalSc).replace(/[^\d.]/g, '') + 'd' : '') + '.png';
+                            zip.file(fn, blob);
+                        }
+                        resolve();
+                    }, 'image/png');
+                }).then(step);
+            }
+            return step();
+        }).then(function () {
+            if (prog) prog.textContent = '⏳ Đang nén file ZIP...';
+            return zip.generateAsync({ type: 'blob' });
+        }).then(function (blob) {
+            var zipName = 'PhieuPhuHuynh_' + safeFilePart(meta.className) + '_' + safeFilePart(meta.title) + '.zip';
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = zipName;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+            if (prog) prog.textContent = '✅ Đã xuất ' + rows.length + ' Phiếu Phụ huynh vào file ' + zipName;
+            toast('✅ Đã tải xong ZIP Phiếu Phụ huynh!', 'success');
+        }).catch(function (err) {
+            if (prog) prog.textContent = '⚠️ Lỗi xuất ZIP: ' + ((err && err.message) || err);
+        });
+    }
+
+    function viewMyOmrResult(dropId, stuKey) {
+        toast('⏳ Đang mở phiếu kết quả chi tiết...', 'info');
+        Promise.all([
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta'),
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/index/' + encodeURIComponent(stuKey)),
+            fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/grades/' + encodeURIComponent(stuKey)).catch(function () { return null; })
+        ]).then(function (res) {
+            var meta = res[0], sub = res[1], gr = res[2] || {};
+            if (!meta || !sub) { toast('Không tìm thấy dữ liệu bài làm.', 'error'); return; }
+            var totalSc = sub.score !== undefined && sub.score !== '' ? sub.score : (gr.score || '');
+            var c = HW4.buildSummarySheetCanvas(meta, sub, gr.essayScores || sub.essayScores, totalSc, gr.note || sub.note || '');
+            if (!c) { toast('Phiếu này không có phần Trắc nghiệm tự chấm.', 'info'); return; }
+            var old = document.getElementById('hw4-stu-omr-modal');
+            if (old) old.remove();
+            var ov = document.createElement('div');
+            ov.id = 'hw4-stu-omr-modal';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.75);display:flex;flex-direction:column;align-items:center;padding:14px;overflow-y:auto';
+            ov.innerHTML =
+                '<div style="max-width:860px;width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#fff">' +
+                    '<span style="font-weight:900;font-size:15px">🔍 ĐÁP ÁN &amp; BÀI LÀM CHI TIẾT</span>' +
+                    '<button type="button" onclick="document.getElementById(\'hw4-stu-omr-modal\').remove()" style="background:#ef4444;color:#fff;border:0;border-radius:10px;padding:7px 14px;font-weight:900;cursor:pointer">✕ Đóng</button>' +
+                '</div>' +
+                '<img src="' + c.toDataURL('image/png') + '" style="max-width:860px;width:100%;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.4)">';
+            document.body.appendChild(ov);
+        }).catch(function (err) {
+            toast('Lỗi mở phiếu: ' + ((err && err.message) || err), 'error');
         });
     }
 
@@ -33588,10 +33773,15 @@ function enHeader(doc, cfg, ver, withAns, total) {
                       '</div>';
                 }
                 var viewBtn = (mySub && mySub.stuKey)
-                    ? ((mySub.graded
+                    ? ((mySub.graded && mySub.size > 0
                         ? '<button type="button" onclick="PdfDrop.viewGradedFile(\'' + esc(d.id) + '\',\'' + esc(mySub.stuKey) + '\')" class="pdfd-btn pdfd-btn-green" style="padding:8px 12px;font-size:13px;white-space:nowrap">📝 Xem bài đã chấm</button>'
                         : '') +
-                      '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(mySub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:8px 12px;font-size:13px;white-space:nowrap">👁️ Xem lại bài nộp</button>')
+                      (mySub.objAnswers && isLocked
+                        ? '<button type="button" onclick="PdfDrop.viewMyOmrResult(\'' + esc(d.id) + '\',\'' + esc(mySub.stuKey) + '\')" class="pdfd-btn" style="background:#7c3aed;color:#fff;padding:8px 12px;font-size:13px;white-space:nowrap">🔍 Xem đáp án &amp; câu sai</button>'
+                        : (mySub.objAnswers && !isLocked
+                            ? '<span style="font-size:11.5px;color:#64748b;font-weight:700">🔒 Đáp án mở sau hạn</span>'
+                            : '')) +
+                      (mySub.size > 0 ? '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(mySub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:8px 12px;font-size:13px;white-space:nowrap">👁️ Xem lại bài nộp</button>' : ''))
                     : '';
                 var btnHtml = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
                     viewBtn +
@@ -36208,6 +36398,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
         copyLink: copyLink,
         openDrop: openDrop,
         setFilter: setFilter,
+        copyRemindMissing: copyRemindMissing,
+        exportAllParentZip: exportAllParentZip,
+        viewMyOmrResult: viewMyOmrResult,
         copyZaloReport: copyZaloReport,
         exportCsvReport: exportCsvReport,
         toggleClosed: toggleClosed,
