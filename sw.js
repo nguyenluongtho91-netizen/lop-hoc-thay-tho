@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.432 — Hỗ trợ khối 0 Củng cố nền tảng trong Xuất Word & Lấy đề Ngân hàng)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.432';
+// Service Worker cho Lớp Học Thọ PWA (v4.433 — Loại bỏ nhãn nội bộ (Câu tổng hợp #...) khi xuất Word và giao BTVN)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.433';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

@@ -29195,9 +29195,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
 
     /* [CODE162] XUẤT FILE WORD TỪ NGÂN HÀNG ĐỀ: dùng đúng bộ dựng Word của TRỘN ĐỀ (giữ thứ tự ngân hàng, không trộn, không có mã đề trừ khi nhập) */
+    function cleanBankInternalTags(t) {
+        return String(t || '').replace(/\s*\(\s*Câu\s+(?:tổng\s*hợp|ôn\s*tập|mở\s*rộng|phụ)?\s*#?\d+\s*\)/gi, '').trim();
+    }
     function bankToDraft(q) {
         var t = (q && (q.type === 'tf' || q.type === 'sa')) ? q.type : 'mc';
-        var d = { type: t, text: String((q && q.text) || ''), solution: String((q && q.solution) || ''), gid: q && q.gid ? String(q.gid) : '', ginfo: q && q.ginfo ? String(q.ginfo) : '' };
+        var d = { type: t, text: cleanBankInternalTags((q && q.text) || ''), solution: String((q && q.solution) || ''), gid: q && q.gid ? String(q.gid) : '', ginfo: q && q.ginfo ? String(q.ginfo) : '' };
         if (q && q.gm) d.gm = String(q.gm);
         d.options = ((q && q.options) || []).map(function (o) { return { text: String((o && o.text) || '') }; });
         if (t === 'mc') {
@@ -32425,7 +32428,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     subject: (info && info.subject) || subj,
                     grade: 'Lớp ' + ((info && info.grade) || grade),
                     timeLimit: 45,
-                    questions: qs.map(function (q, i) { var c = Object.assign({}, q); c.id = i + 1; return c; }),
+                    questions: qs.map(function (q, i) { var c = Object.assign({}, q); c.id = i + 1; c.text = String(c.text || '').replace(/\s*\(\s*Câu\s+(?:tổng\s*hợp|ôn\s*tập|mở\s*rộng|phụ)?\s*#?\d+\s*\)/gi, '').trim(); return c; }),
                     updatedAt: Date.now()
                 };
                 if (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) {
