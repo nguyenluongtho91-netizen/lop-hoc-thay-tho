@@ -23513,7 +23513,8 @@ function parseExamRichLines(richLines) {
                         <div class="md:col-span-4"><label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Lời nhắn (tuỳ chọn)</label><input id="cm-assign-note" type="text" placeholder="VD: Làm trước tiết sau" class="cm-inp w-full"></div>
                         <div class="md:col-span-2"><button type="button" onclick="cmAssignTopic()" class="cm-btn bg-teal-600 text-white w-full">Giao</button></div>
                     </div>
-                    <p class="text-xs font-bold text-slate-500 mt-2">Sau khi giao, bấm “🔗 Link / QR” để lấy đường dẫn gửi cho học sinh (Zalo, nhóm lớp...).</p>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-black text-teal-800 cursor-pointer mt-2"><input id="cm-assign-print" type="checkbox" class="w-4 h-4 accent-teal-600"><span>🖨️ Cho phép HS in đề (không tải về)</span></label>
+                    <p class="text-xs font-bold text-slate-500 mt-1.5">Sau khi giao, bấm “🔗 Link / QR” để lấy đường dẫn gửi cho học sinh (Zalo, nhóm lớp...).</p>
                 </div>` : `<div class="cm-card p-6 text-center mb-4 text-sm font-bold text-slate-500">Thư viện chưa có đề thi. Hãy vào <b>THƯ VIỆN → + Tạo đề thi / Tạo chủ đề mới</b> để soạn đề trước.</div>`;
             const now = Date.now();
             const card = a => {
@@ -23542,6 +23543,7 @@ function parseExamRichLines(richLines) {
                         <button type="button" onclick="cmCopyAssignZaloReport('${cls.id}','${a.id}')" class="cm-btn bg-emerald-50 text-emerald-700 border-emerald-300" title="Sao chép danh sách Đã nộp & Chưa nộp gửi nhóm Zalo phụ huynh">📋 Báo cáo Zalo</button>
                         <button type="button" onclick="cmExportAssignCsv('${cls.id}','${a.id}')" class="cm-btn bg-slate-100 text-slate-700 border-slate-300" title="Tải file danh sách Đã nộp & Chưa nộp (Excel)">📊 Tải DS</button>
                         <button type="button" onclick="window.PdfDrop && PdfDrop.openManager({classId:'${cls.id}',title:${JSON.stringify(cmTopicTitle(a))},subject:${JSON.stringify(mt.sj || cls.subject || '')},deadline:${a.dueAt || 0}})" class="cm-btn bg-rose-50 text-rose-700 border-rose-300" style="background:#fff1f2;color:#be123c;border-color:#fecdd3" title="Tạo link thu phiếu giấy/ảnh chụp cho đề này">📄 Thu bài giấy</button>
+                        <button type="button" onclick="cmToggleAssignPrint('${a.id}')" class="cm-btn ${a.allowPrint ? 'bg-teal-50 text-teal-700 border-teal-300' : 'bg-slate-100 text-slate-500 border-slate-300'}" title="Bật/tắt quyền In đề (không tải) cho học sinh">${a.allowPrint ? '🖨️ Đang mở In đề' : '🚫 Khóa In đề'}</button>
                         <button type="button" onclick="cmStatsFor('${a.id}')" class="cm-btn bg-teal-50 text-teal-700 border-teal-300">📊 Thống kê</button>
                         <button type="button" onclick="cmRemoveAssign('${a.id}')" class="cm-btn bg-red-50 text-red-600 border-red-200">Thu hồi</button>
                     </div>
@@ -23646,7 +23648,14 @@ function parseExamRichLines(richLines) {
             const dueAt = dueVal ? new Date(dueVal).getTime() : null;
             const stEl = cmById('cm-assign-start'), stVal = stEl ? stEl.value : '';
             const startTs = stVal ? new Date(stVal).getTime() : null;
-            cls.assignments.push({ id: cmUid('asg'), topicId, topicTitle: t.subtitle, sj: cmTopicPath(t).sj, g: t.grade || '', fp: cmTopicPath(t).fp, assignedAt: Date.now(), startAt: (startTs && isFinite(startTs)) ? startTs : null, dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null, note: cmById('cm-assign-note').value.trim() });
+            const allowPrint = !!(cmById('cm-assign-print') && cmById('cm-assign-print').checked);
+            cls.assignments.push({ id: cmUid('asg'), topicId, topicTitle: t.subtitle, sj: cmTopicPath(t).sj, g: t.grade || '', fp: cmTopicPath(t).fp, assignedAt: Date.now(), startAt: (startTs && isFinite(startTs)) ? startTs : null, dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null, note: cmById('cm-assign-note').value.trim(), allowPrint });
+            cmSave(); cmRender();
+        }
+        function cmToggleAssignPrint(id) {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const a = cls.assignments.find(x => x.id === id); if (!a) return;
+            a.allowPrint = !a.allowPrint;
             cmSave(); cmRender();
         }
         function cmSetDue(id, v) {
@@ -25212,6 +25221,7 @@ function parseExamRichLines(richLines) {
                     as: (c.assignments || []).map(function (x) {
                         var o = { t: x.topicId, n: cmTopicTitle(x), d: x.dueAt || null, s: x.startAt || null, m: x.note || '', at: x.assignedAt || 0 }, mt = topicMeta(x.topicId);
                         if (mt.sj) o.sj = mt.sj; if (mt.g) o.g = mt.g; if (mt.fp) o.fp = mt.fp;   /* [CODE81] môn / khối / thư mục như bên Thư viện */
+                        if (x.allowPrint) o.pr = 1;
                         return o;
                     })
                 };
@@ -25490,7 +25500,9 @@ function parseExamRichLines(richLines) {
                     n: (c.students || []).length,
                     rk: (c.students || []).map(function(s) { return rosterKey(s.name); }),
                     as: (c.assignments || []).map(function(x) {
-                        return { t: x.topicId, n: cmTopicTitle(x), d: x.dueAt || null, s: x.startAt || null, m: x.note || '', at: x.assignedAt || 0 };
+                        var o = { t: x.topicId, n: cmTopicTitle(x), d: x.dueAt || null, s: x.startAt || null, m: x.note || '', at: x.assignedAt || 0 };
+                        if (x.allowPrint) o.pr = 1;
+                        return o;
                     })
                 };
             });
@@ -25627,23 +25639,37 @@ function parseExamRichLines(richLines) {
             }).catch(function (e) { showModal('Lỗi', e.message, 'error'); });
         }
         function startTopic(id) { window.closeStudentClasses(); loadTopic(id); }
-        function open(id, start, cid) {
-            if (start && Date.now() < start) { showModal('Chưa đến giờ làm bài', 'Bài này sẽ mở lúc ' + cmFmtDate(start) + '. Em quay lại đúng giờ nhé!', 'info'); return; }
-            try {   /* [CODE78] ghi nhớ lớp của bài đang làm để kết quả được gắn đúng lớp */
-                var g0 = state.classes.filter(function (c) { return c.id === cid; })[0];
-                if (g0) lsSet(LS_CTX, { t: id, ids: g0.ids || [g0.id], name: g0.name, ts: Date.now() });
-            } catch (e) {}
+        function ensureTopicLoaded(id, cb) {
             var a = API();
             if (!id || typeof loadTopic !== 'function') return;
-            if (savedTopics.some(function (t) { return t.id === id; })) { startTopic(id); return; }
+            if (savedTopics.some(function (t) { return t.id === id; })) { cb(id); return; }
             toast('⏳ Đang tải đề từ máy chủ...');
             a.req('GET', 's', 'pub/' + a.enc(id)).then(function (env) {
                 var o = null; try { o = env && typeof env.d === 'string' ? JSON.parse(env.d) : null; } catch (e) {}
                 if (!o || !o.id) throw new Error('Đề này giáo viên chưa đưa lên máy chủ. Nhờ giáo viên bật ĐỒNG BỘ rồi bấm “Đẩy lớp lên máy chủ ngay”.');
                 if (!savedTopics.some(function (t) { return t.id === o.id; })) savedTopics.push(o);
                 try { saveToStorage(); } catch (e) {}
-                startTopic(o.id);
+                cb(o.id);
             }).catch(function (e) { showModal('Chưa tải được đề', (e && e.message) || 'Hãy thử lại.', 'error'); });
+        }
+        function open(id, start, cid) {
+            if (start && Date.now() < start) { showModal('Chưa đến giờ làm bài', 'Bài này sẽ mở lúc ' + cmFmtDate(start) + '. Em quay lại đúng giờ nhé!', 'info'); return; }
+            try {   /* [CODE78] ghi nhớ lớp của bài đang làm để kết quả được gắn đúng lớp */
+                var g0 = state.classes.filter(function (c) { return c.id === cid; })[0];
+                if (g0) lsSet(LS_CTX, { t: id, ids: g0.ids || [g0.id], name: g0.name, ts: Date.now() });
+            } catch (e) {}
+            ensureTopicLoaded(id, startTopic);
+        }
+        function printExam(id, start, cid) {
+            if (start && Date.now() < start) { showModal('Chưa đến giờ mở đề', 'Bài này sẽ mở lúc ' + cmFmtDate(start) + '. Em quay lại đúng giờ để in nhé!', 'info'); return; }
+            ensureTopicLoaded(id, function (tid) {
+                startTopic(tid);
+                if (typeof exportPDF === 'function') {
+                    setTimeout(function () { exportPDF(); }, 280);
+                } else {
+                    setTimeout(function () { window.print(); }, 280);
+                }
+            });
         }
         /* [CODE78] Ngữ cảnh lớp của bài đang làm -> gắn vào kết quả */
         function ctxFor(topicId) {
@@ -25725,6 +25751,7 @@ function parseExamRichLines(richLines) {
                 (x.m ? '<div class="text-xs text-slate-500">' + E(x.m) + '</div>' : '') + st + '</div>' +
                 '<div class="sc-acts flex flex-wrap gap-2 mt-2">' +
                 '<button type="button" class="sc-act cm-btn bg-indigo-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="' + go + '">' + (notYet ? '🕒 Chưa đến giờ' : (did ? '🔁 Làm lại' : '▶ Làm bài')) + '</button>' +
+                (x.pr ? '<button type="button" class="sc-act cm-btn bg-teal-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.printExam(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')">🖨️ In đề</button>' : '') +
                 (did ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">👁️ Xem lại bài làm</button>' : '') +
                 '<button type="button" class="sc-act cm-btn bg-white text-indigo-700 border-2 border-indigo-300" style="padding:8px 16px;border-radius:10px;font-weight:900' + (did ? '' : ';opacity:.75') + '" onclick="ClassNet.viewResult(\'' + E(x.t) + '\')">📋 Xem kết quả</button>' +
                 '</div></div>';
@@ -25926,7 +25953,7 @@ function parseExamRichLines(richLines) {
         };
 
         window.ClassNet = {
-            bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, useCode: useCode,
+            bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, printExam: printExam, useCode: useCode,
             leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep, openToPending: openToPending,   /* [CODE78] */
             studentRemoved: studentRemoved, classDeleted: classDeleted,   /* [CODE79] */
             _rosterHas: rosterHas,
@@ -33015,10 +33042,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '</div>' +
                     '<div>' +
                         HW4.renderConfigHtml() +
-                        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-                            '<button type="button" onclick="PdfDrop.quickCreateToday()" class="pdfd-btn" style="flex:1;min-width:150px;padding:12px 14px;font-size:13.5px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff" title="Tạo ngay phiếu thu hôm nay cho lớp đang chọn &amp; tự copy link">⚡ TẠO NHANH HÔM NAY</button>' +
-                            '<button type="button" onclick="PdfDrop.createDrop()" class="pdfd-btn pdfd-btn-primary" style="flex:2;min-width:180px;padding:12px 16px;font-size:14px">✨ TẠO LINK NỘP BÀI</button>' +
-                        '</div>' +
+                        '<button type="button" onclick="PdfDrop.createDrop()" class="pdfd-btn pdfd-btn-primary w-full" style="width:100%;padding:12px 16px;font-size:14px">✨ TẠO LINK NỘP BÀI</button>' +
                     '</div>' +
                 '</div>' +
             '</div>';
@@ -33170,53 +33194,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var yyyy = d.getFullYear();
         inp.value = prefix + ' – ' + dd + '/' + mm + '/' + yyyy;
         inp.focus();
-    }
-
-    function quickCreateToday(clsId) {
-        var classes = getAvailableClasses();
-        var targetId = clsId || ($('pdf-new-cls-sel') && $('pdf-new-cls-sel').value) || '';
-        var clsObj = targetId ? classes.find(function (c) { return c.id === targetId; }) : null;
-        var clsName = clsObj ? clsObj.name : (($('pdf-new-cls-name') && $('pdf-new-cls-name').value) || '').trim();
-        if (!clsName) { toast('Vui lòng chọn hoặc nhập tên lớp trước!', 'error'); return; }
-        var d = new Date();
-        var dd = String(d.getDate()).padStart(2, '0');
-        var mm = String(d.getMonth() + 1).padStart(2, '0');
-        var yyyy = d.getFullYear();
-        var title = 'BTVN (Phiếu giấy) – ' + dd + '/' + mm + '/' + yyyy;
-        var subject = (clsObj && clsObj.subject) ? String(clsObj.subject).trim() : ((($('pdf-new-subject') && $('pdf-new-subject').value) || '').trim() || 'Toán');
-        var id = 'p' + Math.random().toString(36).slice(2, 8);
-        var students = (clsObj && Array.isArray(clsObj.students))
-            ? clsObj.students.map(function (s) { return { code: String(s.code || ''), name: String(s.name || '') }; })
-            : [];
-        var meta = {
-            id: id,
-            title: title,
-            subject: subject,
-            className: clsName,
-            classId: targetId || '',
-            students: students,
-            allowFreeName: true,
-            maxSizeMB: 8,
-            deadline: 0,
-            createdAt: Date.now(),
-            closed: false
-        };
-        toast('⏳ Đang tạo nhanh phiếu hôm nay cho lớp ' + clsName + '...', 'info');
-        Promise.all([
-            fbReq('PUT', 'pdf_drops_list/' + id, meta),
-            fbReq('PUT', 'pdf_drops/' + id + '/meta', meta)
-        ]).then(function () {
-            T.drops = [meta].concat((T.drops || []).filter(function (x) { return x && x.id !== id; }));
-            _dropsCache = [meta].concat((_dropsCache || []).filter(function (x) { return x && x.id !== id; }));
-            try { if (typeof cmRender === 'function') cmRender(); } catch (e) {}
-            var mgr = $('pdf-mgr-modal');
-            if (mgr && !mgr.classList.contains('hidden')) renderListView();
-            copyText(dropShareLink(id)).then(function () {
-                toast('⚡ Đã tạo nhanh "' + title + '" (Lớp ' + clsName + ') & copy sẵn link!', 'success');
-            });
-        }).catch(function (err) {
-            toast('Lỗi tạo nhanh: ' + (err && err.message || err), 'error');
-        });
     }
 
     function createDrop() {
@@ -35759,7 +35736,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '<div><div class="font-black text-slate-800 text-base">📄 Các đợt thu phiếu PDF / Ảnh của ' + esc(cls.name) + ' (' + list.length + ')</div>' +
             '<div class="text-xs text-slate-500 font-semibold">Học sinh tự thấy trong "Lớp học của tôi" hoặc nộp qua link Zalo</div></div>' +
             '<div class="flex items-center gap-2 flex-wrap">' +
-                '<button type="button" onclick="PdfDrop.quickCreateToday(\'' + esc(cls.id) + '\')" class="pdfd-btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff" title="Bấm 1 cái tạo ngay phiếu thu hôm nay cho lớp ' + esc(cls.name) + ' &amp; tự copy link">⚡ Tạo nhanh hôm nay</button>' +
                 '<button type="button" onclick="PdfDrop.copyClassSummaryZalo(\'' + esc(cls.id) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857" title="Tổng hợp tình hình nộp các phiếu gần nhất gửi Zalo">📋 Tổng hợp Zalo</button>' +
                 '<button type="button" onclick="PdfDrop.openManager({freeClassId:\'' + esc(cls.id) + '\',freeClassName:\'' + esc(cls.name) + '\'})" class="pdfd-btn pdfd-btn-soft-blue">📥 Hộp bài tập tự do</button>' +
                 '<button type="button" onclick="PdfDrop.syncTeacherDrops(function(){if(typeof cmRender===\'function\')cmRender();})" class="pdfd-btn pdfd-btn-soft-slate">🔄 Làm mới</button>' +
@@ -37417,7 +37393,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
         filterDropsList: filterDropsList,
         duplicateDrop: duplicateDrop,
         copyClassSummaryZalo: copyClassSummaryZalo,
-        quickCreateToday: quickCreateToday,
         hwPickPromptPdf: function (inp) { HW4.onPickPromptPdf(inp); },
         hwClearPromptPdf: function () { HW4.clearPromptPdf(); },
         togglePromptPdfViewer: togglePromptPdfViewer,

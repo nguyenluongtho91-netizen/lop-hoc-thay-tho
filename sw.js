@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.437 — Thêm nút Tạo nhanh hôm nay cho phiếu thu)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.437';
+// Service Worker cho Lớp Học Thọ PWA (v4.438 — Thêm chế độ In đề (không tải) cho Giao đề Online)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.438';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
