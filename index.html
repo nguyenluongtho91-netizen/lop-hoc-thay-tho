@@ -33015,7 +33015,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '</div>' +
                     '<div>' +
                         HW4.renderConfigHtml() +
-                        '<button type="button" onclick="PdfDrop.createDrop()" class="pdfd-btn pdfd-btn-primary w-full" style="width:100%;padding:12px 16px;font-size:14px">✨ TẠO LINK NỘP BÀI</button>' +
+                        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                            '<button type="button" onclick="PdfDrop.quickCreateToday()" class="pdfd-btn" style="flex:1;min-width:150px;padding:12px 14px;font-size:13.5px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff" title="Tạo ngay phiếu thu hôm nay cho lớp đang chọn &amp; tự copy link">⚡ TẠO NHANH HÔM NAY</button>' +
+                            '<button type="button" onclick="PdfDrop.createDrop()" class="pdfd-btn pdfd-btn-primary" style="flex:2;min-width:180px;padding:12px 16px;font-size:14px">✨ TẠO LINK NỘP BÀI</button>' +
+                        '</div>' +
                     '</div>' +
                 '</div>' +
             '</div>';
@@ -33167,6 +33170,53 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var yyyy = d.getFullYear();
         inp.value = prefix + ' – ' + dd + '/' + mm + '/' + yyyy;
         inp.focus();
+    }
+
+    function quickCreateToday(clsId) {
+        var classes = getAvailableClasses();
+        var targetId = clsId || ($('pdf-new-cls-sel') && $('pdf-new-cls-sel').value) || '';
+        var clsObj = targetId ? classes.find(function (c) { return c.id === targetId; }) : null;
+        var clsName = clsObj ? clsObj.name : (($('pdf-new-cls-name') && $('pdf-new-cls-name').value) || '').trim();
+        if (!clsName) { toast('Vui lòng chọn hoặc nhập tên lớp trước!', 'error'); return; }
+        var d = new Date();
+        var dd = String(d.getDate()).padStart(2, '0');
+        var mm = String(d.getMonth() + 1).padStart(2, '0');
+        var yyyy = d.getFullYear();
+        var title = 'BTVN (Phiếu giấy) – ' + dd + '/' + mm + '/' + yyyy;
+        var subject = (clsObj && clsObj.subject) ? String(clsObj.subject).trim() : ((($('pdf-new-subject') && $('pdf-new-subject').value) || '').trim() || 'Toán');
+        var id = 'p' + Math.random().toString(36).slice(2, 8);
+        var students = (clsObj && Array.isArray(clsObj.students))
+            ? clsObj.students.map(function (s) { return { code: String(s.code || ''), name: String(s.name || '') }; })
+            : [];
+        var meta = {
+            id: id,
+            title: title,
+            subject: subject,
+            className: clsName,
+            classId: targetId || '',
+            students: students,
+            allowFreeName: true,
+            maxSizeMB: 8,
+            deadline: 0,
+            createdAt: Date.now(),
+            closed: false
+        };
+        toast('⏳ Đang tạo nhanh phiếu hôm nay cho lớp ' + clsName + '...', 'info');
+        Promise.all([
+            fbReq('PUT', 'pdf_drops_list/' + id, meta),
+            fbReq('PUT', 'pdf_drops/' + id + '/meta', meta)
+        ]).then(function () {
+            T.drops = [meta].concat((T.drops || []).filter(function (x) { return x && x.id !== id; }));
+            _dropsCache = [meta].concat((_dropsCache || []).filter(function (x) { return x && x.id !== id; }));
+            try { if (typeof cmRender === 'function') cmRender(); } catch (e) {}
+            var mgr = $('pdf-mgr-modal');
+            if (mgr && !mgr.classList.contains('hidden')) renderListView();
+            copyText(dropShareLink(id)).then(function () {
+                toast('⚡ Đã tạo nhanh "' + title + '" (Lớp ' + clsName + ') & copy sẵn link!', 'success');
+            });
+        }).catch(function (err) {
+            toast('Lỗi tạo nhanh: ' + (err && err.message || err), 'error');
+        });
     }
 
     function createDrop() {
@@ -35709,6 +35759,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '<div><div class="font-black text-slate-800 text-base">📄 Các đợt thu phiếu PDF / Ảnh của ' + esc(cls.name) + ' (' + list.length + ')</div>' +
             '<div class="text-xs text-slate-500 font-semibold">Học sinh tự thấy trong "Lớp học của tôi" hoặc nộp qua link Zalo</div></div>' +
             '<div class="flex items-center gap-2 flex-wrap">' +
+                '<button type="button" onclick="PdfDrop.quickCreateToday(\'' + esc(cls.id) + '\')" class="pdfd-btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff" title="Bấm 1 cái tạo ngay phiếu thu hôm nay cho lớp ' + esc(cls.name) + ' &amp; tự copy link">⚡ Tạo nhanh hôm nay</button>' +
                 '<button type="button" onclick="PdfDrop.copyClassSummaryZalo(\'' + esc(cls.id) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857" title="Tổng hợp tình hình nộp các phiếu gần nhất gửi Zalo">📋 Tổng hợp Zalo</button>' +
                 '<button type="button" onclick="PdfDrop.openManager({freeClassId:\'' + esc(cls.id) + '\',freeClassName:\'' + esc(cls.name) + '\'})" class="pdfd-btn pdfd-btn-soft-blue">📥 Hộp bài tập tự do</button>' +
                 '<button type="button" onclick="PdfDrop.syncTeacherDrops(function(){if(typeof cmRender===\'function\')cmRender();})" class="pdfd-btn pdfd-btn-soft-slate">🔄 Làm mới</button>' +
@@ -37366,6 +37417,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         filterDropsList: filterDropsList,
         duplicateDrop: duplicateDrop,
         copyClassSummaryZalo: copyClassSummaryZalo,
+        quickCreateToday: quickCreateToday,
         hwPickPromptPdf: function (inp) { HW4.onPickPromptPdf(inp); },
         hwClearPromptPdf: function () { HW4.clearPromptPdf(); },
         togglePromptPdfViewer: togglePromptPdfViewer,
