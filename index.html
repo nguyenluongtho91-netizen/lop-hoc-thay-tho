@@ -1622,6 +1622,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <span>🖨️</span>
                         <span class="hidden sm:inline">IN ĐỀ</span>
                     </button>
+                    <button id="btn-header-download-exam" type="button" onclick="ClassNet.downloadCurrentExam()" title="Tải file Word đề đang làm" class="no-print hidden items-center gap-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white text-xs sm:text-[13px] font-black px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
+                        <span>⬇️</span>
+                        <span class="hidden sm:inline">TẢI ĐỀ</span>
+                    </button>
                     <div id="timer-badge" class="no-print hidden items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[15px] font-black px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-all">
                         <span>⏱</span>
                         <span id="timer-display">05:00</span>
@@ -8827,12 +8831,14 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             const miniBox = document.getElementById('mini-bar-scroll-box');
             const headerBtn = document.getElementById('btn-header-palette');
             const printBtn = document.getElementById('btn-header-print-exam');
+            const dlBtn = document.getElementById('btn-header-download-exam');
             const fab = document.getElementById('floating-palette-fab');
 
             if (!questionsData || !questionsData.length) {
                 if (miniBar) miniBar.classList.add('hidden');
                 if (headerBtn) headerBtn.classList.add('hidden');
                 if (printBtn) { printBtn.classList.add('hidden'); printBtn.classList.remove('flex'); }
+                if (dlBtn) { dlBtn.classList.add('hidden'); dlBtn.classList.remove('flex'); }
                 if (fab) fab.classList.add('hidden');
                 return;
             }
@@ -8843,6 +8849,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 if (miniBar) miniBar.classList.add('hidden');
                 if (headerBtn) headerBtn.classList.add('hidden');
                 if (printBtn) { printBtn.classList.add('hidden'); printBtn.classList.remove('flex'); }
+                if (dlBtn) { dlBtn.classList.add('hidden'); dlBtn.classList.remove('flex'); }
                 if (fab) fab.classList.add('hidden');
                 return;
             }
@@ -8850,6 +8857,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 const allowPr = Boolean(window.ClassNet && ClassNet.canPrint && ClassNet.canPrint(currentTopicId));
                 printBtn.classList.toggle('hidden', !allowPr);
                 printBtn.classList.toggle('flex', allowPr);
+            }
+            if (dlBtn) {
+                const allowDl = Boolean(window.ClassNet && ClassNet.canDownload && ClassNet.canDownload(currentTopicId));
+                dlBtn.classList.toggle('hidden', !allowDl);
+                dlBtn.classList.toggle('flex', allowDl);
             }
 
             let doneCount = 0;
@@ -23547,7 +23559,10 @@ function parseExamRichLines(richLines) {
                         <div class="md:col-span-4"><label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Lời nhắn (tuỳ chọn)</label><input id="cm-assign-note" type="text" placeholder="VD: Làm trước tiết sau" class="cm-inp w-full"></div>
                         <div class="md:col-span-2"><button type="button" onclick="cmAssignTopic()" class="cm-btn bg-teal-600 text-white w-full">Giao</button></div>
                     </div>
-                    <label class="inline-flex items-center gap-1.5 text-xs font-black text-teal-800 cursor-pointer mt-2"><input id="cm-assign-print" type="checkbox" class="w-4 h-4 accent-teal-600"><span>🖨️ Cho phép HS in đề (không tải về)</span></label>
+                    <div class="flex flex-wrap items-center gap-4 mt-2">
+                        <label class="inline-flex items-center gap-1.5 text-xs font-black text-teal-800 cursor-pointer"><input id="cm-assign-print" type="checkbox" class="w-4 h-4 accent-teal-600"><span>🖨️ Cho phép HS in đề</span></label>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-black text-sky-800 cursor-pointer"><input id="cm-assign-dl" type="checkbox" class="w-4 h-4 accent-sky-600"><span>⬇️ Cho phép HS tải đề</span></label>
+                    </div>
                     <p class="text-xs font-bold text-slate-500 mt-1.5">Sau khi giao, bấm “🔗 Link / QR” để lấy đường dẫn gửi cho học sinh (Zalo, nhóm lớp...).</p>
                 </div>` : `<div class="cm-card p-6 text-center mb-4 text-sm font-bold text-slate-500">Thư viện chưa có đề thi. Hãy vào <b>THƯ VIỆN → + Tạo đề thi / Tạo chủ đề mới</b> để soạn đề trước.</div>`;
             const now = Date.now();
@@ -23577,7 +23592,8 @@ function parseExamRichLines(richLines) {
                         <button type="button" onclick="cmCopyAssignZaloReport('${cls.id}','${a.id}')" class="cm-btn bg-emerald-50 text-emerald-700 border-emerald-300" title="Sao chép danh sách Đã nộp & Chưa nộp gửi nhóm Zalo phụ huynh">📋 Báo cáo Zalo</button>
                         <button type="button" onclick="cmExportAssignCsv('${cls.id}','${a.id}')" class="cm-btn bg-slate-100 text-slate-700 border-slate-300" title="Tải file danh sách Đã nộp & Chưa nộp (Excel)">📊 Tải DS</button>
                         <button type="button" onclick="window.PdfDrop && PdfDrop.openManager({classId:'${cls.id}',title:${JSON.stringify(cmTopicTitle(a))},subject:${JSON.stringify(mt.sj || cls.subject || '')},deadline:${a.dueAt || 0}})" class="cm-btn bg-rose-50 text-rose-700 border-rose-300" style="background:#fff1f2;color:#be123c;border-color:#fecdd3" title="Tạo link thu phiếu giấy/ảnh chụp cho đề này">📄 Thu bài giấy</button>
-                        <button type="button" onclick="cmToggleAssignPrint('${a.id}')" class="cm-btn ${a.allowPrint ? 'bg-teal-50 text-teal-700 border-teal-300' : 'bg-slate-100 text-slate-500 border-slate-300'}" title="Bật/tắt quyền In đề (không tải) cho học sinh">${a.allowPrint ? '🖨️ Đang mở In đề' : '🚫 Khóa In đề'}</button>
+                        <button type="button" onclick="cmToggleAssignPrint('${a.id}')" class="cm-btn ${a.allowPrint ? 'bg-teal-50 text-teal-700 border-teal-300' : 'bg-slate-100 text-slate-500 border-slate-300'}" title="Bật/tắt quyền In đề cho học sinh">${a.allowPrint ? '🖨️ Đang mở In đề' : '🚫 Khóa In đề'}</button>
+                        <button type="button" onclick="cmToggleAssignDownload('${a.id}')" class="cm-btn ${a.allowDownload ? 'bg-sky-50 text-sky-700 border-sky-300' : 'bg-slate-100 text-slate-500 border-slate-300'}" title="Bật/tắt quyền Tải đề cho học sinh">${a.allowDownload ? '⬇️ Đang mở Tải đề' : '🔒 Khóa Tải đề'}</button>
                         <button type="button" onclick="cmStatsFor('${a.id}')" class="cm-btn bg-teal-50 text-teal-700 border-teal-300">📊 Thống kê</button>
                         <button type="button" onclick="cmRemoveAssign('${a.id}')" class="cm-btn bg-red-50 text-red-600 border-red-200">Thu hồi</button>
                     </div>
@@ -23683,13 +23699,20 @@ function parseExamRichLines(richLines) {
             const stEl = cmById('cm-assign-start'), stVal = stEl ? stEl.value : '';
             const startTs = stVal ? new Date(stVal).getTime() : null;
             const allowPrint = !!(cmById('cm-assign-print') && cmById('cm-assign-print').checked);
-            cls.assignments.push({ id: cmUid('asg'), topicId, topicTitle: t.subtitle, sj: cmTopicPath(t).sj, g: t.grade || '', fp: cmTopicPath(t).fp, assignedAt: Date.now(), startAt: (startTs && isFinite(startTs)) ? startTs : null, dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null, note: cmById('cm-assign-note').value.trim(), allowPrint });
+            const allowDownload = !!(cmById('cm-assign-dl') && cmById('cm-assign-dl').checked);
+            cls.assignments.push({ id: cmUid('asg'), topicId, topicTitle: t.subtitle, sj: cmTopicPath(t).sj, g: t.grade || '', fp: cmTopicPath(t).fp, assignedAt: Date.now(), startAt: (startTs && isFinite(startTs)) ? startTs : null, dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null, note: cmById('cm-assign-note').value.trim(), allowPrint, allowDownload });
             cmSave(); cmRender();
         }
         function cmToggleAssignPrint(id) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const a = cls.assignments.find(x => x.id === id); if (!a) return;
             a.allowPrint = !a.allowPrint;
+            cmSave(); cmRender();
+        }
+        function cmToggleAssignDownload(id) {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const a = cls.assignments.find(x => x.id === id); if (!a) return;
+            a.allowDownload = !a.allowDownload;
             cmSave(); cmRender();
         }
         function cmSetDue(id, v) {
@@ -25256,6 +25279,7 @@ function parseExamRichLines(richLines) {
                         var o = { t: x.topicId, n: cmTopicTitle(x), d: x.dueAt || null, s: x.startAt || null, m: x.note || '', at: x.assignedAt || 0 }, mt = topicMeta(x.topicId);
                         if (mt.sj) o.sj = mt.sj; if (mt.g) o.g = mt.g; if (mt.fp) o.fp = mt.fp;   /* [CODE81] môn / khối / thư mục như bên Thư viện */
                         if (x.allowPrint) o.pr = 1;
+                        if (x.allowDownload) o.dl = 1;
                         return o;
                     })
                 };
@@ -25536,6 +25560,7 @@ function parseExamRichLines(richLines) {
                     as: (c.assignments || []).map(function(x) {
                         var o = { t: x.topicId, n: cmTopicTitle(x), d: x.dueAt || null, s: x.startAt || null, m: x.note || '', at: x.assignedAt || 0 };
                         if (x.allowPrint) o.pr = 1;
+                        if (x.allowDownload) o.dl = 1;
                         return o;
                     })
                 };
@@ -25701,6 +25726,60 @@ function parseExamRichLines(richLines) {
                 return (c.as || []).some(function (a) { return a && a.t === topicId && Boolean(a.pr); });
             });
         }
+        function canDownload(topicId) {
+            if (!topicId) return false;
+            var list = (state.classes && state.classes.length) ? state.classes : getLocalClassesFallback();
+            return list.some(function (c) {
+                return (c.as || []).some(function (a) { return a && a.t === topicId && Boolean(a.dl); });
+            });
+        }
+        function buildExamWordBlob(title, subject, qs) {
+            var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+                '<head><meta charset="utf-8"><title>' + E(title || 'De_thi') + '</title>' +
+                '<style>body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.45;color:#111}h2{text-align:center;margin:0 0 4pt}p.sub{text-align:center;margin:0 0 12pt;font-style:italic}.q{margin-bottom:10pt}.opts{margin:3pt 0 0 14pt}</style></head><body>' +
+                '<h2>' + E(title || 'ĐỀ BÀI') + '</h2>' +
+                (subject ? '<p class="sub">' + E(subject) + '</p>' : '');
+            (qs || []).forEach(function (q, idx) {
+                var qTxt = String(q.question || q.text || '').replace(/\n/g, '<br>');
+                html += '<div class="q"><b>Câu ' + (idx + 1) + ':</b> ' + qTxt;
+                if (Array.isArray(q.options) && q.options.length) {
+                    html += '<div class="opts">' + q.options.map(function (op, oi) {
+                        var lb = String.fromCharCode(65 + oi);
+                        return '<div><b>' + lb + '.</b> ' + String(op || '') + '</div>';
+                    }).join('') + '</div>';
+                } else if (Array.isArray(q.statements) && q.statements.length) {
+                    html += '<div class="opts">' + q.statements.map(function (st, si) {
+                        var lb = String.fromCharCode(97 + si);
+                        return '<div><b>' + lb + ')</b> ' + String((st && st.text) || st || '') + '</div>';
+                    }).join('') + '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</body></html>';
+            return new Blob(['\uFEFF', html], { type: 'application/msword;charset=utf-8' });
+        }
+        function triggerWordDownload(title, subject, qs) {
+            var blob = buildExamWordBlob(title, subject, qs);
+            var a = document.createElement('a');
+            var safe = String(title || 'De_bai').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60);
+            a.href = URL.createObjectURL(blob);
+            a.download = safe + '.doc';
+            document.body.appendChild(a); a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        }
+        function downloadCurrentExam() {
+            if (!canDownload(currentTopicId)) { toast('Giáo viên chưa mở quyền tải đề này.', 'error'); return; }
+            var title = (document.getElementById('quiz-subtitle') && document.getElementById('quiz-subtitle').textContent) || 'De_thi';
+            triggerWordDownload(title, typeof currentSubject !== 'undefined' ? currentSubject : '', typeof questionsData !== 'undefined' ? questionsData : []);
+        }
+        function downloadExam(id, start, cid) {
+            if (start && Date.now() < start) { showModal('Chưa đến giờ mở đề', 'Bài này sẽ mở lúc ' + cmFmtDate(start) + '. Em quay lại đúng giờ để tải nhé!', 'info'); return; }
+            ensureTopicLoaded(id, function (tid) {
+                var tp = savedTopics.find(function (t) { return t && t.id === tid; });
+                if (!tp) return;
+                triggerWordDownload(tp.subtitle || 'De_thi', tp.subject || '', tp.questions || []);
+            });
+        }
         function printExam(id, start, cid) {
             if (start && Date.now() < start) { showModal('Chưa đến giờ mở đề', 'Bài này sẽ mở lúc ' + cmFmtDate(start) + '. Em quay lại đúng giờ để in nhé!', 'info'); return; }
             ensureTopicLoaded(id, function (tid) {
@@ -25793,6 +25872,7 @@ function parseExamRichLines(richLines) {
                 '<div class="sc-acts flex flex-wrap gap-2 mt-2">' +
                 '<button type="button" class="sc-act cm-btn bg-indigo-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="' + go + '">' + (notYet ? '🕒 Chưa đến giờ' : (did ? '🔁 Làm lại' : '▶ Làm bài')) + '</button>' +
                 (x.pr ? '<button type="button" class="sc-act cm-btn bg-teal-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.printExam(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')">🖨️ In đề</button>' : '') +
+                (x.dl ? '<button type="button" class="sc-act cm-btn bg-sky-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.downloadExam(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')">⬇️ Tải đề</button>' : '') +
                 (did ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">👁️ Xem lại bài làm</button>' : '') +
                 '<button type="button" class="sc-act cm-btn bg-white text-indigo-700 border-2 border-indigo-300" style="padding:8px 16px;border-radius:10px;font-weight:900' + (did ? '' : ';opacity:.75') + '" onclick="ClassNet.viewResult(\'' + E(x.t) + '\')">📋 Xem kết quả</button>' +
                 '</div></div>';
@@ -25994,7 +26074,7 @@ function parseExamRichLines(richLines) {
         };
 
         window.ClassNet = {
-            bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, printExam: printExam, canPrint: canPrint, useCode: useCode,
+            bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, printExam: printExam, canPrint: canPrint, downloadExam: downloadExam, downloadCurrentExam: downloadCurrentExam, canDownload: canDownload, useCode: useCode,
             leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep, openToPending: openToPending,   /* [CODE78] */
             studentRemoved: studentRemoved, classDeleted: classDeleted,   /* [CODE79] */
             _rosterHas: rosterHas,
