@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.434 — Thêm ước lượng số mặt A4 khi chọn số câu xuất Word)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.434';
+// Service Worker cho Lớp Học Thọ PWA (v4.435 — Thu gọn phiếu thu hết hạn phía giáo viên)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.435';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
@@ -85,7 +85,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Điều hướng trang chính (index.html): Network-first để luôn nhận bản cập nhật bảo mật/đăng nhập mới nhất
-  const isNav = event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/');
+  const isNav = event.request.mode === 'navigate' || /\.html(\?|$)/i.test(url) || url.endsWith('/');
   if (isNav) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
