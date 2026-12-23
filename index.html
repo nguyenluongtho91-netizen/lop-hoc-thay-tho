@@ -8065,8 +8065,29 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             }
         }
 
+        let examWakeLock = null;
+        async function requestExamWakeLock() {
+            if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+            try {
+                if (examWakeLock) return;
+                examWakeLock = await navigator.wakeLock.request('screen');
+                examWakeLock.addEventListener('release', () => { examWakeLock = null; });
+            } catch (e) {}
+        }
+        function releaseExamWakeLock() {
+            if (!examWakeLock) return;
+            try { examWakeLock.release(); } catch (e) {}
+            examWakeLock = null;
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && quizTimerInterval && !isQuizSubmitted && !isTimeOut) {
+                requestExamWakeLock();
+            }
+        });
+
         function startQuizTimer() {
             stopQuizTimer();
+            requestExamWakeLock();
             updateTimerUI();
             quizTimerInterval = setInterval(() => {
                 if (remainingSeconds > 0) {
@@ -8084,6 +8105,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 clearInterval(quizTimerInterval);
                 quizTimerInterval = null;
             }
+            releaseExamWakeLock();
         }
 
         function updateTimerUI() {

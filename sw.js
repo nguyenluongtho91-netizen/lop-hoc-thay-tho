@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.439 — Thêm nút In đề ngay trong màn hình làm bài của HS)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.439';
+// Service Worker cho Lớp Học Thọ PWA (v4.440 — Giữ màn hình luôn sáng trong suốt thời gian làm bài)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.440';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
