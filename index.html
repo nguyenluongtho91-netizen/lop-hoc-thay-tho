@@ -33045,6 +33045,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '<span style="font-size:12.5px;font-weight:800;color:#be123c">Bấm để mở danh sách →</span>' +
             '</div>';
         } else {
+            var clsNamesMap = {};
+            T.drops.forEach(function (d) { if (d && d.className) clsNamesMap[d.className] = true; });
+            var clsFilterOpts = '<option value="">Tất cả lớp (' + T.drops.length + ')</option>' +
+                Object.keys(clsNamesMap).sort(function (a, b) { return a.localeCompare(b, 'vi', { numeric: true }); }).map(function (cn) {
+                    return '<option value="' + esc(cn) + '">Lớp ' + esc(cn) + '</option>';
+                }).join('');
+            listHtml += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+                '<input id="pdf-drops-search" type="text" placeholder="🔍 Tìm tên phiếu..." oninput="PdfDrop.filterDropsList()" class="pdfd-input" style="flex:1;min-width:160px;padding:7px 11px;font-size:13px">' +
+                '<select id="pdf-drops-cls-filter" onchange="PdfDrop.filterDropsList()" class="pdfd-select" style="width:auto;min-width:130px;padding:7px 10px;font-size:13px">' + clsFilterOpts + '</select>' +
+            '</div>';
             var activeCards = [], expiredCards = [];
             T.drops.forEach(function (d) {
                 var stuCount = Array.isArray(d.students) ? d.students.length : 0;
@@ -33055,7 +33065,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         ? '<span class="pdfd-badge" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca">⏰ Hết hạn</span>'
                         : '<span class="pdfd-badge pdfd-badge-open">🟢 Đang mở</span>');
                 var cardItem =
-                    '<div class="pdfd-drop-item">' +
+                    '<div class="pdfd-drop-item" data-drop-title="' + esc(String(d.title || '').toLowerCase()) + '" data-drop-cls="' + esc(d.className || '') + '">' +
                         '<div style="min-width:0;flex:1">' +
                             '<div class="flex items-center gap-2 flex-wrap">' +
                                 '<span class="pdfd-badge pdfd-badge-cls">Lớp ' + esc(d.className) + '</span>' +
@@ -33065,6 +33075,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             '<div style="font-size:12.5px;color:#64748b;margin-top:6px;font-weight:500">🕒 ' + esc(fmtTime(d.createdAt)) + (d.deadline ? ' &nbsp;•&nbsp; <span style="color:' + (isExp ? '#dc2626;font-weight:700' : '#475569') + '">⏰ Hạn: ' + esc(fmtDeadline(d.deadline)) + (isExp ? ' (Hết hạn)' : '') + '</span>' : '') + (stuCount ? ' &nbsp;•&nbsp; 👥 ' + stuCount + ' HS' : ' &nbsp;•&nbsp; ✍️ Tự nhập tên') + ' &nbsp;•&nbsp; 📎 Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
                         '</div>' +
                         '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
+                            '<button type="button" onclick="PdfDrop.duplicateDrop(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#f3e8ff;color:#7e22ce" title="Tạo phiếu mới giống phiếu này">📑 Nhân bản</button>' +
                             '<button type="button" onclick="PdfDrop.quickEditDrop(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#fef3c7;color:#92400e">✏️ Sửa phiếu</button>' +
                             '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue">📋 Copy link</button>' +
                             '<button type="button" onclick="PdfDrop.openDrop(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-primary">📂 Xem &amp; Tải ZIP</button>' +
@@ -33074,7 +33085,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 if (d.closed || isExp) expiredCards.push(cardItem);
                 else activeCards.push(cardItem);
             });
-            listHtml += '<div style="display:flex;flex-direction:column;gap:10px">' + activeCards.join('') + wrapExpiredDropsHtml(expiredCards) + '</div>';
+            listHtml += '<div id="pdf-drops-list-wrap" style="display:flex;flex-direction:column;gap:10px">' + activeCards.join('') + wrapExpiredDropsHtml(expiredCards) + '</div>';
         }
         listHtml += '</div>';
 
@@ -33114,6 +33125,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 if (subjSel.options[si].value.toLowerCase() === T.prefillSubject.toLowerCase()) { subjSel.selectedIndex = si; break; }
             }
             T.prefillSubject = '';
+        }
+        if (T.prefillMaxSize && $('pdf-new-maxsize')) {
+            $('pdf-new-maxsize').value = String(T.prefillMaxSize);
+            T.prefillMaxSize = 0;
+        }
+        if (typeof T.prefillFreeName === 'boolean' && $('pdf-new-freename')) {
+            $('pdf-new-freename').checked = T.prefillFreeName;
+            T.prefillFreeName = null;
         }
         if (T.prefillDeadline && $('pdf-new-deadline')) {
             try {
@@ -35575,6 +35594,101 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
+    function filterDropsList() {
+        var qEl = $('pdf-drops-search');
+        var clsEl = $('pdf-drops-cls-filter');
+        var wrap = $('pdf-drops-list-wrap');
+        if (!wrap) return;
+        var q = qEl ? qEl.value.trim().toLowerCase() : '';
+        var cls = clsEl ? clsEl.value : '';
+        var items = wrap.querySelectorAll('.pdfd-drop-item');
+        items.forEach(function (el) {
+            var t = el.getAttribute('data-drop-title') || '';
+            var c = el.getAttribute('data-drop-cls') || '';
+            var show = (!q || t.indexOf(q) !== -1) && (!cls || c === cls);
+            el.style.display = show ? '' : 'none';
+        });
+        var expDet = wrap.querySelector('details');
+        if (expDet) {
+            var expItems = expDet.querySelectorAll('.pdfd-drop-item');
+            var hasVisibleExp = false;
+            expItems.forEach(function (el) { if (el.style.display !== 'none') hasVisibleExp = true; });
+            expDet.style.display = hasVisibleExp ? '' : 'none';
+            if ((q || cls) && hasVisibleExp) expDet.open = true;
+            else if (!q && !cls) expDet.open = false;
+        }
+    }
+
+    function duplicateDrop(dropId) {
+        var list = (T.drops && T.drops.length) ? T.drops : _dropsCache;
+        var d = list.find(function (x) { return x && x.id === dropId; });
+        if (!d) return;
+        T.prefillTitle = d.title || '';
+        T.prefillSubject = d.subject || '';
+        T.prefillMaxSize = d.maxSizeMB || 8;
+        T.prefillFreeName = d.freeName !== false;
+        var mgr = $('pdf-mgr-modal');
+        if (mgr && !mgr.classList.contains('hidden')) {
+            renderListView();
+            var body = $('pdf-mgr-body');
+            if (body) body.scrollTop = 0;
+        } else {
+            openManager({ title: T.prefillTitle, subject: T.prefillSubject });
+        }
+        toast('📑 Đã nhân bản phiếu! Thầy chọn lớp & hạn nộp mới rồi bấm Tạo link.', 'success');
+    }
+
+    function copyClassSummaryZalo(clsId) {
+        var cls = getAvailableClasses().find(function (c) { return c.id === clsId; });
+        if (!cls) return;
+        var list = ((T.drops && T.drops.length) ? T.drops : _dropsCache).filter(function (d) { return matchDropToClass(d, cls); });
+        if (!list.length) { toast('Lớp này chưa có đợt thu phiếu nào.', 'info'); return; }
+        var recent = list.slice(0, 5);
+        toast('⏳ Đang tổng hợp ' + recent.length + ' phiếu gần nhất của lớp ' + cls.name + '...', 'info');
+        Promise.all(recent.map(function (d) { return loadDropMetaAndIndex(d.id); })).then(function (results) {
+            var stuMap = {};
+            var dropTitles = [];
+            results.forEach(function (data) {
+                dropTitles.push(data.meta.title);
+                var rows = buildRowsForDrop(data.meta, data.idx);
+                rows.forEach(function (r) {
+                    var key = (r.code ? r.code + '|' : '') + r.name;
+                    if (!stuMap[key]) stuMap[key] = { name: r.name, done: 0, missing: [] };
+                    if (r.sub) stuMap[key].done++;
+                    else stuMap[key].missing.push(data.meta.title);
+                });
+            });
+            var allStu = Object.keys(stuMap).map(function (k) { return stuMap[k]; });
+            var totalDrops = results.length;
+            var full = allStu.filter(function (s) { return s.done === totalDrops; });
+            var miss = allStu.filter(function (s) { return s.done < totalDrops; }).sort(function (a, b) { return a.done - b.done; });
+            var lines = [];
+            lines.push('📊 THẦY THỌ TỔNG HỢP NỘP PHIẾU — LỚP ' + cls.name + ' (' + totalDrops + ' phiếu gần nhất)');
+            dropTitles.forEach(function (t, i) { lines.push('  ' + (i + 1) + '. ' + t); });
+            lines.push('');
+            lines.push('✅ NỘP ĐỦ ' + totalDrops + '/' + totalDrops + ' (' + full.length + ' em):');
+            lines.push(full.length ? full.map(function (s) { return s.name; }).join(', ') : '(Chưa có)');
+            lines.push('');
+            lines.push('⚠️ CÒN THIẾU BÀI (' + miss.length + ' em):');
+            if (miss.length) {
+                miss.forEach(function (s, i) {
+                    lines.push((i + 1) + '. ' + s.name + ' — đã nộp ' + s.done + '/' + totalDrops + ' (thiếu: ' + s.missing.join(', ') + ')');
+                });
+                lines.push('');
+                lines.push('Nhờ quý phụ huynh nhắc các em bổ sung các phiếu còn thiếu nhé!');
+            } else {
+                lines.push('🎉 Cả lớp đã hoàn thành đủ 100%!');
+            }
+            var txt = lines.join('\n');
+            return copyText(txt).then(function (ok) {
+                if (ok) toast('✅ Đã copy báo cáo tổng hợp! Dán vào Zalo nhóm lớp nhé.', 'success');
+                else alert(txt);
+            });
+        }).catch(function (err) {
+            toast('Lỗi tổng hợp báo cáo: ' + (err && err.message || err), 'error');
+        });
+    }
+
     function wrapExpiredDropsHtml(expiredCards) {
         if (!expiredCards || !expiredCards.length) return '';
         return '<details style="margin-top:4px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:8px 10px;">' +
@@ -35595,6 +35709,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '<div><div class="font-black text-slate-800 text-base">📄 Các đợt thu phiếu PDF / Ảnh của ' + esc(cls.name) + ' (' + list.length + ')</div>' +
             '<div class="text-xs text-slate-500 font-semibold">Học sinh tự thấy trong "Lớp học của tôi" hoặc nộp qua link Zalo</div></div>' +
             '<div class="flex items-center gap-2 flex-wrap">' +
+                '<button type="button" onclick="PdfDrop.copyClassSummaryZalo(\'' + esc(cls.id) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857" title="Tổng hợp tình hình nộp các phiếu gần nhất gửi Zalo">📋 Tổng hợp Zalo</button>' +
                 '<button type="button" onclick="PdfDrop.openManager({freeClassId:\'' + esc(cls.id) + '\',freeClassName:\'' + esc(cls.name) + '\'})" class="pdfd-btn pdfd-btn-soft-blue">📥 Hộp bài tập tự do</button>' +
                 '<button type="button" onclick="PdfDrop.syncTeacherDrops(function(){if(typeof cmRender===\'function\')cmRender();})" class="pdfd-btn pdfd-btn-soft-slate">🔄 Làm mới</button>' +
                 '<button type="button" onclick="PdfDrop.openManager({classId:\'' + esc(cls.id) + '\'})" class="pdfd-btn pdfd-btn-primary">➕ Tạo đợt thu phiếu mới</button>' +
@@ -35660,6 +35775,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '<div class="text-xs text-slate-500 mt-1 font-semibold">Tạo lúc: ' + esc(fmtTime(d.createdAt)) + (d.deadline ? ' • <span style="color:' + (isExp ? '#dc2626;font-weight:800' : '#475569') + '">Hạn nộp: ' + esc(fmtDeadline(d.deadline)) + (isExp ? ' (Hết hạn)' : '') + '</span>' : '') + ' • Tối đa ' + (d.maxSizeMB || 8) + ' MB</div>' +
                     '</div>' +
                     '<div class="flex items-center gap-2 shrink-0 flex-wrap">' +
+                        '<button type="button" onclick="PdfDrop.duplicateDrop(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#f3e8ff;color:#7e22ce" title="Tạo phiếu mới giống phiếu này">📑 Nhân bản</button>' +
                         '<button type="button" onclick="PdfDrop.quickEditDrop(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#fef3c7;color:#92400e">✏️ Sửa phiếu</button>' +
                         '<button type="button" onclick="PdfDrop.copyLink(\'' + esc(d.id) + '\')" class="pdfd-btn pdfd-btn-soft-blue">📋 Copy link</button>' +
                         '<button type="button" onclick="PdfDrop.copyZaloReport(\'' + esc(d.id) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857" title="Copy danh sách Đã nộp & Chưa nộp gửi phụ huynh">📋 Báo cáo Zalo</button>' +
@@ -37247,6 +37363,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     window.PdfDrop = {
         toggleDropsList: function () { T.dropsExpanded = !T.dropsExpanded; renderListView(); },
+        filterDropsList: filterDropsList,
+        duplicateDrop: duplicateDrop,
+        copyClassSummaryZalo: copyClassSummaryZalo,
         hwPickPromptPdf: function (inp) { HW4.onPickPromptPdf(inp); },
         hwClearPromptPdf: function () { HW4.clearPromptPdf(); },
         togglePromptPdfViewer: togglePromptPdfViewer,
