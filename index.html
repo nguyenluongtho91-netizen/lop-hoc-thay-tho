@@ -1618,6 +1618,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <span class="text-[13px]">📋</span>
                         <span id="palette-btn-text" class="hidden sm:inline">BẢNG CÂU HỎI </span><span id="palette-btn-count">(0/18)</span>
                     </button>
+                    <button id="btn-header-print-exam" type="button" onclick="exportPDF()" title="In đúng đề đang làm (không tải file)" class="no-print hidden items-center gap-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-[13px] font-black px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
+                        <span>🖨️</span>
+                        <span class="hidden sm:inline">IN ĐỀ</span>
+                    </button>
                     <div id="timer-badge" class="no-print hidden items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[15px] font-black px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-all">
                         <span>⏱</span>
                         <span id="timer-display">05:00</span>
@@ -8800,11 +8804,13 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             const miniBar = document.getElementById('exam-mini-answer-bar');
             const miniBox = document.getElementById('mini-bar-scroll-box');
             const headerBtn = document.getElementById('btn-header-palette');
+            const printBtn = document.getElementById('btn-header-print-exam');
             const fab = document.getElementById('floating-palette-fab');
 
             if (!questionsData || !questionsData.length) {
                 if (miniBar) miniBar.classList.add('hidden');
                 if (headerBtn) headerBtn.classList.add('hidden');
+                if (printBtn) { printBtn.classList.add('hidden'); printBtn.classList.remove('flex'); }
                 if (fab) fab.classList.add('hidden');
                 return;
             }
@@ -8814,8 +8820,14 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             if (!isTakingQuiz) {
                 if (miniBar) miniBar.classList.add('hidden');
                 if (headerBtn) headerBtn.classList.add('hidden');
+                if (printBtn) { printBtn.classList.add('hidden'); printBtn.classList.remove('flex'); }
                 if (fab) fab.classList.add('hidden');
                 return;
+            }
+            if (printBtn) {
+                const allowPr = Boolean(window.ClassNet && ClassNet.canPrint && ClassNet.canPrint(currentTopicId));
+                printBtn.classList.toggle('hidden', !allowPr);
+                printBtn.classList.toggle('flex', allowPr);
             }
 
             let doneCount = 0;
@@ -25660,6 +25672,13 @@ function parseExamRichLines(richLines) {
             } catch (e) {}
             ensureTopicLoaded(id, startTopic);
         }
+        function canPrint(topicId) {
+            if (!topicId) return false;
+            var list = (state.classes && state.classes.length) ? state.classes : getLocalClassesFallback();
+            return list.some(function (c) {
+                return (c.as || []).some(function (a) { return a && a.t === topicId && Boolean(a.pr); });
+            });
+        }
         function printExam(id, start, cid) {
             if (start && Date.now() < start) { showModal('Chưa đến giờ mở đề', 'Bài này sẽ mở lúc ' + cmFmtDate(start) + '. Em quay lại đúng giờ để in nhé!', 'info'); return; }
             ensureTopicLoaded(id, function (tid) {
@@ -25953,7 +25972,7 @@ function parseExamRichLines(richLines) {
         };
 
         window.ClassNet = {
-            bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, printExam: printExam, useCode: useCode,
+            bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, printExam: printExam, canPrint: canPrint, useCode: useCode,
             leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep, openToPending: openToPending,   /* [CODE78] */
             studentRemoved: studentRemoved, classDeleted: classDeleted,   /* [CODE79] */
             _rosterHas: rosterHas,
