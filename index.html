@@ -13968,14 +13968,150 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
         window.addEventListener('afterprint', cleanupPrintLayout);
 
         function exportPDF() {
-            preparePrintLayout();
-            setTimeout(() => {
-                window.print();
-                window.addEventListener('mousemove', cleanupPrintLayout, { once: true });
-                window.addEventListener('touchstart', cleanupPrintLayout, { once: true });
-                window.addEventListener('keydown', cleanupPrintLayout, { once: true });
-                window.addEventListener('focus', cleanupPrintLayout, { once: true });
-            }, 60);
+            const qContainer = document.getElementById('questions-container');
+            if (!qContainer || !questionsData || !questionsData.length) {
+                preparePrintLayout();
+                setTimeout(() => { window.print(); }, 60);
+                return;
+            }
+            const clone = qContainer.cloneNode(true);
+            clone.querySelectorAll('.no-print, .q-card-badge, .q-tf-ctrl, .sol-toggle-btn, .sol-panel, .lv-note, .lv-ok-btn').forEach(el => el.remove());
+            clone.querySelectorAll('input.q-sa-box').forEach(inp => { inp.removeAttribute('value'); inp.value = ''; });
+            clone.querySelectorAll('.q-option-btn').forEach(btn => {
+                btn.removeAttribute('onclick');
+                btn.className = 'p-opt';
+                const badge = btn.querySelector('.q-opt-badge');
+                if (badge) {
+                    const letter = (badge.textContent || '').trim().replace(/\.$/, '');
+                    badge.className = 'p-opt-let';
+                    badge.textContent = letter ? (letter + '.') : '';
+                }
+            });
+
+            const rawTitle = String((document.getElementById('quiz-subtitle')?.textContent) || '').trim();
+            const cleanTitle = rawTitle.replace(/^chủ\s*đề\s*mới\s*[-–:]?\s*/i, '').trim() || rawTitle || 'ĐỀ KIỂM TRA';
+            const finalTitle = /^[0-9]+$/.test(cleanTitle) ? ('ĐỀ SỐ ' + cleanTitle) : cleanTitle;
+            const subj = (typeof activeTopicMeta !== 'undefined' && activeTopicMeta && activeTopicMeta.subject) ? activeTopicMeta.subject : '';
+            const grade = (typeof activeTopicMeta !== 'undefined' && activeTopicMeta && activeTopicMeta.grade) ? activeTopicMeta.grade : '';
+            const mins = Number((typeof examTimeLimitMinutes !== 'undefined' && examTimeLimitMinutes) || (typeof activeTopicMeta !== 'undefined' && activeTopicMeta && activeTopicMeta.timeLimit) || 45);
+            const escP = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+            const w = window.open('', '_blank', 'width=980,height=920');
+            if (!w) {
+                preparePrintLayout();
+                setTimeout(() => {
+                    window.print();
+                    window.addEventListener('mousemove', cleanupPrintLayout, { once: true });
+                    window.addEventListener('focus', cleanupPrintLayout, { once: true });
+                }, 60);
+                return;
+            }
+
+            const css = `
+                @page { size: A4; margin: 14mm 14mm 15mm 14mm; }
+                * { box-sizing: border-box; }
+                body {
+                    margin: 0; padding: 0; background: #fff; color: #000;
+                    font-family: "Times New Roman", Times, serif;
+                    font-size: 12.5pt; line-height: 1.45;
+                    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+                }
+                .p-wrap { max-width: 182mm; margin: 0 auto; padding: 6mm 0; }
+                .p-hd {
+                    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+                    border-bottom: 1.5pt solid #000; padding-bottom: 8px; margin-bottom: 10px;
+                }
+                .p-hd-l { width: 43%; text-align: center; }
+                .p-hd-r { width: 57%; text-align: center; }
+                .p-org { font-weight: 700; font-size: 11.5pt; text-transform: uppercase; }
+                .p-official { font-weight: 700; font-size: 11pt; margin-top: 2px; }
+                .p-line { width: 90px; height: 1px; background: #000; margin: 4px auto; }
+                .p-title { font-weight: 700; font-size: 13pt; text-transform: uppercase; }
+                .p-meta { font-size: 11.5pt; margin-top: 2px; }
+                .p-time { font-style: italic; font-size: 11pt; margin-top: 2px; }
+                .p-stu {
+                    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+                    border: 1px solid #444; padding: 6px 10px; margin-bottom: 12px; font-size: 11.5pt;
+                }
+                .q-part-header {
+                    margin: 10px 0 6px !important; padding: 0 !important;
+                    background: none !important; border: none !important; box-shadow: none !important;
+                    font-family: "Times New Roman", Times, serif !important;
+                    font-size: 12.5pt !important; color: #000 !important;
+                }
+                .q-part-header * { font-family: "Times New Roman", Times, serif !important; color: #000 !important; background: none !important; border: none !important; padding: 0 !important; }
+                #p-body > div:not(.q-part-header) {
+                    border: none !important; background: transparent !important; box-shadow: none !important;
+                    padding: 0 !important; margin: 0 0 9px 0 !important; border-radius: 0 !important;
+                    break-inside: avoid; page-break-inside: avoid;
+                }
+                .q-title-text, .q-title-text *:not(.katex):not(.katex *) {
+                    font-family: "Times New Roman", Times, serif !important;
+                    font-size: 12.5pt !important; line-height: 1.45 !important; color: #000 !important;
+                }
+                .q-label-bold {
+                    font-weight: 700 !important; color: #000 !important;
+                    background: none !important; border: none !important; padding: 0 !important; margin-right: 4px !important;
+                }
+                .q-options-one-row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px 10px !important; margin-top: 4px !important; }
+                .q-options-two-rows { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px 14px !important; margin-top: 4px !important; }
+                .q-options-four-rows { display: grid !important; grid-template-columns: 1fr !important; gap: 3px !important; margin-top: 4px !important; }
+                .p-opt {
+                    display: flex !important; align-items: baseline !important; gap: 5px !important;
+                    background: none !important; border: none !important; padding: 1px 0 !important;
+                    font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; color: #000 !important;
+                    text-align: left !important;
+                }
+                .p-opt-let { font-weight: 700 !important; min-width: 18px; flex-shrink: 0; }
+                .q-tf-list { margin-top: 4px !important; padding-left: 12px !important; }
+                .q-tf-row { display: flex !important; padding: 2px 0 !important; border: none !important; background: none !important; font-size: 12pt !important; }
+                .q-tf-label { font-weight: 700 !important; margin-right: 4px; }
+                .q-sa-row { display: flex !important; align-items: center !important; gap: 8px !important; margin-top: 5px !important; }
+                .q-sa-boxes { display: inline-flex !important; gap: 4px !important; }
+                .q-sa-box { width: 24px !important; height: 24px !important; border: 1px solid #000 !important; text-align: center; font-size: 11pt; background: #fff !important; }
+                .q-group-box { border-left: 2px solid #000 !important; padding: 2px 0 2px 8px !important; margin-bottom: 5px !important; background: none !important; }
+                img { max-width: 100% !important; height: auto !important; }
+                table { border-collapse: collapse; margin: 4px 0; }
+                table td, table th { border: 1px solid #000; padding: 3px 6px; }
+                .p-end { text-align: center; margin-top: 18px; break-inside: avoid; }
+                .p-end-line { font-weight: 700; font-size: 12pt; letter-spacing: 1px; }
+                .p-end-note { font-style: italic; font-size: 10.5pt; margin-top: 4px; }
+                @media screen {
+                    body { background: #e2e8f0; padding: 14px; }
+                    .p-wrap { background: #fff; padding: 14mm; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+                }
+            `;
+
+            w.document.write(
+                '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>' + escP(finalTitle) + '</title>' +
+                '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">' +
+                '<style>' + css + '</style></head><body><div class="p-wrap">' +
+                    '<div class="p-hd">' +
+                        '<div class="p-hd-l">' +
+                            '<div class="p-org">LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ</div>' +
+                            '<div class="p-official">ĐỀ ÔN TẬP &amp; KIỂM TRA</div>' +
+                            '<div class="p-line"></div>' +
+                            '<div style="font-size:10.5pt;font-style:italic">SĐT hỗ trợ: 0345.833.133</div>' +
+                        '</div>' +
+                        '<div class="p-hd-r">' +
+                            '<div class="p-title">' + escP(finalTitle) + '</div>' +
+                            '<div class="p-meta">' + escP([subj ? ('Môn: ' + subj) : '', grade].filter(Boolean).join(' • ') || ('Số câu: ' + questionsData.length + ' câu')) + '</div>' +
+                            '<div class="p-time">Thời gian làm bài: ' + mins + ' phút (không kể thời gian phát đề)</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="p-stu">' +
+                        '<span>Họ và tên thí sinh: .........................................................</span>' +
+                        '<span>Lớp: .................</span>' +
+                        '<span>SBD: .............</span>' +
+                    '</div>' +
+                    '<div id="p-body">' + clone.innerHTML + '</div>' +
+                    '<div class="p-end">' +
+                        '<div class="p-end-line">---------- HẾT ----------</div>' +
+                        '<div class="p-end-note">(Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.)</div>' +
+                    '</div>' +
+                '</div><' + 'script>window.onload=function(){setTimeout(function(){window.print();},400);};<' + '/script></body></html>'
+            );
+            w.document.close();
         }
 
         function updateEditorSaveButtonsUI() {
