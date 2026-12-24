@@ -1584,6 +1584,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <button id="btn-docs-sidebar" type="button" onclick="if (window.DocPrint) DocPrint.open()" title="Quản lý &amp; chia sẻ sách/tài liệu PDF cho học sinh in" class="side-btn teacher-only-btn">
                             📖 TÀI LIỆU IN
                         </button>
+                        <button id="btn-print-access-sidebar" type="button" onclick="if (window.ExamPrintAccess) ExamPrintAccess.openModal()" title="Cài đặt quyền học sinh in đề (Quản lý Tổng &amp; Lẻ)" class="side-btn teacher-only-btn">
+                            🖨️ QUYỀN IN ĐỀ
+                        </button>
                         <button id="btn-omr-sidebar" type="button" onclick="if (window.OMRModule) OMRModule.open()" title="Tạo phiếu tô trắc nghiệm chuẩn Bộ (không ô đen) &amp; chấm tự động từ file scan PDF/Ảnh" class="side-btn teacher-only-btn">
                             📝 PHIẾU TÔ &amp; CHẤM
                         </button>
@@ -2482,6 +2485,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <div id="library-teacher-toolbar" class="flex flex-wrap items-center gap-2">
                         <button type="button" id="lib-btn-create-topic" onclick="createTopicInFolder(libCurrentFolderId)" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 shadow-sm text-[15px] uppercase">+ Tạo đề thi / Tạo chủ đề mới</button>
                         <button type="button" id="lib-btn-access" onclick="window.LibAccess &amp;&amp; LibAccess.openModal()" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 shadow-sm text-[15px] uppercase">🔐 Cấp quyền xem Thư viện</button>
+                        <button type="button" id="lib-btn-print-access" onclick="window.ExamPrintAccess &amp;&amp; ExamPrintAccess.openModal()" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 shadow-sm text-[15px] uppercase">🖨️ Quyền In đề (Tổng &amp; Lẻ)</button>
                     </div>
                 </div>
 
@@ -8900,7 +8904,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 return;
             }
             if (printBtn) {
-                const allowPr = Boolean(window.ClassNet && ClassNet.canPrint && ClassNet.canPrint(currentTopicId));
+                const allowPr = (!isStudentMode) || Boolean(window.ExamPrintAccess ? ExamPrintAccess.canPrint(currentTopicId) : (window.ClassNet && ClassNet.canPrint && ClassNet.canPrint(currentTopicId)));
                 printBtn.classList.toggle('hidden', !allowPr);
                 printBtn.classList.toggle('flex', allowPr);
             }
@@ -25781,7 +25785,6 @@ function parseExamRichLines(richLines) {
             });
         }
         function buildExamWordBlob(title, subject, qs) {
-            var curEditDl = meta.deadline ? vnDateParts(meta.deadline) : null;
         var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
                 '<head><meta charset="utf-8"><title>' + E(title || 'De_thi') + '</title>' +
                 '<style>body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.45;color:#111}h2{text-align:center;margin:0 0 4pt}p.sub{text-align:center;margin:0 0 12pt;font-style:italic}.q{margin-bottom:10pt}.opts{margin:3pt 0 0 14pt}</style></head><body>' +
@@ -31897,6 +31900,230 @@ function enHeader(doc, cfg, ver, withAns, total) {
         setInterval(function () {
             if (!document.hidden && typeof isStudentMode !== 'undefined' && isStudentMode) pullFromCloud();
         }, 90000 + Math.floor(Math.random() * 20000));
+    });
+})();
+</script>
+
+<script id="exam-print-access-js">
+(function () {
+    'use strict';
+    var LS_KEY = 'exam_print_access_v1';
+    var perm = loadLocal();
+    var draft = null;
+    var searchTxt = '';
+
+    function sanitize(raw) {
+        var p = raw && typeof raw === 'object' ? raw : {};
+        var gm = (p.globalMode === 'all' || p.globalMode === 'none') ? p.globalMode : 'follow';
+        var tp = (p.topics && typeof p.topics === 'object') ? Object.assign({}, p.topics) : {};
+        return { globalMode: gm, topics: tp, updatedAt: Number(p.updatedAt) || 0 };
+    }
+    function loadLocal() {
+        try { return sanitize(JSON.parse(localStorage.getItem(LS_KEY) || 'null')); } catch (e) { return sanitize(null); }
+    }
+    function saveLocal(p) {
+        perm = sanitize(p);
+        try { localStorage.setItem(LS_KEY, JSON.stringify(perm)); } catch (e) {}
+    }
+    function cfg() {
+        if (window.APP_CFG && window.APP_CFG.u && window.APP_CFG.p) return window.APP_CFG;
+        return { u: 'https://apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app', p: '363h6dgkbshim8ys' };
+    }
+    function fbUrl() {
+        var c = cfg();
+        return String(c.u).replace(/\/+$/, '') + '/s/' + encodeURIComponent(c.p) + '/exam_print_access.json';
+    }
+    function pullFromCloud() {
+        return fetch(fbUrl() + '?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+            if (data && typeof data === 'object') {
+                saveLocal(data);
+                try { if (typeof refreshExamPaletteUI === 'function') refreshExamPaletteUI(); } catch (e) {}
+            }
+            return perm;
+        }).catch(function () { return perm; });
+    }
+    function pushToCloud() {
+        perm.updatedAt = Date.now();
+        saveLocal(perm);
+        return fetch(fbUrl(), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(perm)
+        }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        });
+    }
+    function canPrint(topicId) {
+        if (typeof isStudentMode !== 'undefined' && !isStudentMode) return true;
+        var p = sanitize(perm);
+        if (p.globalMode === 'none') return false;
+        var perTopic = topicId ? p.topics[topicId] : undefined;
+        if (perTopic === false) return false;
+        if (p.globalMode === 'all') return true;
+        if (perTopic === true) return true;
+        try {
+            if (window.ClassNet && typeof ClassNet.canPrint === 'function') return !!ClassNet.canPrint(topicId);
+        } catch (e) {}
+        return false;
+    }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; });
+    }
+    function ensureModal() {
+        var m = document.getElementById('epa-modal');
+        if (m) return m;
+        m = document.createElement('div');
+        m.id = 'epa-modal';
+        m.style.cssText = 'position:fixed;inset:0;z-index:100015;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Be Vietnam Pro,Inter,Roboto,sans-serif';
+        m.innerHTML =
+            '<div style="background:#fff;width:100%;max-width:780px;max-height:90vh;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.35)">' +
+                '<div style="padding:16px 22px;background:linear-gradient(135deg,#0f766e 0%,#059669 100%);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px">' +
+                    '<div>' +
+                        '<div style="font-weight:900;font-size:18px">🖨️ QUẢN LÝ QUYỀN IN ĐỀ (TỔNG &amp; LẺ)</div>' +
+                        '<div style="font-size:12.5px;opacity:.92;margin-top:2px">Điều khiển học sinh được phép bấm nút <b>IN ĐỀ</b> trên toàn hệ thống hoặc riêng từng đề</div>' +
+                    '</div>' +
+                    '<button type="button" id="epa-close" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 14px;font-weight:900;cursor:pointer">✕ Đóng</button>' +
+                '</div>' +
+                '<div id="epa-body" style="flex:1;overflow-y:auto;padding:20px;background:#f8fafc"></div>' +
+                '<div style="padding:14px 20px;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+                    '<span id="epa-status" style="font-size:13px;font-weight:700;color:#475569"></span>' +
+                    '<div style="display:flex;gap:10px">' +
+                        '<button type="button" id="epa-cancel" style="padding:10px 18px;border-radius:12px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:800;cursor:pointer">Hủy</button>' +
+                        '<button type="button" id="epa-save" style="padding:10px 22px;border-radius:12px;border:0;background:linear-gradient(90deg,#0f766e,#059669);color:#fff;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.25)">💾 Lưu &amp; Đồng bộ HS</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(m);
+        m.querySelector('#epa-close').onclick = closeModal;
+        m.querySelector('#epa-cancel').onclick = closeModal;
+        m.querySelector('#epa-save').onclick = saveFromModal;
+        return m;
+    }
+    function renderBody() {
+        var body = document.getElementById('epa-body');
+        if (!body || !draft) return;
+        var gm = draft.globalMode;
+        var topics = [];
+        try { topics = Array.isArray(savedTopics) ? savedTopics.slice() : []; } catch (e) {}
+        var q = searchTxt.trim().toLowerCase();
+        var filtered = topics.filter(function (t) {
+            if (!t || !t.id) return false;
+            if (!q) return true;
+            var txt = ((t.subtitle || '') + ' ' + (t.title || '') + ' ' + (t.subject || '') + ' ' + (t.grade || '')).toLowerCase();
+            return txt.indexOf(q) >= 0;
+        });
+        var modeBtn = function (val, label, sub, activeCol) {
+            var on = gm === val;
+            return '<button type="button" data-epa-gm="' + val + '" style="flex:1;min-width:180px;text-align:left;padding:12px 14px;border-radius:14px;cursor:pointer;border:2px solid ' + (on ? activeCol : '#e2e8f0') + ';background:' + (on ? '#fff' : '#f1f5f9') + ';box-shadow:' + (on ? '0 4px 14px rgba(15,23,42,.08)' : 'none') + '">' +
+                '<div style="font-weight:900;font-size:14px;color:' + (on ? activeCol : '#334155') + '">' + label + '</div>' +
+                '<div style="font-size:12px;color:#64748b;margin-top:3px;font-weight:600">' + sub + '</div>' +
+            '</button>';
+        };
+        var h = '<div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:16px;padding:16px;margin-bottom:16px">' +
+            '<div style="font-weight:900;font-size:14.5px;color:#0f172a;margin-bottom:10px">1️⃣ QUẢN LÝ TỔNG (Áp dụng toàn bộ học sinh)</div>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+                modeBtn('all', '🔓 Mở In TẤT CẢ các đề', 'Học sinh in được mọi đề (trừ đề khóa lẻ)', '#059669') +
+                modeBtn('follow', '⚙️ Theo cài đặt LẺ từng đề', 'Chỉ đề nào bật Cho phép In mới in được', '#2563eb') +
+                modeBtn('none', '🔒 Khóa In TẤT CẢ các đề', 'Tắt nút In ở toàn bộ đề của học sinh', '#dc2626') +
+            '</div>' +
+        '</div>' +
+        '<div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:16px;padding:16px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">' +
+                '<div style="font-weight:900;font-size:14.5px;color:#0f172a">2️⃣ QUẢN LÝ LẺ TỪNG ĐỀ (' + filtered.length + ' đề)</div>' +
+                '<input id="epa-search" type="text" value="' + esc(searchTxt) + '" placeholder="🔍 Tìm tên đề, môn, khối..." style="border:1.5px solid #cbd5e1;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;min-width:220px">' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto">';
+        if (!filtered.length) {
+            h += '<div style="text-align:center;padding:24px;color:#64748b;font-weight:700">Chưa có đề nào phù hợp.</div>';
+        } else {
+            filtered.forEach(function (t) {
+                var st = draft.topics[t.id];
+                var btnSt = function (val, lbl, onBg, onCol) {
+                    var on = st === val;
+                    return '<button type="button" data-epa-tid="' + esc(t.id) + '" data-epa-val="' + String(val) + '" style="padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid ' + (on ? onCol : '#cbd5e1') + ';background:' + (on ? onBg : '#fff') + ';color:' + (on ? onCol : '#64748b') + '">' + lbl + '</button>';
+                };
+                h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc">' +
+                    '<div style="min-width:180px;flex:1">' +
+                        '<div style="font-weight:800;font-size:13.5px;color:#0f172a">' + esc(t.subtitle || t.title || 'Đề chưa đặt tên') + '</div>' +
+                        '<div style="font-size:11.5px;color:#64748b;font-weight:600">' + esc([t.subject, t.grade].filter(Boolean).join(' • ')) + '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+                        btnSt(undefined, 'Mặc định', '#eff6ff', '#1d4ed8') +
+                        btnSt(true, '🖨️ Cho phép In', '#ecfdf5', '#047857') +
+                        btnSt(false, '🚫 Khóa In', '#fef2f2', '#dc2626') +
+                    '</div>' +
+                '</div>';
+            });
+        }
+        h += '</div></div>';
+        body.innerHTML = h;
+        body.querySelectorAll('[data-epa-gm]').forEach(function (b) {
+            b.onclick = function () { draft.globalMode = b.getAttribute('data-epa-gm'); renderBody(); };
+        });
+        body.querySelectorAll('[data-epa-tid]').forEach(function (b) {
+            b.onclick = function () {
+                var tid = b.getAttribute('data-epa-tid');
+                var v = b.getAttribute('data-epa-val');
+                if (v === 'true') draft.topics[tid] = true;
+                else if (v === 'false') draft.topics[tid] = false;
+                else delete draft.topics[tid];
+                renderBody();
+            };
+        });
+        var sInp = document.getElementById('epa-search');
+        if (sInp) sInp.oninput = function () {
+            searchTxt = this.value;
+            var pos = this.selectionStart;
+            renderBody();
+            var ag = document.getElementById('epa-search');
+            if (ag) { ag.focus(); try { ag.setSelectionRange(pos, pos); } catch (e) {} }
+        };
+    }
+    function openModal() {
+        if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
+        var m = ensureModal();
+        m.style.display = 'flex';
+        draft = sanitize(perm);
+        renderBody();
+        var st = document.getElementById('epa-status');
+        if (st) st.textContent = '⏳ Đang tải cài đặt mới nhất...';
+        pullFromCloud().then(function () {
+            draft = sanitize(perm);
+            renderBody();
+            if (st) st.textContent = 'Sẵn sàng lưu thay đổi.';
+        });
+    }
+    function closeModal() {
+        var m = document.getElementById('epa-modal');
+        if (m) m.style.display = 'none';
+    }
+    function saveFromModal() {
+        if (!draft) return;
+        var st = document.getElementById('epa-status');
+        if (st) st.textContent = '⏳ Đang lưu & đồng bộ cho học sinh...';
+        saveLocal(draft);
+        pushToCloud().then(function () {
+            try { if (typeof refreshExamPaletteUI === 'function') refreshExamPaletteUI(); } catch (e) {}
+            if (st) st.textContent = '✅ Đã lưu và đồng bộ thành công!';
+            try { if (typeof showAppToast === 'function') showAppToast('✅ Đã cập nhật quyền In đề!', 'success'); } catch (e) {}
+            setTimeout(closeModal, 600);
+        }).catch(function (err) {
+            if (st) st.textContent = '⚠️ Lỗi đồng bộ: ' + (err && err.message || '');
+        });
+    }
+
+    window.ExamPrintAccess = {
+        canPrint: canPrint,
+        openModal: openModal,
+        closeModal: closeModal,
+        pull: pullFromCloud
+    };
+    window.addEventListener('load', function () {
+        setTimeout(pullFromCloud, 500);
+        setInterval(function () {
+            if (!document.hidden && typeof isStudentMode !== 'undefined' && isStudentMode) pullFromCloud();
+        }, 90000);
     });
 })();
 </script>
