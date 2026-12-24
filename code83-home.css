@@ -110,6 +110,7 @@
 .sp-act.cls .sp-act-ic{background:linear-gradient(135deg,#0d9488,#059669);box-shadow:0 6px 14px rgba(13,148,136,.3)}
 .sp-act.bank .sp-act-ic{background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 6px 14px rgba(234,88,12,.3)}
 .sp-act.lib .sp-act-ic{background:linear-gradient(135deg,#6366f1,#4f46e5);box-shadow:0 6px 14px rgba(79,70,229,.3)}
+.sp-act.docs .sp-act-ic{background:linear-gradient(135deg,#38bdf8,#0284c7);box-shadow:0 6px 14px rgba(2,132,199,.3)}
 .sp-act-tx{min-width:0;flex:1}
 .sp-act-tx b{display:block;font-size:16px;font-weight:900;color:#0f172a;line-height:1.25}
 .sp-act-tx small{display:block;font-size:13px;color:#64748b;font-weight:500;margin-top:3px;line-height:1.35}
