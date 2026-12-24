@@ -8573,15 +8573,12 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         function getNumbering() {
             const c = { mc: 0, tf: 0, sa: 0, tl: 0 };
             const map = {};
-            const hasValidQNums = questionsData.length > 0 &&
-                questionsData.every(q => typeof q.num === 'number' && q.num > 0 && q.num <= 1000) &&
-                (new Set(questionsData.map(q => q.num))).size === questionsData.length;
 
             questionsData.forEach((q, idx) => {
                 const t = qType(q);
                 if (c[t] === undefined) c[t] = 0;
                 c[t]++;
-                const num = hasValidQNums ? q.num : (idx + 1);
+                const num = c[t];
                 map[q.id] = { t, num, partNum: c[t], globalNum: idx + 1 };
             });
             return map;
@@ -10090,8 +10087,6 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             if (!reviewing && !isPrintingMode) {
                 if (qStatus.status === 'done') {
                     cardStatusCls = 'border-2 border-emerald-500 bg-emerald-50/60 shadow-md';
-                    const ansDisplay = qStatus.text ? ` (${qStatus.text})` : '';
-                    statusBadgeHtml = `<span class="q-card-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs shrink-0">✓ Đã làm${ansDisplay}</span>`;
                 } else if (qStatus.status === 'partial') {
                     cardStatusCls = 'border-2 border-amber-400 bg-amber-50/60 shadow-sm';
                     statusBadgeHtml = `<span class="q-card-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 shrink-0">⏳ Chưa đủ ý (${qStatus.text})</span>`;
