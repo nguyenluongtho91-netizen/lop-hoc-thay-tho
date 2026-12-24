@@ -13975,7 +13975,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 return;
             }
             const clone = qContainer.cloneNode(true);
-            clone.querySelectorAll('.no-print, .q-card-badge, .q-tf-ctrl, .sol-toggle-btn, .sol-panel, .lv-note, .lv-ok-btn').forEach(el => el.remove());
+            clone.querySelectorAll('.no-print, .q-card-badge, .q-tf-ctrl, .sol-toggle-btn, .sol-panel, .lv-note, .lv-ok-btn, .sa-kb-btn, button:not(.q-option-btn)').forEach(el => el.remove());
             clone.querySelectorAll('input.q-sa-box').forEach(inp => { inp.removeAttribute('value'); inp.value = ''; });
             clone.querySelectorAll('.q-option-btn').forEach(btn => {
                 btn.removeAttribute('onclick');
