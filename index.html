@@ -4709,7 +4709,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 /* Xây dựng giao diện cho phép gộp 1 chạm đối với các nhánh khác mã đề */
                 var orphanFirst = otherBranches.filter(function (b) { return !b.inLib; });
                 var inLibBranches = otherBranches.filter(function (b) { return b.inLib; });
-                var html = '<div style="font-weight:900;font-size:15px;margin-bottom:6px;color:#92400e">🔍 Phát hiện kết quả học sinh trên máy chủ (nếu có bài của đề này bị lệch mã đề, bấm "📥 Gộp vào đề này" để đưa vào bảng):</div>';
+                var curEditDl = meta.deadline ? vnDateParts(meta.deadline) : null;
+        var html = '<div style="font-weight:900;font-size:15px;margin-bottom:6px;color:#92400e">🔍 Phát hiện kết quả học sinh trên máy chủ (nếu có bài của đề này bị lệch mã đề, bấm "📥 Gộp vào đề này" để đưa vào bảng):</div>';
                 var renderRow = function (b) {
                     var names = b.recs.slice(0, 3).map(function (r) {
                         return esc((r.studentName || 'HS') + (r.studentClass ? ' (' + r.studentClass + ')' : ''));
@@ -25782,7 +25783,8 @@ function parseExamRichLines(richLines) {
             });
         }
         function buildExamWordBlob(title, subject, qs) {
-            var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+            var curEditDl = meta.deadline ? vnDateParts(meta.deadline) : null;
+        var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
                 '<head><meta charset="utf-8"><title>' + E(title || 'De_thi') + '</title>' +
                 '<style>body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.45;color:#111}h2{text-align:center;margin:0 0 4pt}p.sub{text-align:center;margin:0 0 12pt;font-style:italic}.q{margin-bottom:10pt}.opts{margin:3pt 0 0 14pt}</style></head><body>' +
                 '<h2>' + E(title || 'ĐỀ BÀI') + '</h2>' +
@@ -27239,7 +27241,8 @@ function parseExamRichLines(richLines) {
         if (!s) return wrapSeq([]);
         if (typeof katex === 'undefined') return fallback();
         try {
-            var html = katex.renderToString(s, { throwOnError: false, strict: false, output: 'mathml' });
+            var curEditDl = meta.deadline ? vnDateParts(meta.deadline) : null;
+        var html = katex.renderToString(s, { throwOnError: false, strict: false, output: 'mathml' });
             var doc = new DOMParser().parseFromString(html, 'text/html');
             var math = doc.querySelector('math');
             if (!math) return fallback();
@@ -27931,7 +27934,8 @@ function parseExamRichLines(richLines) {
         s = s.replace(/(\d),(?=\d)/g, '$1{,}');
         if (typeof katex === 'undefined') return rawMath(s);
         try {
-            var html = katex.renderToString(s, { throwOnError: false, strict: false, output: 'mathml' });
+            var curEditDl = meta.deadline ? vnDateParts(meta.deadline) : null;
+        var html = katex.renderToString(s, { throwOnError: false, strict: false, output: 'mathml' });
             var doc = new DOMParser().parseFromString(html, 'text/html');
             var math = doc.querySelector('math');
             if (!math) return rawMath(s);
@@ -32068,6 +32072,67 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function fmtTime(ts) {
         return fmtVnDateTime(ts);
     }
+    var VN_WEEKDAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+    function vnDateParts(ts) {
+        var dt = new Date(ts);
+        var vn = new Date(dt.getTime() + (dt.getTimezoneOffset() + 420) * 60000);
+        var p = function (n) { return String(n).padStart(2, '0'); };
+        return {
+            dateStr: vn.getFullYear() + '-' + p(vn.getMonth() + 1) + '-' + p(vn.getDate()),
+            label: VN_WEEKDAYS[vn.getDay()] + ', ' + p(vn.getDate()) + '/' + p(vn.getMonth() + 1) + '/' + vn.getFullYear(),
+            hh: p(vn.getHours()),
+            mm: p(vn.getMinutes())
+        };
+    }
+    function buildVnDateOpts(selectedDate, includeEmpty, daysAhead) {
+        var arr = [], seen = {};
+        if (selectedDate && !seen[selectedDate]) {
+            seen[selectedDate] = true;
+            var tsSel = new Date(selectedDate + 'T12:00:00+07:00').getTime();
+            arr.push({ val: selectedDate, lbl: !isNaN(tsSel) ? vnDateParts(tsSel).label : selectedDate });
+        }
+        var maxD = daysAhead || 30;
+        for (var di = -1; di <= maxD; di++) {
+            var dayObj = vnDateParts(Date.now() + di * 86400000);
+            if (!seen[dayObj.dateStr]) {
+                seen[dayObj.dateStr] = true;
+                var tag = di === 0 ? ' (Hôm nay)' : (di === 1 ? ' (Ngày mai)' : '');
+                arr.push({ val: dayObj.dateStr, lbl: dayObj.label + tag });
+            } else if (di === 0 || di === 1) {
+                var found = arr.find(function (x) { return x.val === dayObj.dateStr; });
+                if (found && found.lbl.indexOf('(') === -1) found.lbl += (di === 0 ? ' (Hôm nay)' : ' (Ngày mai)');
+            }
+        }
+        arr.sort(function (a, b) { return a.val < b.val ? -1 : 1; });
+        var html = includeEmpty ? '<option value="">— Không giới hạn —</option>' : '';
+        return html + arr.map(function (o) {
+            return '<option value="' + o.val + '"' + (o.val === selectedDate ? ' selected' : '') + '>' + esc(o.lbl) + '</option>';
+        }).join('');
+    }
+    function buildVnHourOpts(selectedHour) {
+        var html = '';
+        for (var hi = 0; hi < 24; hi++) {
+            var hs = String(hi).padStart(2, '0');
+            html += '<option value="' + hs + '"' + (hs === selectedHour ? ' selected' : '') + '>' + hs + 'h</option>';
+        }
+        return html;
+    }
+    function buildVnMinOpts(selectedMin) {
+        var html = '';
+        for (var mi = 0; mi < 60; mi++) {
+            var ms = String(mi).padStart(2, '0');
+            html += '<option value="' + ms + '"' + (ms === selectedMin ? ' selected' : '') + '>' + ms + '</option>';
+        }
+        return html;
+    }
+    function parseVnPicker(prefix) {
+        var dv = ($(prefix + '-date') && $(prefix + '-date').value) || '';
+        if (!dv) return 0;
+        var hv = ($(prefix + '-hour') && $(prefix + '-hour').value) || '23';
+        var mv = ($(prefix + '-min') && $(prefix + '-min').value) || '59';
+        var ts = new Date(dv + 'T' + hv + ':' + mv + ':00+07:00').getTime();
+        return isNaN(ts) ? 0 : ts;
+    }
     function abToBase64(buf) {
         var bytes = new Uint8Array(buf);
         var chunks = [];
@@ -33193,7 +33258,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
                             '<div class="pdfd-field" style="margin-bottom:10px">' +
                                 '<label class="pdfd-label">Hạn nộp (tùy chọn)</label>' +
-                                '<input id="pdf-new-deadline" type="datetime-local" class="pdfd-input" style="font-size:13px">' +
+                                '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' +
+                                    '<select id="pdf-new-dl-date" class="pdfd-select" style="flex:1;min-width:165px;font-size:13px">' + buildVnDateOpts('', true, 30) + '</select>' +
+                                    '<div id="pdf-new-dl-time-wrap" style="display:none;align-items:center;gap:4px">' +
+                                        '<select id="pdf-new-dl-hour" class="pdfd-select" style="width:68px;font-size:13px;padding:8px 6px;font-weight:700">' + buildVnHourOpts('23') + '</select>' +
+                                        '<span style="font-weight:900;color:#334155">:</span>' +
+                                        '<select id="pdf-new-dl-min" class="pdfd-select" style="width:64px;font-size:13px;padding:8px 6px;font-weight:700">' + buildVnMinOpts('59') + '</select>' +
+                                    '</div>' +
+                                '</div>' +
                             '</div>' +
                             '<div class="pdfd-field" style="margin-bottom:10px">' +
                                 '<label class="pdfd-label">Dung lượng tối đa</label>' +
@@ -33330,10 +33402,19 @@ function enHeader(doc, cfg, ver, withAns, total) {
             $('pdf-new-freename').checked = T.prefillFreeName;
             T.prefillFreeName = null;
         }
-        if (T.prefillDeadline && $('pdf-new-deadline')) {
+        if ($('pdf-new-dl-date')) {
+            $('pdf-new-dl-date').onchange = function () {
+                if ($('pdf-new-dl-time-wrap')) $('pdf-new-dl-time-wrap').style.display = this.value ? 'flex' : 'none';
+            };
+        }
+        if (T.prefillDeadline && $('pdf-new-dl-date')) {
             try {
-                var d = new Date(T.prefillDeadline - new Date().getTimezoneOffset() * 60000);
-                $('pdf-new-deadline').value = d.toISOString().slice(0, 16);
+                var pDl = vnDateParts(T.prefillDeadline);
+                $('pdf-new-dl-date').innerHTML = buildVnDateOpts(pDl.dateStr, true, 30);
+                $('pdf-new-dl-date').value = pDl.dateStr;
+                if ($('pdf-new-dl-hour')) $('pdf-new-dl-hour').value = pDl.hh;
+                if ($('pdf-new-dl-min')) $('pdf-new-dl-min').value = pDl.mm;
+                if ($('pdf-new-dl-time-wrap')) $('pdf-new-dl-time-wrap').style.display = 'flex';
             } catch (e) {}
             T.prefillDeadline = 0;
         }
@@ -33372,9 +33453,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var clsName = clsObj ? clsObj.name : (($('pdf-new-cls-name') && $('pdf-new-cls-name').value) || '').trim();
         var subject = (($('pdf-new-subject') && $('pdf-new-subject').value) || '').trim();
         var title = (($('pdf-new-title') && $('pdf-new-title').value) || '').trim();
-        var dlRaw = ($('pdf-new-deadline') && $('pdf-new-deadline').value) || '';
-        var deadline = dlRaw ? new Date(dlRaw).getTime() : 0;
-        if (isNaN(deadline)) deadline = 0;
+        var deadline = parseVnPicker('pdf-new-dl');
         var maxSizeMB = Number($('pdf-new-maxsize') && $('pdf-new-maxsize').value) || 8;
         var allowFreeName = !!($('pdf-new-freename') && $('pdf-new-freename').checked);
 
@@ -33663,6 +33742,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var totalRoster = meta.students && meta.students.length ? meta.students.length : 0;
         var pct = totalRoster ? Math.min(100, Math.round(submittedRows.length * 100 / totalRoster)) : (submittedRows.length ? 100 : 0);
 
+        var curEditDl = meta.deadline ? vnDateParts(meta.deadline) : null;
         var html =
             '<div class="pdfd-wrap" style="display:flex;flex-direction:column;gap:18px">' +
             '<div class="pdfd-card pdfd-card-accent" style="display:flex;flex-direction:column;gap:14px">' +
@@ -33679,7 +33759,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">' +
                     '<span class="text-xs font-black text-slate-600">⏰ Hạn nộp:</span>' +
-                    '<input id="pdf-edit-deadline" type="datetime-local" value="' + (meta.deadline ? new Date(meta.deadline - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '') + '" class="pdfd-input" style="width:auto;padding:5px 10px;font-size:12.5px">' +
+                    '<select id="pdf-edit-dl-date" class="pdfd-select" style="width:auto;padding:5px 8px;font-size:12.5px;font-weight:700">' + buildVnDateOpts(curEditDl ? curEditDl.dateStr : '', true, 30) + '</select>' +
+                    '<select id="pdf-edit-dl-hour" class="pdfd-select" style="width:62px;padding:5px 4px;font-size:12.5px;font-weight:700">' + buildVnHourOpts(curEditDl ? curEditDl.hh : '23') + '</select>' +
+                    '<span class="font-black text-slate-600">:</span>' +
+                    '<select id="pdf-edit-dl-min" class="pdfd-select" style="width:58px;padding:5px 4px;font-size:12.5px;font-weight:700">' + buildVnMinOpts(curEditDl ? curEditDl.mm : '59') + '</select>' +
                     '<div class="flex items-center gap-1 flex-wrap">' +
                         [19, 20, 21, 22, 23].map(function (hr) {
                             return '<button type="button" onclick="PdfDrop.setDeadlineHour(' + hr + ',0)" class="pdfd-btn pdfd-btn-soft-slate" style="padding:4px 8px;font-size:11.5px">' + hr + 'h00</button>';
@@ -34039,27 +34122,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
     }
 
     function setDeadlineHour(hour, minute) {
-        var inp = $('pdf-edit-deadline');
-        if (!inp) return;
-        var base = inp.value ? new Date(inp.value) : new Date();
-        if (isNaN(base.getTime())) base = new Date();
-        base.setHours(hour, minute || 0, 0, 0);
-        var local = new Date(base.getTime() - base.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-        inp.value = local;
+        var ds = $('pdf-edit-dl-date');
+        if (!ds) return;
+        if (!ds.value) ds.value = vnDateParts(Date.now()).dateStr;
+        if ($('pdf-edit-dl-hour')) $('pdf-edit-dl-hour').value = String(hour).padStart(2, '0');
+        if ($('pdf-edit-dl-min')) $('pdf-edit-dl-min').value = String(minute || 0).padStart(2, '0');
         updateDeadline();
     }
 
     function updateDeadline(explicitVal) {
         if (!T.meta) return;
-        var nextDl = 0;
-        if (explicitVal === 0) {
-            nextDl = 0;
-        } else {
-            var inp = $('pdf-edit-deadline');
-            var raw = inp ? inp.value : '';
-            nextDl = raw ? new Date(raw).getTime() : 0;
-            if (isNaN(nextDl)) nextDl = 0;
-        }
+        var nextDl = explicitVal === 0 ? 0 : parseVnPicker('pdf-edit-dl');
         T.meta.deadline = nextDl;
         Promise.all([
             fbReq('PUT', 'pdf_drops/' + T.meta.id + '/meta/deadline', nextDl),
@@ -35347,6 +35420,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var prev = sel.value || (defaultClass ? String(defaultClass).trim() : '');
         var roster = Array.isArray(S.meta.students) ? S.meta.students : [];
         var normQ = normVi(q).toLowerCase().trim();
+        var curEditDl = meta.deadline ? vnDateParts(meta.deadline) : null;
         var html = '<option value="">-- Chọn tên của em --</option>';
         roster.forEach(function (st, i) {
             var k = encKey(st.code || st.name || ('hs_' + i));
