@@ -3123,12 +3123,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 const can = h && !k && !done;
                 s += `<button type="button" class="q-option-btn flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-[20px] font-normal transition-all ${b} ${can ? 'active:scale-95 cursor-pointer' : 'cursor-default'}${lk}" ${can ? `onclick="${h}.pick('${q.id}','${o.letter}')"` : ''}><span class="q-opt-badge flex items-center justify-center shrink-0 ${g}">${E(o.letter)}</span><span class="q-option-text math-content font-normal break-words leading-snug text-left flex-1">${F(o.text)}</span></button>`;
             });
-            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
-             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
-             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
-             '<span class="sp-act-go">›</span>' +
-           '</button>';
-        s += '</div>';
+            s += '</div>';
             if (has && !k.a) s += `<div class="lv-note">${who} chưa chọn đáp án câu này</div>`;
         } else if (t === 'tf') {
             const key = (k && k.tf) || [];
@@ -3147,32 +3142,17 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 });
                 s += '</div></div>';
             });
-            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
-             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
-             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
-             '<span class="sp-act-go">›</span>' +
-           '</button>';
-        s += '</div>';
+            s += '</div>';
         } else {
             const val = String((a && a.value) || ''), N = Math.max(4, String((k && k.sa) || '').trim().length), lk = !!(a && a.locked);
             const ro = !!k || !h || (once && lk), cls = has ? (k.ok ? ' ok' : ' bad') : '';
             s += `<div class="q-sa-row"><span class="q-sa-label">Trả lời:</span><div class="q-sa-boxes" data-len="${val.length}">`;
             for (let i = 0; i < N; i++) s += `<input type="text" class="q-sa-box${cls}" inputmode="${window.SAKB ? SAKB.mode() : 'decimal'}" enterkeyhint="done" maxlength="1" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Ô ${i + 1}" value="${E(val[i] || '')}" ${ro ? 'readonly' : `oninput="LVB.inp(this,'${h}','${q.id}')" onkeydown="LVB.key(event,this,'${h}','${q.id}')" onfocus="LVB.foc1(this)" onpaste="LVB.paste(event,this,'${h}','${q.id}')"`}>`;
-            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
-             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
-             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
-             '<span class="sp-act-go">›</span>' +
-           '</button>';
-        s += '</div>';
+            s += '</div>';
             if (!ro && window.SAKB) s += SAKB.btnHtml();   // [CODE77]
             if (once && !k && h && !lk) s += `<button type="button" class="lv-ok-btn" onclick="${h}.saOk('${q.id}')">CHỐT</button>`;
             if (k && k.sa !== undefined && !(has && k.ok)) s += `<span class="q-sa-key">Đáp án đúng: ${E(k.sa)}</span>`;
-            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
-             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
-             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
-             '<span class="sp-act-go">›</span>' +
-           '</button>';
-        s += '</div>';
+            s += '</div>';
             if (has && !k.ok) s += `<div class="lv-note">${k.a ? who + ' trả lời sai' : who + ' chưa trả lời câu này'}</div>`;
         }
         /* Hướng dẫn giải: học sinh có nút XEM HƯỚNG DẪN / ẨN HƯỚNG DẪN; giáo viên xem bài làm (noSol) thì không hiện */
@@ -26866,11 +26846,6 @@ function parseExamRichLines(richLines) {
                '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:#059669">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
              '</div>' +
              '</section>';
-        s += '<button type="button" class="sp-act docs" data-c83="docs">' +
-             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
-             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
-             '<span class="sp-act-go">›</span>' +
-           '</button>';
         s += '</div>';
         s += '<footer aria-label="Hỗ trợ" style="margin-top:2px;background:rgba(255,255,255,.88);border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(15,23,42,.04);">' +
              '<div style="font-size:13.5px;font-weight:700;color:#334155;">👨‍🏫 Hỗ trợ học tập &amp; kỹ thuật — <b style="color:#0f172a;">Thầy Thọ: 0345.833.133</b></div>' +
@@ -26879,11 +26854,6 @@ function parseExamRichLines(richLines) {
                '<a href="https://zalo.me/0345833133" target="_blank" rel="noopener" style="text-decoration:none;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;white-space:nowrap;">💬 Nhắn Zalo</a>' +
              '</div>' +
              '</footer>';
-        s += '<button type="button" class="sp-act docs" data-c83="docs">' +
-             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
-             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
-             '<span class="sp-act-go">›</span>' +
-           '</button>';
         s += '</div>';
         return s;
     }
@@ -26953,12 +26923,7 @@ function parseExamRichLines(richLines) {
                      '<div class="tp-exam-ft"><span>' + nq + ' câu • ' + (Number(t.timeLimit) || 50) + ' phút</span><span class="tp-exam-open">Mở đề →</span></div>' +
                      '</button>';
             });
-            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
-             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
-             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
-             '<span class="sp-act-go">›</span>' +
-           '</button>';
-        s += '</div>';
+            s += '</div>';
         } else {
             s += '<div class="c83-empty"><div>Thư viện chưa có đề thi nào.<br>Bấm nút <b>“Soạn đề thi mới”</b> hoặc <b>“Nhập từ Word”</b> ở trên để bắt đầu.</div></div>';
         }

@@ -101,7 +101,7 @@
   box-shadow:0 8px 20px rgba(16,185,129,.35);transition:transform .15s,filter .15s}
 .sp-cta:hover{filter:brightness(1.07);transform:translateY(-1px)}.sp-cta:active{transform:scale(.97)}
 .sp-cta-sub{font-size:13px;font-weight:700;color:#d1fae5}
-.sp-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.sp-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
 .sp-act{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:#fff;border:1.5px solid #e2e8f0;
   box-shadow:0 4px 14px rgba(15,23,42,.05);cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s,border-color .15s}
 .sp-act:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(37,99,235,.12);border-color:#93c5fd}
