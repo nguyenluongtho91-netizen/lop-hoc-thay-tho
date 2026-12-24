@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.442 — Sửa kích thước hộp thoại mật khẩu Quản lý Học Phí)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.442';
+// Service Worker cho Lớp Học Thọ PWA (v4.443 — Sửa lỗi scale CSS zoom cho toàn hệ thống, dropdown và modal)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.443';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',

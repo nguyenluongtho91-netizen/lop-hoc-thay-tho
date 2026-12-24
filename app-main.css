@@ -196,6 +196,10 @@
             will-change: transform;
         }
 
+        body:not(.printing-a4) > div:not(#app-wrapper) {
+            zoom: var(--app-scale, 1);
+        }
+
         /* ============================================================
            [CHẾ ĐỘ LÀM BÀI THI TOÀN MÀN HÌNH / RỘNG HẾT MÀN HÌNH]
            Khi làm bài thi (questionsData > 0), thanh bên tự động ẩn đi
@@ -363,6 +367,7 @@
             height: 202mm !important;
             max-height: 202mm !important;
             transform: none !important;
+            zoom: 1 !important;
             padding: 2mm !important;
             gap: 3mm !important;
             overflow: hidden !important;
@@ -514,6 +519,7 @@
                 height: 202mm !important;
                 max-height: 202mm !important;
                 transform: none !important;
+            zoom: 1 !important;
                 padding: 2mm !important;
                 gap: 3mm !important;
                 overflow: hidden !important;
