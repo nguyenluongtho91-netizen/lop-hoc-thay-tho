@@ -36205,6 +36205,27 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             '</div>' +
                             '<div id="pqe-dl-preview" style="margin-top:10px;font-size:13.5px;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px"></div>' +
                         '</div>' +
+                        '<div style="padding-top:16px;border-top:1px solid #f1f5f9">' +
+                            '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:8px;display:block">📄 Đề bài PDF (tùy chọn)</label>' +
+                            '<input id="pqe-pdf-file" type="file" accept=".pdf" style="display:none">' +
+                            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+                                '<button type="button" id="pqe-pdf-pick" class="pdfd-btn pdfd-btn-soft-blue" style="padding:10px 16px;font-size:14px;border-radius:12px">' + (d.hasPromptPdf ? '📤 Thay file PDF khác' : '📤 Tải lên file PDF đề') + '</button>' +
+                                '<button type="button" id="pqe-pdf-remove" class="pdfd-btn" style="display:' + (d.hasPromptPdf ? 'inline-flex' : 'none') + ';padding:10px 16px;font-size:14px;border-radius:12px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca">🗑️ Gỡ đề PDF</button>' +
+                            '</div>' +
+                            '<div id="pqe-pdf-status" style="margin-top:10px;font-size:13.5px;font-weight:700;border-radius:10px;padding:9px 12px;border:1px solid ' + (d.hasPromptPdf ? '#bbf7d0;background:#f0fdf4;color:#15803d' : '#e2e8f0;background:#f8fafc;color:#475569') + '">' +
+                                (d.hasPromptPdf ? ('✅ Đang có đề: <b>' + esc(d.promptPdfName || 'De_bai.pdf') + '</b> (' + esc(fmtSize(d.promptPdfSize || 0)) + ')') : 'Chưa có file đề PDF đính kèm.') +
+                            '</div>' +
+                            '<div id="pqe-pdf-perms" style="display:' + (d.hasPromptPdf ? 'flex' : 'none') + ';gap:18px;flex-wrap:wrap;margin-top:10px">' +
+                                '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#334155;cursor:pointer">' +
+                                    '<input id="pqe-allow-dl" type="checkbox" ' + (d.allowDownloadPdf ? 'checked' : '') + ' style="width:17px;height:17px;accent-color:#0284c7">' +
+                                    '<span>Cho phép HS tải file PDF</span>' +
+                                '</label>' +
+                                '<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#334155;cursor:pointer">' +
+                                    '<input id="pqe-allow-print" type="checkbox" ' + (d.allowPrintPdf !== false ? 'checked' : '') + ' style="width:17px;height:17px;accent-color:#0284c7">' +
+                                    '<span>Cho phép HS in đề</span>' +
+                                '</label>' +
+                            '</div>' +
+                        '</div>' +
                         '<label style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;color:#1e293b;cursor:pointer;padding:14px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:14px">' +
                             '<input id="pqe-closed" type="checkbox" ' + (d.closed ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:#dc2626">' +
                             '<span>🔒 Khóa không cho học sinh nộp bài (dù vẫn còn hạn)</span>' +
@@ -36249,6 +36270,61 @@ function enHeader(doc, cfg, ver, withAns, total) {
         document.getElementById('pqe-close').onclick = function () { m.remove(); };
         document.getElementById('pqe-cancel').onclick = function () { m.remove(); };
         document.getElementById('pqe-clear-dl').onclick = function () { dlActive = false; updateDlPreview(); };
+        var pdfAction = 'keep';
+        var pendingPdf = null;
+        function renderPqePdfState(msgHtml, tone) {
+            var st = document.getElementById('pqe-pdf-status');
+            var rmBtn = document.getElementById('pqe-pdf-remove');
+            var permsEl = document.getElementById('pqe-pdf-perms');
+            var pickBtn = document.getElementById('pqe-pdf-pick');
+            if (st) {
+                if (tone === 'ok') { st.style.background = '#f0fdf4'; st.style.borderColor = '#bbf7d0'; st.style.color = '#15803d'; }
+                else if (tone === 'warn') { st.style.background = '#fef2f2'; st.style.borderColor = '#fecaca'; st.style.color = '#b91c1c'; }
+                else { st.style.background = '#f8fafc'; st.style.borderColor = '#e2e8f0'; st.style.color = '#475569'; }
+                st.innerHTML = msgHtml;
+            }
+            var hasActivePdf = (pdfAction === 'replace' && !!pendingPdf) || (pdfAction === 'keep' && !!d.hasPromptPdf);
+            if (rmBtn) rmBtn.style.display = hasActivePdf ? 'inline-flex' : 'none';
+            if (permsEl) permsEl.style.display = hasActivePdf ? 'flex' : 'none';
+            if (pickBtn) pickBtn.textContent = hasActivePdf ? '📤 Thay file PDF khác' : '📤 Tải lên file PDF đề';
+        }
+        document.getElementById('pqe-pdf-pick').onclick = function () {
+            var inp = document.getElementById('pqe-pdf-file');
+            if (inp) { inp.value = ''; inp.click(); }
+        };
+        document.getElementById('pqe-pdf-file').onchange = function () {
+            var f = this.files && this.files[0];
+            if (!f) return;
+            if (!/\.pdf$/i.test(f.name || '')) {
+                renderPqePdfState('⚠️ Vui lòng chọn file đúng định dạng <b>.pdf</b>.', 'warn');
+                return;
+            }
+            if (f.size > 8 * 1024 * 1024) {
+                renderPqePdfState('⚠️ File PDF tối đa <b>8 MB</b> (file hiện tại: ' + esc(fmtSize(f.size)) + ').', 'warn');
+                return;
+            }
+            readFileAsArrayBuffer(f).then(function (buf) {
+                if (!isPdfHeader(buf)) {
+                    renderPqePdfState('⚠️ File không đúng chuẩn PDF.', 'warn');
+                    return;
+                }
+                pendingPdf = { b64: abToBase64(buf), fileName: f.name, size: f.size };
+                pdfAction = 'replace';
+                renderPqePdfState('✅ Đã chọn file mới: <b>' + esc(f.name) + '</b> (' + esc(fmtSize(f.size)) + ') — bấm <b>Lưu thay đổi</b> để cập nhật.', 'ok');
+            });
+        };
+        document.getElementById('pqe-pdf-remove').onclick = function () {
+            pendingPdf = null;
+            var inp = document.getElementById('pqe-pdf-file');
+            if (inp) inp.value = '';
+            if (d.hasPromptPdf) {
+                pdfAction = 'remove';
+                renderPqePdfState('🗑️ Sẽ gỡ file đề PDF khi bấm <b>Lưu thay đổi</b>.', 'warn');
+            } else {
+                pdfAction = 'keep';
+                renderPqePdfState('Chưa có file đề PDF đính kèm.', 'neutral');
+            }
+        };
         document.getElementById('pqe-save').onclick = function () {
             var newTitle = (document.getElementById('pqe-title').value || '').trim() || d.title;
             var newSubj = (document.getElementById('pqe-subj').value || '').trim();
@@ -36261,18 +36337,39 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 if (isNaN(newDl)) newDl = 0;
             }
             var newClosed = !!document.getElementById('pqe-closed').checked;
+            var patchMeta = { title: newTitle, subject: newSubj, deadline: newDl, closed: newClosed };
+            var jobs = [];
+            if (pdfAction === 'replace' && pendingPdf) {
+                patchMeta.hasPromptPdf = true;
+                patchMeta.promptPdfName = pendingPdf.fileName || 'De_bai.pdf';
+                patchMeta.promptPdfSize = pendingPdf.size || 0;
+                patchMeta.allowDownloadPdf = !!document.getElementById('pqe-allow-dl').checked;
+                patchMeta.allowPrintPdf = !!document.getElementById('pqe-allow-print').checked;
+                jobs.push(fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dropId) + '/prompt_pdf', pendingPdf));
+            } else if (pdfAction === 'remove') {
+                patchMeta.hasPromptPdf = false;
+                patchMeta.promptPdfName = '';
+                patchMeta.promptPdfSize = 0;
+                jobs.push(fbReq('DELETE', 'pdf_drops/' + encodeURIComponent(dropId) + '/prompt_pdf'));
+            } else if (d.hasPromptPdf) {
+                patchMeta.allowDownloadPdf = !!document.getElementById('pqe-allow-dl').checked;
+                patchMeta.allowPrintPdf = !!document.getElementById('pqe-allow-print').checked;
+            }
+            jobs.unshift(
+                fbReq('PATCH', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta', patchMeta),
+                fbReq('PATCH', 'pdf_drops_list/' + encodeURIComponent(dropId), patchMeta)
+            );
             var btn = document.getElementById('pqe-save');
             btn.disabled = true; btn.textContent = '⏳ Đang lưu...';
-            Promise.all([
-                fbReq('PATCH', 'pdf_drops/' + encodeURIComponent(dropId) + '/meta', { title: newTitle, subject: newSubj, deadline: newDl, closed: newClosed }),
-                fbReq('PATCH', 'pdf_drops_list/' + encodeURIComponent(dropId), { title: newTitle, subject: newSubj, deadline: newDl, closed: newClosed })
-            ]).then(function () {
-                d.title = newTitle; d.subject = newSubj; d.deadline = newDl; d.closed = newClosed;
-                if (T.meta && T.meta.id === dropId) { T.meta.title = newTitle; T.meta.subject = newSubj; T.meta.deadline = newDl; T.meta.closed = newClosed; }
+            Promise.all(jobs).then(function () {
+                Object.assign(d, patchMeta);
+                if (T.meta && T.meta.id === dropId) Object.assign(T.meta, patchMeta);
+                if (S && S.dropId === dropId) S.promptPdfData = null;
                 m.remove();
                 toast('✅ Đã cập nhật phiếu thu!', 'success');
                 if (typeof cmRender === 'function') cmRender();
                 if (T.view === 'list') renderListView();
+                if (T.view === 'detail' && T.meta && T.meta.id === dropId) renderDetailView();
             }).catch(function (err) {
                 btn.disabled = false; btn.textContent = '💾 Lưu thay đổi';
                 toast('Lỗi: ' + (err && err.message || err), 'error');
