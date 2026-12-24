@@ -37699,7 +37699,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         { id: 'ck1', label: 'Cuối kì 1', short: 'CK1', re: /\b(ck\s*1|cuối\s*(?:học\s*)?k[iỳ]\s*1|học\s*k[iỳ]\s*1|hk\s*1)\b/i },
         { id: 'gk2', label: 'Giữa kì 2', short: 'GK2', re: /\b(gk\s*2|giữa\s*(?:học\s*)?k[iỳ]\s*2)\b/i },
         { id: 'ck2', label: 'Cuối kì 2', short: 'CK2', re: /\b(ck\s*2|cuối\s*(?:học\s*)?k[iỳ]\s*2|học\s*k[iỳ]\s*2|hk\s*2)\b/i },
-        { id: 'thithu', label: 'Đề thi thử', short: 'THI THỬ', grades: ['9', '12'], re: /\b(thi\s*thử|vào\s*(?:lớp\s*)?10|tuyển\s*sinh\s*10|tốt\s*nghiệp|thpt|đề\s*sở|minh\s*họa)\b/i }
+        { id: 'thithu', label: 'Đề thi thử', short: 'THI THỬ', grades: ['12'], re: /\b(thi\s*thử|tốt\s*nghiệp|thpt|đề\s*sở|minh\s*họa)\b/i }
     ];
     var reopenCtx = window._reopenExamPracticeCtx || null;
     window._reopenExamPracticeCtx = null;
@@ -38059,17 +38059,24 @@ window.openExamPracticeModal = function (defaultTerm) {
             '</button>';
         }).join('');
 
+        if (tObj && tObj.grades && tObj.grades.length === 1 && isTeacher) {
+            curGrade = tObj.grades[0];
+            curCls = tObj.grades[0];
+        }
         var activeGradeForSchools = curGrade !== 'all' ? curGrade : '';
         var gradeSchools = activeGradeForSchools ? getSchoolsForGrade(activeGradeForSchools) : [];
         if (curSchool !== 'all' && activeGradeForSchools && !gradeSchools.some(function (s) { return s.id === curSchool; })) {
             curSchool = 'all';
         }
 
+        var gradeList = (tObj && tObj.grades && tObj.grades.length === 1)
+            ? [[tObj.grades[0], 'Lớp ' + tObj.grades[0]]]
+            : [['all','Tất cả'],['6A','6A'],['7A','7A'],['7B','7B'],['8A','8A'],['8B','8B'],['9A','9A'],['9B','9B'],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']];
         var gradeFilterHtml = isTeacher
             ? '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
                 '<span class="epm-lbl">🎓 Lớp / Khối</span>' +
                 '<div class="epm-seg">' +
-                [['all','Tất cả'],['6A','6A'],['7A','7A'],['7B','7B'],['8A','8A'],['8B','8B'],['9A','9A'],['9B','9B'],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']].map(function (gp) {
+                gradeList.map(function (gp) {
                     var gon = (typeof curCls !== 'undefined' ? curCls : curGrade) === gp[0];
                     return '<button type="button" data-epm-grade="' + gp[0] + '" class="epm-seg-btn' + (gon ? ' is-blue' : '') + '">' + gp[1] + '</button>';
                 }).join('') +
@@ -38726,7 +38733,7 @@ window.openSendToExamPractice = function (topicId) {
         { id: 'ck1', label: 'Cuối kì 1' },
         { id: 'gk2', label: 'Giữa kì 2' },
         { id: 'ck2', label: 'Cuối kì 2' },
-        { id: 'thithu', label: 'Đề thi thử (Lớp 9, 12)' }
+        { id: 'thithu', label: 'Đề thi thử (Lớp 12)' }
     ];
 
     if (!document.getElementById('epm-3d-css')) {

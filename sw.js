@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.446 — Giao diện phân tầng Segmented Control chuẩn SaaS cho Rèn luyện các kì thi)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.446';
+// Service Worker cho Lớp Học Thọ PWA (v4.447 — Giới hạn mục Đề thi thử chỉ mở cho Lớp 12)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.447';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
