@@ -1,8 +1,8 @@
 
-        /* Font giao diện chính: Inter (hiện đại, sắc nét cho tiếng Việt & công thức) */
+        /* Font giao diện chính: Be Vietnam Pro + Inter (hiện đại, sắc nét cho tiếng Việt & công thức) */
         * {
             box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
             font-synthesis: weight style;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
@@ -11,7 +11,7 @@
             text-size-adjust: 100%;
         }
 
-        /* Đồng bộ font chữ Inter & phân cấp cỡ chữ hiện đại cho câu hỏi (17.5px) và đáp án (16.5px) */
+        /* Đồng bộ font chữ Be Vietnam Pro & phân cấp cỡ chữ hiện đại cho câu hỏi (17.5px) và đáp án (16px) */
         :is(#questions-container, .qc-live) .q-title-text,
         :is(#questions-container, .qc-live) .q-title-text *:not(.katex):not(.katex *),
         :is(#questions-container, .qc-live) .q-option-btn,
@@ -19,38 +19,46 @@
         :is(#questions-container, .qc-live) .q-tf-row, :is(#questions-container, .qc-live) .q-tf-row *:not(.katex):not(.katex *),
         :is(#questions-container, .qc-live) .q-sa-label, :is(#questions-container, .qc-live) .q-sa-key,
         :is(#questions-container, .qc-live) .q-part-header, :is(#questions-container, .qc-live) .q-part-header *:not(.katex):not(.katex *) {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
         }
 
         :is(#questions-container, .qc-live) .q-title-text {
             font-size: 17.5px !important;
-            font-weight: 400 !important;
-            line-height: 1.62 !important;
-            letter-spacing: -0.008em;
+            font-weight: 500 !important;
+            line-height: 1.68 !important;
+            letter-spacing: -0.005em;
             color: #0f172a;
         }
 
         :is(#questions-container, .qc-live) .q-title-text .q-label-bold {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-            font-weight: 700 !important;
-            color: #1e3a8a;
+            font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-weight: 800 !important;
+            color: #1d4ed8 !important;
+            display: inline-block;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 2px 11px;
+            font-size: 15px;
+            margin-right: 8px;
+            line-height: 1.4;
         }
 
         :is(#questions-container, .qc-live) .q-title-text .q-stem-normal,
         :is(#questions-container, .qc-live) .q-title-text .q-stem-normal * {
-            font-weight: 400 !important;
+            font-weight: 500 !important;
         }
 
         :is(#questions-container, .qc-live) .q-option-btn {
-            font-size: 16.5px !important;
-            font-weight: 400 !important;
-            line-height: 1.48 !important;
-            letter-spacing: -0.004em;
+            font-size: 16px !important;
+            font-weight: 500 !important;
+            line-height: 1.52 !important;
+            letter-spacing: -0.003em;
         }
 
         :is(#questions-container, .qc-live) .q-option-btn,
         :is(#questions-container, .qc-live) .q-option-btn * {
-            font-weight: 400 !important;
+            font-weight: 500 !important;
         }
 
         html, body {
@@ -1228,20 +1236,46 @@
         :is(#questions-container, .qc-live) .q-sa-boxes { gap: 6px !important; }
         body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-box { width: 34px !important; height: 40px !important; }
 
-        /* (3) Ô đáp án A, B, C, D: phong cách hiện đại — thẻ đáp án thanh thoát + keycap bo góc nhẹ */
+        /* (3) Ô đáp án A, B, C, D & khung câu hỏi: phong cách EdTech sang trọng */
+        @media screen {
+            body:not(.layout-portrait) #questions-container {
+                max-width: 1020px !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
+                padding: 8px 14px 28px !important;
+            }
+            #questions-container > div:not(.q-part-header) {
+                border-radius: 20px !important;
+                border: 1px solid #e2e8f0 !important;
+                background: #ffffff !important;
+                box-shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+                transition: border-color 160ms ease, box-shadow 160ms ease !important;
+            }
+            #questions-container > div:not(.q-part-header):hover {
+                border-color: #cbd5e1 !important;
+                box-shadow: 0 10px 28px -6px rgba(37, 99, 235, 0.09), 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+            }
+            :is(#questions-container, .qc-live) .q-part-header {
+                border-radius: 16px !important;
+                background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%) !important;
+                border: 1px solid #dbeafe !important;
+                border-left: 4px solid #2563eb !important;
+                box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06) !important;
+            }
+        }
         :is(#questions-container, .qc-live) .q-option-btn {
-            border-radius: 12px !important;
+            border-radius: 13px !important;
             border: 1.5px solid #e2e8f0 !important;
-            background-color: #ffffff !important;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-            padding: 10px 14px !important;
-            gap: 11px !important;
+            background-color: #f8fafc !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+            padding: 11px 15px !important;
+            gap: 12px !important;
             transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease !important;
         }
         :is(#questions-container, .qc-live) .q-option-btn.cursor-pointer:hover {
-            background-color: #f8fafc !important;
-            border-color: #93c5fd !important;
-            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08) !important;
+            background-color: #ffffff !important;
+            border-color: #60a5fa !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1) !important;
             transform: translateY(-1px);
         }
         :is(#questions-container, .qc-live) .q-option-btn.cursor-pointer:hover > span.q-opt-badge.q-opt-badge--def {
