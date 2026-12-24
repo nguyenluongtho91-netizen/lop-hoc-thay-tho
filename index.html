@@ -37699,7 +37699,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         { id: 'ck1', label: 'Cuối kì 1', short: 'CK1', re: /\b(ck\s*1|cuối\s*(?:học\s*)?k[iỳ]\s*1|học\s*k[iỳ]\s*1|hk\s*1)\b/i },
         { id: 'gk2', label: 'Giữa kì 2', short: 'GK2', re: /\b(gk\s*2|giữa\s*(?:học\s*)?k[iỳ]\s*2)\b/i },
         { id: 'ck2', label: 'Cuối kì 2', short: 'CK2', re: /\b(ck\s*2|cuối\s*(?:học\s*)?k[iỳ]\s*2|học\s*k[iỳ]\s*2|hk\s*2)\b/i },
-        { id: 'thithu', label: 'Đề thi thử', short: 'THI THỬ', grades: ['12'], re: /\b(thi\s*thử|tốt\s*nghiệp|thpt|đề\s*sở|minh\s*họa)\b/i }
+        { id: 'thithu', label: 'Đề thi thử', short: 'THI THỬ', re: /\b(thi\s*thử|tốt\s*nghiệp|thpt|đề\s*sở|minh\s*họa)\b/i }
     ];
     var reopenCtx = window._reopenExamPracticeCtx || null;
     window._reopenExamPracticeCtx = null;
@@ -37960,7 +37960,20 @@ window.openExamPracticeModal = function (defaultTerm) {
         }).catch(function () { alert('Lỗi khi gỡ đề, vui lòng thử lại.'); });
     }
 
+    var EP_ALL_GRADES = ['6', '7', '8', '9', '10', '11', '12'];
+    function isTermUnlockedForGrade(termId, grade) {
+        var g = normGrade(grade);
+        if (g) {
+            var k = termId + '_g' + g;
+            if (typeof termPerms[k] === 'boolean') return termPerms[k];
+        }
+        return termPerms[termId] !== false;
+    }
     function isTermUnlocked(termId) {
+        if (termId === 'thithu') {
+            if (!isTeacher) return isTermUnlockedForGrade(termId, stuGrade);
+            return EP_ALL_GRADES.some(function (g) { return isTermUnlockedForGrade(termId, g); });
+        }
         return termPerms[termId] !== false;
     }
     function toggleTermPerm(termId) {
@@ -37968,11 +37981,37 @@ window.openExamPracticeModal = function (defaultTerm) {
         if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
         var next = !isTermUnlocked(termId);
         termPerms[termId] = next;
+        var patch = {};
+        patch[termId] = next;
+        if (termId === 'thithu') {
+            EP_ALL_GRADES.forEach(function (g) {
+                var k = termId + '_g' + g;
+                termPerms[k] = next;
+                patch[k] = next;
+            });
+        }
         try { localStorage.setItem(LS_EP_PERMS, JSON.stringify(termPerms)); } catch (e) {}
         render();
-        a.req('PATCH', 's', 'exam_practice_perms', (function () { var o = {}; o[termId] = next; return o; })())
+        a.req('PATCH', 's', 'exam_practice_perms', patch)
             .then(function () {
                 if (typeof showAppToast === 'function') showAppToast(next ? '🔓 Đã MỞ quyền cho học sinh vào mục này!' : '🔒 Đã KHÓA mục này với học sinh!', 'success');
+            }).catch(function () { alert('Lỗi lưu quyền lên Firebase.'); });
+    }
+    function toggleTermGradePerm(termId, grade) {
+        var a = api();
+        if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+        var g = normGrade(grade);
+        if (!g) return;
+        var k = termId + '_g' + g;
+        var next = !isTermUnlockedForGrade(termId, g);
+        termPerms[k] = next;
+        try { localStorage.setItem(LS_EP_PERMS, JSON.stringify(termPerms)); } catch (e) {}
+        render();
+        var patch = {};
+        patch[k] = next;
+        a.req('PATCH', 's', 'exam_practice_perms', patch)
+            .then(function () {
+                if (typeof showAppToast === 'function') showAppToast((next ? '🔓 Đã MỞ ' : '🔒 Đã KHÓA ') + 'Thi thử cho Khối ' + g + '!', 'success');
             }).catch(function () { alert('Lỗi lưu quyền lên Firebase.'); });
     }
     function toggleItemLock(id, curLocked) {
@@ -38037,7 +38076,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         var list = itemsForTerm(tObj, false);
         var visibleTerms = terms.filter(function (t) {
             if (t.grades && !isTeacher && t.grades.indexOf(stuGrade) < 0) return false;
-            if (!isTeacher && !isTermUnlocked(t.id)) return false;
+            if (!isTeacher && !isTermUnlockedForGrade(t.id, stuGrade)) return false;
             return true;
         });
         if (!visibleTerms.length) {
@@ -38115,6 +38154,18 @@ window.openExamPracticeModal = function (defaultTerm) {
             '<span style="display:inline-flex;align-items:center;gap:5px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:10px;padding:6px 11px;font-size:12.5px;font-weight:800;">📌 ' + esc(tObj.label) + '</span>' +
         '</div>';
 
+        var thithuGradePermHtml = (isTeacher && curTerm === 'thithu')
+            ? '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+                '<span class="epm-lbl">🔓 Mở HS theo khối</span>' +
+                '<div class="epm-seg">' +
+                EP_ALL_GRADES.map(function (g) {
+                    var on = isTermUnlockedForGrade('thithu', g);
+                    return '<button type="button" data-epm-grade-perm="' + g + '" class="epm-seg-btn" style="background:' + (on ? '#ecfdf5' : '#fef2f2') + ';color:' + (on ? '#047857' : '#dc2626') + ';border:1px solid ' + (on ? '#6ee7b7' : '#fecaca') + ';font-weight:' + (on ? '900' : '700') + ';">' + (on ? '🔓' : '🔒') + ' Khối ' + g + '</button>';
+                }).join('') +
+                '</div>' +
+              '</div>'
+            : '';
+
         var filterRow = '<div style="display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px 20px;box-shadow:0 6px 20px rgba(15,23,42,.04);">' +
             (isTeacher
                 ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #f1f5f9;">' +
@@ -38123,8 +38174,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                         '<button type="button" id="epm-word-exam" class="epm-btn-3d" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:900;letter-spacing:.02em;cursor:pointer;">+ TẠO ĐỀ WORD</button>' +
                         '<button type="button" id="epm-toggle-add" style="background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:800;cursor:pointer;">' + (addOpen ? '✕ Đóng thêm đề' : '+ Thêm từ Thư viện (' + esc(tObj.short) + ')') + '</button>' +
                         (isTermUnlocked(curTerm)
-                            ? '<button type="button" id="epm-term-perm" style="background:#ecfdf5;color:#047857;border:1.5px solid #6ee7b7;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">🔓 Đang mở cho HS</button>'
-                            : '<button type="button" id="epm-term-perm" style="background:#fef2f2;color:#dc2626;border:1.5px solid #fca5a5;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">🔒 Đang khóa HS</button>') +
+                            ? '<button type="button" id="epm-term-perm" style="background:#ecfdf5;color:#047857;border:1.5px solid #6ee7b7;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">' + (curTerm === 'thithu' ? '🔓 Mở HS (nhấn để khóa tất cả)' : '🔓 Đang mở cho HS') + '</button>'
+                            : '<button type="button" id="epm-term-perm" style="background:#fef2f2;color:#dc2626;border:1.5px solid #fca5a5;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">' + (curTerm === 'thithu' ? '🔒 Đang khóa tất cả HS' : '🔒 Đang khóa HS') + '</button>') +
                         '<button type="button" id="epm-new-exam" style="background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;">✏️ Soạn đề mới</button>' +
                     '</div>' +
                   '</div>'
@@ -38132,6 +38183,7 @@ window.openExamPracticeModal = function (defaultTerm) {
             '<div style="display:flex;flex-direction:column;gap:10px;">' +
                 subjPills +
                 gradeFilterHtml +
+                thithuGradePermHtml +
                 schoolFilterHtml +
             '</div>' +
         '</div>';
@@ -38607,6 +38659,9 @@ window.openExamPracticeModal = function (defaultTerm) {
         };
         var tp = ov.querySelector('#epm-term-perm');
         if (tp) tp.onclick = function () { toggleTermPerm(curTerm); };
+        ov.querySelectorAll('[data-epm-grade-perm]').forEach(function (b) {
+            b.onclick = function () { toggleTermGradePerm(curTerm, b.getAttribute('data-epm-grade-perm')); };
+        });
         ov.querySelectorAll('[data-epm-lock]').forEach(function (b) {
             b.onclick = function () { toggleItemLock(b.getAttribute('data-epm-lock'), b.getAttribute('data-epm-locked') === '1'); };
         });
@@ -38733,7 +38788,7 @@ window.openSendToExamPractice = function (topicId) {
         { id: 'ck1', label: 'Cuối kì 1' },
         { id: 'gk2', label: 'Giữa kì 2' },
         { id: 'ck2', label: 'Cuối kì 2' },
-        { id: 'thithu', label: 'Đề thi thử (Lớp 12)' }
+        { id: 'thithu', label: 'Đề thi thử' }
     ];
 
     if (!document.getElementById('epm-3d-css')) {
