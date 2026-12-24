@@ -14034,12 +14034,18 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     border: 1px solid #444; padding: 6px 10px; margin-bottom: 12px; font-size: 11.5pt;
                 }
                 .q-part-header {
-                    margin: 10px 0 6px !important; padding: 0 !important;
+                    margin: 12px 0 6px !important; padding: 0 !important;
                     background: none !important; border: none !important; box-shadow: none !important;
                     font-family: "Times New Roman", Times, serif !important;
                     font-size: 12.5pt !important; color: #000 !important;
                 }
                 .q-part-header * { font-family: "Times New Roman", Times, serif !important; color: #000 !important; background: none !important; border: none !important; padding: 0 !important; }
+                .q-part-badge, .q-part-title { font-weight: 700 !important; font-size: 12.5pt !important; }
+                .q-part-badge { margin-right: 6px !important; text-transform: uppercase; }
+                .q-part-desc { font-style: italic !important; font-weight: 400 !important; font-size: 11.5pt !important; margin-top: 2px !important; }
+                sub, sup { font-size: 75% !important; line-height: 0 !important; position: relative !important; vertical-align: baseline !important; }
+                sup { top: -0.45em !important; }
+                sub { bottom: -0.22em !important; }
                 #p-body > div:not(.q-part-header) {
                     border: none !important; background: transparent !important; box-shadow: none !important;
                     padding: 0 !important; margin: 0 0 9px 0 !important; border-radius: 0 !important;
@@ -14060,9 +14066,10 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     display: flex !important; align-items: baseline !important; gap: 5px !important;
                     background: none !important; border: none !important; padding: 1px 0 !important;
                     font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; color: #000 !important;
-                    text-align: left !important;
+                    text-align: left !important; min-width: 0 !important;
                 }
                 .p-opt-let { font-weight: 700 !important; min-width: 18px; flex-shrink: 0; }
+                .p-opt .q-option-text { flex: 1; min-width: 0; }
                 .q-tf-list { margin-top: 4px !important; padding-left: 12px !important; }
                 .q-tf-row { display: flex !important; padding: 2px 0 !important; border: none !important; background: none !important; font-size: 12pt !important; }
                 .q-tf-label { font-weight: 700 !important; margin-right: 4px; }
@@ -14109,7 +14116,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         '<div class="p-end-line">---------- HẾT ----------</div>' +
                         '<div class="p-end-note">(Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.)</div>' +
                     '</div>' +
-                '</div><' + 'script>window.onload=function(){setTimeout(function(){window.print();},400);};<' + '/script></body></html>'
+                '</div><' + 'script>window.onload=function(){try{var gs=document.querySelectorAll(".q-options-one-row,.q-options-two-rows,.q-options-four-rows");gs.forEach(function(g){var os=Array.prototype.slice.call(g.querySelectorAll(".p-opt"));if(os.length!==4)return;var ww=g.clientWidth||680,mw=0;os.forEach(function(o){var s=document.createElement("span");s.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;font-family:\\"Times New Roman\\",Times,serif;font-size:12pt;";s.innerHTML=o.innerHTML;document.body.appendChild(s);mw=Math.max(mw,s.getBoundingClientRect().width);s.remove();});g.classList.remove("q-options-one-row","q-options-two-rows","q-options-four-rows");if(mw*4+36<=ww)g.classList.add("q-options-one-row");else if(mw*2+24<=ww)g.classList.add("q-options-two-rows");else g.classList.add("q-options-four-rows");});}catch(e){}setTimeout(function(){window.print();},420);};<' + '/script></body></html>'
             );
             w.document.close();
         }
