@@ -14013,26 +14013,28 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 body {
                     margin: 0; padding: 0; background: #fff; color: #000;
                     font-family: "Times New Roman", Times, serif;
-                    font-size: 12.5pt; line-height: 1.45;
+                    font-size: 12pt; line-height: 1.42;
                     -webkit-print-color-adjust: exact; print-color-adjust: exact;
                 }
-                .p-wrap { max-width: 182mm; margin: 0 auto; padding: 6mm 0; }
+                .p-wrap { max-width: 182mm; margin: 0 auto; padding: 4mm 0; }
                 .p-hd {
                     display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
-                    border-bottom: 1.5pt solid #000; padding-bottom: 8px; margin-bottom: 10px;
+                    border-bottom: 1pt solid #000; padding-bottom: 6px; margin-bottom: 8px;
                 }
-                .p-hd-l { width: 43%; text-align: center; }
-                .p-hd-r { width: 57%; text-align: center; }
-                .p-org { font-weight: 700; font-size: 11.5pt; text-transform: uppercase; }
-                .p-official { font-weight: 700; font-size: 11pt; margin-top: 2px; }
-                .p-line { width: 90px; height: 1px; background: #000; margin: 4px auto; }
-                .p-title { font-weight: 700; font-size: 13pt; text-transform: uppercase; }
-                .p-meta { font-size: 11.5pt; margin-top: 2px; }
+                .p-hd-l { width: 42%; text-align: center; }
+                .p-hd-r { width: 58%; text-align: center; }
+                .p-org { font-weight: 700; font-size: 11pt; text-transform: uppercase; }
+                .p-official { font-weight: 700; font-size: 11pt; margin-top: 1px; }
+                .p-line { width: 72px; height: 1px; background: #000; margin: 4px auto 0; }
+                .p-title { font-weight: 700; font-size: 12.5pt; text-transform: uppercase; }
                 .p-time { font-style: italic; font-size: 11pt; margin-top: 2px; }
                 .p-stu {
                     display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-                    border: 1px solid #444; padding: 6px 10px; margin-bottom: 12px; font-size: 11.5pt;
+                    padding: 2px 0 8px; margin-bottom: 6px; font-size: 11.5pt;
+                    border-bottom: 0.5pt dashed #666;
                 }
+                .katex { font-size: 1.03em !important; color: #000 !important; }
+                .katex * { color: #000 !important; }
                 .q-part-header {
                     margin: 12px 0 6px !important; padding: 0 !important;
                     background: none !important; border: none !important; box-shadow: none !important;
@@ -14053,7 +14055,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 }
                 .q-title-text, .q-title-text *:not(.katex):not(.katex *) {
                     font-family: "Times New Roman", Times, serif !important;
-                    font-size: 12.5pt !important; line-height: 1.45 !important; color: #000 !important;
+                    font-size: 12pt !important; line-height: 1.42 !important; color: #000 !important;
                 }
                 .q-label-bold {
                     font-weight: 700 !important; color: #000 !important;
@@ -14095,21 +14097,18 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 '<style>' + css + '</style></head><body><div class="p-wrap">' +
                     '<div class="p-hd">' +
                         '<div class="p-hd-l">' +
-                            '<div class="p-org">LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ</div>' +
-                            '<div class="p-official">ĐỀ ÔN TẬP &amp; KIỂM TRA</div>' +
+                            '<div class="p-org">LỚP HỌC THẦY THỌ</div>' +
+                            '<div class="p-official">ĐỀ ÔN TẬP</div>' +
                             '<div class="p-line"></div>' +
-                            '<div style="font-size:10.5pt;font-style:italic">SĐT hỗ trợ: 0345.833.133</div>' +
                         '</div>' +
                         '<div class="p-hd-r">' +
                             '<div class="p-title">' + escP(finalTitle) + '</div>' +
-                            '<div class="p-meta">' + escP([subj ? ('Môn: ' + subj) : '', grade].filter(Boolean).join(' • ') || ('Số câu: ' + questionsData.length + ' câu')) + '</div>' +
-                            '<div class="p-time">Thời gian làm bài: ' + mins + ' phút (không kể thời gian phát đề)</div>' +
+                            '<div class="p-time">Thời gian làm bài: ' + mins + ' phút</div>' +
                         '</div>' +
                     '</div>' +
                     '<div class="p-stu">' +
-                        '<span>Họ và tên thí sinh: .........................................................</span>' +
-                        '<span>Lớp: .................</span>' +
-                        '<span>SBD: .............</span>' +
+                        '<span>Họ và tên: ........................................................................</span>' +
+                        '<span>Lớp: ....................</span>' +
                     '</div>' +
                     '<div id="p-body">' + clone.innerHTML + '</div>' +
                     '<div class="p-end">' +
