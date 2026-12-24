@@ -37717,6 +37717,7 @@ window.openExamPracticeModal = function (defaultTerm) {
     var cloudItems = [];
     var loadingCloud = false;
     var addOpen = false;
+    var gradePermOpen = false;
     var LS_EP = 'matrix_exam_practice_cache_v1';
     var LS_EP_PERMS = 'matrix_exam_practice_perms_v1';
     var LS_EP_SCHOOLS = 'matrix_exam_practice_schools_v1';
@@ -38153,17 +38154,27 @@ window.openExamPracticeModal = function (defaultTerm) {
             '<span style="display:inline-flex;align-items:center;gap:5px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:10px;padding:6px 11px;font-size:12.5px;font-weight:800;">📌 ' + esc(tObj.label) + '</span>' +
         '</div>';
 
-        var thithuGradePermHtml = (isTeacher && curTerm === 'thithu')
-            ? '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        var thithuGradePermHtml = '';
+        if (isTeacher && curTerm === 'thithu') {
+            var openGrades = EP_ALL_GRADES.filter(function (g) { return isTermUnlockedForGrade('thithu', g); });
+            var gpSummary = openGrades.length === 0
+                ? '🔒 Đang khóa tất cả'
+                : (openGrades.length === EP_ALL_GRADES.length ? '🔓 Đang mở tất cả khối' : '🔓 Đang mở: Khối ' + openGrades.join(', '));
+            thithuGradePermHtml = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
                 '<span class="epm-lbl">🔓 Mở HS theo khối</span>' +
-                '<div class="epm-seg">' +
-                EP_ALL_GRADES.map(function (g) {
-                    var on = isTermUnlockedForGrade('thithu', g);
-                    return '<button type="button" data-epm-grade-perm="' + g + '" class="epm-seg-btn" style="background:' + (on ? '#ecfdf5' : '#fef2f2') + ';color:' + (on ? '#047857' : '#dc2626') + ';border:1px solid ' + (on ? '#6ee7b7' : '#fecaca') + ';font-weight:' + (on ? '900' : '700') + ';">' + (on ? '🔓' : '🔒') + ' Khối ' + g + '</button>';
-                }).join('') +
-                '</div>' +
-              '</div>'
-            : '';
+                '<button type="button" id="epm-toggle-grade-perm" style="padding:6px 13px;border-radius:10px;border:1.5px solid ' + (openGrades.length ? '#6ee7b7' : '#fca5a5') + ';background:' + (openGrades.length ? '#ecfdf5' : '#fef2f2') + ';color:' + (openGrades.length ? '#047857' : '#dc2626') + ';font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">' +
+                    gpSummary + ' <span style="font-size:11px;opacity:.8;">' + (gradePermOpen ? '▴ Thu gọn' : '▾ Bấm để chỉnh') + '</span>' +
+                '</button>' +
+                (gradePermOpen
+                    ? '<div class="epm-seg">' +
+                        EP_ALL_GRADES.map(function (g) {
+                            var on = isTermUnlockedForGrade('thithu', g);
+                            return '<button type="button" data-epm-grade-perm="' + g + '" class="epm-seg-btn" style="background:' + (on ? '#ecfdf5' : '#fef2f2') + ';color:' + (on ? '#047857' : '#dc2626') + ';border:1px solid ' + (on ? '#6ee7b7' : '#fecaca') + ';font-weight:' + (on ? '900' : '700') + ';">' + (on ? '🔓' : '🔒') + ' Khối ' + g + '</button>';
+                        }).join('') +
+                      '</div>'
+                    : '') +
+            '</div>';
+        }
 
         var filterRow = '<div style="display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px 20px;box-shadow:0 6px 20px rgba(15,23,42,.04);">' +
             (isTeacher
@@ -38658,6 +38669,8 @@ window.openExamPracticeModal = function (defaultTerm) {
         };
         var tp = ov.querySelector('#epm-term-perm');
         if (tp) tp.onclick = function () { toggleTermPerm(curTerm); };
+        var tgp = ov.querySelector('#epm-toggle-grade-perm');
+        if (tgp) tgp.onclick = function () { gradePermOpen = !gradePermOpen; render(); };
         ov.querySelectorAll('[data-epm-grade-perm]').forEach(function (b) {
             b.onclick = function () { toggleTermGradePerm(curTerm, b.getAttribute('data-epm-grade-perm')); };
         });
