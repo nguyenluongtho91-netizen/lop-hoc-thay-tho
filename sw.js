@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.441 — Thêm nút mở/khóa Tải đề cho Giao đề Online)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.441';
+// Service Worker cho Lớp Học Thọ PWA (v4.442 — Sửa kích thước hộp thoại mật khẩu Quản lý Học Phí)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.442';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css',
