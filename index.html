@@ -1581,6 +1581,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <button id="btn-exam-practice-sidebar" type="button" onclick="if (window.openExamPracticeModal) openExamPracticeModal()" title="Quản lý &amp; đưa đề vào mục Rèn luyện các kì thi (GK1, CK1, GK2, CK2)" class="side-btn teacher-only-btn">
                             🎯 RÈN LUYỆN KÌ THI
                         </button>
+                        <button id="btn-docs-sidebar" type="button" onclick="if (window.DocPrint) DocPrint.open()" title="Quản lý &amp; chia sẻ sách/tài liệu PDF cho học sinh in" class="side-btn teacher-only-btn">
+                            📖 TÀI LIỆU IN
+                        </button>
                         <button id="btn-omr-sidebar" type="button" onclick="if (window.OMRModule) OMRModule.open()" title="Tạo phiếu tô trắc nghiệm chuẩn Bộ (không ô đen) &amp; chấm tự động từ file scan PDF/Ảnh" class="side-btn teacher-only-btn">
                             📝 PHIẾU TÔ &amp; CHẤM
                         </button>
@@ -3120,7 +3123,12 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 const can = h && !k && !done;
                 s += `<button type="button" class="q-option-btn flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-[20px] font-normal transition-all ${b} ${can ? 'active:scale-95 cursor-pointer' : 'cursor-default'}${lk}" ${can ? `onclick="${h}.pick('${q.id}','${o.letter}')"` : ''}><span class="q-opt-badge flex items-center justify-center shrink-0 ${g}">${E(o.letter)}</span><span class="q-option-text math-content font-normal break-words leading-snug text-left flex-1">${F(o.text)}</span></button>`;
             });
-            s += '</div>';
+            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
+             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-go">›</span>' +
+           '</button>';
+        s += '</div>';
             if (has && !k.a) s += `<div class="lv-note">${who} chưa chọn đáp án câu này</div>`;
         } else if (t === 'tf') {
             const key = (k && k.tf) || [];
@@ -3139,17 +3147,32 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 });
                 s += '</div></div>';
             });
-            s += '</div>';
+            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
+             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-go">›</span>' +
+           '</button>';
+        s += '</div>';
         } else {
             const val = String((a && a.value) || ''), N = Math.max(4, String((k && k.sa) || '').trim().length), lk = !!(a && a.locked);
             const ro = !!k || !h || (once && lk), cls = has ? (k.ok ? ' ok' : ' bad') : '';
             s += `<div class="q-sa-row"><span class="q-sa-label">Trả lời:</span><div class="q-sa-boxes" data-len="${val.length}">`;
             for (let i = 0; i < N; i++) s += `<input type="text" class="q-sa-box${cls}" inputmode="${window.SAKB ? SAKB.mode() : 'decimal'}" enterkeyhint="done" maxlength="1" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Ô ${i + 1}" value="${E(val[i] || '')}" ${ro ? 'readonly' : `oninput="LVB.inp(this,'${h}','${q.id}')" onkeydown="LVB.key(event,this,'${h}','${q.id}')" onfocus="LVB.foc1(this)" onpaste="LVB.paste(event,this,'${h}','${q.id}')"`}>`;
-            s += '</div>';
+            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
+             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-go">›</span>' +
+           '</button>';
+        s += '</div>';
             if (!ro && window.SAKB) s += SAKB.btnHtml();   // [CODE77]
             if (once && !k && h && !lk) s += `<button type="button" class="lv-ok-btn" onclick="${h}.saOk('${q.id}')">CHỐT</button>`;
             if (k && k.sa !== undefined && !(has && k.ok)) s += `<span class="q-sa-key">Đáp án đúng: ${E(k.sa)}</span>`;
-            s += '</div>';
+            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
+             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-go">›</span>' +
+           '</button>';
+        s += '</div>';
             if (has && !k.ok) s += `<div class="lv-note">${k.a ? who + ' trả lời sai' : who + ' chưa trả lời câu này'}</div>`;
         }
         /* Hướng dẫn giải: học sinh có nút XEM HƯỚNG DẪN / ẨN HƯỚNG DẪN; giáo viên xem bài làm (noSol) thì không hiện */
@@ -26771,6 +26794,11 @@ function parseExamRichLines(richLines) {
                  '<span class="sp-act-go">›</span>' +
                '</button>';
         }
+        s += '<button type="button" class="sp-act docs" data-c83="docs">' +
+             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-go">›</span>' +
+           '</button>';
         s += '</div>';
 
         // 3. Thông báo nổi bật khi có đề thi hoặc phiếu bài tập PDF cần hoàn thành (ẩn khi đã làm hoặc hết hạn)
@@ -26838,6 +26866,11 @@ function parseExamRichLines(richLines) {
                '<div class="sp-kpi" style="background:#f8fafc;border-color:#e2e8f0"><b style="color:#059669">' + N(d.totalResults || 0) + '</b><span>Lượt đã luyện</span></div>' +
              '</div>' +
              '</section>';
+        s += '<button type="button" class="sp-act docs" data-c83="docs">' +
+             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-go">›</span>' +
+           '</button>';
         s += '</div>';
         s += '<footer aria-label="Hỗ trợ" style="margin-top:2px;background:rgba(255,255,255,.88);border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(15,23,42,.04);">' +
              '<div style="font-size:13.5px;font-weight:700;color:#334155;">👨‍🏫 Hỗ trợ học tập &amp; kỹ thuật — <b style="color:#0f172a;">Thầy Thọ: 0345.833.133</b></div>' +
@@ -26846,6 +26879,11 @@ function parseExamRichLines(richLines) {
                '<a href="https://zalo.me/0345833133" target="_blank" rel="noopener" style="text-decoration:none;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;white-space:nowrap;">💬 Nhắn Zalo</a>' +
              '</div>' +
              '</footer>';
+        s += '<button type="button" class="sp-act docs" data-c83="docs">' +
+             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-go">›</span>' +
+           '</button>';
         s += '</div>';
         return s;
     }
@@ -26878,6 +26916,7 @@ function parseExamRichLines(richLines) {
                '<button type="button" class="tp-btn b-mix" data-c83="mix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg><span>Trộn đề thi</span></button>' +
                '<button type="button" class="tp-btn" onclick="openTuitionManager()" style="background:linear-gradient(90deg,#f59e0b,#d97706);color:#fff;"><span>💰 Quản lý học phí</span></button>' +
                '<button type="button" class="tp-btn" onclick="if (window.openExamPracticeModal) openExamPracticeModal()" style="background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;"><span>🎯 Rèn luyện kì thi</span></button>' +
+               '<button type="button" class="tp-btn" data-c83="docs" style="background:linear-gradient(90deg,#0d9488,#0f766e);color:#fff;"><span>📖 Tài liệu in</span></button>' +
              '</div></section>';
 
         // 2. Hàng KPI tổng quan (4 ô cân đối)
@@ -26914,7 +26953,12 @@ function parseExamRichLines(richLines) {
                      '<div class="tp-exam-ft"><span>' + nq + ' câu • ' + (Number(t.timeLimit) || 50) + ' phút</span><span class="tp-exam-open">Mở đề →</span></div>' +
                      '</button>';
             });
-            s += '</div>';
+            s += '<button type="button" class="sp-act docs" data-c83="docs">' +
+             '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-go">›</span>' +
+           '</button>';
+        s += '</div>';
         } else {
             s += '<div class="c83-empty"><div>Thư viện chưa có đề thi nào.<br>Bấm nút <b>“Soạn đề thi mới”</b> hoặc <b>“Nhập từ Word”</b> ở trên để bắt đầu.</div></div>';
         }
@@ -26979,6 +27023,7 @@ function parseExamRichLines(richLines) {
                 }
             }
             else if (a === 'bank') { if (window.CODE126Bank) CODE126Bank.open(); }   /* [CODE165] */
+            else if (a === 'docs') { if (window.DocPrint) DocPrint.open(); }
             else if (a === 'classes') openClassManager();
             else if (a === 'new') openEditor(null);
             else if (a === 'word') { openEditor(null); setTimeout(function () { if (typeof openWordImportModal === 'function') openWordImportModal(); }, 350); }
@@ -37856,6 +37901,630 @@ function enHeader(doc, cfg, ver, withAns, total) {
         onFilePicked: onFilePicked,
         submitStudentPdf: submitStudentPdf,
         resetStudentForm: resetStudentForm
+    };
+})();
+</script>
+
+<script id="doc-print-module-js">
+(function () {
+    'use strict';
+
+    var _docs = [];
+    var _loaded = false;
+    var _loading = false;
+    var _bytesCache = {};
+    var _pdfJsPromise = null;
+    var _pendingUpload = null;
+    var _filterSubj = 'ALL';
+    var _filterGrade = 'ALL';
+    var _searchQuery = '';
+    var _addOpen = false;
+
+    function cfg() {
+        if (window.APP_CFG && window.APP_CFG.u && window.APP_CFG.p) return window.APP_CFG;
+        return { u: 'https://apphoahoc-191e9-default-rtdb.asia-southeast1.firebasedatabase.app', p: '363h6dgkbshim8ys' };
+    }
+    function fbUrl(subPath) {
+        var c = cfg();
+        return String(c.u).replace(/\/+$/, '') + '/s/' + encodeURIComponent(c.p) + '/' + subPath + '.json';
+    }
+    function fbReq(method, subPath, body) {
+        var opts = { method: method, headers: {} };
+        if (body !== undefined) {
+            opts.headers['Content-Type'] = 'application/json';
+            opts.body = JSON.stringify(body);
+        }
+        return fetch(fbUrl(subPath) + (method === 'GET' ? '?t=' + Date.now() : ''), opts).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        });
+    }
+    function isTeacher() {
+        try {
+            if (typeof isTeacherMode === 'function') return !!isTeacherMode();
+        } catch (e) {}
+        return !document.body.classList.contains('is-student');
+    }
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function fmtSize(bytes) {
+        bytes = Number(bytes) || 0;
+        if (!bytes) return '';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+    function notify(msg, type) {
+        try {
+            if (typeof showToast === 'function') { showToast(msg, type || 'info'); return; }
+        } catch (e) {}
+        alert(msg);
+    }
+    function ensurePdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (_pdfJsPromise) return _pdfJsPromise;
+        _pdfJsPromise = new Promise(function (resolve, reject) {
+            var sc = document.createElement('script');
+            sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+            sc.onload = function () {
+                if (!window.pdfjsLib) return reject(new Error('Không tải được PDF.js'));
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                resolve(window.pdfjsLib);
+            };
+            sc.onerror = function () { _pdfJsPromise = null; reject(new Error('Lỗi kết nối khi tải trình đọc PDF')); };
+            document.head.appendChild(sc);
+        });
+        return _pdfJsPromise;
+    }
+    function readFileAsArrayBuffer(file) {
+        return new Promise(function (resolve, reject) {
+            var fr = new FileReader();
+            fr.onload = function () { resolve(fr.result); };
+            fr.onerror = function () { reject(new Error('Không đọc được file')); };
+            fr.readAsArrayBuffer(file);
+        });
+    }
+    function isPdfHeader(buf) {
+        var u8 = new Uint8Array(buf, 0, Math.min(5, buf.byteLength));
+        return u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46;
+    }
+    function abToBase64(buf) {
+        var bytes = new Uint8Array(buf), chunks = [], step = 0x8000;
+        for (var i = 0; i < bytes.length; i += step) {
+            chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + step)));
+        }
+        return btoa(chunks.join(''));
+    }
+    function base64ToUint8(b64) {
+        var bin = atob(b64 || ''), len = bin.length, u8 = new Uint8Array(len);
+        for (var i = 0; i < len; i++) u8[i] = bin.charCodeAt(i);
+        return u8;
+    }
+    function normalizePdfUrl(raw) {
+        var u = String(raw || '').trim();
+        if (!u) return '';
+        var drv = u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/i) || u.match(/drive\.google\.com\/open\?id=([^&#]+)/i);
+        if (drv && drv[1]) return 'https://drive.google.com/uc?export=download&id=' + drv[1];
+        return u;
+    }
+    function getDocBytes(doc) {
+        if (!doc) return Promise.reject(new Error('Không tìm thấy tài liệu'));
+        if (_bytesCache[doc.id]) return Promise.resolve(_bytesCache[doc.id]);
+        if (doc.sourceType === 'upload') {
+            return fbReq('GET', 'docs_pdf/' + encodeURIComponent(doc.id)).then(function (d) {
+                if (!d || !d.b64) throw new Error('Không tìm thấy dữ liệu PDF trên máy chủ');
+                var bytes = base64ToUint8(d.b64);
+                _bytesCache[doc.id] = { bytes: bytes, fileName: d.fileName || doc.fileName || (doc.title + '.pdf') };
+                return _bytesCache[doc.id];
+            });
+        }
+        var url = normalizePdfUrl(doc.fileUrl);
+        if (!url) return Promise.reject(new Error('Tài liệu chưa có đường dẫn PDF'));
+        return fetch(url).then(function (r) {
+            if (!r.ok) throw new Error('Không tải được file PDF (HTTP ' + r.status + ')');
+            return r.arrayBuffer();
+        }).then(function (buf) {
+            var bytes = new Uint8Array(buf);
+            _bytesCache[doc.id] = { bytes: bytes, fileName: doc.fileName || (doc.title + '.pdf') };
+            return _bytesCache[doc.id];
+        });
+    }
+    function loadDocs(force) {
+        if (_loading) return Promise.resolve(_docs);
+        _loading = true;
+        return fbReq('GET', 'docs_library').then(function (data) {
+            var list = [];
+            if (data && typeof data === 'object') {
+                Object.keys(data).forEach(function (k) {
+                    var item = data[k];
+                    if (item && typeof item === 'object') {
+                        item.id = item.id || k;
+                        list.push(item);
+                    }
+                });
+            }
+            list.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+            _docs = list;
+            _loaded = true;
+            _loading = false;
+            return _docs;
+        }).catch(function (err) {
+            _loading = false;
+            throw err;
+        });
+    }
+
+    function open() {
+        var old = document.getElementById('docprint-overlay');
+        if (old) old.remove();
+        var ov = document.createElement('div');
+        ov.id = 'docprint-overlay';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:100010;background:#f1f5f9;display:flex;flex-direction:column;font-family:Inter,Roboto,Arial,sans-serif';
+        ov.innerHTML =
+            '<div style="padding:14px 22px;background:linear-gradient(135deg,#0f766e 0%,#0284c7 100%);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 4px 16px rgba(15,23,42,.12)">' +
+                '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+                    '<span style="font-size:24px">📖</span>' +
+                    '<div style="min-width:0">' +
+                        '<div style="font-weight:900;font-size:18px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">TÀI LIỆU &amp; SÁCH IN</div>' +
+                        '<div style="font-size:12px;opacity:.9">Xem trước và in tài liệu học tập — lưu trữ cố định qua các năm</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">' +
+                    '<button type="button" id="dp-refresh-btn" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px;cursor:pointer">🔄 Làm mới</button>' +
+                    '<button type="button" id="dp-close-btn" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 14px;font-weight:900;font-size:13px;cursor:pointer">✕ Đóng</button>' +
+                '</div>' +
+            '</div>' +
+            '<div id="dp-body" style="flex:1;overflow-y:auto;padding:20px 16px">' +
+                '<div style="max-width:1020px;margin:0 auto;text-align:center;padding:48px 16px;color:#64748b;font-weight:700">⏳ Đang tải danh sách tài liệu...</div>' +
+            '</div>';
+        document.body.appendChild(ov);
+        document.getElementById('dp-close-btn').onclick = function () { ov.remove(); };
+        document.getElementById('dp-refresh-btn').onclick = function () {
+            loadDocs(true).then(renderBody).catch(function (e) { notify('Lỗi tải tài liệu: ' + e.message, 'error'); });
+        };
+        if (_loaded) {
+            renderBody();
+            loadDocs(true).then(renderBody).catch(function () {});
+        } else {
+            loadDocs(true).then(renderBody).catch(function (e) {
+                var b = document.getElementById('dp-body');
+                if (b) b.innerHTML = '<div style="max-width:600px;margin:40px auto;background:#fff;border:1px solid #fecaca;border-radius:16px;padding:24px;text-align:center;color:#b91c1c;font-weight:700">⚠️ Không tải được dữ liệu: ' + esc(e.message) + '</div>';
+            });
+        }
+    }
+
+    function renderBody() {
+        var body = document.getElementById('dp-body');
+        if (!body) return;
+        var gv = isTeacher();
+        var subjects = ['Tất cả', 'Toán', 'Hóa học', 'KHTN', 'Vật lí', 'Khác'];
+        var grades = ['Tất cả', 'Khối 6', 'Khối 7', 'Khối 8', 'Khối 9', 'Khối 10', 'Khối 11', 'Khối 12', 'Chung'];
+
+        var visibleDocs = _docs.filter(function (d) {
+            if (!gv && d.hidden) return false;
+            if (_filterSubj !== 'ALL' && String(d.subject || '') !== _filterSubj) return false;
+            if (_filterGrade !== 'ALL' && String(d.grade || '') !== _filterGrade) return false;
+            if (_searchQuery) {
+                var q = _searchQuery.toLowerCase();
+                var hay = (String(d.title || '') + ' ' + String(d.subject || '') + ' ' + String(d.grade || '')).toLowerCase();
+                if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+        });
+
+        var h = '<div style="max-width:1020px;margin:0 auto;display:flex;flex-direction:column;gap:16px">';
+
+        if (gv) {
+            h += '<div style="background:#fff;border:1.5px solid #99f6e4;border-radius:18px;padding:16px 20px;box-shadow:0 6px 20px rgba(15,118,110,.07)">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+                    '<div>' +
+                        '<div style="font-weight:900;font-size:15.5px;color:#0f766e">👨‍🏫 Quản lý Sách &amp; Tài liệu in (Giáo viên)</div>' +
+                        '<div style="font-size:12.5px;color:#475569;margin-top:2px">Mặc định học sinh <b>chỉ xem &amp; in</b>, không có nút tải xuống (trừ khi thầy bật cho phép).</div>' +
+                    '</div>' +
+                    '<button type="button" id="dp-toggle-add" style="background:linear-gradient(90deg,#0f766e,#0284c7);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 4px 12px rgba(2,132,199,.25)">' + (_addOpen ? '▲ Thu gọn' : '➕ Thêm tài liệu mới') + '</button>' +
+                '</div>';
+
+            if (_addOpen) {
+                h += '<div style="margin-top:16px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:14px">' +
+                    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">' +
+                        '<div>' +
+                            '<label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;text-transform:uppercase">Tên sách / tài liệu *</label>' +
+                            '<input id="dp-new-title" type="text" placeholder="VD: Sách bài tập Hóa 12 – Chương 1" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:600">' +
+                        '</div>' +
+                        '<div>' +
+                            '<label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;text-transform:uppercase">Môn học</label>' +
+                            '<select id="dp-new-subj" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700">' +
+                                '<option value="Hóa học">Hóa học</option><option value="Toán">Toán</option><option value="KHTN">KHTN</option><option value="Vật lí">Vật lí</option><option value="Khác">Khác</option>' +
+                            '</select>' +
+                        '</div>' +
+                        '<div>' +
+                            '<label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;text-transform:uppercase">Khối lớp</label>' +
+                            '<select id="dp-new-grade" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700">' +
+                                '<option value="Khối 12">Khối 12</option><option value="Khối 11">Khối 11</option><option value="Khối 10">Khối 10</option><option value="Khối 9">Khối 9</option><option value="Khối 8">Khối 8</option><option value="Khối 7">Khối 7</option><option value="Khối 6">Khối 6</option><option value="Chung">Dùng chung</option>' +
+                            '</select>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px">' +
+                        '<div style="font-size:12.5px;font-weight:800;color:#334155;margin-bottom:8px">Nguồn file PDF:</div>' +
+                        '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px">' +
+                            '<label style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;cursor:pointer"><input type="radio" name="dp-src-mode" value="url" checked> 🔗 Đường dẫn GitHub (tailieu/...) hoặc Link PDF (khuyên dùng cho sách lớn)</label>' +
+                            '<label style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;cursor:pointer"><input type="radio" name="dp-src-mode" value="upload"> 📤 Tải file PDF từ máy (≤ 8 MB)</label>' +
+                        '</div>' +
+                        '<div id="dp-src-url-box">' +
+                            '<input id="dp-new-url" type="text" placeholder="VD: tailieu/sach-hoa-12-chuong-1.pdf hoặc https://..." style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600">' +
+                            '<div style="font-size:12px;color:#64748b;margin-top:4px">💡 Với sách nặng > 8 MB: thầy copy file .pdf vào thư mục <b>tailieu/</b> trong repo GitHub, push lên rồi gõ <code>tailieu/ten-file.pdf</code>.</div>' +
+                        '</div>' +
+                        '<div id="dp-src-upload-box" style="display:none">' +
+                            '<input id="dp-new-file" type="file" accept=".pdf" style="display:none">' +
+                            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+                                '<button type="button" id="dp-pick-file-btn" style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13.5px;cursor:pointer">📤 Chọn file PDF từ máy</button>' +
+                                '<span id="dp-new-file-status" style="font-size:13px;font-weight:700;color:#475569">Chưa chọn file nào (tối đa 8 MB).</span>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">' +
+                        '<label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#0f766e;cursor:pointer"><input id="dp-new-print" type="checkbox" checked style="width:17px;height:17px;accent-color:#0f766e"> 🖨️ Cho phép HS In</label>' +
+                        '<label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#1d4ed8;cursor:pointer"><input id="dp-new-dl" type="checkbox" style="width:17px;height:17px;accent-color:#1d4ed8"> ⬇️ Cho phép HS Tải file PDF</label>' +
+                        '<label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#334155;cursor:pointer"><input id="dp-new-show" type="checkbox" checked style="width:17px;height:17px;accent-color:#334155"> 👁️ Hiện cho học sinh ngay</label>' +
+                    '</div>' +
+                    '<div style="display:flex;justify-content:flex-end">' +
+                        '<button type="button" id="dp-save-new-btn" style="background:linear-gradient(90deg,#059669,#0d9488);color:#fff;border:0;border-radius:12px;padding:11px 24px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.25)">💾 Lưu vào Tủ tài liệu</button>' +
+                    '</div>' +
+                '</div>';
+            }
+            h += '</div>';
+        }
+
+        h += '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+            '<select id="dp-filter-subj" style="border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:700">' +
+                subjects.map(function (s) {
+                    var val = s === 'Tất cả' ? 'ALL' : s;
+                    return '<option value="' + esc(val) + '"' + (_filterSubj === val ? ' selected' : '') + '>Môn: ' + esc(s) + '</option>';
+                }).join('') +
+            '</select>' +
+            '<select id="dp-filter-grade" style="border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:700">' +
+                grades.map(function (g) {
+                    var val = g === 'Tất cả' ? 'ALL' : (g === 'Chung' ? 'Chung' : g);
+                    return '<option value="' + esc(val) + '"' + (_filterGrade === val ? ' selected' : '') + '>' + (g === 'Tất cả' ? 'Khối: Tất cả' : esc(g)) + '</option>';
+                }).join('') +
+            '</select>' +
+            '<input id="dp-search-inp" type="text" value="' + esc(_searchQuery) + '" placeholder="🔍 Tìm tên sách, tài liệu..." style="flex:1;min-width:180px;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600">' +
+            '<span style="font-size:12.5px;font-weight:800;color:#64748b">' + visibleDocs.length + ' tài liệu</span>' +
+        '</div>';
+
+        if (!visibleDocs.length) {
+            h += '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:42px 20px;text-align:center;color:#64748b;font-weight:700">' +
+                '<div style="font-size:36px;margin-bottom:8px">📚</div>' +
+                '<div>' + (gv ? 'Chưa có tài liệu nào phù hợp. Thầy bấm <b>➕ Thêm tài liệu mới</b> để đăng sách lên cho học sinh.' : 'Hiện chưa có tài liệu nào trong mục này.') + '</div>' +
+            '</div>';
+        } else {
+            h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">';
+            visibleDocs.forEach(function (doc) {
+                var canPrint = doc.allowPrint !== false;
+                var canDl = !!doc.allowDownload;
+                h += '<div style="background:#fff;border:1.5px solid ' + (doc.hidden ? '#fca5a5' : '#e2e8f0') + ';border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-shadow:0 4px 14px rgba(15,23,42,.04)">' +
+                    '<div>' +
+                        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' +
+                            (doc.subject ? '<span style="background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px">' + esc(doc.subject) + '</span>' : '') +
+                            (doc.grade ? '<span style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px">' + esc(doc.grade) + '</span>' : '') +
+                            (canDl ? '<span style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px">⬇️ Cho tải</span>' : '<span style="background:#fefce8;color:#a16207;border:1px solid #fde047;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px">🖨️ Chỉ in</span>') +
+                            (doc.hidden ? '<span style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px">🙈 Đang ẩn</span>' : '') +
+                        '</div>' +
+                        '<div style="font-weight:900;font-size:15.5px;color:#0f172a;line-height:1.35">' + esc(doc.title) + '</div>' +
+                        '<div style="font-size:12px;color:#64748b;margin-top:4px;font-weight:600">' +
+                            (doc.sourceType === 'upload' ? ('📄 File PDF' + (doc.fileSize ? ' • ' + fmtSize(doc.fileSize) : '')) : ('🔗 ' + esc(doc.fileUrl || ''))) +
+                        '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #f1f5f9">' +
+                        '<button type="button" data-dp-view="' + esc(doc.id) + '" style="flex:1;min-width:110px;background:linear-gradient(90deg,#0284c7,#0f766e);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">👁️ Xem' + (canPrint ? ' &amp; In' : '') + '</button>' +
+                        ((canPrint || gv) ? '<button type="button" data-dp-print="' + esc(doc.id) + '" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">🖨️ In ngay</button>' : '') +
+                        ((canDl || gv) ? '<button type="button" data-dp-dl="' + esc(doc.id) + '" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">⬇️ Tải PDF</button>' : '') +
+                    '</div>' +
+                    (gv ? (
+                        '<div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #e2e8f0">' +
+                            '<button type="button" data-dp-toggle-print="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid ' + (canPrint ? '#99f6e4;background:#f0fdfa;color:#0f766e' : '#fecaca;background:#fef2f2;color:#b91c1c') + '">' + (canPrint ? '🖨️ Mở In' : '🚫 Khóa In') + '</button>' +
+                            '<button type="button" data-dp-toggle-dl="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid ' + (canDl ? '#bfdbfe;background:#eff6ff;color:#1d4ed8' : '#e2e8f0;background:#f8fafc;color:#475569') + '">' + (canDl ? '⬇️ Đang mở Tải' : '🔒 Đang khóa Tải') + '</button>' +
+                            '<button type="button" data-dp-toggle-hide="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid ' + (doc.hidden ? '#fecaca;background:#fef2f2;color:#b91c1c' : '#bbf7d0;background:#f0fdf4;color:#15803d') + '">' + (doc.hidden ? '🙈 Đang ẩn' : '👁️ Đang hiện') + '</button>' +
+                            '<button type="button" data-dp-del="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid #fecaca;background:#fff;color:#dc2626;margin-left:auto">🗑️ Xóa</button>' +
+                        '</div>'
+                    ) : '') +
+                '</div>';
+            });
+            h += '</div>';
+        }
+        h += '</div>';
+        body.innerHTML = h;
+        bindBodyEvents(body);
+    }
+
+    function bindBodyEvents(body) {
+        var togAdd = document.getElementById('dp-toggle-add');
+        if (togAdd) togAdd.onclick = function () { _addOpen = !_addOpen; _pendingUpload = null; renderBody(); };
+
+        var fSubj = document.getElementById('dp-filter-subj');
+        if (fSubj) fSubj.onchange = function () { _filterSubj = this.value; renderBody(); };
+        var fGrade = document.getElementById('dp-filter-grade');
+        if (fGrade) fGrade.onchange = function () { _filterGrade = this.value; renderBody(); };
+        var sInp = document.getElementById('dp-search-inp');
+        if (sInp) sInp.oninput = function () {
+            _searchQuery = this.value;
+            var pos = this.selectionStart;
+            renderBody();
+            var again = document.getElementById('dp-search-inp');
+            if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+        };
+
+        var radios = body.querySelectorAll('input[name="dp-src-mode"]');
+        radios.forEach(function (r) {
+            r.onchange = function () {
+                var uBox = document.getElementById('dp-src-url-box');
+                var upBox = document.getElementById('dp-src-upload-box');
+                if (uBox) uBox.style.display = this.value === 'url' ? 'block' : 'none';
+                if (upBox) upBox.style.display = this.value === 'upload' ? 'block' : 'none';
+            };
+        });
+        var pickBtn = document.getElementById('dp-pick-file-btn');
+        if (pickBtn) pickBtn.onclick = function () {
+            var inp = document.getElementById('dp-new-file');
+            if (inp) { inp.value = ''; inp.click(); }
+        };
+        var fileInp = document.getElementById('dp-new-file');
+        if (fileInp) fileInp.onchange = function () {
+            var f = this.files && this.files[0];
+            var st = document.getElementById('dp-new-file-status');
+            if (!f) return;
+            if (!/\.pdf$/i.test(f.name || '')) { if (st) st.textContent = '⚠️ Vui lòng chọn file .pdf'; return; }
+            if (f.size > 8 * 1024 * 1024) { if (st) st.textContent = '⚠️ File PDF tối đa 8 MB.'; return; }
+            readFileAsArrayBuffer(f).then(function (buf) {
+                if (!isPdfHeader(buf)) { if (st) st.textContent = '⚠️ File không đúng chuẩn PDF.'; return; }
+                _pendingUpload = { b64: abToBase64(buf), fileName: f.name, size: f.size };
+                if (st) st.innerHTML = '✅ Đã chọn: <b>' + esc(f.name) + '</b> (' + esc(fmtSize(f.size)) + ')';
+            });
+        };
+
+        var saveBtn = document.getElementById('dp-save-new-btn');
+        if (saveBtn) saveBtn.onclick = function () {
+            var title = (document.getElementById('dp-new-title').value || '').trim();
+            if (!title) { notify('Vui lòng nhập tên sách / tài liệu!', 'error'); return; }
+            var subj = document.getElementById('dp-new-subj').value;
+            var grade = document.getElementById('dp-new-grade').value;
+            var modeEl = body.querySelector('input[name="dp-src-mode"]:checked');
+            var srcMode = modeEl ? modeEl.value : 'url';
+            var fileUrl = (document.getElementById('dp-new-url').value || '').trim();
+            if (srcMode === 'url' && !fileUrl) { notify('Vui lòng nhập đường dẫn file PDF (VD: tailieu/ten-file.pdf)!', 'error'); return; }
+            if (srcMode === 'upload' && (!_pendingUpload || !_pendingUpload.b64)) { notify('Vui lòng chọn file PDF từ máy!', 'error'); return; }
+
+            var id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            var meta = {
+                id: id,
+                title: title,
+                subject: subj,
+                grade: grade,
+                sourceType: srcMode,
+                fileUrl: srcMode === 'url' ? fileUrl : '',
+                fileName: srcMode === 'upload' ? _pendingUpload.fileName : '',
+                fileSize: srcMode === 'upload' ? _pendingUpload.size : 0,
+                allowPrint: !!document.getElementById('dp-new-print').checked,
+                allowDownload: !!document.getElementById('dp-new-dl').checked,
+                hidden: !document.getElementById('dp-new-show').checked,
+                createdAt: Date.now()
+            };
+            saveBtn.disabled = true; saveBtn.textContent = '⏳ Đang lưu...';
+            var jobs = [fbReq('PUT', 'docs_library/' + encodeURIComponent(id), meta)];
+            if (srcMode === 'upload') jobs.push(fbReq('PUT', 'docs_pdf/' + encodeURIComponent(id), _pendingUpload));
+            Promise.all(jobs).then(function () {
+                _pendingUpload = null;
+                _addOpen = false;
+                _docs.unshift(meta);
+                notify('✅ Đã thêm tài liệu vào Tủ sách!', 'success');
+                renderBody();
+            }).catch(function (err) {
+                saveBtn.disabled = false; saveBtn.textContent = '💾 Lưu vào Tủ tài liệu';
+                notify('Lỗi lưu tài liệu: ' + err.message, 'error');
+            });
+        };
+
+        body.querySelectorAll('[data-dp-view]').forEach(function (b) {
+            b.onclick = function () { viewDoc(b.getAttribute('data-dp-view')); };
+        });
+        body.querySelectorAll('[data-dp-print]').forEach(function (b) {
+            b.onclick = function () { printDoc(b.getAttribute('data-dp-print'), b); };
+        });
+        body.querySelectorAll('[data-dp-dl]').forEach(function (b) {
+            b.onclick = function () { downloadDoc(b.getAttribute('data-dp-dl')); };
+        });
+        body.querySelectorAll('[data-dp-toggle-print]').forEach(function (b) {
+            b.onclick = function () { toggleField(b.getAttribute('data-dp-toggle-print'), 'allowPrint', true); };
+        });
+        body.querySelectorAll('[data-dp-toggle-dl]').forEach(function (b) {
+            b.onclick = function () { toggleField(b.getAttribute('data-dp-toggle-dl'), 'allowDownload', false); };
+        });
+        body.querySelectorAll('[data-dp-toggle-hide]').forEach(function (b) {
+            b.onclick = function () { toggleField(b.getAttribute('data-dp-toggle-hide'), 'hidden', false); };
+        });
+        body.querySelectorAll('[data-dp-del]').forEach(function (b) {
+            b.onclick = function () { deleteDoc(b.getAttribute('data-dp-del')); };
+        });
+    }
+
+    function toggleField(id, field, defaultVal) {
+        var doc = _docs.find(function (x) { return x && x.id === id; });
+        if (!doc) return;
+        var cur = doc[field] === undefined ? defaultVal : !!doc[field];
+        var next = !cur;
+        var patch = {}; patch[field] = next;
+        fbReq('PATCH', 'docs_library/' + encodeURIComponent(id), patch).then(function () {
+            doc[field] = next;
+            renderBody();
+        }).catch(function (e) { notify('Lỗi cập nhật: ' + e.message, 'error'); });
+    }
+
+    function deleteDoc(id) {
+        var doc = _docs.find(function (x) { return x && x.id === id; });
+        if (!doc) return;
+        if (!confirm('Xóa tài liệu "' + doc.title + '" khỏi Tủ sách?')) return;
+        var jobs = [fbReq('DELETE', 'docs_library/' + encodeURIComponent(id))];
+        if (doc.sourceType === 'upload') jobs.push(fbReq('DELETE', 'docs_pdf/' + encodeURIComponent(id)));
+        Promise.all(jobs).then(function () {
+            _docs = _docs.filter(function (x) { return x && x.id !== id; });
+            delete _bytesCache[id];
+            notify('🗑️ Đã xóa tài liệu.', 'success');
+            renderBody();
+        }).catch(function (e) { notify('Lỗi xóa: ' + e.message, 'error'); });
+    }
+
+    function viewDoc(id) {
+        var doc = _docs.find(function (x) { return x && x.id === id; });
+        if (!doc) return;
+        var gv = isTeacher();
+        var canPrint = doc.allowPrint !== false || gv;
+        var canDl = !!doc.allowDownload || gv;
+
+        var old = document.getElementById('docprint-viewer');
+        if (old) old.remove();
+        var vw = document.createElement('div');
+        vw.id = 'docprint-viewer';
+        vw.style.cssText = 'position:fixed;inset:0;z-index:100025;background:#0f172a;display:flex;flex-direction:column;font-family:Inter,Roboto,Arial,sans-serif';
+        vw.innerHTML =
+            '<div style="padding:12px 20px;background:#1e293b;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid #334155">' +
+                '<div style="min-width:0">' +
+                    '<div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📖 ' + esc(doc.title) + '</div>' +
+                    '<div style="font-size:11.5px;color:#94a3b8">' + (doc.allowDownload ? 'Cho phép xem, in &amp; tải' : 'Chế độ chỉ xem &amp; in (đã khóa tải xuống)') + '</div>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">' +
+                    (canPrint ? '<button type="button" id="dp-vw-print" style="background:#0d9488;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer">🖨️ In tài liệu</button>' : '') +
+                    (canDl ? '<button type="button" id="dp-vw-dl" style="background:#2563eb;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer">⬇️ Tải PDF</button>' : '') +
+                    '<button type="button" id="dp-vw-close" style="background:#475569;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:900;font-size:13px;cursor:pointer">✕ Đóng</button>' +
+                '</div>' +
+            '</div>' +
+            '<div id="dp-vw-pages" oncontextmenu="return false" style="flex:1;overflow-y:auto;padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:14px;user-select:none;-webkit-user-select:none">' +
+                '<div style="color:#cbd5e1;font-weight:700;padding:40px 16px">⏳ Đang tải trang tài liệu...</div>' +
+            '</div>';
+        document.body.appendChild(vw);
+
+        function onKey(e) {
+            if (!document.getElementById('docprint-viewer')) { document.removeEventListener('keydown', onKey); return; }
+            if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 's') {
+                if (!canDl) { e.preventDefault(); notify('Tài liệu này đang khóa tải xuống, em hãy dùng nút In tài liệu nhé!', 'info'); }
+            }
+            if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'p') {
+                e.preventDefault();
+                if (canPrint) printDoc(id, document.getElementById('dp-vw-print'));
+            }
+        }
+        document.addEventListener('keydown', onKey);
+
+        function closeViewer() { document.removeEventListener('keydown', onKey); vw.remove(); }
+        document.getElementById('dp-vw-close').onclick = closeViewer;
+        if (document.getElementById('dp-vw-print')) {
+            document.getElementById('dp-vw-print').onclick = function () { printDoc(id, this); };
+        }
+        if (document.getElementById('dp-vw-dl')) {
+            document.getElementById('dp-vw-dl').onclick = function () { downloadDoc(id); };
+        }
+
+        Promise.all([ensurePdfJs(), getDocBytes(doc)]).then(function (res) {
+            var pdfjs = res[0], data = res[1];
+            return pdfjs.getDocument({ data: data.bytes.slice() }).promise;
+        }).then(function (pdf) {
+            var wrap = document.getElementById('dp-vw-pages');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            var seq = Promise.resolve();
+            for (var p = 1; p <= pdf.numPages; p++) {
+                (function (pageNum) {
+                    seq = seq.then(function () {
+                        if (!document.getElementById('dp-vw-pages')) return;
+                        return pdf.getPage(pageNum).then(function (page) {
+                            var vp = page.getViewport({ scale: 1.5 });
+                            var cv = document.createElement('canvas');
+                            cv.width = vp.width;
+                            cv.height = vp.height;
+                            cv.style.cssText = 'max-width:100%;height:auto;background:#fff;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.45)';
+                            cv.oncontextmenu = function () { return false; };
+                            wrap.appendChild(cv);
+                            return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+                        });
+                    });
+                })(p);
+            }
+        }).catch(function (err) {
+            var wrap = document.getElementById('dp-vw-pages');
+            if (wrap) wrap.innerHTML = '<div style="color:#fca5a5;font-weight:700;padding:40px 16px;text-align:center">⚠️ ' + esc(err && err.message || err) + '</div>';
+        });
+    }
+
+    function printDoc(id, btn) {
+        var doc = _docs.find(function (x) { return x && x.id === id; });
+        if (!doc) return;
+        if (doc.allowPrint === false && !isTeacher()) {
+            notify('Giáo viên đã khóa chức năng in cho tài liệu này.', 'error');
+            return;
+        }
+        var oldTxt = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang chuẩn bị in...'; }
+        Promise.all([ensurePdfJs(), getDocBytes(doc)]).then(function (res) {
+            var pdfjs = res[0], data = res[1];
+            return pdfjs.getDocument({ data: data.bytes.slice() }).promise;
+        }).then(function (pdf) {
+            var imgs = [], seq = Promise.resolve();
+            for (var p = 1; p <= pdf.numPages; p++) {
+                (function (pageNum) {
+                    seq = seq.then(function () {
+                        if (btn) btn.textContent = '⏳ Trang ' + pageNum + '/' + pdf.numPages + '...';
+                        return pdf.getPage(pageNum).then(function (page) {
+                            var vp = page.getViewport({ scale: 1.8 });
+                            var cv = document.createElement('canvas');
+                            cv.width = vp.width;
+                            cv.height = vp.height;
+                            return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
+                                imgs.push(cv.toDataURL('image/jpeg', 0.9));
+                            });
+                        });
+                    });
+                })(p);
+            }
+            return seq.then(function () { return imgs; });
+        }).then(function (imgs) {
+            var w = window.open('', '_blank', 'width=960,height=900');
+            if (!w) { notify('Trình duyệt đang chặn cửa sổ in. Hãy cho phép popup rồi bấm lại.', 'error'); return; }
+            w.document.write('<!doctype html><html><head><title>' + esc(doc.title) + '</title><style>body{margin:0;background:#fff}img{width:100%;display:block;page-break-after:always}img:last-child{page-break-after:auto}@media print{@page{margin:8mm}}</style></head><body>' +
+                imgs.map(function (src) { return '<img src="' + src + '">'; }).join('') +
+                '<' + 'script>window.onload=function(){setTimeout(function(){window.print();},350);};<' + '/script></body></html>');
+            w.document.close();
+        }).catch(function (err) {
+            notify((err && err.message) || 'Lỗi chuẩn bị in PDF', 'error');
+        }).then(function () {
+            if (btn) { btn.disabled = false; btn.textContent = oldTxt || '🖨️ In tài liệu'; }
+        });
+    }
+
+    function downloadDoc(id) {
+        var doc = _docs.find(function (x) { return x && x.id === id; });
+        if (!doc) return;
+        if (!doc.allowDownload && !isTeacher()) {
+            notify('Tài liệu này chỉ cho phép xem và in, không cho tải xuống.', 'error');
+            return;
+        }
+        getDocBytes(doc).then(function (data) {
+            var blob = new Blob([data.bytes], { type: 'application/pdf' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = data.fileName || (doc.title + '.pdf');
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        }).catch(function (err) {
+            notify((err && err.message) || 'Lỗi tải PDF', 'error');
+        });
+    }
+
+    window.DocPrint = {
+        open: open,
+        viewDoc: viewDoc,
+        printDoc: printDoc,
+        downloadDoc: downloadDoc
     };
 })();
 </script>
