@@ -26776,7 +26776,7 @@ function parseExamRichLines(richLines) {
         }
         s += '<button type="button" class="sp-act docs" data-c83="docs">' +
              '<span class="sp-act-ic sp-ic-3d" style="background:linear-gradient(135deg,#14b8a6 0%,#0d9488 55%,#0f766e 100%) !important;box-shadow:0 8px 18px rgba(13,148,136,.35),inset 0 2px 3px rgba(255,255,255,.4) !important;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M10 11c0-1.7 1.3-3 3-3h18l7 7v22c0 1.7-1.3 3-3 3H13c-1.7 0-3-1.3-3-3V11z" fill="#fff" fill-opacity="0.96"/><path d="M31 8v7h7" fill="#99f6e4"/><path d="M16 21h16M16 27h16M16 33h10" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/></svg></span>' +
-             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương thầy gửi để xem &amp; in</small></span>' +
+             '<span class="sp-act-tx"><b>TÀI LIỆU &amp; IN SÁCH</b><small>Sách, đề cương để xem &amp; in</small></span>' +
              '<span class="sp-act-go">›</span>' +
            '</button>';
         s += '</div>';
@@ -40517,7 +40517,7 @@ body.is-student:not(.layout-portrait) .sp-kpi span {
 }
 body.is-student:not(.layout-portrait) .sp-actions {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
     gap: 12px !important;
 }
 body.is-student:not(.layout-portrait) .sp-act {
