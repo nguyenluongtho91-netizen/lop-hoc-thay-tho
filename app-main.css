@@ -1223,45 +1223,51 @@
         :is(#questions-container, .qc-live) .q-sa-boxes { gap: 6px !important; }
         body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-box { width: 34px !important; height: 40px !important; }
 
-        /* (3) Ô tròn đáp án A, B, C, D: in đậm + hiệu ứng 3D (khối cầu bóng) */
-        :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge {
-            width: 32px; height: 32px; min-width: 32px; border-radius: 50%;
-            font-family: 'Roboto', sans-serif !important;
-            font-size: 17px !important; font-weight: 900 !important; line-height: 1;
-            border: 1px solid rgba(0,0,0,.12);
-            box-shadow: 0 3px 5px rgba(15,23,42,.30), 0 1px 1px rgba(15,23,42,.25),
-                        inset 0 -3px 5px rgba(0,0,0,.20), inset 0 2px 3px rgba(255,255,255,.95);
-            text-shadow: 0 1px 0 rgba(255,255,255,.65);
-            transition: transform .12s;
+        /* (3) Ô đáp án A, B, C, D: phong cách hiện đại — thẻ đáp án thanh thoát + keycap bo góc nhẹ */
+        :is(#questions-container, .qc-live) .q-option-btn {
+            border-radius: 12px !important;
+            border: 1.5px solid #e2e8f0 !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+            padding: 10px 14px !important;
+            gap: 11px !important;
+            transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease !important;
         }
-        :is(#questions-container, .qc-live) .q-option-btn:not(:disabled):active > span.q-opt-badge { transform: translateY(1px) scale(.96); }
-        :is(#questions-container, .qc-live) .q-opt-badge--def { background: radial-gradient(circle at 32% 26%, #fff7ed 0%, #fed7aa 42%, #fb923c 100%); color: #9a3412; }
-        :is(#questions-container, .qc-live) .q-opt-badge--sel { background: radial-gradient(circle at 32% 26%, #ffffff 0%, #e0e7ff 45%, #93c5fd 100%); color: #1d4ed8; }
-        :is(#questions-container, .qc-live) .q-opt-badge--ok  { background: radial-gradient(circle at 32% 26%, #fffbeb 0%, #fde047 45%, #eab308 100%); color: #14532d; }
-        :is(#questions-container, .qc-live) .q-opt-badge--bad { background: radial-gradient(circle at 32% 26%, #ffffff 0%, #fee2e2 45%, #fca5a5 100%); color: #b91c1c; }
-        :is(#questions-container, .qc-live) .q-opt-badge--key { background: radial-gradient(circle at 32% 26%, #ffffff 0%, #dcfce7 45%, #86efac 100%); color: #15803d; }
-        @media (max-width: 480px) {
-            :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge { width: 30px; height: 30px; min-width: 30px; font-size: 16px !important; }
+        :is(#questions-container, .qc-live) .q-option-btn.cursor-pointer:hover {
+            background-color: #f8fafc !important;
+            border-color: #93c5fd !important;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08) !important;
+            transform: translateY(-1px);
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.cursor-pointer:hover > span.q-opt-badge.q-opt-badge--def {
+            background: #eff6ff !important;
+            color: #2563eb !important;
+            border-color: #93c5fd !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.cursor-pointer:active {
+            transform: translateY(0) scale(0.99);
+        }
+        :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge {
+            width: 30px; height: 30px; min-width: 30px; border-radius: 8px !important;
+            font-family: 'Roboto', sans-serif !important;
+            font-size: 14.5px !important; font-weight: 700 !important; line-height: 1;
+            letter-spacing: 0.01em;
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05) !important;
+            text-shadow: none !important;
+            transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms ease !important;
+        }
+        :is(#questions-container, .qc-live) .q-opt-badge--def { background: #f1f5f9 !important; color: #475569 !important; border: 1px solid #cbd5e1 !important; }
+        :is(#questions-container, .qc-live) .q-opt-badge--sel { background: #2563eb !important; color: #ffffff !important; border: 1px solid #2563eb !important; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important; }
+        :is(#questions-container, .qc-live) .q-opt-badge--ok  { background: #10b981 !important; color: #ffffff !important; border: 1px solid #10b981 !important; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28) !important; }
+        :is(#questions-container, .qc-live) .q-opt-badge--bad { background: #ef4444 !important; color: #ffffff !important; border: 1px solid #ef4444 !important; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.26) !important; }
+        :is(#questions-container, .qc-live) .q-opt-badge--key { background: #dcfce7 !important; color: #15803d !important; border: 1.5px solid #22c55e !important; }
+        @media (max-width: 520px) {
+            :is(#questions-container, .qc-live) .q-option-btn { padding: 8px 10px !important; gap: 8px !important; border-radius: 10px !important; }
+            :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge { width: 26px !important; height: 26px !important; min-width: 26px !important; font-size: 13.5px !important; border-radius: 7px !important; }
         }
         @media print {
-            :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge { box-shadow: none; text-shadow: none; background: #fff !important; color: #000 !important; border: 1.5px solid #000; }
-        }
-
-
-        /* ===================== [CODE54] ===================== */
-        /* Ô đáp án A, B, C, D: bỏ màu nền / bóng 3D, chỉ hiển thị viền đen đậm */
-        :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge,
-        :is(#questions-container, .qc-live) .q-opt-badge--def,
-        :is(#questions-container, .qc-live) .q-opt-badge--sel,
-        :is(#questions-container, .qc-live) .q-opt-badge--ok,
-        :is(#questions-container, .qc-live) .q-opt-badge--bad,
-        :is(#questions-container, .qc-live) .q-opt-badge--key {
-            background: transparent !important;
-            background-image: none !important;
-            color: #000 !important;
-            border: 2.5px solid #000 !important;
-            box-shadow: none !important;
-            text-shadow: none !important;
+            :is(#questions-container, .qc-live) .q-option-btn { border: 1px solid #cbd5e1 !important; border-radius: 8px !important; box-shadow: none !important; background: #fff !important; }
+            :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge { box-shadow: none !important; text-shadow: none !important; background: #fff !important; color: #000 !important; border: 1.5px solid #000 !important; border-radius: 6px !important; }
         }
 
         /* (5) Nút "XEM HƯỚNG DẪN" thu nhỏ */
@@ -1311,8 +1317,7 @@
         [id^="lv-"] .qc-live { overflow: visible !important; overflow-x: visible !important; overflow-y: visible !important; overscroll-behavior: auto !important; height: auto !important; max-height: none !important; }
         /* [CODE64] (2) Điện thoại: thu gọn lề ô đáp án + khung để đáp án ngắn xếp được 1 hàng (4 cột), vừa thì 2 hàng (2x2), dài thì 4 hàng */
         @media (max-width: 520px) {
-            :is(#questions-container, .qc-live) .q-option-btn { padding: 6px 6px !important; gap: 5px !important; }
-            :is(#questions-container, .qc-live) .q-option-btn > span.q-opt-badge { width: 28px; height: 28px; min-width: 28px; font-size: 15px !important; }
+            :is(#questions-container, .qc-live) .q-option-btn { padding: 7px 8px !important; gap: 7px !important; }
             .lv-w { padding: 8px !important; }
             .lv-pane { padding: 10px !important; }
             .lv-c { padding: 10px !important; }
@@ -1329,34 +1334,42 @@
         }
         #lv-s, #lv-t, #lv-d { touch-action: pan-x pan-y pinch-zoom; }
 
-        /* [v4.102] Fix missing Tailwind bg-green-500/600 & bg-blue-600 causing white-on-white correct options in Ngân hàng đề & Làm bài */
+        /* [v4.102] Trạng thái chọn / đúng / sai hiện đại (nền dịu dễ đọc công thức + viền sắc nét) */
         :is(#questions-container, .qc-live) .q-option-btn.bg-green-500 {
-            background-color: #22c55e !important;
-            border-color: #15803d !important;
-            color: #ffffff !important;
+            background-color: #f0fdf4 !important;
+            border: 2px solid #22c55e !important;
+            color: #14532d !important;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.12) !important;
         }
         :is(#questions-container, .qc-live) .q-option-btn.bg-green-600 {
-            background-color: #16a34a !important;
-            border-color: #15803d !important;
-            color: #fde047 !important;
+            background-color: #ecfdf5 !important;
+            border: 2px solid #10b981 !important;
+            color: #064e3b !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14) !important;
         }
         :is(#questions-container, .qc-live) .q-option-btn.bg-blue-600 {
-            background-color: #2563eb !important;
-            border-color: #1d4ed8 !important;
-            color: #ffffff !important;
+            background-color: #eff6ff !important;
+            border: 2px solid #2563eb !important;
+            color: #0f172a !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
         }
         :is(#questions-container, .qc-live) .q-option-btn.bg-red-600 {
-            background-color: #dc2626 !important;
-            border-color: #b91c1c !important;
-            color: #ffffff !important;
+            background-color: #fef2f2 !important;
+            border: 2px solid #ef4444 !important;
+            color: #7f1d1d !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.12) !important;
         }
-        :is(#questions-container, .qc-live) .q-option-btn.bg-green-500 .q-option-text,
-        :is(#questions-container, .qc-live) .q-option-btn.bg-blue-600 .q-option-text,
-        :is(#questions-container, .qc-live) .q-option-btn.bg-red-600 .q-option-text {
-            color: #ffffff !important;
+        :is(#questions-container, .qc-live) .q-option-btn.bg-green-500 .q-option-text {
+            color: #14532d !important;
         }
         :is(#questions-container, .qc-live) .q-option-btn.bg-green-600 .q-option-text {
-            color: #fde047 !important;
+            color: #064e3b !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.bg-blue-600 .q-option-text {
+            color: #0f172a !important;
+        }
+        :is(#questions-container, .qc-live) .q-option-btn.bg-red-600 .q-option-text {
+            color: #7f1d1d !important;
         }
 
         /* [v4.103] Tối ưu cuộn mượt 60fps trên máy yếu / đề nhiều câu & giảm tải GPU di động */
