@@ -104,7 +104,40 @@
         if (_promptOpen || !document.body) return Promise.resolve(null);
         _promptOpen = true;
         return new Promise(function (resolve) {
-            var ov = document.createElement('div');
+            if (!document.getElementById('epm-3d-css')) {
+        var epmSt = document.createElement('style');
+        epmSt.id = 'epm-3d-css';
+        epmSt.textContent =
+            '@keyframes epmFloat3d{0%,100%{transform:translateY(0) rotateY(0deg)}50%{transform:translateY(-4px) rotateY(8deg)}}' +
+            '@keyframes epmBubble3d{0%,100%{transform:translateY(0) scale(1);opacity:.75}50%{transform:translateY(-4px) scale(1.25);opacity:1}}' +
+            '@keyframes epmRing3d{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}' +
+            '#epm-overlay .epm-hero-3d{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);box-shadow:0 8px 20px rgba(15,23,42,.22),inset 0 2px 4px rgba(255,255,255,.35);flex-shrink:0;animation:epmFloat3d 3.4s ease-in-out infinite;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-tab-3d{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 3px 0 #cbd5e1,0 6px 14px rgba(15,23,42,.06)}' +
+            '#epm-overlay .epm-tab-3d:hover{transform:translateY(-2px)}' +
+            '#epm-overlay .epm-tab-3d.is-active{box-shadow:0 4px 0 #3730a3,0 10px 22px rgba(79,70,229,.32)}' +
+            '#epm-overlay .epm-pill-3d{transition:transform .14s ease,box-shadow .14s ease}' +
+            '#epm-overlay .epm-pill-3d:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,23,42,.1)}' +
+            '#epm-overlay .epm-card-3d{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-card-3d:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(30,41,59,.12) !important}' +
+            '#epm-overlay .epm-btn-3d{transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 3px 0 rgba(15,23,42,.22),0 6px 14px rgba(37,99,235,.22)}' +
+            '#epm-overlay .epm-btn-3d:hover{transform:translateY(-1px)}' +
+            '#epm-overlay .epm-btn-3d:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(15,23,42,.22)}' +
+            '#epm-overlay .epm-subj-3d{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(15,23,42,.12),inset 0 1px 2px rgba(255,255,255,.9);animation:epmFloat3d 3.2s ease-in-out infinite;flex-shrink:0}' +
+            '#epm-overlay .epm-bub{animation:epmBubble3d 1.8s ease-in-out infinite}';
+        document.head.appendChild(epmSt);
+    }
+    var epmHeroSvg = '<span class="epm-hero-3d" aria-hidden="true">' +
+        '<svg width="28" height="28" viewBox="0 0 32 32" fill="none">' +
+            '<defs><linearGradient id="epmG1" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
+            '<path d="M9 5h14v7a7 7 0 0 1-14 0V5Z" fill="url(#epmG1)" stroke="#fff" stroke-width="1.5"/>' +
+            '<path d="M9 7H5.5a2.5 2.5 0 0 0 0 5H9M23 7h3.5a2.5 2.5 0 0 1 0 5H23" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M16 19v5M11 27h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="25.5" cy="5.5" r="2" fill="#fef08a"/>' +
+        '</svg>' +
+    '</span>';
+    var epmMathSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="#0284c7"/><path d="M7 16L17 6M14 6h3v3M7 8h4M9 6v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    var epmChemSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.5L5.8 16.6A2.5 2.5 0 0 0 8 20h8a2.5 2.5 0 0 0 2.2-3.4L14 8.5V3" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="#d1fae5"/><path d="M7.5 15h9l1.2 2.2A1.5 1.5 0 0 1 16.4 19H7.6a1.5 1.5 0 0 1-1.3-1.8L7.5 15Z" fill="#10b981"/><circle class="epm-bub" cx="11" cy="13" r="1.1" fill="#047857"/><circle class="epm-bub" cx="13.5" cy="11.2" r=".9" fill="#059669" style="animation-delay:.5s"/></svg></span>';
+    var ov = document.createElement('div');
             ov.id = 'fb-teacher-auth-modal';
             ov.style.cssText = 'position:fixed;inset:0;z-index:100090;background:rgba(15,23,42,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Roboto,sans-serif';
             ov.innerHTML =
@@ -33839,7 +33872,40 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (!c) { toast('Phiếu này không có phần Trắc nghiệm tự chấm.', 'info'); return; }
             var old = document.getElementById('hw4-stu-omr-modal');
             if (old) old.remove();
-            var ov = document.createElement('div');
+            if (!document.getElementById('epm-3d-css')) {
+        var epmSt = document.createElement('style');
+        epmSt.id = 'epm-3d-css';
+        epmSt.textContent =
+            '@keyframes epmFloat3d{0%,100%{transform:translateY(0) rotateY(0deg)}50%{transform:translateY(-4px) rotateY(8deg)}}' +
+            '@keyframes epmBubble3d{0%,100%{transform:translateY(0) scale(1);opacity:.75}50%{transform:translateY(-4px) scale(1.25);opacity:1}}' +
+            '@keyframes epmRing3d{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}' +
+            '#epm-overlay .epm-hero-3d{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);box-shadow:0 8px 20px rgba(15,23,42,.22),inset 0 2px 4px rgba(255,255,255,.35);flex-shrink:0;animation:epmFloat3d 3.4s ease-in-out infinite;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-tab-3d{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 3px 0 #cbd5e1,0 6px 14px rgba(15,23,42,.06)}' +
+            '#epm-overlay .epm-tab-3d:hover{transform:translateY(-2px)}' +
+            '#epm-overlay .epm-tab-3d.is-active{box-shadow:0 4px 0 #3730a3,0 10px 22px rgba(79,70,229,.32)}' +
+            '#epm-overlay .epm-pill-3d{transition:transform .14s ease,box-shadow .14s ease}' +
+            '#epm-overlay .epm-pill-3d:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,23,42,.1)}' +
+            '#epm-overlay .epm-card-3d{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-card-3d:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(30,41,59,.12) !important}' +
+            '#epm-overlay .epm-btn-3d{transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 3px 0 rgba(15,23,42,.22),0 6px 14px rgba(37,99,235,.22)}' +
+            '#epm-overlay .epm-btn-3d:hover{transform:translateY(-1px)}' +
+            '#epm-overlay .epm-btn-3d:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(15,23,42,.22)}' +
+            '#epm-overlay .epm-subj-3d{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(15,23,42,.12),inset 0 1px 2px rgba(255,255,255,.9);animation:epmFloat3d 3.2s ease-in-out infinite;flex-shrink:0}' +
+            '#epm-overlay .epm-bub{animation:epmBubble3d 1.8s ease-in-out infinite}';
+        document.head.appendChild(epmSt);
+    }
+    var epmHeroSvg = '<span class="epm-hero-3d" aria-hidden="true">' +
+        '<svg width="28" height="28" viewBox="0 0 32 32" fill="none">' +
+            '<defs><linearGradient id="epmG1" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
+            '<path d="M9 5h14v7a7 7 0 0 1-14 0V5Z" fill="url(#epmG1)" stroke="#fff" stroke-width="1.5"/>' +
+            '<path d="M9 7H5.5a2.5 2.5 0 0 0 0 5H9M23 7h3.5a2.5 2.5 0 0 1 0 5H23" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M16 19v5M11 27h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="25.5" cy="5.5" r="2" fill="#fef08a"/>' +
+        '</svg>' +
+    '</span>';
+    var epmMathSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="#0284c7"/><path d="M7 16L17 6M14 6h3v3M7 8h4M9 6v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    var epmChemSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.5L5.8 16.6A2.5 2.5 0 0 0 8 20h8a2.5 2.5 0 0 0 2.2-3.4L14 8.5V3" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="#d1fae5"/><path d="M7.5 15h9l1.2 2.2A1.5 1.5 0 0 1 16.4 19H7.6a1.5 1.5 0 0 1-1.3-1.8L7.5 15Z" fill="#10b981"/><circle class="epm-bub" cx="11" cy="13" r="1.1" fill="#047857"/><circle class="epm-bub" cx="13.5" cy="11.2" r=".9" fill="#059669" style="animation-delay:.5s"/></svg></span>';
+    var ov = document.createElement('div');
             ov.id = 'hw4-stu-omr-modal';
             ov.style.cssText = 'position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.75);display:flex;flex-direction:column;align-items:center;padding:14px;overflow-y:auto';
             ov.innerHTML =
@@ -37905,6 +37971,39 @@ window.openExamPracticeModal = function (defaultTerm) {
                 if (typeof showAppToast === 'function') showAppToast(nextLocked ? '🔒 Đã ẩn đề này với học sinh!' : '👁 Đã mở đề này cho học sinh!', 'success');
             }).catch(function () { alert('Lỗi cập nhật quyền đề.'); });
     }
+    if (!document.getElementById('epm-3d-css')) {
+        var epmSt = document.createElement('style');
+        epmSt.id = 'epm-3d-css';
+        epmSt.textContent =
+            '@keyframes epmFloat3d{0%,100%{transform:translateY(0) rotateY(0deg)}50%{transform:translateY(-4px) rotateY(8deg)}}' +
+            '@keyframes epmBubble3d{0%,100%{transform:translateY(0) scale(1);opacity:.75}50%{transform:translateY(-4px) scale(1.25);opacity:1}}' +
+            '@keyframes epmRing3d{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}' +
+            '#epm-overlay .epm-hero-3d{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);box-shadow:0 8px 20px rgba(15,23,42,.22),inset 0 2px 4px rgba(255,255,255,.35);flex-shrink:0;animation:epmFloat3d 3.4s ease-in-out infinite;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-tab-3d{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 3px 0 #cbd5e1,0 6px 14px rgba(15,23,42,.06)}' +
+            '#epm-overlay .epm-tab-3d:hover{transform:translateY(-2px)}' +
+            '#epm-overlay .epm-tab-3d.is-active{box-shadow:0 4px 0 #3730a3,0 10px 22px rgba(79,70,229,.32)}' +
+            '#epm-overlay .epm-pill-3d{transition:transform .14s ease,box-shadow .14s ease}' +
+            '#epm-overlay .epm-pill-3d:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,23,42,.1)}' +
+            '#epm-overlay .epm-card-3d{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-card-3d:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(30,41,59,.12) !important}' +
+            '#epm-overlay .epm-btn-3d{transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 3px 0 rgba(15,23,42,.22),0 6px 14px rgba(37,99,235,.22)}' +
+            '#epm-overlay .epm-btn-3d:hover{transform:translateY(-1px)}' +
+            '#epm-overlay .epm-btn-3d:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(15,23,42,.22)}' +
+            '#epm-overlay .epm-subj-3d{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(15,23,42,.12),inset 0 1px 2px rgba(255,255,255,.9);animation:epmFloat3d 3.2s ease-in-out infinite;flex-shrink:0}' +
+            '#epm-overlay .epm-bub{animation:epmBubble3d 1.8s ease-in-out infinite}';
+        document.head.appendChild(epmSt);
+    }
+    var epmHeroSvg = '<span class="epm-hero-3d" aria-hidden="true">' +
+        '<svg width="28" height="28" viewBox="0 0 32 32" fill="none">' +
+            '<defs><linearGradient id="epmG1" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
+            '<path d="M9 5h14v7a7 7 0 0 1-14 0V5Z" fill="url(#epmG1)" stroke="#fff" stroke-width="1.5"/>' +
+            '<path d="M9 7H5.5a2.5 2.5 0 0 0 0 5H9M23 7h3.5a2.5 2.5 0 0 1 0 5H23" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M16 19v5M11 27h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="25.5" cy="5.5" r="2" fill="#fef08a"/>' +
+        '</svg>' +
+    '</span>';
+    var epmMathSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="#0284c7"/><path d="M7 16L17 6M14 6h3v3M7 8h4M9 6v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    var epmChemSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.5L5.8 16.6A2.5 2.5 0 0 0 8 20h8a2.5 2.5 0 0 0 2.2-3.4L14 8.5V3" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="#d1fae5"/><path d="M7.5 15h9l1.2 2.2A1.5 1.5 0 0 1 16.4 19H7.6a1.5 1.5 0 0 1-1.3-1.8L7.5 15Z" fill="#10b981"/><circle class="epm-bub" cx="11" cy="13" r="1.1" fill="#047857"/><circle class="epm-bub" cx="13.5" cy="11.2" r=".9" fill="#059669" style="animation-delay:.5s"/></svg></span>';
     var ov = document.createElement('div');
     ov.id = 'epm-overlay';
     ov.style.cssText = 'position:fixed;inset:0;z-index:99990;background:#f1f5f9;display:flex;flex-direction:column;font-family:Roboto,Arial,sans-serif';
@@ -37930,9 +38029,9 @@ window.openExamPracticeModal = function (defaultTerm) {
         var tabsHtml = visibleTerms.map(function (t) {
             var active = t.id === curTerm;
             var cnt = itemsForTerm(t, true).length;
-            return '<button type="button" data-epm-term="' + t.id + '" style="flex:1;min-width:150px;padding:16px 20px;border-radius:16px;font-weight:900;font-size:16.5px;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;border:2px solid ' + (active ? '#4338ca' : '#cbd5e1') + ';background:' + (active ? 'linear-gradient(135deg,#4f46e5,#2563eb)' : '#fff') + ';color:' + (active ? '#fff' : '#334155') + ';box-shadow:' + (active ? '0 4px 14px rgba(79,70,229,.28)' : 'none') + ';display:flex;align-items:center;justify-content:center;gap:6px;">' +
+            return '<button type="button" data-epm-term="' + t.id + '" class="epm-tab-3d' + (active ? ' is-active' : '') + '" style="flex:1;min-width:150px;padding:14px 18px;border-radius:16px;font-weight:900;font-size:15.5px;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;border:2px solid ' + (active ? '#4338ca' : '#e2e8f0') + ';background:' + (active ? 'linear-gradient(135deg,#4f46e5 0%,#2563eb 100%)' : 'linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)') + ';color:' + (active ? '#fff' : '#334155') + ';display:flex;align-items:center;justify-content:center;gap:8px;">' +
                 '<span>' + (isTermUnlocked(t.id) ? '' : '🔒 ') + esc(t.label) + '</span>' +
-                '<span style="font-size:12px;padding:1px 8px;border-radius:999px;background:' + (active ? 'rgba(255,255,255,.22)' : '#e2e8f0') + ';color:' + (active ? '#fff' : '#475569') + ';">' + cnt + '</span>' +
+                '<span style="font-size:12px;padding:2px 9px;border-radius:999px;background:' + (active ? 'rgba(255,255,255,.24)' : '#e2e8f0') + ';color:' + (active ? '#fff' : '#475569') + ';">' + cnt + '</span>' +
             '</button>';
         }).join('');
 
@@ -37943,10 +38042,11 @@ window.openExamPracticeModal = function (defaultTerm) {
         }
 
         var gradeFilterHtml = isTeacher
-            ? '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            ? '<div style="padding-top:10px;border-top:1px solid #f1f5f9;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                '<span style="font-size:12px;font-weight:900;color:#475569;min-width:62px;">🎓 Lớp:</span>' +
                 [['all','Tất cả'],['6A','6A'],['7A','7A'],['7B','7B'],['8A','8A'],['8B','8B'],['9A','9A'],['9B','9B'],['10','Lớp 10'],['11','Lớp 11'],['12','Lớp 12']].map(function (gp) {
                     var gon = (typeof curCls !== 'undefined' ? curCls : curGrade) === gp[0];
-                    return '<button type="button" data-epm-grade="' + gp[0] + '" style="padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid ' + (gon ? '#2563eb' : '#cbd5e1') + ';background:' + (gon ? 'linear-gradient(135deg,#2563eb,#4f46e5)' : '#fff') + ';color:' + (gon ? '#fff' : '#334155') + ';white-space:nowrap;">' + gp[1] + '</button>';
+                    return '<button type="button" data-epm-grade="' + gp[0] + '" class="epm-pill-3d" style="padding:6px 13px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (gon ? '#2563eb' : '#cbd5e1') + ';background:' + (gon ? 'linear-gradient(135deg,#2563eb,#4f46e5)' : '#fff') + ';color:' + (gon ? '#fff' : '#334155') + ';white-space:nowrap;">' + gp[1] + '</button>';
                 }).join('') +
               '</div>'
             : '';
@@ -37954,19 +38054,19 @@ window.openExamPracticeModal = function (defaultTerm) {
         var schoolFilterHtml = '';
         if (activeGradeForSchools && (isTeacher || gradeSchools.length > 1)) {
             schoolFilterHtml = '<div style="padding-top:10px;border-top:1px solid #f1f5f9;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                '<span style="font-size:12px;font-weight:900;color:#475569;margin-right:4px;">🏫 Trường (Khối ' + esc(activeGradeForSchools) + '):</span>' +
-                '<button type="button" data-epm-school="all" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (curSchool === 'all' ? '#7c3aed' : '#cbd5e1') + ';background:' + (curSchool === 'all' ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (curSchool === 'all' ? '#fff' : '#334155') + ';white-space:nowrap;">Tất cả trường</button>' +
+                '<span style="font-size:12px;font-weight:900;color:#475569;min-width:62px;">🏫 Trường:</span>' +
+                '<button type="button" data-epm-school="all" class="epm-pill-3d" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (curSchool === 'all' ? '#7c3aed' : '#cbd5e1') + ';background:' + (curSchool === 'all' ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (curSchool === 'all' ? '#fff' : '#334155') + ';white-space:nowrap;">Tất cả trường</button>' +
                 gradeSchools.map(function (sch) {
                     var son = curSchool === sch.id;
-                    return '<button type="button" data-epm-school="' + esc(sch.id) + '" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (son ? '#7c3aed' : '#cbd5e1') + ';background:' + (son ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (son ? '#fff' : '#334155') + ';white-space:nowrap;">' + esc(sch.id) + '</button>';
+                    return '<button type="button" data-epm-school="' + esc(sch.id) + '" class="epm-pill-3d" style="padding:6px 12px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;border:1.5px solid ' + (son ? '#7c3aed' : '#cbd5e1') + ';background:' + (son ? 'linear-gradient(135deg,#7c3aed,#4f46e5)' : '#fff') + ';color:' + (son ? '#fff' : '#334155') + ';white-space:nowrap;">' + esc(sch.id) + '</button>';
                 }).join('') +
-                (isTeacher ? '<button type="button" id="epm-add-school-btn" style="padding:6px 11px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;border:1.5px dashed #8b5cf6;background:#f5f3ff;color:#6d28d9;white-space:nowrap;">+ Thêm trường</button>' : '') +
+                (isTeacher ? '<button type="button" id="epm-add-school-btn" class="epm-pill-3d" style="padding:6px 11px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer;border:1.5px dashed #8b5cf6;background:#f5f3ff;color:#6d28d9;white-space:nowrap;">+ Thêm trường</button>' : '') +
             '</div>';
         }
 
-        var subjPills = [['all','Tất cả môn'],['Toán','Toán'],['Hóa học','Hóa học']].map(function (pair) {
+        var subjPills = '<span style="font-size:12px;font-weight:900;color:#475569;min-width:62px;">📚 Môn:</span>' + [['all','Tất cả môn'],['Toán','Toán'],['Hóa học','Hóa học']].map(function (pair) {
             var on = curSubj === pair[0];
-            return '<button type="button" data-epm-subj="' + pair[0] + '" style="padding:7px 14px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid ' + (on ? '#0f766e' : '#cbd5e1') + ';background:' + (on ? '#0f766e' : '#fff') + ';color:' + (on ? '#fff' : '#334155') + ';">' + pair[1] + '</button>';
+            return '<button type="button" data-epm-subj="' + pair[0] + '" class="epm-pill-3d" style="padding:7px 14px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;border:1.5px solid ' + (on ? '#0f766e' : '#cbd5e1') + ';background:' + (on ? 'linear-gradient(135deg,#0f766e,#0d9488)' : '#fff') + ';color:' + (on ? '#fff' : '#334155') + ';">' + pair[1] + '</button>';
         }).join('');
 
         var filterRow = '<div style="display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 18px;">' +
@@ -38076,7 +38176,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 var sjFg = isMath ? '#0369a1' : (item.subject === 'Hóa học' ? '#047857' : '#334155');
                 var accent = isMath ? '#0284c7' : (item.subject === 'Hóa học' ? '#059669' : '#4f46e5');
                 var slotNo = Number(item.slot) || 0;
-                return '<div style="background:#fff;border:1.5px solid #e2e8f0;border-top:4px solid ' + accent + ';border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:8px;box-shadow:0 4px 16px rgba(15,23,42,.05);min-width:0;box-sizing:border-box;">' +
+                return '<div class="epm-card-3d" style="background:#fff;border:1.5px solid #e2e8f0;border-top:4px solid ' + accent + ';border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 18px rgba(15,23,42,.06);min-width:0;box-sizing:border-box;">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
                         '<span style="background:' + accent + ';color:#fff;font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:7px;letter-spacing:.02em;">' + badgeTxt + '</span>' +
                         '<span style="background:' + sjBg + ';color:' + sjFg + ';font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;">' + esc(item.subject) + (item.grade ? ' · K' + esc(item.grade) : '') + '</span>' +
@@ -38311,10 +38411,12 @@ window.openExamPracticeModal = function (defaultTerm) {
                 });
                 var badgeBg = sjKey === 'Toán' ? '#e0f2fe' : (sjKey === 'Hóa học' ? '#d1fae5' : '#f1f5f9');
                 var badgeFg = sjKey === 'Toán' ? '#0369a1' : (sjKey === 'Hóa học' ? '#047857' : '#334155');
-                return '<div style="display:flex;flex-direction:column;gap:10px;">' +
-                    '<div style="display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;background:' + badgeBg + ';color:' + badgeFg + ';font-weight:900;font-size:15px;text-transform:uppercase;">' +
-                        '<span>' + (sjKey === 'Toán' ? '📐' : (sjKey === 'Hóa học' ? '🧪' : '📚')) + ' ' + esc(sjKey) + '</span>' +
-                        '<span style="font-size:12.5px;opacity:.85;">(' + rawItems.length + ' đề)</span>' +
+                var sjSvg = sjKey === 'Toán' ? epmMathSvg : (sjKey === 'Hóa học' ? epmChemSvg : '<span class="epm-subj-3d">📚</span>');
+                return '<div style="display:flex;flex-direction:column;gap:12px;">' +
+                    '<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;background:linear-gradient(90deg,' + badgeBg + ' 0%,#ffffff 100%);border:1.5px solid ' + (sjKey === 'Toán' ? '#bae6fd' : (sjKey === 'Hóa học' ? '#a7f3d0' : '#e2e8f0')) + ';color:' + badgeFg + ';font-weight:900;font-size:15.5px;text-transform:uppercase;box-shadow:0 4px 12px rgba(15,23,42,.04);">' +
+                        sjSvg +
+                        '<span>' + esc(sjKey) + '</span>' +
+                        '<span style="font-size:12px;padding:2px 10px;border-radius:999px;background:#fff;border:1px solid rgba(15,23,42,.08);color:' + badgeFg + ';">' + rawItems.length + ' đề</span>' +
                     '</div>' +
                     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">' +
                         stuCards.map(function (grp, idx) {
@@ -38330,7 +38432,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                                     '</div>' +
                                   '</div>'
                                 : '';
-                            return '<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 12px rgba(15,23,42,.04);">' +
+                            var stuAccent = sjKey === 'Toán' ? '#0284c7' : (sjKey === 'Hóa học' ? '#059669' : '#4f46e5');
+                            return '<div class="epm-card-3d" style="background:#fff;border:1.5px solid #e2e8f0;border-top:4px solid ' + stuAccent + ';border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px rgba(15,23,42,.06);">' +
                                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
                                     '<span style="background:#1e293b;color:#fff;font-size:12px;font-weight:900;padding:3px 10px;border-radius:8px;">' + ord + ' • ' + esc(tObj.short) + '</span>' +
                                     '<div style="display:flex;align-items:center;gap:6px;">' +
@@ -38341,7 +38444,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                                 '<div style="font-size:16px;font-weight:900;color:#0f172a;line-height:1.35;">' + esc(it.title) + '</div>' +
                                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;gap:8px;">' +
                                     '<span style="font-size:13px;font-weight:700;color:#475569;">' + it.nq + ' câu • ' + it.timeLimit + ' phút</span>' +
-                                    '<button type="button" data-epm-open="' + esc(it.topicId) + '" style="background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:900;cursor:pointer;">Làm bài →</button>' +
+                                    '<button type="button" data-epm-open="' + esc(it.topicId) + '" class="epm-btn-3d" style="background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:11px;padding:9px 18px;font-size:14px;font-weight:900;cursor:pointer;">Làm bài →</button>' +
                                 '</div>' +
                                 subBtnsHtml +
                             '</div>';
@@ -38358,8 +38461,14 @@ window.openExamPracticeModal = function (defaultTerm) {
         }
 
         ov.innerHTML =
-            '<div style="width:100%;box-sizing:border-box;padding:16px 28px;padding-top:calc(16px + env(safe-area-inset-top, 0px));background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#2563eb 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-shrink:0;box-shadow:0 4px 16px rgba(15,23,42,.15);">' +
-                '<div style="font-weight:900;font-size:21px;letter-spacing:.03em;text-transform:uppercase;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📝 RÈN LUYỆN CÁC KÌ THI' + (!isTeacher && stuGrade ? ' — KHỐI ' + esc(stuGrade) : '') + '</div>' +
+            '<div style="width:100%;box-sizing:border-box;padding:14px 28px;padding-top:calc(14px + env(safe-area-inset-top, 0px));background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#2563eb 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-shrink:0;box-shadow:0 6px 20px rgba(30,27,75,.22);">' +
+                '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
+                    epmHeroSvg +
+                    '<div style="min-width:0;">' +
+                        '<div style="font-weight:900;font-size:20px;letter-spacing:.03em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">RÈN LUYỆN CÁC KÌ THI' + (!isTeacher && stuGrade ? ' — KHỐI ' + esc(stuGrade) : '') + '</div>' +
+                        '<div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Hệ thống đề thi phân theo kì • môn học • trường chuẩn</div>' +
+                    '</div>' +
+                '</div>' +
                 '<div style="display:flex;gap:8px;align-items:center;">' +
                     '<button type="button" id="epm-home" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:9px 16px;font-weight:900;font-size:14.5px;cursor:pointer;white-space:nowrap;flex-shrink:0;">🏠 Trang chủ</button>' +
                     '<button type="button" id="epm-close" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:9px 16px;font-weight:900;font-size:14.5px;cursor:pointer;white-space:nowrap;flex-shrink:0;">✕ Đóng</button>' +
@@ -38578,6 +38687,39 @@ window.openSendToExamPractice = function (topicId) {
         { id: 'thithu', label: 'Đề thi thử (Lớp 9, 12)' }
     ];
 
+    if (!document.getElementById('epm-3d-css')) {
+        var epmSt = document.createElement('style');
+        epmSt.id = 'epm-3d-css';
+        epmSt.textContent =
+            '@keyframes epmFloat3d{0%,100%{transform:translateY(0) rotateY(0deg)}50%{transform:translateY(-4px) rotateY(8deg)}}' +
+            '@keyframes epmBubble3d{0%,100%{transform:translateY(0) scale(1);opacity:.75}50%{transform:translateY(-4px) scale(1.25);opacity:1}}' +
+            '@keyframes epmRing3d{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}' +
+            '#epm-overlay .epm-hero-3d{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);box-shadow:0 8px 20px rgba(15,23,42,.22),inset 0 2px 4px rgba(255,255,255,.35);flex-shrink:0;animation:epmFloat3d 3.4s ease-in-out infinite;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-tab-3d{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 3px 0 #cbd5e1,0 6px 14px rgba(15,23,42,.06)}' +
+            '#epm-overlay .epm-tab-3d:hover{transform:translateY(-2px)}' +
+            '#epm-overlay .epm-tab-3d.is-active{box-shadow:0 4px 0 #3730a3,0 10px 22px rgba(79,70,229,.32)}' +
+            '#epm-overlay .epm-pill-3d{transition:transform .14s ease,box-shadow .14s ease}' +
+            '#epm-overlay .epm-pill-3d:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,23,42,.1)}' +
+            '#epm-overlay .epm-card-3d{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-card-3d:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(30,41,59,.12) !important}' +
+            '#epm-overlay .epm-btn-3d{transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 3px 0 rgba(15,23,42,.22),0 6px 14px rgba(37,99,235,.22)}' +
+            '#epm-overlay .epm-btn-3d:hover{transform:translateY(-1px)}' +
+            '#epm-overlay .epm-btn-3d:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(15,23,42,.22)}' +
+            '#epm-overlay .epm-subj-3d{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(15,23,42,.12),inset 0 1px 2px rgba(255,255,255,.9);animation:epmFloat3d 3.2s ease-in-out infinite;flex-shrink:0}' +
+            '#epm-overlay .epm-bub{animation:epmBubble3d 1.8s ease-in-out infinite}';
+        document.head.appendChild(epmSt);
+    }
+    var epmHeroSvg = '<span class="epm-hero-3d" aria-hidden="true">' +
+        '<svg width="28" height="28" viewBox="0 0 32 32" fill="none">' +
+            '<defs><linearGradient id="epmG1" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
+            '<path d="M9 5h14v7a7 7 0 0 1-14 0V5Z" fill="url(#epmG1)" stroke="#fff" stroke-width="1.5"/>' +
+            '<path d="M9 7H5.5a2.5 2.5 0 0 0 0 5H9M23 7h3.5a2.5 2.5 0 0 1 0 5H23" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M16 19v5M11 27h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="25.5" cy="5.5" r="2" fill="#fef08a"/>' +
+        '</svg>' +
+    '</span>';
+    var epmMathSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="#0284c7"/><path d="M7 16L17 6M14 6h3v3M7 8h4M9 6v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    var epmChemSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.5L5.8 16.6A2.5 2.5 0 0 0 8 20h8a2.5 2.5 0 0 0 2.2-3.4L14 8.5V3" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="#d1fae5"/><path d="M7.5 15h9l1.2 2.2A1.5 1.5 0 0 1 16.4 19H7.6a1.5 1.5 0 0 1-1.3-1.8L7.5 15Z" fill="#10b981"/><circle class="epm-bub" cx="11" cy="13" r="1.1" fill="#047857"/><circle class="epm-bub" cx="13.5" cy="11.2" r=".9" fill="#059669" style="animation-delay:.5s"/></svg></span>';
     var ov = document.createElement('div');
     ov.id = 'step-ep-modal';
     ov.style.cssText = 'position:fixed;inset:0;z-index:100010;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Roboto,Arial,sans-serif';
@@ -39023,6 +39165,39 @@ window.showHighScoreCelebration = function (rawScore, correctCount, totalCount) 
     var scoreStr = Number.isInteger(score) ? String(score) : score.toFixed(1).replace(/\.0$/, '');
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
 
+    if (!document.getElementById('epm-3d-css')) {
+        var epmSt = document.createElement('style');
+        epmSt.id = 'epm-3d-css';
+        epmSt.textContent =
+            '@keyframes epmFloat3d{0%,100%{transform:translateY(0) rotateY(0deg)}50%{transform:translateY(-4px) rotateY(8deg)}}' +
+            '@keyframes epmBubble3d{0%,100%{transform:translateY(0) scale(1);opacity:.75}50%{transform:translateY(-4px) scale(1.25);opacity:1}}' +
+            '@keyframes epmRing3d{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}' +
+            '#epm-overlay .epm-hero-3d{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);box-shadow:0 8px 20px rgba(15,23,42,.22),inset 0 2px 4px rgba(255,255,255,.35);flex-shrink:0;animation:epmFloat3d 3.4s ease-in-out infinite;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-tab-3d{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 3px 0 #cbd5e1,0 6px 14px rgba(15,23,42,.06)}' +
+            '#epm-overlay .epm-tab-3d:hover{transform:translateY(-2px)}' +
+            '#epm-overlay .epm-tab-3d.is-active{box-shadow:0 4px 0 #3730a3,0 10px 22px rgba(79,70,229,.32)}' +
+            '#epm-overlay .epm-pill-3d{transition:transform .14s ease,box-shadow .14s ease}' +
+            '#epm-overlay .epm-pill-3d:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,23,42,.1)}' +
+            '#epm-overlay .epm-card-3d{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-card-3d:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(30,41,59,.12) !important}' +
+            '#epm-overlay .epm-btn-3d{transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 3px 0 rgba(15,23,42,.22),0 6px 14px rgba(37,99,235,.22)}' +
+            '#epm-overlay .epm-btn-3d:hover{transform:translateY(-1px)}' +
+            '#epm-overlay .epm-btn-3d:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(15,23,42,.22)}' +
+            '#epm-overlay .epm-subj-3d{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(15,23,42,.12),inset 0 1px 2px rgba(255,255,255,.9);animation:epmFloat3d 3.2s ease-in-out infinite;flex-shrink:0}' +
+            '#epm-overlay .epm-bub{animation:epmBubble3d 1.8s ease-in-out infinite}';
+        document.head.appendChild(epmSt);
+    }
+    var epmHeroSvg = '<span class="epm-hero-3d" aria-hidden="true">' +
+        '<svg width="28" height="28" viewBox="0 0 32 32" fill="none">' +
+            '<defs><linearGradient id="epmG1" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
+            '<path d="M9 5h14v7a7 7 0 0 1-14 0V5Z" fill="url(#epmG1)" stroke="#fff" stroke-width="1.5"/>' +
+            '<path d="M9 7H5.5a2.5 2.5 0 0 0 0 5H9M23 7h3.5a2.5 2.5 0 0 1 0 5H23" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M16 19v5M11 27h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="25.5" cy="5.5" r="2" fill="#fef08a"/>' +
+        '</svg>' +
+    '</span>';
+    var epmMathSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="#0284c7"/><path d="M7 16L17 6M14 6h3v3M7 8h4M9 6v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    var epmChemSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.5L5.8 16.6A2.5 2.5 0 0 0 8 20h8a2.5 2.5 0 0 0 2.2-3.4L14 8.5V3" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="#d1fae5"/><path d="M7.5 15h9l1.2 2.2A1.5 1.5 0 0 1 16.4 19H7.6a1.5 1.5 0 0 1-1.3-1.8L7.5 15Z" fill="#10b981"/><circle class="epm-bub" cx="11" cy="13" r="1.1" fill="#047857"/><circle class="epm-bub" cx="13.5" cy="11.2" r=".9" fill="#059669" style="animation-delay:.5s"/></svg></span>';
     var ov = document.createElement('div');
     ov.id = 'hsc-overlay';
     ov.style.cssText = 'position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.52);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Roboto,Arial,sans-serif;overflow:hidden;';
@@ -40456,7 +40631,40 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         if (old) old.remove();
         var age = pfAgeFromBday(bdayStr);
         var nm = String(stuName || 'em').trim();
-        var ov = document.createElement('div');
+        if (!document.getElementById('epm-3d-css')) {
+        var epmSt = document.createElement('style');
+        epmSt.id = 'epm-3d-css';
+        epmSt.textContent =
+            '@keyframes epmFloat3d{0%,100%{transform:translateY(0) rotateY(0deg)}50%{transform:translateY(-4px) rotateY(8deg)}}' +
+            '@keyframes epmBubble3d{0%,100%{transform:translateY(0) scale(1);opacity:.75}50%{transform:translateY(-4px) scale(1.25);opacity:1}}' +
+            '@keyframes epmRing3d{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}' +
+            '#epm-overlay .epm-hero-3d{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.32);box-shadow:0 8px 20px rgba(15,23,42,.22),inset 0 2px 4px rgba(255,255,255,.35);flex-shrink:0;animation:epmFloat3d 3.4s ease-in-out infinite;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-tab-3d{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 3px 0 #cbd5e1,0 6px 14px rgba(15,23,42,.06)}' +
+            '#epm-overlay .epm-tab-3d:hover{transform:translateY(-2px)}' +
+            '#epm-overlay .epm-tab-3d.is-active{box-shadow:0 4px 0 #3730a3,0 10px 22px rgba(79,70,229,.32)}' +
+            '#epm-overlay .epm-pill-3d{transition:transform .14s ease,box-shadow .14s ease}' +
+            '#epm-overlay .epm-pill-3d:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,23,42,.1)}' +
+            '#epm-overlay .epm-card-3d{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;transform-style:preserve-3d}' +
+            '#epm-overlay .epm-card-3d:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(30,41,59,.12) !important}' +
+            '#epm-overlay .epm-btn-3d{transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 3px 0 rgba(15,23,42,.22),0 6px 14px rgba(37,99,235,.22)}' +
+            '#epm-overlay .epm-btn-3d:hover{transform:translateY(-1px)}' +
+            '#epm-overlay .epm-btn-3d:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(15,23,42,.22)}' +
+            '#epm-overlay .epm-subj-3d{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(15,23,42,.12),inset 0 1px 2px rgba(255,255,255,.9);animation:epmFloat3d 3.2s ease-in-out infinite;flex-shrink:0}' +
+            '#epm-overlay .epm-bub{animation:epmBubble3d 1.8s ease-in-out infinite}';
+        document.head.appendChild(epmSt);
+    }
+    var epmHeroSvg = '<span class="epm-hero-3d" aria-hidden="true">' +
+        '<svg width="28" height="28" viewBox="0 0 32 32" fill="none">' +
+            '<defs><linearGradient id="epmG1" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#fde047"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>' +
+            '<path d="M9 5h14v7a7 7 0 0 1-14 0V5Z" fill="url(#epmG1)" stroke="#fff" stroke-width="1.5"/>' +
+            '<path d="M9 7H5.5a2.5 2.5 0 0 0 0 5H9M23 7h3.5a2.5 2.5 0 0 1 0 5H23" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<path d="M16 19v5M11 27h10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="25.5" cy="5.5" r="2" fill="#fef08a"/>' +
+        '</svg>' +
+    '</span>';
+    var epmMathSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" fill="#0284c7"/><path d="M7 16L17 6M14 6h3v3M7 8h4M9 6v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    var epmChemSvg = '<span class="epm-subj-3d" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v5.5L5.8 16.6A2.5 2.5 0 0 0 8 20h8a2.5 2.5 0 0 0 2.2-3.4L14 8.5V3" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="#d1fae5"/><path d="M7.5 15h9l1.2 2.2A1.5 1.5 0 0 1 16.4 19H7.6a1.5 1.5 0 0 1-1.3-1.8L7.5 15Z" fill="#10b981"/><circle class="epm-bub" cx="11" cy="13" r="1.1" fill="#047857"/><circle class="epm-bub" cx="13.5" cy="11.2" r=".9" fill="#059669" style="animation-delay:.5s"/></svg></span>';
+    var ov = document.createElement('div');
         ov.id = 'bday-overlay';
         ov.style.cssText = 'position:fixed;inset:0;z-index:100040;background:rgba(15,23,42,.56);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Roboto,Arial,sans-serif;overflow:hidden;';
         ov.innerHTML =
