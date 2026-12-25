@@ -14035,35 +14035,37 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 .katex { font-size: 1.03em !important; color: #000 !important; }
                 .katex * { color: #000 !important; }
                 .q-part-header {
-                    margin: 12px 0 6px !important; padding: 0 !important;
+                    margin: 14px 0 6px !important; padding: 0 !important;
                     background: none !important; border: none !important; box-shadow: none !important;
                     font-family: "Times New Roman", Times, serif !important;
                     font-size: 12.5pt !important; color: #000 !important;
+                    break-after: avoid; page-break-after: avoid;
                 }
                 .q-part-header * { font-family: "Times New Roman", Times, serif !important; color: #000 !important; background: none !important; border: none !important; padding: 0 !important; }
                 .q-part-badge, .q-part-title { font-weight: 700 !important; font-size: 12.5pt !important; }
-                .q-part-badge { margin-right: 6px !important; text-transform: uppercase; }
+                .q-part-badge { margin-right: 5px !important; text-transform: uppercase; }
+                .q-part-badge::after { content: "."; }
                 .q-part-desc { font-style: italic !important; font-weight: 400 !important; font-size: 11.5pt !important; margin-top: 2px !important; }
                 sub, sup { font-size: 75% !important; line-height: 0 !important; position: relative !important; vertical-align: baseline !important; }
                 sup { top: -0.45em !important; }
                 sub { bottom: -0.22em !important; }
                 #p-body > div:not(.q-part-header) {
                     border: none !important; background: transparent !important; box-shadow: none !important;
-                    padding: 0 !important; margin: 0 0 9px 0 !important; border-radius: 0 !important;
+                    padding: 0 !important; margin: 0 0 10px 0 !important; border-radius: 0 !important;
                     break-inside: avoid; page-break-inside: avoid;
                 }
                 .q-title-text, .q-title-text *:not(.katex):not(.katex *) {
                     font-family: "Times New Roman", Times, serif !important;
-                    font-size: 12pt !important; line-height: 1.42 !important; color: #000 !important;
+                    font-size: 12pt !important; line-height: 1.46 !important; color: #000 !important;
                 }
                 .q-title-text { text-align: justify !important; text-justify: inter-word; }
                 .q-label-bold {
                     font-weight: 700 !important; color: #000 !important;
                     background: none !important; border: none !important; padding: 0 !important; margin-right: 4px !important;
                 }
-                .q-options-one-row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px 10px !important; margin-top: 4px !important; }
-                .q-options-two-rows { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px 14px !important; margin-top: 4px !important; }
-                .q-options-four-rows { display: grid !important; grid-template-columns: 1fr !important; gap: 3px !important; margin-top: 4px !important; }
+                .q-options-one-row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px 10px !important; margin-top: 5px !important; padding-left: 14px !important; }
+                .q-options-two-rows { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px 14px !important; margin-top: 5px !important; padding-left: 14px !important; }
+                .q-options-four-rows { display: grid !important; grid-template-columns: 1fr !important; gap: 3px !important; margin-top: 5px !important; padding-left: 14px !important; }
                 .p-opt {
                     display: flex !important; align-items: baseline !important; gap: 5px !important;
                     background: none !important; border: none !important; padding: 1px 0 !important;
@@ -14114,7 +14116,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         '<div class="p-end-line">---------- HẾT ----------</div>' +
                         '<div class="p-end-note">(Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.)</div>' +
                     '</div>' +
-                '</div><' + 'script>(function(){function fitOpts(){try{var gs=[];document.querySelectorAll(".p-opt").forEach(function(o){if(o.parentElement&&gs.indexOf(o.parentElement)<0)gs.push(o.parentElement);});gs.forEach(function(g){var os=Array.prototype.slice.call(g.querySelectorAll(":scope > .p-opt"));if(os.length!==4)return;var ww=Math.min(Math.max(g.getBoundingClientRect().width||0,665),675),mw=0,hasMulti=false;os.forEach(function(o){if(o.querySelector("br,table")){hasMulti=true;return;}var s=document.createElement("div");s.style.cssText="position:fixed;left:-9999px;top:0;display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;width:max-content;font-family:\\"Times New Roman\\",Times,serif;font-size:12pt;";s.innerHTML=o.innerHTML;document.body.appendChild(s);mw=Math.max(mw,s.getBoundingClientRect().width);s.remove();});g.classList.remove("q-options-one-row","q-options-two-rows","q-options-four-rows");if(!hasMulti&&mw*4+46<=ww)g.classList.add("q-options-one-row");else if(!hasMulti&&mw*2+26<=ww)g.classList.add("q-options-two-rows");else g.classList.add("q-options-four-rows");});}catch(e){}}window.addEventListener("DOMContentLoaded",fitOpts);window.onload=function(){fitOpts();var done=function(){fitOpts();setTimeout(function(){window.print();},260);};if(document.fonts&&document.fonts.ready){document.fonts.ready.then(done,done);}else{setTimeout(done,200);}};})();<' + '/script></body></html>'
+                '</div><' + 'script>(function(){function fitOpts(){try{var gs=[];document.querySelectorAll(".p-opt").forEach(function(o){if(o.parentElement&&gs.indexOf(o.parentElement)<0)gs.push(o.parentElement);});gs.forEach(function(g){var os=Array.prototype.slice.call(g.querySelectorAll(":scope > .p-opt"));if(os.length!==4)return;var ww=Math.min(Math.max(g.getBoundingClientRect().width||0,650),660),mw=0,hasMulti=false;os.forEach(function(o){if(o.querySelector("br,table")){hasMulti=true;return;}var s=document.createElement("div");s.style.cssText="position:fixed;left:-9999px;top:0;display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;width:max-content;font-family:\\"Times New Roman\\",Times,serif;font-size:12pt;";s.innerHTML=o.innerHTML;document.body.appendChild(s);mw=Math.max(mw,s.getBoundingClientRect().width);s.remove();});g.classList.remove("q-options-one-row","q-options-two-rows","q-options-four-rows");if(!hasMulti&&mw*4+46<=ww)g.classList.add("q-options-one-row");else if(!hasMulti&&mw*2+26<=ww)g.classList.add("q-options-two-rows");else g.classList.add("q-options-four-rows");});}catch(e){}}window.addEventListener("DOMContentLoaded",fitOpts);window.onload=function(){fitOpts();var done=function(){fitOpts();setTimeout(function(){window.print();},260);};if(document.fonts&&document.fonts.ready){document.fonts.ready.then(done,done);}else{setTimeout(done,200);}};})();<' + '/script></body></html>'
             );
             w.document.close();
         }
