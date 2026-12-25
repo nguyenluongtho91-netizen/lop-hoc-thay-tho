@@ -2650,15 +2650,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var thObj = window.CHEM_FOUNDATION_DATA && window.CHEM_FOUNDATION_DATA.theory && window.CHEM_FOUNDATION_DATA.theory[lid];
             if (!thObj) return;
             var ov = document.createElement('div');
-            ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+            ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:stretch;justify-content:stretch;padding:0;';
             ov.innerHTML =
-                '<div style="background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden;">' +
-                    '<div style="padding:14px 18px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
-                        '<div style="font-weight:800;font-size:15.5px;">📖 ' + esc(thObj.title) + '</div>' +
-                        '<button type="button" data-cfclose="1" style="background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">✕ Đóng</button>' +
+                '<div style="background:#fff;border-radius:0;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;">' +
+                    '<div style="padding:14px 24px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;">' +
+                        '<div style="font-weight:800;font-size:17px;">📖 ' + esc(thObj.title) + '</div>' +
+                        '<button type="button" data-cfclose="1" style="background:rgba(255,255,255,.22);border:0;color:#fff;border-radius:8px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer;">✕ Đóng</button>' +
                     '</div>' +
-                    '<div style="padding:18px;overflow-y:auto;color:#1e293b;">' + thObj.html + '</div>' +
-                    '<div style="padding:12px 18px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:10px;">' +
+                    '<div style="padding:24px 32px;overflow-y:auto;color:#1e293b;flex:1;font-size:15.5px;line-height:1.65;">' + thObj.html + '</div>' +
+                    '<div style="padding:12px 24px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:10px;flex:none;">' +
                         '<button type="button" data-cfclose="1" class="bk-b">Đóng</button>' +
                     '</div>' +
                 '</div>';
