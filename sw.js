@@ -1,6 +1,5 @@
-
-// Service Worker cho Lớp Học Thọ PWA (v4.451 — Gop nut khoa/mo Thi thu theo khoi thanh 1 menu gon)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.480';
+// Service Worker cho Lớp Học Thọ PWA (v4.481 — Củng cố Hóa GDPT 2018 Chặng 1)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.481';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css?v=4461',
@@ -8,6 +7,7 @@ const STATIC_ASSETS = [
   './app-tailwind.css',
   './luxury-theme.css',
   './word-template.js',
+  './chem-foundation-data.js',
   './bank-module.js',
   './omr-module.js',
   './survey-module.js',

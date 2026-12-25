@@ -21,7 +21,7 @@
     /* Danh sách bài mẫu (# = tên chương). Các môn/lớp chưa có sẵn: giáo viên bấm "Thêm bài". Có thể sửa/xóa từng bài. */
     var CUR = {
         'Toán|0': '#Chặng 1: Số học & Tính toán gốc|Bài 1: Cộng, trừ, nhân, chia số nguyên (quy tắc dấu)|Bài 2: Phân số & số thập phân cơ bản|Bài 3: Lũy thừa, căn bậc hai & thứ tự thực hiện phép tính|Bài 4: Tỉ lệ thức, tỉ số phần trăm & quy tắc nhân chéo|#Chặng 2: Biến đổi đại số & Tìm x|Bài 5: Thu gọn biểu thức & quy tắc chuyển vế|Bài 6: Hằng đẳng thức đáng nhớ & phân tích đa thức|Bài 7: Tìm x cơ bản (phương trình bậc nhất một ẩn)|Bài 8: Giải bất phương trình bậc nhất cơ bản|#Chặng 3: Hàm số, Phương trình & Hệ phương trình|Bài 9: Hệ phương trình bậc nhất hai ẩn|Bài 10: Phương trình bậc hai & công thức nghiệm|Bài 11: Giải bài toán bằng cách lập phương trình|#Chặng 4: Hình học nền tảng|Bài 12: Góc, đường thẳng song song & tam giác cơ bản|Bài 13: Định lí Pythagore & tam giác đồng dạng|Bài 14: Công thức chu vi, diện tích & đường tròn cơ bản',
-        'Hóa học|0': '#Chặng 1: Kí hiệu, Hóa trị & Công thức hóa học|Bài 1: Kí hiệu hóa học & các nguyên tố thường gặp|Bài 2: Hóa trị & quy tắc lập công thức hóa học|Bài 3: Phân tử khối & tính toán hóa trị nhanh|Bài 4: Phân loại chất (Đơn chất, Hợp chất, Oxit, Axit, Bazơ, Muối)|#Chặng 2: Phản ứng & Cân bằng phương trình|Bài 5: Dấu hiệu phản ứng hóa học & định luật bảo toàn khối lượng|Bài 6: Cách cân bằng phương trình hóa học từng bước|Bài 7: Các loại phản ứng cơ bản (hóa hợp, phân hủy, thế, trao đổi)|#Chặng 3: Mol & Công thức tính toán cốt lõi|Bài 8: Mol, khối lượng mol (M) & công thức chuyển đổi n – m – V|Bài 9: Tỉ khối chất khí & tính theo phương trình hóa học|Bài 10: Nồng độ phần trăm (C%) & Nồng độ mol (CM)|#Chặng 4: HÓA VÔ CƠ — Nền tảng|Bài 11: Tính chất hóa học cơ bản của Oxit – Axit – Bazơ – Muối|Bài 12: Dãy hoạt động hóa học của kim loại & phản ứng oxi hóa – khử cơ bản|Bài 13: Nhận biết chất vô cơ & thuốc thử thường gặp|Bài 14: Pha chế dung dịch & bài toán dư – thiếu cơ bản|#Chặng 5: HÓA HỮU CƠ — Nền tảng|Bài 15: Đặc điểm hợp chất hữu cơ, công thức phân tử & công thức cấu tạo|Bài 16: Mạch cacbon, đồng phân & quy tắc gọi tên (danh pháp) cơ bản|Bài 17: Hiđrocacbon nền tảng (Ankan – Anken – Ankin – Aren)|Bài 18: Dẫn xuất chứa oxi cơ bản (Ancol – Anđehit – Axit cacboxylic – Este)|Bài 19: Phản ứng cháy, bảo toàn nguyên tố & nhận biết chất hữu cơ|#Chặng 6: HÓA HỌC 12 — Nền tảng thi Tốt nghiệp THPT|Bài 20: Ester – Lipid & phản ứng xà phòng hóa|Bài 21: Carbohydrate (Glucose, Fructose, Saccharose, Tinh bột, Cellulose)|Bài 22: Amine, Amino acid, Peptide & Protein|Bài 23: Polymer & vật liệu polymer|Bài 24: Pin điện hóa & Điện phân cơ bản|Bài 25: Đại cương kim loại, Kiềm – Kiềm thổ – Nhôm & Phức chất cơ bản',
+        'Hóa học|0': (window.CHEM_FOUNDATION_DATA && window.CHEM_FOUNDATION_DATA.curriculum) || '#Chặng 1: Ngôn ngữ Hóa học (Kí hiệu – Hóa trị – Công thức)|Bài 1: Nguyên tố hóa học, Kí hiệu & Nguyên tử khối thường gặp|Bài 2: Hóa trị & Quy tắc lập công thức hóa học|Bài 3: Phân loại & Gọi tên chất vô cơ (Oxide – Acid – Base – Salt)',
         /* ================= TOÁN TIỂU HỌC (KẾT NỐI TRI THỨC VỚI CUỘC SỐNG) ================= */
         'Toán|1': '#Chương 1: Các số từ 0 đến 10|Bài 1: Nhận biết một số hình phẳng|Bài 2: Các số 1, 2, 3|Bài 3: Các số 4, 5, 6|Bài 4: Các số 7, 8, 9, 10|Bài 5: Số 0|Bài 6: Lớn hơn, bé hơn, bằng nhau|#Chương 2: Phép cộng, phép trừ trong phạm vi 10|Bài 7: Phép cộng trong phạm vi 10|Bài 8: Phép trừ trong phạm vi 10|#Chương 3: Các số trong phạm vi 100|Bài 9: Các số đến 20|Bài 10: Các số tròn chục|Bài 11: Các số có hai chữ số|#Chương 4: Độ dài và thời gian|Bài 12: Đo độ dài. Xăng-ti-mét|Bài 13: Tuần lễ. Xem đồng hồ và lịch',
 
@@ -1352,7 +1352,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 if (expandedSub[pid] || parentSubOnly[pid]) anySubExp = true;
             });
             var togAllBtn = hasAnySub ? '<button class="bk-b" data-togallsub="' + (anySubExp ? '0' : '1') + '" style="background:#f0fdfa;color:#0f766e;border:1.5px solid #99f6e4">' + (anySubExp ? '⊟ Thu gọn dạng bài' : '⊞ Mở hết dạng bài') + '</button>' : '';
-            h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + (+g === 0 ? ' — ' + bkGradeLabel(0) : ' ' + g) + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
+            var cfBtns = (sj === 'Hóa học' && +g === 0 && !stu)
+                ? '<button class="bk-b" data-cfload="1" style="background:#ecfdf5;color:#047857;border:1.5px solid #6ee7b7;font-weight:800;">⚡ Nạp Chặng 1 (30 câu mẫu)</button><button class="bk-b bk-rm" data-cfwipe="1" title="Xóa sạch toàn bộ câu hỏi, lý thuyết và danh sách bài cũ của Củng cố Hóa">🗑️ Xóa sạch Củng cố Hóa</button>'
+                : '';
+            h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + (+g === 0 ? ' — ' + bkGradeLabel(0) : ' ' + g) + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + cfBtns + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
             if (!arr.length) h += '<div class="bk-empty"><b>Chưa có danh sách bài học</b><span>' + (stu ? 'Giáo viên sẽ cập nhật sớm.' : 'Bấm "➕ Thêm / dán danh sách bài" để nhập các bài học của lớp này.') + '</span></div>';
             var curChCollapsed = false;
             h += arr.map(function (x, ai) {
@@ -1396,13 +1399,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         var _ek = thKey(key);
                         var _tm = _thDocsMeta[_ek];
                         var _sIdxT = subNumByParent[x.id] || 1;
-                        if (stu && !_tm) return '';
+                        var _cfTh = (sj === 'Hóa học' && +g === 0 && window.CHEM_FOUNDATION_DATA && window.CHEM_FOUNDATION_DATA.theory) ? window.CHEM_FOUNDATION_DATA.theory[x.p] : null;
+                        if (stu && !_tm && !_cfTh) return '';
+                        var _cfBtn = _cfTh ? '<button type="button" class="bk-b bk-go" data-cfth="' + esc(x.p) + '" style="background:linear-gradient(135deg,#059669,#10b981) !important;">📖 Xem bài giảng tóm tắt</button>' : '';
                         var _tBtns = stu
-                            ? (_tm ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">👁 Xem PDF</button><button type="button" class="bk-b bk-go" data-thdl="' + esc(key) + '">⬇ Tải về</button>' : '')
-                            : (_tm
+                            ? (_cfBtn + (_tm ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">👁 Xem PDF</button><button type="button" class="bk-b bk-go" data-thdl="' + esc(key) + '">⬇ Tải về</button>' : ''))
+                            : (_cfBtn + (_tm
                                 ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">👁 Xem</button><button type="button" class="bk-b bk-up" data-thup="' + esc(key) + '">🔁 Thay</button><button type="button" class="bk-i" data-thdel="' + esc(key) + '" title="Xóa tài liệu">🗑</button>'
-                                : '<button type="button" class="bk-b bk-go" data-thup="' + esc(key) + '" style="background:linear-gradient(135deg,#059669,#10b981) !important;">📤 Tải lý thuyết (PDF / Word)</button>');
-                        var _tMeta = _tm ? ' <span class="bk-qcnt" style="background:#dcfce7;color:#047857;">✅ ' + esc(_tm.name) + ' · ' + thFmtSize(_tm.size) + '</span>' : (stu ? '' : ' <span style="font-size:12px;color:#64748b;font-weight:600;">(Chưa tải file)</span>');
+                                : '<button type="button" class="bk-b" data-thup="' + esc(key) + '">📤 Tải PDF / Word</button>'));
+                        var _tMeta = _tm ? ' <span class="bk-qcnt" style="background:#dcfce7;color:#047857;">✅ ' + esc(_tm.name) + ' · ' + thFmtSize(_tm.size) + '</span>' : (_cfTh ? ' <span class="bk-qcnt" style="background:#dcfce7;color:#047857;">✨ Có sẵn bài giảng tóm tắt</span>' : (stu ? '' : ' <span style="font-size:12px;color:#64748b;font-weight:600;">(Chưa tải file)</span>'));
                         return '<div class="bk-subls" data-parent="' + esc(x.p) + '" style="background:#f0fdf4;border-color:#bbf7d0;"><span class="bk-subno" style="background:#059669;">' + _sIdxT + '</span><span class="bk-subnm">' + esc(x.n) + _tMeta + '</span>' + _tBtns + '</div>';
                     }
                     var childLbl = parentIsExam[x.p] ? 'đề' : 'dạng bài';
@@ -1412,7 +1417,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 }
                 var isEx = isExamEntry(x);
                 var kids = kidsByParent[x.id] || [];
-                var visKids = stu ? kids.filter(function (k) { return (st.q[sj + '|' + g + '|' + k.id] || 0) > 0 || (k._isTheoryDoc && _thDocsMeta[thKey(sj + '|' + g + '|' + k.id)]); }) : kids;
+                var visKids = stu ? kids.filter(function (k) { return (st.q[sj + '|' + g + '|' + k.id] || 0) > 0 || (k._isTheoryDoc && (_thDocsMeta[thKey(sj + '|' + g + '|' + k.id)] || (sj === 'Hóa học' && +g === 0 && window.CHEM_FOUNDATION_DATA && window.CHEM_FOUNDATION_DATA.theory && window.CHEM_FOUNDATION_DATA.theory[k.p]))); }) : kids;
                 var ownQ = x._subOnly ? 0 : (st.q[key] || 0);
                 var totQ = ownQ + (subTotalQ[x.id] || 0);
                 if (stu && totQ <= 0 && !visKids.length) return '';
@@ -2639,6 +2644,66 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 if (window.openPracticeSetup) window.openPracticeSetup({ subject: sj, grade: g, scope: 'bài', title: pLs.n, pools: poolsL });
                 else if (window.startBankPractice) window.startBankPractice({ key: poolsL[0].key, subject: sj, grade: g, lessonId: id, lesson: pLs.n }, poolsL[0].qs);
             });
+        }
+        else if ((b = q('[data-cfth]'))) {
+            var lid = b.getAttribute('data-cfth');
+            var thObj = window.CHEM_FOUNDATION_DATA && window.CHEM_FOUNDATION_DATA.theory && window.CHEM_FOUNDATION_DATA.theory[lid];
+            if (!thObj) return;
+            var ov = document.createElement('div');
+            ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+            ov.innerHTML =
+                '<div style="background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden;">' +
+                    '<div style="padding:14px 18px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+                        '<div style="font-weight:800;font-size:15.5px;">📖 ' + esc(thObj.title) + '</div>' +
+                        '<button type="button" data-cfclose="1" style="background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;">✕ Đóng</button>' +
+                    '</div>' +
+                    '<div style="padding:18px;overflow-y:auto;color:#1e293b;">' + thObj.html + '</div>' +
+                    '<div style="padding:12px 18px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:10px;">' +
+                        '<button type="button" data-cfclose="1" class="bk-b">Đóng</button>' +
+                    '</div>' +
+                '</div>';
+            ov.addEventListener('click', function (ev) { if (ev.target === ov || (ev.target.closest && ev.target.closest('[data-cfclose]'))) ov.remove(); });
+            document.body.appendChild(ov);
+            return;
+        }
+        else if (q('[data-cfwipe]')) {
+            if (!confirm('Xóa SẠCH toàn bộ câu hỏi (400 câu cũ), tài liệu lý thuyết và danh sách bài cũ trong Củng cố Hóa để làm lại từ đầu?\n(Thao tác này sẽ đồng bộ lên Firebase)')) return;
+            var qObj = readQ(), prefixW = 'Hóa học|0|';
+            Object.keys(qObj).forEach(function (k) { if (k.indexOf(prefixW) === 0) delete qObj[k]; });
+            writeQ(qObj);
+            Object.keys(st.q || {}).forEach(function (k) { if (k.indexOf(prefixW) === 0) delete st.q[k]; });
+            Object.keys(st.m || {}).forEach(function (k) { if (k.indexOf(prefixW) === 0) delete st.m[k]; });
+            delete st.lessons['Hóa học|0'];
+            if (st.noAutoSub) delete st.noAutoSub['Hóa học|0'];
+            if (st.noAutoExam) delete st.noAutoExam['Hóa học|0'];
+            var ta = thApi();
+            Object.keys(_thDocsMeta || {}).forEach(function (ek) {
+                if (_thDocsMeta[ek] && String(_thDocsMeta[ek].key || '').indexOf(prefixW) === 0) {
+                    delete _thDocsMeta[ek];
+                    if (ta && ta.teacherReady()) {
+                        ta.req('DELETE', 's', 'bank_theory_data/' + ek).catch(function () {});
+                        ta.req('DELETE', 's', 'bank_theory_meta/' + ek).catch(function () {});
+                    }
+                }
+            });
+            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) {}
+            save(); BS.touch(true); render();
+            if (typeof showAppToast === 'function') showAppToast('🗑️ Đã xóa sạch dữ liệu cũ của Củng cố Hóa!', 'success');
+            return;
+        }
+        else if (q('[data-cfload]')) {
+            var cfQ = window.CHEM_FOUNDATION_DATA && window.CHEM_FOUNDATION_DATA.questions;
+            if (!cfQ) { alert('Chưa tải được dữ liệu Chặng 1.'); return; }
+            if (!confirm('Nạp 30 câu hỏi mẫu Chặng 1 (Bài 1, 2, 3 — mỗi bài 10 câu có lời giải chi tiết) vào Củng cố Hóa?')) return;
+            delete st.lessons['Hóa học|0'];
+            if (st.noAutoSub) delete st.noAutoSub['Hóa học|0'];
+            Object.keys(cfQ).forEach(function (subId) {
+                saveQuestions('Hóa học|0|' + subId, JSON.parse(JSON.stringify(cfQ[subId])));
+            });
+            expandedSub['l1'] = true; expandedSub['l2'] = true; expandedSub['l3'] = true;
+            BS.touch(true); render();
+            if (typeof showAppToast === 'function') showAppToast('⚡ Đã nạp xong 30 câu mẫu Chặng 1!', 'success');
+            return;
         }
         else if (q('[data-reset]')) { if (confirm('Khôi phục danh sách bài, mục kiểm tra & dạng bài mặc định?')) { delete st.lessons[sj + '|' + g]; if (st.noAutoSub) delete st.noAutoSub[sj + '|' + g]; if (st.noAutoExam) delete st.noAutoExam[sj + '|' + g]; save(); render(); } }
         else if ((b = q('[data-ren]'))) { id = b.getAttribute('data-ren'); var it = arr.filter(function (x) { return x.id === id; })[0]; var v = prompt('Đổi tên:', it.n); if (v && v.trim()) { it.n = v.trim(); setL(sj, g, arr); render(true); } }
