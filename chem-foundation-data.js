@@ -66,7 +66,7 @@
                 '</ul>' +
                 '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 12px;font-size:13.5px;">' +
                 '<b>💡 Ví dụ mẫu:</b> Tính phân tử khối của <code>H₂SO₄</code>:<br>' +
-                '<code>PTK(H₂SO₄) = 2 × 1 + 1 × 32 + 4 × 16 = 2 + 32 + 64 = 98 (amu)</code>.' +
+                '<code>PTK(H₂SO₄) = 2 . 1 + 1 . 32 + 4 . 16 = 2 + 32 + 64 = 98 (amu)</code>.' +
                 '</div>'
         },
         'l2': {
@@ -85,13 +85,13 @@
                 '<h4 style="margin:12px 0 6px;color:#0f172a;">2. Quy tắc hóa trị (Bắt chéo thần tốc)</h4>' +
                 '<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px;">' +
                 'Với hợp chất <code>AₓBᵧ</code> (A có hóa trị <b>a</b>, B có hóa trị <b>b</b>):<br>' +
-                '<b>Công thức gốc:</b> <code>x × a = y × b</code> &nbsp;⇒&nbsp; Tỉ lệ <span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px;font-family:monospace;font-weight:700;"><span style="border-bottom:1.5px solid #0f172a;padding:0 5px;">x</span><span style="padding:0 5px;">y</span></span> = <span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px;font-family:monospace;font-weight:700;"><span style="border-bottom:1.5px solid #0f172a;padding:0 5px;">b</span><span style="padding:0 5px;">a</span></span> (rút gọn tối giản).' +
+                '<b>Công thức gốc:</b> <code>x . a = y . b</code> &nbsp;⇒&nbsp; Tỉ lệ <span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px;font-family:monospace;font-weight:700;"><span style="border-bottom:1.5px solid #0f172a;padding:0 5px;">x</span><span style="padding:0 5px;">y</span></span> = <span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px;font-family:monospace;font-weight:700;"><span style="border-bottom:1.5px solid #0f172a;padding:0 5px;">b</span><span style="padding:0 5px;">a</span></span> (rút gọn tối giản).' +
                 '</div>' +
                 '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6;margin-bottom:14px;">' +
                 '<b>💡 Ví dụ mẫu 1 (Lập CTHH):</b> Lập CTHH tạo bởi <code>Al</code> (hóa trị III) và nhóm <code>SO₄</code> (hóa trị II):<br>' +
                 'Bắt chéo hóa trị: chỉ số của <code>Al</code> là <b>2</b>, chỉ số của <code>SO₄</code> là <b>3</b> ⇒ <b><code>Al₂(SO₄)₃</code></b> (nhớ đóng ngoặc nhóm nguyên tử khi chỉ số ≥ 2).<br><br>' +
                 '<b>💡 Ví dụ mẫu 2 (Tìm hóa trị):</b> Tìm hóa trị của <code>Fe</code> trong <code>Fe₂O₃</code>:<br>' +
-                'Gọi hóa trị của Fe là <code>a</code>. Ta có <code>2 × a = 3 × II</code> ⇒ <code>a = III</code>.' +
+                'Gọi hóa trị của Fe là <code>a</code>. Ta có <code>2 . a = 3 . II</code> ⇒ <code>a = III</code>.' +
                 '</div>' +
                 '<h4 style="margin:14px 0 6px;color:#0f172a;">3. Quy tắc xác định Số oxi hóa (4 quy tắc vàng)</h4>' +
                 '<div style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px;line-height:1.65;">' +
@@ -103,9 +103,9 @@
                 '</div>' +
                 '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.65;">' +
                 '<b>💡 Ví dụ mẫu 3 (Tìm số oxi hóa):</b><br>' +
-                '• Tìm số oxi hóa của <code>S</code> trong <code>H₂SO₄</code>: Gọi là <code>x</code>. Ta có: <code>2×(+1) + x + 4×(-2) = 0</code> ⇒ <code>x = +6</code>.<br>' +
-                '• Tìm số oxi hóa của <code>Mn</code> trong <code>KMnO₄</code>: <code>(+1) + x + 4×(-2) = 0</code> ⇒ <code>x = +7</code>.<br>' +
-                '• Tìm số oxi hóa của <code>N</code> trong ion <code>NO₃⁻</code>: <code>x + 3×(-2) = -1</code> ⇒ <code>x = +5</code>.' +
+                '• Tìm số oxi hóa của <code>S</code> trong <code>H₂SO₄</code>: Gọi là <code>x</code>. Ta có: <code>2 . (+1) + x + 4 . (-2) = 0</code> ⇒ <code>x = +6</code>.<br>' +
+                '• Tìm số oxi hóa của <code>Mn</code> trong <code>KMnO₄</code>: <code>(+1) + x + 4 . (-2) = 0</code> ⇒ <code>x = +7</code>.<br>' +
+                '• Tìm số oxi hóa của <code>N</code> trong ion <code>NO₃⁻</code>: <code>x + 3 . (-2) = -1</code> ⇒ <code>x = +5</code>.' +
                 '</div>'
         },
         'l3': {
@@ -197,7 +197,7 @@
                     { letter: 'D', text: '100 amu' }
                 ],
                 correct: 'C',
-                solution: 'PTK(H₂SO₄) = 2×1 + 1×32 + 4×16 = 2 + 32 + 64 = 98 amu.'
+                solution: 'PTK(H₂SO₄) = 2 . 1 + 1 . 32 + 4 . 16 = 2 + 32 + 64 = 98 amu.'
             },
             {
                 id: 'cf_b1_06', type: 'mc', level: 'TH',
@@ -209,7 +209,7 @@
                     { letter: 'D', text: '68 amu' }
                 ],
                 correct: 'B',
-                solution: 'PTK(CaCO₃) = 40 + 12 + 3×16 = 40 + 12 + 48 = 100 amu.'
+                solution: 'PTK(CaCO₃) = 40 + 12 + 3 . 16 = 40 + 12 + 48 = 100 amu.'
             },
             {
                 id: 'cf_b1_07', type: 'mc', level: 'TH',
@@ -236,8 +236,8 @@
                 tfSol: [
                     'Đúng. Iron kí hiệu là Fe, NTK = 56 amu.',
                     'Sai. O₃ chỉ tạo nên từ 1 nguyên tố là Oxygen nên là đơn chất.',
-                    'Đúng. PTK(NH₃) = 14 + 3×1 = 17 amu.',
-                    'Đúng. PTK(CO₂) = 12 + 2×16 = 44 > PTK(O₂) = 32.'
+                    'Đúng. PTK(NH₃) = 14 + 3 . 1 = 17 amu.',
+                    'Đúng. PTK(CO₂) = 12 + 2 . 16 = 44 > PTK(O₂) = 32.'
                 ],
                 solution: 'Lưu ý phân biệt: số nguyên tử trong phân tử không quyết định đơn chất hay hợp chất, mà do số nguyên tố tạo nên chất quyết định.'
             },
@@ -251,13 +251,13 @@
                     { letter: 'D', text: 'Mg (NTK = 24)' }
                 ],
                 correct: 'B',
-                solution: 'Ta có: 2×M + 3×16 = 102 ⇒ 2×M + 48 = 102 ⇒ 2×M = 54 ⇒ M = 27 (Aluminium, Al).'
+                solution: 'Ta có: 2 . M + 3 . 16 = 102 ⇒ 2 . M + 48 = 102 ⇒ 2 . M = 54 ⇒ M = 27 (Aluminium, Al).'
             },
             {
                 id: 'cf_b1_10', type: 'sa', level: 'VD',
                 text: 'Tính phân tử khối (theo amu) của hợp chất Al₂(SO₄)₃ (cho Al = 27, S = 32, O = 16).',
                 shortAnswer: '342',
-                solution: 'PTK(Al₂(SO₄)₃) = 2×27 + 3×(32 + 4×16) = 54 + 3×96 = 54 + 288 = 342.'
+                solution: 'PTK(Al₂(SO₄)₃) = 2 . 27 + 3 . (32 + 4 . 16) = 54 + 3 . 96 = 54 + 288 = 342.'
             }
         ],
         'as_l2_1': [
@@ -307,7 +307,7 @@
                     { letter: 'D', text: 'IV' }
                 ],
                 correct: 'C',
-                solution: 'Gọi hóa trị Fe là a. Theo quy tắc hóa trị: 2 × a = 3 × II ⇒ a = III.'
+                solution: 'Gọi hóa trị Fe là a. Theo quy tắc hóa trị: 2 . a = 3 . II ⇒ a = III.'
             },
             {
                 id: 'cf_b2_05', type: 'mc', level: 'TH',
@@ -331,7 +331,7 @@
                     { letter: 'D', text: 'VI' }
                 ],
                 correct: 'D',
-                solution: 'Gọi hóa trị của S là a, O có hóa trị II. Ta có: 1 × a = 3 × II ⇒ a = VI.'
+                solution: 'Gọi hóa trị của S là a, O có hóa trị II. Ta có: 1 . a = 3 . II ⇒ a = VI.'
             },
             {
                 id: 'cf_b2_07', type: 'mc', level: 'TH',
@@ -357,11 +357,11 @@
                 tfAnswers: [true, true, false, true],
                 tfSol: [
                     'Đúng. Bắt chéo hóa trị II và III ta được Ca₃(PO₄)₂.',
-                    'Đúng. Nhóm OH hóa trị I ⇒ 1×a = 2×I ⇒ a = II.',
+                    'Đúng. Nhóm OH hóa trị I ⇒ 1 . a = 2 . I ⇒ a = II.',
                     'Sai. K (I) và CO₃ (II) ⇒ công thức đúng là K₂CO₃.',
-                    'Đúng. H hóa trị I ⇒ 1×a = 3×I ⇒ a = III.'
+                    'Đúng. H hóa trị I ⇒ 1 . a = 3 . I ⇒ a = III.'
                 ],
-                solution: 'Luôn kiểm tra lại tích (chỉ số × hóa trị) của hai phần có bằng nhau không.'
+                solution: 'Luôn kiểm tra lại tích (chỉ số . hóa trị) của hai phần có bằng nhau không.'
             },
             {
                 id: 'cf_b2_09', type: 'mc', level: 'VD',
@@ -379,7 +379,7 @@
                 id: 'cf_b2_10', type: 'sa', level: 'VD',
                 text: 'Tổng số nguyên tử trong 1 phân tử hợp chất tạo bởi Aluminium (hóa trị III) và nhóm Carbonate (CO₃, hóa trị II) là bao nhiêu?',
                 shortAnswer: '14',
-                solution: 'CTHH là Al₂(CO₃)₃. Số nguyên tử = 2 (Al) + 3×(1 C + 3 O) = 2 + 12 = 14 nguyên tử.'
+                solution: 'CTHH là Al₂(CO₃)₃. Số nguyên tử = 2 (Al) + 3 . (1 C + 3 O) = 2 + 12 = 14 nguyên tử.'
             },
             {
                 id: 'cf_b2_11', type: 'mc', level: 'NB',
@@ -391,7 +391,7 @@
                     { letter: 'D', text: '0 và +5' }
                 ],
                 correct: 'B',
-                solution: 'N₂ là đơn chất nên số oxi hóa bằng 0. Trong NH₃: x + 3×(+1) = 0 ⇒ x = -3.'
+                solution: 'N₂ là đơn chất nên số oxi hóa bằng 0. Trong NH₃: x + 3 . (+1) = 0 ⇒ x = -3.'
             },
             {
                 id: 'cf_b2_12', type: 'mc', level: 'TH',
@@ -403,13 +403,13 @@
                     { letter: 'D', text: '+7' }
                 ],
                 correct: 'C',
-                solution: 'Gọi số oxi hóa của Cr là x. Ta có: 2×(+1) + 2x + 7×(-2) = 0 ⇒ 2x - 12 = 0 ⇒ x = +6.'
+                solution: 'Gọi số oxi hóa của Cr là x. Ta có: 2 . (+1) + 2x + 7 . (-2) = 0 ⇒ 2x - 12 = 0 ⇒ x = +6.'
             },
             {
                 id: 'cf_b2_13', type: 'sa', level: 'VD',
                 text: 'Xác định số oxi hóa của nguyên tố Manganese (Mn) trong ion MnO₄⁻ (chỉ nhập giá trị số, ví dụ 7 hoặc +7).',
                 shortAnswer: '+7',
-                solution: 'Trong ion MnO₄⁻: x + 4×(-2) = -1 ⇒ x - 8 = -1 ⇒ x = +7.'
+                solution: 'Trong ion MnO₄⁻: x + 4 . (-2) = -1 ⇒ x - 8 = -1 ⇒ x = +7.'
             }
         ],
         'as_l3_1': [

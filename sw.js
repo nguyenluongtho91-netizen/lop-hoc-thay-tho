@@ -1,5 +1,5 @@
-// Service Worker cho Lớp Học Thọ PWA (v4.484 — Bổ sung xác định số oxi hóa vào Bài 2 Củng cố Hóa)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.484';
+// Service Worker cho Lớp Học Thọ PWA (v4.485 — Dùng dấu . cho phép nhân trong Củng cố Hóa)
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.485';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css?v=4461',
