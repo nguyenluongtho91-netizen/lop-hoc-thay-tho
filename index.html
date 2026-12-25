@@ -14028,10 +14028,22 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 .p-title { font-weight: 700; font-size: 12.5pt; text-transform: uppercase; }
                 .p-time { font-style: italic; font-size: 11pt; margin-top: 2px; }
                 .p-stu {
-                    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+                    display: flex; justify-content: space-between; align-items: flex-end; gap: 14px;
                     padding: 4px 0 6px; margin-bottom: 8px; font-size: 11.5pt;
                     border-bottom: 0.8pt solid #000;
                 }
+                .p-stu-info {
+                    flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+                }
+                .p-score-box {
+                    width: 22mm; min-height: 12.5mm; border: 1pt solid #000; flex-shrink: 0;
+                    display: flex; flex-direction: column;
+                }
+                .p-score-hd {
+                    font-weight: 700; font-size: 10.5pt; text-align: center;
+                    border-bottom: 0.8pt solid #000; padding: 1px 4px; line-height: 1.25;
+                }
+                .p-score-bd { flex: 1; }
                 .katex { font-size: 1.03em !important; color: #000 !important; }
                 .katex * { color: #000 !important; }
                 .q-part-header {
@@ -14108,8 +14120,11 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         '</div>' +
                     '</div>' +
                     '<div class="p-stu">' +
-                        '<span>Họ và tên: ........................................................................</span>' +
-                        '<span>Lớp: ....................</span>' +
+                        '<div class="p-stu-info">' +
+                            '<span>Họ và tên: ..............................................................</span>' +
+                            '<span>Lớp: .................</span>' +
+                        '</div>' +
+                        '<div class="p-score-box"><div class="p-score-hd">Điểm</div><div class="p-score-bd"></div></div>' +
                     '</div>' +
                     '<div id="p-body">' + clone.innerHTML + '</div>' +
                     '<div class="p-end">' +
