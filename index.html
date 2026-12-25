@@ -14086,7 +14086,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 .p-end-note { font-style: italic; font-size: 10.5pt; margin-top: 4px; }
                 @media screen {
                     body { background: #e2e8f0; padding: 14px; }
-                    .p-wrap { background: #fff; padding: 14mm; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+                    .p-wrap { max-width: 210mm; background: #fff; padding: 14mm; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
                 }
             `;
 
@@ -14113,7 +14113,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         '<div class="p-end-line">---------- HẾT ----------</div>' +
                         '<div class="p-end-note">(Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.)</div>' +
                     '</div>' +
-                '</div><' + 'script>window.onload=function(){try{var gs=[];document.querySelectorAll(".p-opt").forEach(function(o){if(o.parentElement&&gs.indexOf(o.parentElement)<0)gs.push(o.parentElement);});gs.forEach(function(g){var os=Array.prototype.slice.call(g.querySelectorAll(":scope > .p-opt"));if(os.length!==4)return;var ww=Math.min(g.getBoundingClientRect().width||650,670),mw=0;os.forEach(function(o){var s=document.createElement("div");s.style.cssText="position:fixed;left:-9999px;top:0;display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;width:max-content;font-family:Times New Roman,Times,serif;font-size:12pt;";s.innerHTML=o.innerHTML;document.body.appendChild(s);mw=Math.max(mw,s.getBoundingClientRect().width);s.remove();});g.classList.remove("q-options-one-row","q-options-two-rows","q-options-four-rows");if(mw*4+72<=ww)g.classList.add("q-options-one-row");else if(mw*2+40<=ww)g.classList.add("q-options-two-rows");else g.classList.add("q-options-four-rows");});}catch(e){}setTimeout(function(){window.print();},420);};<' + '/script></body></html>'
+                '</div><' + 'script>(function(){function fitOpts(){try{var gs=[];document.querySelectorAll(".p-opt").forEach(function(o){if(o.parentElement&&gs.indexOf(o.parentElement)<0)gs.push(o.parentElement);});gs.forEach(function(g){var os=Array.prototype.slice.call(g.querySelectorAll(":scope > .p-opt"));if(os.length!==4)return;var ww=g.getBoundingClientRect().width||680,mw=0,hasMulti=false;os.forEach(function(o){if(o.querySelector("br,table")){hasMulti=true;return;}var s=document.createElement("div");s.style.cssText="position:fixed;left:-9999px;top:0;display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;width:max-content;font-family:\\"Times New Roman\\",Times,serif;font-size:12pt;";s.innerHTML=o.innerHTML;document.body.appendChild(s);mw=Math.max(mw,s.getBoundingClientRect().width);s.remove();});g.classList.remove("q-options-one-row","q-options-two-rows","q-options-four-rows");if(!hasMulti&&mw*4+46<=ww)g.classList.add("q-options-one-row");else if(!hasMulti&&mw*2+26<=ww)g.classList.add("q-options-two-rows");else g.classList.add("q-options-four-rows");});}catch(e){}}window.addEventListener("DOMContentLoaded",fitOpts);window.onload=function(){fitOpts();var done=function(){fitOpts();setTimeout(function(){window.print();},260);};if(document.fonts&&document.fonts.ready){document.fonts.ready.then(done,done);}else{setTimeout(done,200);}};})();<' + '/script></body></html>'
             );
             w.document.close();
         }
