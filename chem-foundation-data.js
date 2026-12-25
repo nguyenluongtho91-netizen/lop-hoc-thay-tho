@@ -85,7 +85,7 @@
                 '<h4 style="margin:12px 0 6px;color:#0f172a;">2. Quy tắc hóa trị (Bắt chéo thần tốc)</h4>' +
                 '<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px;">' +
                     'Với hợp chất <code>AₓBᵧ</code> (A có hóa trị <b>a</b>, B có hóa trị <b>b</b>):<br>' +
-                    '<b>Công thức gốc:</b> <code>x × a = y × b</code> &nbsp;⇒&nbsp; Tỉ lệ <code>x / y = b / a</code> (rút gọn tối giản).' +
+                    '<b>Công thức gốc:</b> <code>x × a = y × b</code> &nbsp;⇒&nbsp; Tỉ lệ <span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px;font-family:monospace;font-weight:700;"><span style="border-bottom:1.5px solid #0f172a;padding:0 5px;">x</span><span style="padding:0 5px;">y</span></span> = <span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px;font-family:monospace;font-weight:700;"><span style="border-bottom:1.5px solid #0f172a;padding:0 5px;">b</span><span style="padding:0 5px;">a</span></span> (rút gọn tối giản).' +
                 '</div>' +
                 '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6;">' +
                     '<b>💡 Ví dụ mẫu 1 (Lập CTHH):</b> Lập CTHH tạo bởi <code>Al</code> (hóa trị III) và nhóm <code>SO₄</code> (hóa trị II):<br>' +
