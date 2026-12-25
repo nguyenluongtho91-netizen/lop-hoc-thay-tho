@@ -134,6 +134,78 @@
                 '• <code>H₂O</code> (nước) không xếp vào acid dù có H đứng đầu.<br>' +
                 '• Kim loại nhiều hóa trị (<code>Fe</code>: II, III; <code>Cu</code>: I, II) <b>bắt buộc ghi kèm hóa trị</b> bằng số La Mã trong ngoặc: <code>Iron(III) chloride</code> (<code>FeCl₃</code>).' +
                 '</div>'
+        },
+        'l5': {
+            title: 'Bài 4: Phản ứng hóa học & Định luật bảo toàn khối lượng',
+            html:
+                '<div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:12px 14px;margin-bottom:14px;">' +
+                '<div style="font-weight:800;color:#065f46;margin-bottom:4px;">🎯 Mục tiêu bài học</div>' +
+                '<div style="color:#064e3b;font-size:14px;">Phân biệt được biến đổi vật lí và biến đổi hóa học; nắm bản chất của phản ứng hóa học và vận dụng thành thạo Định luật bảo toàn khối lượng (ĐLBTKL) để tính khối lượng chất.</div>' +
+                '</div>' +
+                '<h4 style="margin:12px 0 6px;color:#0f172a;">1. Biến đổi vật lí vs Biến đổi hóa học</h4>' +
+                '<ul style="margin:0 0 12px 18px;font-size:14px;line-height:1.65;">' +
+                '<li><b>Biến đổi vật lí:</b> Chỉ thay đổi trạng thái, hình dạng (nước đóng băng, hòa tan muối vào nước, uốn dây đồng) — <b>không có chất mới</b>.</li>' +
+                '<li><b>Biến đổi hóa học (Phản ứng hóa học):</b> Có <b>chất mới tạo thành</b>. Dấu hiệu nhận biết: đổi màu, xuất hiện kết tủa, sủi bọt khí, tỏa nhiệt / phát sáng.</li>' +
+                '<li><b>Bản chất:</b> Chỉ thay đổi liên kết giữa các nguyên tử; <b>số nguyên tử của mỗi nguyên tố trước và sau phản ứng luôn bằng nhau</b>.</li>' +
+                '</ul>' +
+                '<h4 style="margin:12px 0 6px;color:#0f172a;">2. Định luật bảo toàn khối lượng (ĐLBTKL)</h4>' +
+                '<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px;line-height:1.6;">' +
+                '<i>"Trong một phản ứng hóa học, tổng khối lượng của các chất sản phẩm bằng tổng khối lượng của các chất tham gia phản ứng."</i><br>' +
+                '<b>Công thức:</b> Với phản ứng <code>A + B → C + D</code> ta luôn có:<br>' +
+                '<code>m(A) + m(B) = m(C) + m(D)</code>' +
+                '</div>' +
+                '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.65;">' +
+                '<b>💡 Ví dụ mẫu:</b> Nung 10 g <code>CaCO₃</code> thu được 5,6 g <code>CaO</code> và khí <code>CO₂</code>. Tính khối lượng khí <code>CO₂</code> thoát ra:<br>' +
+                'Áp dụng ĐLBTKL: <code>m(CaCO₃) = m(CaO) + m(CO₂)</code><br>' +
+                '⇒ <code>m(CO₂) = 10 - 5,6 = 4,4 (g)</code>.' +
+                '</div>'
+        },
+        'l6': {
+            title: 'Bài 5: Cân bằng phương trình hóa học từng bước (từ dễ đến khó)',
+            html:
+                '<div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:12px 14px;margin-bottom:14px;">' +
+                '<div style="font-weight:800;color:#065f46;margin-bottom:4px;">🎯 Mục tiêu bài học</div>' +
+                '<div style="color:#064e3b;font-size:14px;">Biết lập phương trình hóa học (PTHH) theo 3 bước chuẩn, cân bằng nhanh các phản ứng có nhóm nguyên tử và tránh lỗi sai sửa chỉ số chân.</div>' +
+                '</div>' +
+                '<h4 style="margin:12px 0 6px;color:#0f172a;">1. Quy trình 3 bước cân bằng chuẩn</h4>' +
+                '<ol style="margin:0 0 12px 18px;font-size:14px;line-height:1.7;">' +
+                '<li><b>Viết sơ đồ phản ứng:</b> Chất tham gia <code>---&gt;</code> Chất sản phẩm.</li>' +
+                '<li><b>Tìm hệ số cân bằng:</b> Đặt hệ số <b>trước công thức hóa học</b> sao cho số nguyên tử mỗi nguyên tố ở 2 vế bằng nhau.<br>' +
+                '<i>Thứ tự ưu tiên:</i> Kim loại / Phi kim (khác H, O) → <b>H</b> → <b>O</b> (kiểm tra O cuối cùng để chốt).</li>' +
+                '<li><b>Viết phương trình hoàn chỉnh:</b> Thay mũi tên đứt thành <code>→</code> (hệ số 1 không cần ghi).</li>' +
+                '</ol>' +
+                '<h4 style="margin:12px 0 6px;color:#0f172a;">2. Hai mẹo cân bằng siêu tốc</h4>' +
+                '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.65;margin-bottom:12px;">' +
+                '• <b>Mẹo làm chẵn số lẻ (Bội chung nhỏ nhất):</b> Gặp bên 2 nguyên tử O (<code>O₂</code>), bên 3 nguyên tử O (<code>Al₂O₃</code>) → BCNN là 6 ⇒ đặt <code>3 O₂</code> và <code>2 Al₂O₃</code>, rồi cân bằng Al: <code><b>4</b>Al + <b>3</b>O₂ → <b>2</b>Al₂O₃</code>.<br>' +
+                '• <b>Mẹo giữ nguyên nhóm nguyên tử:</b> Nếu nhóm <code>SO₄</code>, <code>NO₃</code>, <code>PO₄</code>, <code>OH</code> không bị tách ra ở 2 vế, hãy coi cả nhóm là <b>1 đơn vị</b> để đếm:<br>' +
+                '<code><b>2</b>Al + <b>3</b>H₂SO₄ → Al₂(SO₄)₃ + <b>3</b>H₂↑</code> (đếm 3 nhóm SO₄ ở 2 vế!).' +
+                '</div>' +
+                '<div style="background:#fff1f2;border:1.5px solid #fda4af;border-radius:10px;padding:10px 12px;font-size:13.5px;">' +
+                '<b>⚠️ Cấm kỵ:</b> Tuyệt đối <b>không được sửa chỉ số chân</b> trong công thức (ví dụ không được viết <code>Fe + O → FeO</code> hay <code>H₂ + O → H₂O</code>). Chỉ được thêm hệ số phía trước!' +
+                '</div>'
+        },
+        'l7': {
+            title: 'Bài 6: Các loại phản ứng cơ bản (hóa hợp, phân hủy, thế, trao đổi)',
+            html:
+                '<div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:12px 14px;margin-bottom:14px;">' +
+                '<div style="font-weight:800;color:#065f46;margin-bottom:4px;">🎯 Mục tiêu bài học</div>' +
+                '<div style="color:#064e3b;font-size:14px;">Nhìn vào phương trình hóa học nhận diện ngay thuộc loại phản ứng nào (Hóa hợp, Phân hủy, Thế hay Trao đổi) và nắm điều kiện xảy ra phản ứng trao đổi.</div>' +
+                '</div>' +
+                '<div style="overflow-x:auto;margin-bottom:14px;">' +
+                '<table style="width:100%;border-collapse:collapse;font-size:13.5px;">' +
+                '<thead><tr style="background:#f1f5f9;color:#0f172a;">' +
+                '<th style="border:1px solid #cbd5e1;padding:6px 8px;">Loại phản ứng</th>' +
+                '<th style="border:1px solid #cbd5e1;padding:6px 8px;">Dạng tổng quát & Dấu hiệu</th>' +
+                '<th style="border:1px solid #cbd5e1;padding:6px 8px;">Ví dụ minh họa</th>' +
+                '</tr></thead><tbody>' +
+                '<tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><b>1. Phản ứng hóa hợp</b></td><td style="border:1px solid #cbd5e1;padding:6px 8px;"><code>A + B → C</code><br>(Nhiều chất → <b>1 chất</b> duy nhất)</td><td style="border:1px solid #cbd5e1;padding:6px 8px;"><code>CaO + H₂O → Ca(OH)₂</code><br><code>2H₂ + O₂ → 2H₂O</code></td></tr>' +
+                '<tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><b>2. Phản ứng phân hủy</b></td><td style="border:1px solid #cbd5e1;padding:6px 8px;"><code>A → B + C</code><br>(<b>1 chất</b> → Nhiều chất mới)</td><td style="border:1px solid #cbd5e1;padding:6px 8px;"><code>CaCO₃ → CaO + CO₂↑</code><br><code>2KClO₃ → 2KCl + 3O₂↑</code></td></tr>' +
+                '<tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><b>3. Phản ứng thế</b></td><td style="border:1px solid #cbd5e1;padding:6px 8px;"><code>A + BC → AC + B</code><br>(<b>Đơn chất</b> đẩy nguyên tố ra khỏi hợp chất)</td><td style="border:1px solid #cbd5e1;padding:6px 8px;"><code>Zn + 2HCl → ZnCl₂ + H₂↑</code><br><code>Fe + CuSO₄ → FeSO₄ + Cu↓</code></td></tr>' +
+                '<tr><td style="border:1px solid #cbd5e1;padding:6px 8px;"><b>4. Phản ứng trao đổi</b></td><td style="border:1px solid #cbd5e1;padding:6px 8px;"><code>AB + CD → AD + CB</code><br>(Hai <b>hợp chất</b> đổi đầu cho nhau)</td><td style="border:1px solid #cbd5e1;padding:6px 8px;"><code>NaOH + HCl → NaCl + H₂O</code><br><code>BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl</code></td></tr>' +
+                '</tbody></table></div>' +
+                '<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6;">' +
+                '<b>💡 Điều kiện xảy ra phản ứng trao đổi:</b> Sản phẩm sau phản ứng bắt buộc phải có ít nhất 1 trong 3 yếu tố: <b>Chất kết tủa (↓)</b>, <b>Chất khí (↑)</b> hoặc <b>Nước (H₂O)</b>.' +
+                '</div>'
         }
     };
 
@@ -532,6 +604,372 @@
                 text: 'Cho dãy chất: K₂O, HCl, Ca(OH)₂, Na₂SO₄, Fe₂O₃, NH₄Cl, HNO₃, Cu(OH)₂. Có bao nhiêu chất thuộc loại Base?',
                 shortAnswer: '2',
                 solution: 'Các base gồm kim loại liên kết với nhóm OH: Ca(OH)₂ và Cu(OH)₂ ⇒ có 2 chất.'
+            }
+        ],
+        'as_l5_1': [
+            {
+                id: 'cf_b4_01', type: 'mc', level: 'NB',
+                text: 'Hiện tượng nào sau đây là biến đổi hóa học?',
+                options: [
+                    { letter: 'A', text: 'Nước lỏng bay hơi thành hơi nước.' },
+                    { letter: 'B', text: 'Hòa tan đường ăn vào nước.' },
+                    { letter: 'C', text: 'Đốt cháy dây magnesium trong không khí tạo chất bột trắng.' },
+                    { letter: 'D', text: 'Cưa một thanh sắt thành nhiều đoạn nhỏ.' }
+                ],
+                correct: 'C',
+                solution: 'Đốt cháy Mg tạo ra chất mới là MgO (bột trắng) ⇒ là biến đổi hóa học. Các trường hợp còn lại không tạo chất mới.'
+            },
+            {
+                id: 'cf_b4_02', type: 'mc', level: 'NB',
+                text: 'Trong một phản ứng hóa học, yếu tố nào sau đây luôn được bảo toàn?',
+                options: [
+                    { letter: 'A', text: 'Số phân tử của các chất.' },
+                    { letter: 'B', text: 'Số nguyên tử của mỗi nguyên tố.' },
+                    { letter: 'C', text: 'Thể tích các chất khí.' },
+                    { letter: 'D', text: 'Màu sắc của các chất.' }
+                ],
+                correct: 'B',
+                solution: 'Bản chất phản ứng hóa học chỉ là sự thay đổi liên kết giữa các nguyên tử, nên số nguyên tử của mỗi nguyên tố luôn giữ nguyên.'
+            },
+            {
+                id: 'cf_b4_03', type: 'mc', level: 'NB',
+                text: 'Cho phản ứng: A + B → C + D. Công thức đúng của Định luật bảo toàn khối lượng là',
+                options: [
+                    { letter: 'A', text: 'm(A) + m(C) = m(B) + m(D)' },
+                    { letter: 'B', text: 'm(A) . m(B) = m(C) . m(D)' },
+                    { letter: 'C', text: 'm(A) + m(B) = m(C) + m(D)' },
+                    { letter: 'D', text: 'm(A) - m(B) = m(C) - m(D)' }
+                ],
+                correct: 'C',
+                solution: 'Tổng khối lượng chất tham gia (A, B) bằng tổng khối lượng sản phẩm (C, D).'
+            },
+            {
+                id: 'cf_b4_04', type: 'mc', level: 'NB',
+                text: 'Dấu hiệu nào sau đây chứng tỏ chắc chắn có phản ứng hóa học xảy ra?',
+                options: [
+                    { letter: 'A', text: 'Có chất mới tạo thành.' },
+                    { letter: 'B', text: 'Chất rắn bị nghiền thành bột.' },
+                    { letter: 'C', text: 'Nước đá tan chảy thành nước lỏng.' },
+                    { letter: 'D', text: 'Uốn cong thanh đồng.' }
+                ],
+                correct: 'A',
+                solution: 'Dấu hiệu cốt lõi của phản ứng hóa học là xuất hiện chất mới (thường biểu hiện qua đổi màu, kết tủa, sủi bọt khí, tỏa nhiệt...).'
+            },
+            {
+                id: 'cf_b4_05', type: 'mc', level: 'TH',
+                text: 'Đốt cháy hoàn toàn 4,8 g Magnesium (Mg) trong khí Oxygen thu được 8,0 g Magnesium oxide (MgO). Khối lượng khí Oxygen đã phản ứng là',
+                options: [
+                    { letter: 'A', text: '1,6 g' },
+                    { letter: 'B', text: '3,2 g' },
+                    { letter: 'C', text: '4,8 g' },
+                    { letter: 'D', text: '12,8 g' }
+                ],
+                correct: 'B',
+                solution: 'Theo ĐLBTKL: m(Mg) + m(O₂) = m(MgO) ⇒ m(O₂) = 8,0 - 4,8 = 3,2 (g).'
+            },
+            {
+                id: 'cf_b4_06', type: 'mc', level: 'TH',
+                text: 'Cho 6,5 g Zinc (Zn) tác dụng vừa đủ với 7,3 g Hydrochloric acid (HCl) thu được 13,6 g Zinc chloride (ZnCl₂) và m gam khí Hydrogen (H₂). Giá trị của m là',
+                options: [
+                    { letter: 'A', text: '0,1 g' },
+                    { letter: 'B', text: '0,2 g' },
+                    { letter: 'C', text: '0,4 g' },
+                    { letter: 'D', text: '1,2 g' }
+                ],
+                correct: 'B',
+                solution: 'Áp dụng ĐLBTKL: 6,5 + 7,3 = 13,6 + m ⇒ m = 13,8 - 13,6 = 0,2 (g).'
+            },
+            {
+                id: 'cf_b4_07', type: 'mc', level: 'TH',
+                text: 'Khi nung nóng lá đồng (Cu) trong không khí, thấy khối lượng lá đồng tăng lên. Nguyên nhân là do',
+                options: [
+                    { letter: 'A', text: 'Đồng đã hút ẩm từ không khí.' },
+                    { letter: 'B', text: 'Đồng đã kết hợp thêm với khí Oxygen trong không khí tạo CuO.' },
+                    { letter: 'C', text: 'Khối lượng không được bảo toàn khi nung nóng.' },
+                    { letter: 'D', text: 'Đồng bị nóng chảy làm tăng khối lượng.' }
+                ],
+                correct: 'B',
+                solution: 'Khi nung, xảy ra phản ứng 2Cu + O₂ → 2CuO. Khối lượng chất rắn tăng đúng bằng khối lượng khí O₂ đã kết hợp thêm.'
+            },
+            {
+                id: 'cf_b4_08', type: 'tf', level: 'TH',
+                text: 'Xét các phát biểu về phản ứng hóa học và định luật bảo toàn khối lượng:',
+                options: [
+                    { letter: 'a', text: 'Trong phản ứng hóa học, liên kết giữa các nguyên tử thay đổi làm phân tử này biến đổi thành phân tử khác.' },
+                    { letter: 'b', text: 'Khi đốt nến (paraffin), cây nến nhẹ dần đi vì định luật bảo toàn khối lượng không đúng với phản ứng cháy.' },
+                    { letter: 'c', text: 'Cho 11,2 g Fe tác dụng hết với 6,4 g S thu được 17,6 g FeS.' },
+                    { letter: 'd', text: 'Thả viên sủi C vào nước thấy sủi bọt khí mạnh, đây là dấu hiệu có biến đổi hóa học.' }
+                ],
+                tfAnswers: [true, false, true, true],
+                tfSol: [
+                    'Đúng. Đó là bản chất của phản ứng hóa học.',
+                    'Sai. Nến nhẹ đi do sản phẩm cháy (CO₂ và hơi nước) bay vào không khí; tổng khối lượng vẫn bảo toàn.',
+                    'Đúng. m(FeS) = 11,2 + 6,4 = 17,6 g.',
+                    'Đúng. Có bọt khí mới sinh ra.'
+                ],
+                solution: 'ĐLBTKL luôn đúng cho mọi phản ứng hóa học, kể cả phản ứng có khí bay ra hay hấp thụ khí.'
+            },
+            {
+                id: 'cf_b4_09', type: 'mc', level: 'VD',
+                text: 'Nung nóng 15 g đá vôi (chứa CaCO₃ và tạp chất trơ không bị phân hủy) đến khi phản ứng hoàn toàn thu được 10,6 g chất rắn và khí CO₂ thoát ra. Khối lượng khí CO₂ thu được là',
+                options: [
+                    { letter: 'A', text: '4,4 g' },
+                    { letter: 'B', text: '5,6 g' },
+                    { letter: 'C', text: '6,6 g' },
+                    { letter: 'D', text: '2,2 g' }
+                ],
+                correct: 'A',
+                solution: 'Tạp chất trơ không phản ứng nên vẫn nằm trong chất rắn sau nung. Do đó m(CO₂) = m(trước nung) - m(rắn sau nung) = 15 - 10,6 = 4,4 (g).'
+            },
+            {
+                id: 'cf_b4_10', type: 'sa', level: 'VD',
+                text: 'Cho 5,4 g Aluminium (Al) tác dụng vừa đủ với dung dịch chứa 21,9 g HCl thu được 26,7 g AlCl₃ và m gam khí H₂. Tính giá trị của m (tính theo gam).',
+                shortAnswer: '0.6',
+                solution: 'Áp dụng ĐLBTKL: 5,4 + 21,9 = 26,7 + m ⇒ m = 27,3 - 26,7 = 0,6 (g).'
+            }
+        ],
+        'as_l6_1': [
+            {
+                id: 'cf_b5_01', type: 'mc', level: 'NB',
+                text: 'Hệ số cân bằng của O₂ trong phương trình: 2H₂ + ?O₂ → 2H₂O là',
+                options: [
+                    { letter: 'A', text: '1' },
+                    { letter: 'B', text: '2' },
+                    { letter: 'C', text: '3' },
+                    { letter: 'D', text: '4' }
+                ],
+                correct: 'A',
+                solution: 'Vế phải có 2 nguyên tử O (trong 2H₂O) ⇒ vế trái cần 1 phân tử O₂. PTHH: 2H₂ + O₂ → 2H₂O.'
+            },
+            {
+                id: 'cf_b5_02', type: 'mc', level: 'NB',
+                text: 'Phương trình hóa học nào sau đây viết và cân bằng ĐÚNG?',
+                options: [
+                    { letter: 'A', text: 'Fe + O₂ → FeO₂' },
+                    { letter: 'B', text: '2Mg + O₂ → 2MgO' },
+                    { letter: 'C', text: 'Na + Cl → NaCl' },
+                    { letter: 'D', text: 'H₂ + O → H₂O' }
+                ],
+                correct: 'B',
+                solution: '2Mg + O₂ → 2MgO đúng cả công thức lẫn hệ số. Các câu A, C, D tự ý sửa sai công thức hóa học của chất.'
+            },
+            {
+                id: 'cf_b5_03', type: 'mc', level: 'NB',
+                text: 'Trong phương trình: Fe + ?HCl → FeCl₂ + H₂, hệ số thích hợp điền vào dấu ? là',
+                options: [
+                    { letter: 'A', text: '1' },
+                    { letter: 'B', text: '2' },
+                    { letter: 'C', text: '3' },
+                    { letter: 'D', text: '4' }
+                ],
+                correct: 'B',
+                solution: 'Vế phải có 2 nguyên tử Cl và 2 nguyên tử H ⇒ đặt hệ số 2 trước HCl: Fe + 2HCl → FeCl₂ + H₂.'
+            },
+            {
+                id: 'cf_b5_04', type: 'mc', level: 'NB',
+                text: 'Khi cân bằng phương trình hóa học, ta chỉ được phép thay đổi yếu tố nào?',
+                options: [
+                    { letter: 'A', text: 'Chỉ số chân của các nguyên tử.' },
+                    { letter: 'B', text: 'Hệ số đứng trước mỗi công thức hóa học.' },
+                    { letter: 'C', text: 'Thay đổi công thức của sản phẩm cho dễ cân bằng.' },
+                    { letter: 'D', text: 'Thêm bớt nguyên tố mới vào phương trình.' }
+                ],
+                correct: 'B',
+                solution: 'Quy tắc vàng: Chỉ được thêm hoặc điều chỉnh hệ số đứng trước công thức hóa học, tuyệt đối không sửa chỉ số chân.'
+            },
+            {
+                id: 'cf_b5_05', type: 'mc', level: 'TH',
+                text: 'Tổng các hệ số nguyên tối giản trong phương trình: Al + O₂ → Al₂O₃ là',
+                options: [
+                    { letter: 'A', text: '7' },
+                    { letter: 'B', text: '8' },
+                    { letter: 'C', text: '9' },
+                    { letter: 'D', text: '10' }
+                ],
+                correct: 'C',
+                solution: 'PTHH: 4Al + 3O₂ → 2Al₂O₃. Tổng hệ số = 4 + 3 + 2 = 9.'
+            },
+            {
+                id: 'cf_b5_06', type: 'mc', level: 'TH',
+                text: 'Hệ số cân bằng lần lượt của các chất trong phương trình: Fe₂O₃ + CO → Fe + CO₂ là',
+                options: [
+                    { letter: 'A', text: '1, 2, 2, 2' },
+                    { letter: 'B', text: '1, 3, 2, 3' },
+                    { letter: 'C', text: '2, 3, 4, 3' },
+                    { letter: 'D', text: '1, 3, 1, 3' }
+                ],
+                correct: 'B',
+                solution: 'Mỗi phân tử CO lấy 1 nguyên tử O để thành CO₂. Fe₂O₃ có 3 nguyên tử O ⇒ cần 3CO tạo 3CO₂ và 2Fe: Fe₂O₃ + 3CO → 2Fe + 3CO₂.'
+            },
+            {
+                id: 'cf_b5_07', type: 'mc', level: 'TH',
+                text: 'Cân bằng phương trình: Al + H₂SO₄ → Al₂(SO₄)₃ + H₂. Hệ số của H₂SO₄ và H₂ lần lượt là',
+                options: [
+                    { letter: 'A', text: '2 và 3' },
+                    { letter: 'B', text: '3 và 3' },
+                    { letter: 'C', text: '3 và 2' },
+                    { letter: 'D', text: '6 và 3' }
+                ],
+                correct: 'B',
+                solution: 'Nhẩm theo nhóm SO₄: vế phải có 3 nhóm SO₄ ⇒ đặt 3 vào H₂SO₄ ⇒ có 6 H ⇒ đặt 3 vào H₂. PTHH: 2Al + 3H₂SO₄ → Al₂(SO₄)₃ + 3H₂.'
+            },
+            {
+                id: 'cf_b5_08', type: 'tf', level: 'TH',
+                text: 'Kiểm tra việc cân bằng các phương trình hóa học sau:',
+                options: [
+                    { letter: 'a', text: '3Fe + 2O₂ → Fe₃O₄ đã cân bằng đúng.' },
+                    { letter: 'b', text: '2KMnO₄ → K₂MnO₄ + MnO₂ + 2O₂ đã cân bằng đúng.' },
+                    { letter: 'c', text: 'Ca(OH)₂ + 2HCl → CaCl₂ + 2H₂O đã cân bằng đúng.' },
+                    { letter: 'd', text: '4P + 5O₂ → 2P₂O₅ có tổng hệ số bằng 11.' }
+                ],
+                tfAnswers: [true, false, true, true],
+                tfSol: [
+                    'Đúng. 2 vế đều có 3 Fe và 4 O.',
+                    'Sai. Vế trái có 8 O; vế phải nếu đặt 2O₂ sẽ thành 4 + 2 + 4 = 10 O. Đúng phải là 1 O₂.',
+                    'Đúng. 1 Ca, 2 Cl, 4 H, 2 O ở cả 2 vế.',
+                    'Đúng. Tổng hệ số = 4 + 5 + 2 = 11.'
+                ],
+                solution: 'Luôn kiểm tra lại tổng số nguyên tử O ở hai vế sau khi đặt hệ số.'
+            },
+            {
+                id: 'cf_b5_09', type: 'mc', level: 'VD',
+                text: 'Cho sơ đồ phản ứng: FeS₂ + O₂ → Fe₂O₃ + SO₂. Sau khi cân bằng với các hệ số nguyên tối giản, hệ số của O₂ là',
+                options: [
+                    { letter: 'A', text: '7' },
+                    { letter: 'B', text: '11' },
+                    { letter: 'C', text: '8' },
+                    { letter: 'D', text: '15' }
+                ],
+                correct: 'B',
+                solution: 'PTHH: 4FeS₂ + 11O₂ → 2Fe₂O₃ + 8SO₂. Kiểm tra O: vế phải có 2 . 3 + 8 . 2 = 22 nguyên tử O ⇒ cần 11 O₂.'
+            },
+            {
+                id: 'cf_b5_10', type: 'sa', level: 'VD',
+                text: 'Tính tổng tất cả các hệ số nguyên tối giản của phương trình: C₂H₆ + O₂ → CO₂ + H₂O.',
+                shortAnswer: '19',
+                solution: 'Cân bằng: 2C₂H₆ + 7O₂ → 4CO₂ + 6H₂O. Tổng hệ số = 2 + 7 + 4 + 6 = 19.'
+            }
+        ],
+        'as_l7_1': [
+            {
+                id: 'cf_b6_01', type: 'mc', level: 'NB',
+                text: 'Phản ứng CaO + H₂O → Ca(OH)₂ thuộc loại phản ứng nào?',
+                options: [
+                    { letter: 'A', text: 'Phản ứng hóa hợp' },
+                    { letter: 'B', text: 'Phản ứng phân hủy' },
+                    { letter: 'C', text: 'Phản ứng thế' },
+                    { letter: 'D', text: 'Phản ứng trao đổi' }
+                ],
+                correct: 'A',
+                solution: 'Từ 2 chất ban đầu (CaO và H₂O) sinh ra 1 chất duy nhất là Ca(OH)₂ ⇒ phản ứng hóa hợp.'
+            },
+            {
+                id: 'cf_b6_02', type: 'mc', level: 'NB',
+                text: 'Phản ứng nào sau đây là phản ứng phân hủy?',
+                options: [
+                    { letter: 'A', text: '2H₂ + O₂ → 2H₂O' },
+                    { letter: 'B', text: '2KClO₃ → 2KCl + 3O₂' },
+                    { letter: 'C', text: 'Fe + 2HCl → FeCl₂ + H₂' },
+                    { letter: 'D', text: 'NaOH + HCl → NaCl + H₂O' }
+                ],
+                correct: 'B',
+                solution: 'Từ 1 chất ban đầu (KClO₃) tạo ra 2 chất mới (KCl và O₂) ⇒ phản ứng phân hủy.'
+            },
+            {
+                id: 'cf_b6_03', type: 'mc', level: 'NB',
+                text: 'Phản ứng Zn + CuSO₄ → ZnSO₄ + Cu thuộc loại phản ứng nào?',
+                options: [
+                    { letter: 'A', text: 'Phản ứng hóa hợp' },
+                    { letter: 'B', text: 'Phản ứng phân hủy' },
+                    { letter: 'C', text: 'Phản ứng thế' },
+                    { letter: 'D', text: 'Phản ứng trao đổi' }
+                ],
+                correct: 'C',
+                solution: 'Đơn chất Zn đã thay thế nguyên tố Cu trong hợp chất CuSO₄ ⇒ phản ứng thế.'
+            },
+            {
+                id: 'cf_b6_04', type: 'mc', level: 'NB',
+                text: 'Phản ứng BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl thuộc loại phản ứng nào?',
+                options: [
+                    { letter: 'A', text: 'Phản ứng hóa hợp' },
+                    { letter: 'B', text: 'Phản ứng phân hủy' },
+                    { letter: 'C', text: 'Phản ứng thế' },
+                    { letter: 'D', text: 'Phản ứng trao đổi' }
+                ],
+                correct: 'D',
+                solution: 'Hai hợp chất BaCl₂ và Na₂SO₄ trao đổi thành phần cấu tạo cho nhau tạo kết tủa BaSO₄ ⇒ phản ứng trao đổi.'
+            },
+            {
+                id: 'cf_b6_05', type: 'mc', level: 'TH',
+                text: 'Điều kiện để phản ứng trao đổi giữa các dung dịch chất điện li xảy ra là sản phẩm phải có ít nhất một chất',
+                options: [
+                    { letter: 'A', text: 'dễ tan trong nước.' },
+                    { letter: 'B', text: 'kết tủa, chất khí hoặc chất điện li yếu (như H₂O).' },
+                    { letter: 'C', text: 'là kim loại tự do.' },
+                    { letter: 'D', text: 'có màu xanh lam.' }
+                ],
+                correct: 'B',
+                solution: 'Phản ứng trao đổi xảy ra khi tạo thành kết tủa (↓), chất khí (↑) hoặc nước (H₂O).'
+            },
+            {
+                id: 'cf_b6_06', type: 'mc', level: 'TH',
+                text: 'Cặp chất nào sau đây KHÔNG xảy ra phản ứng trao đổi trong dung dịch?',
+                options: [
+                    { letter: 'A', text: 'NaOH và H₂SO₄' },
+                    { letter: 'B', text: 'Na₂CO₃ và HCl' },
+                    { letter: 'C', text: 'NaCl và KNO₃' },
+                    { letter: 'D', text: 'AgNO₃ và NaCl' }
+                ],
+                correct: 'C',
+                solution: 'NaCl + KNO₃ nếu đổi đầu tạo NaNO₃ và KCl đều tan tốt, không có kết tủa, khí hay nước ⇒ không phản ứng.'
+            },
+            {
+                id: 'cf_b6_07', type: 'mc', level: 'TH',
+                text: 'Trong các phản ứng sau, phản ứng nào KHÔNG phải phản ứng thế?',
+                options: [
+                    { letter: 'A', text: 'Fe + 2HCl → FeCl₂ + H₂' },
+                    { letter: 'B', text: '2Al + 3CuCl₂ → 2AlCl₃ + 3Cu' },
+                    { letter: 'C', text: 'CuO + H₂ → Cu + H₂O' },
+                    { letter: 'D', text: 'CuO + 2HCl → CuCl₂ + H₂O' }
+                ],
+                correct: 'D',
+                solution: 'CuO + 2HCl → CuCl₂ + H₂O diễn ra giữa 2 hợp chất ⇒ là phản ứng trao đổi, không phải phản ứng thế.'
+            },
+            {
+                id: 'cf_b6_08', type: 'tf', level: 'TH',
+                text: 'Xét phân loại các phản ứng hóa học sau:',
+                options: [
+                    { letter: 'a', text: '2Fe(OH)₃ → Fe₂O₃ + 3H₂O là phản ứng phân hủy.' },
+                    { letter: 'b', text: '4Na + O₂ → 2Na₂O là phản ứng hóa hợp.' },
+                    { letter: 'c', text: 'CaCO₃ + 2HCl → CaCl₂ + CO₂↑ + H₂O xảy ra được vì có khí CO₂ và H₂O tạo thành.' },
+                    { letter: 'd', text: '2KMnO₄ → K₂MnO₄ + MnO₂ + O₂ là phản ứng thế.' }
+                ],
+                tfAnswers: [true, true, true, false],
+                tfSol: [
+                    'Đúng. 1 chất (Fe(OH)₃) phân hủy thành 2 chất.',
+                    'Đúng. 2 chất kết hợp tạo 1 chất duy nhất.',
+                    'Đúng. Thỏa mãn điều kiện phản ứng trao đổi.',
+                    'Sai. Từ 1 chất KMnO₄ tạo 3 chất ⇒ là phản ứng phân hủy.'
+                ],
+                solution: 'Dựa vào số chất trước/sau và bản chất đơn chất hay hợp chất để phân loại nhanh.'
+            },
+            {
+                id: 'cf_b6_09', type: 'mc', level: 'VD',
+                text: 'Cho các phản ứng: (1) S + O₂ → SO₂; (2) CaCO₃ → CaO + CO₂; (3) Mg + H₂SO₄ → MgSO₄ + H₂; (4) FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl. Thứ tự loại phản ứng lần lượt là',
+                options: [
+                    { letter: 'A', text: 'Hóa hợp – Phân hủy – Thế – Trao đổi' },
+                    { letter: 'B', text: 'Hóa hợp – Thế – Phân hủy – Trao đổi' },
+                    { letter: 'C', text: 'Phân hủy – Hóa hợp – Thế – Trao đổi' },
+                    { letter: 'D', text: 'Hóa hợp – Phân hủy – Trao đổi – Thế' }
+                ],
+                correct: 'A',
+                solution: '(1) Hóa hợp (2→1); (2) Phân hủy (1→2); (3) Thế (đơn chất Mg đẩy H); (4) Trao đổi (tạo kết tủa Fe(OH)₃).'
+            },
+            {
+                id: 'cf_b6_10', type: 'sa', level: 'VD',
+                text: 'Cho các cặp chất trộn với nhau trong dung dịch: (1) Ba(NO₃)₂ + Na₂SO₄; (2) NaCl + K₂SO₄; (3) KOH + HNO₃; (4) CaCO₃ + HCl; (5) Na₂SO₄ + HCl. Có bao nhiêu cặp xảy ra phản ứng hóa học?',
+                shortAnswer: '3',
+                solution: 'Các cặp phản ứng được là: (1) tạo kết tủa BaSO₄↓; (3) tạo H₂O; (4) tạo khí CO₂↑ và H₂O. Cặp (2) và (5) không tạo kết tủa/khí/nước ⇒ có 3 cặp.'
             }
         ]
     };

@@ -8,15 +8,15 @@
     function lsk() { return LSK0 + (isStu() ? '_stu' : ''); }
     function lsq() { return LSQ0 + (isStu() ? '_stu' : ''); }
     var SUBJ = [
-        ['Toán','🧮',[1,2,3,4,5,6,7,8,9,10,11,12]], ['Tiếng Việt','📖',[1,2,3,4,5]], 
-        ['Tiếng Anh','🔤',[3,4,5,6,7,8,9,10,11,12]], ['Đạo đức','🌱',[1,2,3,4,5]], ['Giáo dục công dân','⚖️',[6,7,8,9]],
-        ['Tự nhiên và Xã hội','🌿',[1,2,3]], ['Khoa học','🔬',[4,5]], ['Khoa học tự nhiên','🧪',[6,7,8,9]],
-        ['Lịch sử và Địa lí','🗺️',[4,5,6,7,8,9]], ['Vật lí','⚛️',[6,7,8,9,10,11,12]], ['Hóa học','⚗️',[6,7,8,9,10,11,12]], ['Sinh học','🧬',[6,7,8,9,10,11,12]],
-        ['Lịch sử','🏛️',[6,7,8,9,10,11,12]], ['Địa lí','🌏',[6,7,8,9,10,11,12]], ['Giáo dục kinh tế và pháp luật','⚖️',[10,11,12]],
-        ['Tin học','💻',[3,4,5,6,7,8,9,10,11,12]], ['Công nghệ','🔧',[3,4,5,6,7,8,9,10,11,12]],
-         ['Giáo dục quốc phòng và an ninh','🛡️',[10,11,12]],
-         
-        
+        ['Toán', '🧮', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ['Tiếng Việt', '📖', [1, 2, 3, 4, 5]],
+        ['Tiếng Anh', '🔤', [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ['Đạo đức', '🌱', [1, 2, 3, 4, 5]], ['Giáo dục công dân', '⚖️', [6, 7, 8, 9]],
+        ['Tự nhiên và Xã hội', '🌿', [1, 2, 3]], ['Khoa học', '🔬', [4, 5]], ['Khoa học tự nhiên', '🧪', [6, 7, 8, 9]],
+        ['Lịch sử và Địa lí', '🗺️', [4, 5, 6, 7, 8, 9]], ['Vật lí', '⚛️', [6, 7, 8, 9, 10, 11, 12]], ['Hóa học', '⚗️', [6, 7, 8, 9, 10, 11, 12]], ['Sinh học', '🧬', [6, 7, 8, 9, 10, 11, 12]],
+        ['Lịch sử', '🏛️', [6, 7, 8, 9, 10, 11, 12]], ['Địa lí', '🌏', [6, 7, 8, 9, 10, 11, 12]], ['Giáo dục kinh tế và pháp luật', '⚖️', [10, 11, 12]],
+        ['Tin học', '💻', [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ['Công nghệ', '🔧', [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+        ['Giáo dục quốc phòng và an ninh', '🛡️', [10, 11, 12]],
+
+
     ];
     /* Danh sách bài mẫu (# = tên chương). Các môn/lớp chưa có sẵn: giáo viên bấm "Thêm bài". Có thể sửa/xóa từng bài. */
     var CUR = {
@@ -76,7 +76,7 @@
             st.perms = s.perms || null;
             st.noAutoSub = (s.noAutoSub && typeof s.noAutoSub === 'object') ? s.noAutoSub : {};
             st.noAutoExam = (s.noAutoExam && typeof s.noAutoExam === 'object') ? s.noAutoExam : {};
-        } catch (e) {}
+        } catch (e) { }
     }
     loadSt();
 
@@ -144,7 +144,7 @@
             try {
                 var raw = localStorage.getItem('matrix_bank_student_perms_v1');
                 if (raw) p = JSON.parse(raw);
-            } catch (e) {}
+            } catch (e) { }
         }
         var def = defaultPerms();
         if (!p) return def;
@@ -189,14 +189,14 @@
         try {
             var a = window.CloudSync && window.CloudSync.api ? window.CloudSync.api : null;
             if (a && a.req) {
-                a.req('PUT', 's', 'bank/perms?print=silent', newPerms).catch(function () {});
+                a.req('PUT', 's', 'bank/perms?print=silent', newPerms).catch(function () { });
                 return;
             }
             if (window.__CLOUD_CONFIG__ && window.__CLOUD_CONFIG__.u && window.__CLOUD_CONFIG__.p) {
                 var url = String(window.__CLOUD_CONFIG__.u).replace(/\/+$/, '') + '/s/' + window.__CLOUD_CONFIG__.p + '/bank/perms.json?print=silent';
-                fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newPerms) }).catch(function () {});
+                fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newPerms) }).catch(function () { });
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function pullPermsFast() {
@@ -204,7 +204,7 @@
         try {
             var a = window.CloudSync && window.CloudSync.api ? window.CloudSync.api : null;
             if (a && a.req) pReq = a.req('GET', 's', 'bank/perms');
-        } catch (e) {}
+        } catch (e) { }
         if (!pReq && window.__CLOUD_CONFIG__ && window.__CLOUD_CONFIG__.u && window.__CLOUD_CONFIG__.p) {
             var url = String(window.__CLOUD_CONFIG__.u).replace(/\/+$/, '') + '/s/' + window.__CLOUD_CONFIG__.p + '/bank/perms.json';
             pReq = fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
@@ -213,22 +213,22 @@
         return pReq.then(function (p) {
             if (p && typeof p === 'object' && (p.global || p.classes || p.students || p.allowedSubjects)) {
                 st.perms = p;
-                try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(p)); } catch (e) {}
+                try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(p)); } catch (e) { }
             }
             syncBankBtnVisibility();
-            try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) {}
+            try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) { }
             if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true);
         }).catch(function () { syncBankBtnVisibility(); });
     }
 
     function savePerms(newPerms) {
         st.perms = newPerms;
-        try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(newPerms)); } catch (e) {}
+        try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(newPerms)); } catch (e) { }
         save();
         pushPermsNow(newPerms);
         syncBankBtnVisibility();
-        try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) {}
-        try { BS.touch(true); } catch (e) {}
+        try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) { }
+        try { BS.touch(true); } catch (e) { }
     }
 
     function getStudentName() {
@@ -236,12 +236,12 @@
         try {
             var id = (typeof getStudentIdentity === 'function' ? getStudentIdentity() : null) || {};
             name = id.name || '';
-        } catch (e) {}
+        } catch (e) { }
         if (!name) {
             try {
                 var el = document.getElementById('main-fullname-input');
                 if (el) name = el.value || '';
-            } catch (e) {}
+            } catch (e) { }
         }
         if (!name) {
             try {
@@ -250,7 +250,7 @@
                     var p = JSON.parse(raw);
                     if (p && p.HS && p.HS.fullName) name = p.HS.fullName;
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
         return (name || '').trim();
     }
@@ -260,12 +260,12 @@
         try {
             var id = (typeof getStudentIdentity === 'function' ? getStudentIdentity() : null) || {};
             cls = id.cls || '';
-        } catch (e) {}
+        } catch (e) { }
         if (!cls) {
             try {
                 var el = document.getElementById('main-class-input');
                 if (el) cls = el.value || '';
-            } catch (e) {}
+            } catch (e) { }
         }
         if (!cls) {
             try {
@@ -274,7 +274,7 @@
                     var p = JSON.parse(raw);
                     if (p && p.HS && p.HS.className) cls = p.HS.className;
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
         return (cls || '').trim();
     }
@@ -304,12 +304,12 @@
         try {
             var id = (typeof getStudentIdentity === 'function' ? getStudentIdentity() : null) || {};
             myCode = String(id.code || id.studentCode || '').trim().toLowerCase();
-        } catch (e) {}
+        } catch (e) { }
         if (!myCode) {
             try {
                 var sess = JSON.parse(localStorage.getItem('hs_active_session_v1') || 'null');
                 if (sess && sess.code) myCode = String(sess.code).trim().toLowerCase();
-            } catch (e) {}
+            } catch (e) { }
         }
         if (!myCode) {
             try {
@@ -318,7 +318,7 @@
                     var pu = JSON.parse(rawU);
                     if (pu && pu.HS && pu.HS.code) myCode = String(pu.HS.code).trim().toLowerCase();
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
         try {
             var myMap = JSON.parse(localStorage.getItem('matrix_my_classes_v1') || '{}');
@@ -344,7 +344,7 @@
                 }
                 if (hit) addRec(c.name, c.grade || c.name);
             });
-        } catch (e) {}
+        } catch (e) { }
         try {
             var localCls = (typeof classesData !== 'undefined' && Array.isArray(classesData)) ? classesData : JSON.parse(localStorage.getItem('matrix_classes_v1') || '[]');
             if (Array.isArray(localCls)) {
@@ -360,7 +360,7 @@
                     if (hit) addRec(c.name, c.grade || c.name);
                 });
             }
-        } catch (e) {}
+        } catch (e) { }
         return recs;
     }
 
@@ -481,7 +481,7 @@
     var _thDocsMeta = {};
     var _thDocsLoaded = false;
     var LS_TH_META = 'matrix_bank_theory_meta_v1';
-    try { var _tm0 = JSON.parse(localStorage.getItem(LS_TH_META) || '{}'); if (_tm0 && typeof _tm0 === 'object') _thDocsMeta = _tm0; } catch (e) {}
+    try { var _tm0 = JSON.parse(localStorage.getItem(LS_TH_META) || '{}'); if (_tm0 && typeof _tm0 === 'object') _thDocsMeta = _tm0; } catch (e) { }
     function thApi() { return window.CloudSync && window.CloudSync.api; }
     function thKey(k) { return String(k || '').replace(/[.$#\[\]\/\u0000-\u001f\u007f]/g, '_'); }
     function thLoadMeta(force) {
@@ -491,9 +491,9 @@
         _thDocsLoaded = true;
         a.req('GET', 's', 'bank_theory_meta?cb=' + Date.now()).then(function (d) {
             _thDocsMeta = (d && typeof d === 'object') ? d : {};
-            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) {}
+            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) { }
             if (typeof render === 'function') render(true);
-        }).catch(function () {});
+        }).catch(function () { });
     }
     function thFmtSize(b) {
         b = Number(b) || 0;
@@ -522,7 +522,7 @@
                     a.req('PUT', 's', 'bank_theory_meta/' + ek, meta)
                 ]).then(function () {
                     _thDocsMeta[ek] = meta;
-                    try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) {}
+                    try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) { }
                     if (typeof showAppToast === 'function') showAppToast('✅ Đã tải lên: ' + file.name, 'success');
                     if (typeof render === 'function') render(true);
                 }).catch(function (err) {
@@ -570,7 +570,7 @@
             a.req('DELETE', 's', 'bank_theory_meta/' + ek)
         ]).then(function () {
             delete _thDocsMeta[ek];
-            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) {}
+            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) { }
             if (typeof showAppToast === 'function') showAppToast('🗑️ Đã xóa tài liệu!', 'success');
             if (typeof render === 'function') render(true);
         }).catch(function () { alert('Lỗi xóa tài liệu.'); });
@@ -608,7 +608,7 @@
                 list = classesData;
             }
             if (Array.isArray(list)) {
-                list.forEach(function(c) {
+                list.forEach(function (c) {
                     if (c && c.name) {
                         var cName = String(c.name).trim();
                         res.classes.push({
@@ -618,7 +618,7 @@
                             count: Array.isArray(c.students) ? c.students.length : 0
                         });
                         if (Array.isArray(c.students)) {
-                            c.students.forEach(function(s) {
+                            c.students.forEach(function (s) {
                                 if (s && s.name) {
                                     res.students.push({
                                         id: s.id,
@@ -631,11 +631,11 @@
                     }
                 });
             }
-        } catch (e) {}
+        } catch (e) { }
         return res;
     }
-try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; st.q = st.q || {}; localStorage.setItem(LSK0 + '_c137', '1'); } } catch (e) {}
-    function save() { try { localStorage.setItem(lsk(), JSON.stringify(st)); } catch (e) {} if (!applying) BS.touch(false); }
+    try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; st.q = st.q || {}; localStorage.setItem(LSK0 + '_c137', '1'); } } catch (e) { }
+    function save() { try { localStorage.setItem(lsk(), JSON.stringify(st)); } catch (e) { } if (!applying) BS.touch(false); }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function isStu() { return document.body.classList.contains('is-student'); }
     function subjects() {
@@ -856,7 +856,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         try {
             var cards = body.querySelectorAll('.bk-card');
             for (var ci = 0; ci < cards.length; ci++) if (cards[ci].getAttribute('data-sj') === n) { cards[ci].classList.add('bk-flash'); if (cards[ci].scrollIntoView) cards[ci].scrollIntoView({ block: 'nearest' }); break; }
-        } catch (e) {}
+        } catch (e) { }
     }
     var ARW = 'bk-mv';
     function crumb() {
@@ -907,7 +907,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             s.saved[k] = r.t || 0;
         });
         persist(s);   /* đưa dữ liệu cũ còn trong localStorage (nếu có) sang IndexedDB */
-        if (changed) { try { if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true); } catch (e) {} }
+        if (changed) { try { if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true); } catch (e) { } }
     }
     function persist(s) {
         s.chain = s.chain.then(function () { return s.loadP; }).then(function () { return s.dbP; }).then(function (db) {
@@ -915,7 +915,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             if (!snap) return;
             if (!db) {   /* trình duyệt không có IndexedDB: thử localStorage, nếu đầy thì chỉ giữ tạm trong phiên */
                 try { localStorage.setItem(s.name, JSON.stringify(snap)); }
-                catch (e) { if (!s.warned) { s.warned = true; try { status('⚠ Trình duyệt không cho lưu lâu dài: ngân hàng đề chỉ giữ tạm đến khi đóng trang. Hãy bấm ĐỒNG BỘ LÊN để lưu lên máy chủ.'); setTimeout(unstatus, 7000); } catch (e2) {} } }
+                catch (e) { if (!s.warned) { s.warned = true; try { status('⚠ Trình duyệt không cho lưu lâu dài: ngân hàng đề chỉ giữ tạm đến khi đóng trang. Hãy bấm ĐỒNG BỘ LÊN để lưu lên máy chủ.'); setTimeout(unstatus, 7000); } catch (e2) { } } }
                 return;
             }
             return new Promise(function (res) {
@@ -928,10 +928,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                             if (s.saved[k] !== t) { os.put({ k: k, q: snap[k].q || [], t: t }); s.saved[k] = t; }
                         });
                     };
-                    tx.oncomplete = function () { try { localStorage.removeItem(s.name); } catch (e) {} res(true); };
+                    tx.oncomplete = function () { try { localStorage.removeItem(s.name); } catch (e) { } res(true); };
                     tx.onabort = tx.onerror = function () {
                         s.saved = {};
-                        if (!s.warned) { s.warned = true; try { status('⚠ Không ghi được vào bộ nhớ trình duyệt (có thể ổ đĩa đầy). Hãy bấm ĐỒNG BỘ LÊN để lưu lên máy chủ.'); setTimeout(unstatus, 7000); } catch (e2) {} }
+                        if (!s.warned) { s.warned = true; try { status('⚠ Không ghi được vào bộ nhớ trình duyệt (có thể ổ đĩa đầy). Hãy bấm ĐỒNG BỘ LÊN để lưu lên máy chủ.'); setTimeout(unstatus, 7000); } catch (e2) { } }
                         res(false);
                     };
                 } catch (e) { res(false); }
@@ -942,13 +942,13 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
     function readQ() {
         var mk = lsq();
         if (qMem && qMemFor === mk) return qMem;
-        var o = {}; try { o = JSON.parse(localStorage.getItem(mk) || '{}') || {}; } catch (e) {}
+        var o = {}; try { o = JSON.parse(localStorage.getItem(mk) || '{}') || {}; } catch (e) { }
         qMem = o; qMemFor = mk;
         var s = qdb(); applyRec(s);
         return qMem;
     }
     function writeQ(o) { qMem = o; qMemFor = lsq(); persist(qdb()); return true; }
-    try { readQ(); } catch (e) {}   /* mở IndexedDB và nạp dữ liệu ngay khi tải trang */
+    try { readQ(); } catch (e) { }   /* mở IndexedDB và nạp dữ liệu ngay khi tải trang */
     function getQuestions(key) { var o = readQ(); return (o[key] && o[key].q) ? o[key].q : []; }
     function lvCount(arr) { var c = { NB: 0, TH: 0, VD: 0, VDC: 0 }; arr.forEach(function (x) { if (c[x.level] != null) c[x.level]++; }); return c; }
     function saveQuestions(key, arr) {
@@ -1005,7 +1005,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
     }
     function fmtQ(t) {
         t = String(t == null ? '' : t);
-        try { if (typeof window.formatMathAndChemHTML === 'function') return window.formatMathAndChemHTML(t); } catch (e) {}
+        try { if (typeof window.formatMathAndChemHTML === 'function') return window.formatMathAndChemHTML(t); } catch (e) { }
         return esc(t);
     }
     /* [CODE143] Hình vẽ trong câu hỏi / đáp án / lời giải tự động căn giữa. Ảnh công thức nhỏ nằm trong dòng chữ giữ nguyên. */
@@ -1129,7 +1129,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (editIdx >= 0 && editDirty && !confirm('Câu đang sửa chưa được lưu. Bỏ thay đổi và sửa câu khác?')) return;
         editIdx = i; editHolder = []; editDirty = false; render(true);
         var f = body.querySelector('[data-edit-form]');
-        if (f) { try { f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} var tx = f.querySelector('[data-f="text"]'); if (tx) { try { tx.focus({ preventScroll: true }); } catch (e) { tx.focus(); } } }
+        if (f) { try { f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } var tx = f.querySelector('[data-f="text"]'); if (tx) { try { tx.focus({ preventScroll: true }); } catch (e) { tx.focus(); } } }
     }
     function cancelEdit() {
         if (editDirty && !confirm('Bỏ các thay đổi chưa lưu của câu này?')) return;
@@ -1193,21 +1193,21 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             Object.keys(st.q || {}).forEach(function (k) { totalAllQ += (st.q[k] || 0); });
             var bannerHtml = '<div class="bk-banner">' +
                 '<svg class="bk-bn-art" width="170" height="120" viewBox="0 0 170 120" fill="none">' +
-                  '<polygon points="120,14 146,29 146,59 120,74 94,59 94,29" stroke="#6ee7b7" stroke-width="2.5"/>' +
-                  '<circle cx="120" cy="44" r="14" stroke="#6ee7b7" stroke-width="2"/>' +
-                  '<path d="M36 92 Q 62 18 88 92" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>' +
+                '<polygon points="120,14 146,29 146,59 120,74 94,59 94,29" stroke="#6ee7b7" stroke-width="2.5"/>' +
+                '<circle cx="120" cy="44" r="14" stroke="#6ee7b7" stroke-width="2"/>' +
+                '<path d="M36 92 Q 62 18 88 92" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>' +
                 '</svg>' +
                 '<div class="bk-bn-l">' +
-                  '<div class="bk-bn-tag">✨ Ngân Hàng Đề Chuẩn GDPT 2018</div>' +
-                  '<h2 class="bk-bn-h">' + (stu ? 'Chọn Môn Tự Luyện' : 'Kho Ngân Hàng Câu Hỏi &amp; Tự Luyện') + '</h2>' +
-                  '<p class="bk-bn-p">' + (stu ? 'Luyện tập theo từng Chương, Bài học &amp; Dạng bài với hướng dẫn giải chi tiết.' : 'Tổ chức khoa học theo <b>Chương › Bài học › Dạng bài</b> • Hiện có <b>' + totalAllQ + ' câu hỏi</b> trong kho.') + '</p>' +
+                '<div class="bk-bn-tag">✨ Ngân Hàng Đề Chuẩn GDPT 2018</div>' +
+                '<h2 class="bk-bn-h">' + (stu ? 'Chọn Môn Tự Luyện' : 'Kho Ngân Hàng Câu Hỏi &amp; Tự Luyện') + '</h2>' +
+                '<p class="bk-bn-p">' + (stu ? 'Luyện tập theo từng Chương, Bài học &amp; Dạng bài với hướng dẫn giải chi tiết.' : 'Tổ chức khoa học theo <b>Chương › Bài học › Dạng bài</b> • Hiện có <b>' + totalAllQ + ' câu hỏi</b> trong kho.') + '</p>' +
                 '</div>' +
                 (stu ? '' : '<div class="bk-bn-acts">' +
-                  '<button class="bk-b bk-perm-btn" data-bkperm="1" title="Thiết lập môn học, khối lớp, chương và dạng bài học sinh được xem">🛡️ CẤP QUYỀN HỌC SINH</button>' +
-                  '<button class="bk-b bk-bn-sub" data-bkexp="1" title="Tải file sao lưu toàn bộ ngân hàng đề về máy">💾 Sao lưu</button>' +
-                  '<button class="bk-b bk-bn-sub" data-bkimp="1" title="Khôi phục từ file sao lưu">📥 Khôi phục</button>' +
-                '</div>') +
-              '</div>';
+                    '<button class="bk-b bk-perm-btn" data-bkperm="1" title="Thiết lập môn học, khối lớp, chương và dạng bài học sinh được xem">🛡️ CẤP QUYỀN HỌC SINH</button>' +
+                    '<button class="bk-b bk-bn-sub" data-bkexp="1" title="Tải file sao lưu toàn bộ ngân hàng đề về máy">💾 Sao lưu</button>' +
+                    '<button class="bk-b bk-bn-sub" data-bkimp="1" title="Khôi phục từ file sao lưu">📥 Khôi phục</button>' +
+                    '</div>') +
+                '</div>';
             if (stu && !l.length) {
                 h = '<div class="bk-stage">' + crumb() + BS.barHtml() + bannerHtml + '<div class="bk-empty"><b>🔒 Chưa được cấp quyền Tự luyện</b><span>Thầy chưa mở môn Tự luyện cho lớp hoặc tài khoản của em. Em hãy vào mục <b>LỚP HỌC</b> để làm các bài được giao nhé!</span></div></div>';
             } else {
@@ -1249,18 +1249,18 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     }).join('');
                     return '<div class="bk-card bk-hero-card' + clsTone + '" data-sj="' + esc(n) + '">' + artSvg +
                         '<div class="bk-hc-top">' +
-                            '<div class="bk-hc-ic">' + icSvg + '</div>' +
-                            '<div class="bk-hc-meta">' +
-                                '<div class="bk-nm">' + esc(isMath ? 'Toán học' : n) + '</div>' +
-                            '</div>' +
-                            '<span class="bk-hc-stat' + (stats.qTotal ? ' has' : '') + '">' + (stats.qTotal ? (stats.qTotal + ' câu hỏi') : (grCount + ' khối lớp')) + '</span>' +
+                        '<div class="bk-hc-ic">' + icSvg + '</div>' +
+                        '<div class="bk-hc-meta">' +
+                        '<div class="bk-nm">' + esc(isMath ? 'Toán học' : n) + '</div>' +
+                        '</div>' +
+                        '<span class="bk-hc-stat' + (stats.qTotal ? ' has' : '') + '">' + (stats.qTotal ? (stats.qTotal + ' câu hỏi') : (grCount + ' khối lớp')) + '</span>' +
                         '</div>' +
                         (chipsHtml ? '<div class="bk-hc-mid"><div class="bk-hc-mlbl">⚡ Mở nhanh theo khối lớp:</div><div class="bk-hc-grs">' + chipsHtml + '</div></div>' : '') +
                         '<div class="bk-hc-ft">' +
-                            (stu ? '' : '<div class="bk-mvw"><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="-1" title="Chuyển môn học lên trước"' + (i === 0 ? ' disabled' : '') + '>◀</button><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="1" title="Chuyển môn học ra sau"' + (i === totalLen - 1 ? ' disabled' : '') + '>▶</button></div>') +
-                            '<span class="bk-hc-go">Mở tất cả khối lớp →</span>' +
+                        (stu ? '' : '<div class="bk-mvw"><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="-1" title="Chuyển môn học lên trước"' + (i === 0 ? ' disabled' : '') + '>◀</button><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="1" title="Chuyển môn học ra sau"' + (i === totalLen - 1 ? ' disabled' : '') + '>▶</button></div>') +
+                        '<span class="bk-hc-go">Mở tất cả khối lớp →</span>' +
                         '</div>' +
-                    '</div>';
+                        '</div>';
                 }
                 function renderSmallCard(n, i, totalLen) {
                     return '<div class="bk-card" data-sj="' + esc(n) + '"><div class="bk-ic">' + info(n)[1] + '</div><div class="bk-nm">' + esc(n) + '</div><div class="bk-sub">' + info(n)[2].length + ' khối lớp</div>' +
@@ -1278,12 +1278,12 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     var stageHtml = '<div class="bk-hero-grid' + (core.length === 1 ? ' one' : '') + '">' + core.map(function (n) { return renderHeroCard(n, l.indexOf(n), l.length); }).join('') + '</div>';
                     if (others.length) {
                         stageHtml += '<div class="bk-others-box">' +
-                             '<button type="button" data-togothersj="1" class="bk-others-btn">' +
-                               '<span>' + (bankOtherSubjExpanded ? '▾' : '▸') + ' Các môn học khác <span class="bk-others-cnt">' + others.length + ' môn</span></span>' +
-                               '<span style="color:#4f46e5;font-size:13.5px;">' + (bankOtherSubjExpanded ? 'Thu gọn ▴' : 'Mở rộng ▾') + '</span>' +
-                             '</button>' +
-                             (bankOtherSubjExpanded ? '<div style="padding:16px;border-top:1px solid #e2e8f0;"><div class="bk-grid">' + others.map(function (n) { return renderSmallCard(n, l.indexOf(n), l.length); }).join('') + '</div></div>' : '') +
-                             '</div>';
+                            '<button type="button" data-togothersj="1" class="bk-others-btn">' +
+                            '<span>' + (bankOtherSubjExpanded ? '▾' : '▸') + ' Các môn học khác <span class="bk-others-cnt">' + others.length + ' môn</span></span>' +
+                            '<span style="color:#4f46e5;font-size:13.5px;">' + (bankOtherSubjExpanded ? 'Thu gọn ▴' : 'Mở rộng ▾') + '</span>' +
+                            '</button>' +
+                            (bankOtherSubjExpanded ? '<div style="padding:16px;border-top:1px solid #e2e8f0;"><div class="bk-grid">' + others.map(function (n) { return renderSmallCard(n, l.indexOf(n), l.length); }).join('') + '</div></div>' : '') +
+                            '</div>';
                     }
                     h = '<div class="bk-stage">' + BS.barHtml() + crumb() + bannerHtml + stageHtml + '</div>';
                 }
@@ -1295,7 +1295,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var sgs = getStudentAllGrades();
                 if (pm1.gradeMode === 'my_grade_only' && sgs.length) {
                     h += '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:8px 12px;margin-bottom:12px;color:#1e40af;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">' +
-                         '<span>🎯</span> Lớp của em: <b>' + sgs.map(function (g) { return 'Khối ' + g; }).join(', ') + '</b> (Tự động hiển thị theo phân quyền Giáo viên)</div>';
+                        '<span>🎯</span> Lớp của em: <b>' + sgs.map(function (g) { return 'Khối ' + g; }).join(', ') + '</b> (Tự động hiển thị theo phân quyền Giáo viên)</div>';
                 }
                 if (pm1.lessonMode === 'custom_lessons') {
                     grList = grList.filter(function (g) { return visibleLessonsForStudent(path[0], g).some(function (x) { return !x.h; }); });
@@ -1413,7 +1413,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     var childLbl = parentIsExam[x.p] ? 'đề' : 'dạng bài';
                     return '<div class="bk-subls" data-parent="' + esc(x.p) + '"><span class="bk-subno">' + sIdx + '</span><span class="bk-subnm">' + esc(x.n) + (qS ? ' <span class="bk-qcnt">' + qS + ' câu</span>' : '') + '</span>' +
                         (stu ? (qS ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '') :
-                        '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên ' + childLbl + '">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa ' + childLbl + '">🗑</button>' + (qS ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (qS ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (qS ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
+                            '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên ' + childLbl + '">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa ' + childLbl + '">🗑</button>' + (qS ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (qS ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (qS ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
                 }
                 var isEx = isExamEntry(x);
                 var kids = kidsByParent[x.id] || [];
@@ -1435,7 +1435,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     (visKids.length ? '<button type="button" class="bk-tog" data-togsub="' + esc(x.id) + '" title="' + togTitle + '">' + (isExp ? '▾' : '▸') + '</button>' : '') +
                     '<span class="bk-ln"' + (visKids.length ? ' data-togsub="' + esc(x.id) + '" title="' + togTitle + '"' : '') + '>' + esc(x.n) + metaBadges + '</span>' +
                     (stu ? (visKids.length && totQ ? '<button class="bk-b bk-go" data-lsprac="' + x.id + '">ÔN LUYỆN CẢ BÀI</button>' : (ownQ ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '')) :
-                    addSubBtn + '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa">🗑</button>' + (ownQ ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (ownQ ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (ownQ ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
+                        addSubBtn + '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa">🗑</button>' + (ownQ ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (ownQ ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (ownQ ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
             }).join('');
             if (stu && arr.length && allQ <= 0) {
                 h += '<div class="bk-empty"><b>⏳ Chưa có đề ôn tập nào được mở</b><span>Thầy đang cập nhật câu hỏi cho lớp này, em quay lại sau nhé!</span></div>';
@@ -1613,24 +1613,24 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         o.style.cssText = 'position:fixed;inset:0;z-index:110;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:12px';
         o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:18px;width:100%;max-width:600px;font-family:Roboto,Arial,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
-                '<b style="color:#0f766e;font-size:17px">📂 Tách dạng bài</b>' +
-                '<button type="button" id="bk-sub-x2" style="border:none;background:#f1f5f9;color:#475569;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer">✕</button>' +
+            '<b style="color:#0f766e;font-size:17px">📂 Tách dạng bài</b>' +
+            '<button type="button" id="bk-sub-x2" style="border:none;background:#f1f5f9;color:#475569;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer">✕</button>' +
             '</div>' +
             '<div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px;font-size:13.5px;color:#115e59;margin-bottom:10px">' +
-                '<b>Bài học:</b> ' + esc(parentLesson.n) + (existing.length ? ' <span style="color:#0f766e;font-weight:700">(' + existing.length + ' dạng bài hiện có)</span>' : '') +
+            '<b>Bài học:</b> ' + esc(parentLesson.n) + (existing.length ? ' <span style="color:#0f766e;font-weight:700">(' + existing.length + ' dạng bài hiện có)</span>' : '') +
             '</div>' +
             '<div style="font-size:12.5px;font-weight:800;color:#475569;margin-bottom:6px">⚡ Chọn nhanh mẫu mục chuẩn (có thể sửa thêm/bớt bên dưới):</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' +
-                '<button type="button" class="bk-b" data-preset="organic" style="background:#ecfdf5;color:#065f46;border:1.5px solid #6ee7b7;font-size:12.5px">⚗ Mẫu Hóa hữu cơ</button>' +
-                '<button type="button" class="bk-b" data-preset="inorganic" style="background:#eff6ff;color:#1e40af;border:1.5px solid #93c5fd;font-size:12.5px">🧪 Mẫu Hóa vô cơ</button>' +
-                '<button type="button" class="bk-b" data-preset="math" style="background:#fff7ed;color:#9a3412;border:1.5px solid #fdba74;font-size:12.5px">∑ Mẫu Toán học</button>' +
-                '<button type="button" class="bk-b" data-preset="exam" style="background:#f5f3ff;color:#5b21b6;border:1.5px solid #c4b5fd;font-size:12.5px">📝 Mẫu Bộ đề (101, 102, 103)</button>' +
+            '<button type="button" class="bk-b" data-preset="organic" style="background:#ecfdf5;color:#065f46;border:1.5px solid #6ee7b7;font-size:12.5px">⚗ Mẫu Hóa hữu cơ</button>' +
+            '<button type="button" class="bk-b" data-preset="inorganic" style="background:#eff6ff;color:#1e40af;border:1.5px solid #93c5fd;font-size:12.5px">🧪 Mẫu Hóa vô cơ</button>' +
+            '<button type="button" class="bk-b" data-preset="math" style="background:#fff7ed;color:#9a3412;border:1.5px solid #fdba74;font-size:12.5px">∑ Mẫu Toán học</button>' +
+            '<button type="button" class="bk-b" data-preset="exam" style="background:#f5f3ff;color:#5b21b6;border:1.5px solid #c4b5fd;font-size:12.5px">📝 Mẫu Bộ đề (101, 102, 103)</button>' +
             '</div>' +
             '<p style="font-size:12.5px;color:#64748b;margin:0 0 6px">Nhập mỗi dòng một dạng bài (tên trùng đã có sẽ tự động bỏ qua):</p>' +
             '<textarea id="bk-sub-ta" style="width:100%;box-sizing:border-box;height:185px;border:2px solid #5eead4;border-radius:10px;padding:10px;font-size:14.5px;line-height:1.5;font-family:inherit" placeholder="Đồng phân&#10;Danh pháp&#10;Tính chất vật lí&#10;Tính chất hóa học&#10;Điều chế &amp; Ứng dụng"></textarea>' +
             '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap">' +
-                '<button type="button" class="bk-b" id="bk-sub-x">Hủy</button>' +
-                '<button type="button" class="bk-b bk-up" id="bk-sub-ok">💾 Thêm dạng bài</button>' +
+            '<button type="button" class="bk-b" id="bk-sub-x">Hủy</button>' +
+            '<button type="button" class="bk-b bk-up" id="bk-sub-ok">💾 Thêm dạng bài</button>' +
             '</div></div>';
         document.body.appendChild(o);
         var ta = o.querySelector('#bk-sub-ta');
@@ -1708,7 +1708,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         });
     }
     function onClick(e) {
-        try { onClick0(e); } catch (er) { console.error(er); try { if (window.prNotice) window.prNotice('Có lỗi xảy ra', String(er && er.message || er)); } catch (e2) {} }
+        try { onClick0(e); } catch (er) { console.error(er); try { if (window.prNotice) window.prNotice('Có lỗi xảy ra', String(er && er.message || er)); } catch (e2) { } }
     }
     function openPermModal() {
         var m = document.getElementById('bk-perm-modal');
@@ -1867,9 +1867,9 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         tree += '<div style="border:1px solid #d1fae5;border-radius:10px;background:#fff;margin-bottom:6px;overflow:hidden;">';
                         if (gr.ch) {
                             tree += '<label style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#ecfdf5;cursor:pointer;font-size:12.5px;font-weight:800;color:#065f46;border-bottom:1px solid #d1fae5;">' +
-                                    '<input type="checkbox" class="perm-ch-chk" data-gi="' + gi + '" data-ids="' + esc(allChIds.join(',')) + '"' + (allCh ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:#059669;">' +
-                                    '<span style="flex:1;">' + esc(gr.ch.n) + '</span>' +
-                                    '<span style="font-size:11px;color:#047857;">' + leafChecked + '/' + leafTotal + ' ' + (chHasSub ? 'mục' : 'bài') + '</span></label>';
+                                '<input type="checkbox" class="perm-ch-chk" data-gi="' + gi + '" data-ids="' + esc(allChIds.join(',')) + '"' + (allCh ? ' checked' : '') + ' style="width:16px;height:16px;accent-color:#059669;">' +
+                                '<span style="flex:1;">' + esc(gr.ch.n) + '</span>' +
+                                '<span style="font-size:11px;color:#047857;">' + leafChecked + '/' + leafTotal + ' ' + (chHasSub ? 'mục' : 'bài') + '</span></label>';
                         }
                         if (gr.items.length) {
                             tree += '<div style="padding:4px 8px 6px 18px;display:flex;flex-direction:column;gap:4px;">';
@@ -1884,32 +1884,32 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                                     var totQ = (st.q && st.q[bkKey + '|' + it.id]) || 0;
                                     ks.forEach(function (k) { totQ += (st.q && st.q[bkKey + '|' + k.id]) || 0; });
                                     tree += '<div style="border:1px solid ' + (anyKidsOn ? '#a7f3d0' : '#e2e8f0') + ';border-radius:8px;background:' + (anyKidsOn ? '#f0fdf4' : '#f8fafc') + ';padding:3px 6px 5px;">' +
-                                            '<label style="display:flex;align-items:center;gap:7px;padding:3px 4px;cursor:pointer;font-size:12.5px;font-weight:700;color:#0f172a;">' +
-                                                '<input type="checkbox" class="perm-ls-chk" value="' + esc(it.id) + '" data-subids="' + esc(subIds.join(',')) + '"' + (allKidsOn ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#059669;">' +
-                                                '<span style="flex:1;">' + esc(it.n) + '</span>' +
-                                                '<span style="font-size:10.5px;color:#0f766e;background:#ccfbf1;padding:1px 6px;border-radius:999px;font-weight:800;">' + kChecked + '/' + ks.length + ' mục</span>' +
-                                                (totQ ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + totQ + ' câu</span>' : '') +
-                                            '</label>' +
-                                            '<div style="margin:3px 0 1px 18px;padding-left:8px;border-left:2px solid #5eead4;display:flex;flex-direction:column;gap:2px;">';
+                                        '<label style="display:flex;align-items:center;gap:7px;padding:3px 4px;cursor:pointer;font-size:12.5px;font-weight:700;color:#0f172a;">' +
+                                        '<input type="checkbox" class="perm-ls-chk" value="' + esc(it.id) + '" data-subids="' + esc(subIds.join(',')) + '"' + (allKidsOn ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#059669;">' +
+                                        '<span style="flex:1;">' + esc(it.n) + '</span>' +
+                                        '<span style="font-size:10.5px;color:#0f766e;background:#ccfbf1;padding:1px 6px;border-radius:999px;font-weight:800;">' + kChecked + '/' + ks.length + ' mục</span>' +
+                                        (totQ ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + totQ + ' câu</span>' : '') +
+                                        '</label>' +
+                                        '<div style="margin:3px 0 1px 18px;padding-left:8px;border-left:2px solid #5eead4;display:flex;flex-direction:column;gap:2px;">';
                                     ks.forEach(function (kid, ki) {
                                         var kOn = !!selSet[kid.id] || !!selSet[it.id];
                                         var kq = (st.q && st.q[bkKey + '|' + kid.id]) || 0;
                                         tree += '<label style="display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:' + (kOn ? '700' : '500') + ';color:#334155;background:' + (kOn ? '#dcfce7' : '#fff') + ';">' +
-                                                '<input type="checkbox" class="perm-sub-chk" value="' + esc(kid.id) + '" data-parent="' + esc(it.id) + '" data-siblings="' + esc(kIds.join(',')) + '"' + (kOn ? ' checked' : '') + ' style="width:14px;height:14px;accent-color:#0d9488;">' +
-                                                '<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#ccfbf1;color:#0f766e;font-size:11px;font-weight:900;flex:none;">' + (ki + 1) + '</span>' +
-                                                '<span style="flex:1;">' + esc(kid.n) + '</span>' +
-                                                (kq ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + kq + ' câu</span>' : '') +
-                                                '</label>';
+                                            '<input type="checkbox" class="perm-sub-chk" value="' + esc(kid.id) + '" data-parent="' + esc(it.id) + '" data-siblings="' + esc(kIds.join(',')) + '"' + (kOn ? ' checked' : '') + ' style="width:14px;height:14px;accent-color:#0d9488;">' +
+                                            '<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#ccfbf1;color:#0f766e;font-size:11px;font-weight:900;flex:none;">' + (ki + 1) + '</span>' +
+                                            '<span style="flex:1;">' + esc(kid.n) + '</span>' +
+                                            (kq ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + kq + ' câu</span>' : '') +
+                                            '</label>';
                                     });
                                     tree += '</div></div>';
                                 } else {
                                     var on = !!selSet[it.id];
                                     var qCnt = (st.q && st.q[bkKey + '|' + it.id]) || 0;
                                     tree += '<label style="display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:' + (on ? '700' : '500') + ';color:#1e293b;background:' + (on ? '#f0fdf4' : 'transparent') + ';">' +
-                                            '<input type="checkbox" class="perm-ls-chk" value="' + esc(it.id) + '"' + (on ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#10b981;">' +
-                                            '<span style="flex:1;">' + esc(it.n) + '</span>' +
-                                            (qCnt ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + qCnt + ' câu</span>' : '') +
-                                            '</label>';
+                                        '<input type="checkbox" class="perm-ls-chk" value="' + esc(it.id) + '"' + (on ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#10b981;">' +
+                                        '<span style="flex:1;">' + esc(it.n) + '</span>' +
+                                        (qCnt ? '<span style="font-size:10.5px;color:#0284c7;background:#e0f2fe;padding:1px 6px;border-radius:999px;font-weight:700;">' + qCnt + ' câu</span>' : '') +
+                                        '</label>';
                                 }
                             });
                             tree += '</div>';
@@ -1919,15 +1919,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 }
 
                 return '<div id="perm-lesson-picker-box" style="display:' + (draftLessonMode === 'custom_lessons' ? 'block' : 'none') + ';margin-top:8px;padding-top:8px;border-top:1px dashed #6ee7b7;">' +
-                       (sumTags ? '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' + sumTags + '</div>' : '<div style="font-size:11.5px;color:#b45309;margin-bottom:8px;font-weight:700;">⚠️ Chưa tích chọn chương/bài nào. Hãy chọn Môn &amp; Khối rồi tích các chương/bài muốn mở.</div>') +
-                       '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">' +
-                         '<select id="perm-browse-subj" style="padding:6px 8px;border-radius:8px;border:1.5px solid #10b981;font-size:12.5px;font-weight:700;background:#fff;color:#064e3b;">' + sjOpts + '</select>' +
-                         '<select id="perm-browse-grade" style="padding:6px 8px;border-radius:8px;border:1.5px solid #10b981;font-size:12.5px;font-weight:700;background:#fff;color:#064e3b;">' + grOpts + '</select>' +
-                         '<button type="button" id="btn-perm-ls-all" style="background:#d1fae5;color:#065f46;border:none;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">✓ Chọn cả khối này</button>' +
-                         '<button type="button" id="btn-perm-ls-none" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">✕ Bỏ chọn khối này</button>' +
-                       '</div>' +
-                       '<div style="max-height:calc(100vh - 300px);min-height:260px;overflow-y:auto;padding-right:4px;">' + tree + '</div>' +
-                       '</div>';
+                    (sumTags ? '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' + sumTags + '</div>' : '<div style="font-size:11.5px;color:#b45309;margin-bottom:8px;font-weight:700;">⚠️ Chưa tích chọn chương/bài nào. Hãy chọn Môn &amp; Khối rồi tích các chương/bài muốn mở.</div>') +
+                    '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">' +
+                    '<select id="perm-browse-subj" style="padding:6px 8px;border-radius:8px;border:1.5px solid #10b981;font-size:12.5px;font-weight:700;background:#fff;color:#064e3b;">' + sjOpts + '</select>' +
+                    '<select id="perm-browse-grade" style="padding:6px 8px;border-radius:8px;border:1.5px solid #10b981;font-size:12.5px;font-weight:700;background:#fff;color:#064e3b;">' + grOpts + '</select>' +
+                    '<button type="button" id="btn-perm-ls-all" style="background:#d1fae5;color:#065f46;border:none;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">✓ Chọn cả khối này</button>' +
+                    '<button type="button" id="btn-perm-ls-none" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">✕ Bỏ chọn khối này</button>' +
+                    '</div>' +
+                    '<div style="max-height:calc(100vh - 300px);min-height:260px;overflow-y:auto;padding-right:4px;">' + tree + '</div>' +
+                    '</div>';
             }
 
             // Render danh sách checkbox Môn học
@@ -1935,27 +1935,27 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var checked = allowedSubjs.indexOf(s) >= 0;
                 var ic = info(s) ? info(s)[1] : '📚';
                 return '<label class="perm-sj-lbl" style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid ' + (checked ? '#6366f1' : '#cbd5e1') + ';background:' + (checked ? '#eef2ff' : '#fff') + ';border-radius:12px;cursor:pointer;font-size:13px;font-weight:700;color:#1e293b;user-select:none;transition:all .15s;">' +
-                       '<input type="checkbox" class="perm-sj-chk" value="' + esc(s) + '"' + (checked ? ' checked' : '') + ' style="width:17px;height:17px;accent-color:#4f46e5;">' +
-                       '<span>' + ic + ' ' + esc(s) + '</span>' +
-                       '</label>';
+                    '<input type="checkbox" class="perm-sj-chk" value="' + esc(s) + '"' + (checked ? ' checked' : '') + ' style="width:17px;height:17px;accent-color:#4f46e5;">' +
+                    '<span>' + ic + ' ' + esc(s) + '</span>' +
+                    '</label>';
             }).join('');
 
             // Render danh sách checkbox Khối
             var gradesList = [6, 7, 8, 9, 10, 11, 12].map(function (g) {
                 var checked = customGrades.indexOf(g) >= 0;
                 return '<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:700;color:#334155;">' +
-                       '<input type="checkbox" class="perm-gr-chk" value="' + g + '"' + (checked ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#ea580c;">' +
-                       '<span>Khối ' + g + '</span>' +
-                       '</label>';
+                    '<input type="checkbox" class="perm-gr-chk" value="' + g + '"' + (checked ? ' checked' : '') + ' style="width:15px;height:15px;accent-color:#ea580c;">' +
+                    '<span>Khối ' + g + '</span>' +
+                    '</label>';
             }).join('');
 
             // Tabs HTML
-            var tabBtn = function(scope, icon, title, desc) {
+            var tabBtn = function (scope, icon, title, desc) {
                 var active = curScope === scope;
                 return '<button type="button" class="perm-tab-btn" data-scope="' + scope + '" style="flex:1;min-width:120px;padding:10px 8px;border-radius:12px;border:1.5px solid ' + (active ? '#4f46e5' : '#e2e8f0') + ';background:' + (active ? 'linear-gradient(135deg,#4f46e5,#6366f1)' : '#fff') + ';color:' + (active ? '#fff' : '#475569') + ';cursor:pointer;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:' + (active ? '0 4px 12px rgba(79,70,229,0.3)' : 'none') + ';transition:all .15s;">' +
-                       '<div style="font-size:15px;">' + icon + ' ' + title + '</div>' +
-                       '<div style="font-size:11px;opacity:0.85;font-weight:500;">' + desc + '</div>' +
-                       '</button>';
+                    '<div style="font-size:15px;">' + icon + ' ' + title + '</div>' +
+                    '<div style="font-size:11px;opacity:0.85;font-weight:500;">' + desc + '</div>' +
+                    '</button>';
             };
 
             // Scope Sub-panel HTML
@@ -1967,7 +1967,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     '</div>';
             } else if (curScope === 'class') {
                 var classOptions = '<option value="">-- Chọn một lớp có sẵn trong danh sách --</option>';
-                avail.classes.forEach(function(c) {
+                avail.classes.forEach(function (c) {
                     var sel = (normClassKey(c.name) === normClassKey(curClass)) ? ' selected' : '';
                     classOptions += '<option value="' + esc(c.name) + '"' + sel + '>' + esc(cmFormatClassName(c.name)) + ' (' + c.count + ' học sinh)</option>';
                 });
@@ -1989,16 +1989,16 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 scopeSubPanel = '<div style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:12px;padding:12px;color:#4c1d95;">' +
                     '<div style="font-weight:800;font-size:13.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px;">🏫 CHỌN HOẶC NHẬP LỚP HỌC ÁP DỤNG QUYỀN RIÊNG:</div>' +
                     '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-                        '<select id="perm-class-select" style="flex:1;min-width:200px;padding:8px 10px;border-radius:8px;border:1.5px solid #a78bfa;font-size:13px;font-weight:700;color:#1e1b4b;background:#fff;">' +
-                        classOptions +
-                        '</select>' +
-                        '<input type="text" id="perm-class-input" value="' + esc(curClass) + '" placeholder="Hoặc gõ tên Lớp (VD: 10A1, 12A2)..." style="flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1.5px solid #a78bfa;font-size:13px;font-weight:700;color:#1e1b4b;background:#fff;">' +
+                    '<select id="perm-class-select" style="flex:1;min-width:200px;padding:8px 10px;border-radius:8px;border:1.5px solid #a78bfa;font-size:13px;font-weight:700;color:#1e1b4b;background:#fff;">' +
+                    classOptions +
+                    '</select>' +
+                    '<input type="text" id="perm-class-input" value="' + esc(curClass) + '" placeholder="Hoặc gõ tên Lớp (VD: 10A1, 12A2)..." style="flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1.5px solid #a78bfa;font-size:13px;font-weight:700;color:#1e1b4b;background:#fff;">' +
                     '</div>' +
                     classBadge +
                     '</div>';
             } else if (curScope === 'student') {
                 var stuOptions = '<option value="">-- Chọn một bạn học sinh có sẵn trong danh sách --</option>';
-                avail.students.forEach(function(s) {
+                avail.students.forEach(function (s) {
                     var sel = (normKey(s.name) === normKey(curStudent)) ? ' selected' : '';
                     stuOptions += '<option value="' + esc(s.name) + '"' + sel + '>' + esc(s.name) + ' (Lớp ' + esc(s.className) + ')</option>';
                 });
@@ -2020,10 +2020,10 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 scopeSubPanel = '<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:12px;color:#78350f;">' +
                     '<div style="font-weight:800;font-size:13.5px;margin-bottom:8px;display:flex;align-items:center;gap:6px;">👤 CHỌN HOẶC NHẬP BẠN HỌC SINH CẦN ĐẶC CÁCH (BẠN A, B, C):</div>' +
                     '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-                        '<select id="perm-stu-select" style="flex:1;min-width:200px;padding:8px 10px;border-radius:8px;border:1.5px solid #f59e0b;font-size:13px;font-weight:700;color:#451a03;background:#fff;">' +
-                        stuOptions +
-                        '</select>' +
-                        '<input type="text" id="perm-stu-input" value="' + esc(curStudent) + '" placeholder="Hoặc gõ tên Bạn (VD: Bạn A, Nguyễn Văn A)..." style="flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1.5px solid #f59e0b;font-size:13px;font-weight:700;color:#451a03;background:#fff;">' +
+                    '<select id="perm-stu-select" style="flex:1;min-width:200px;padding:8px 10px;border-radius:8px;border:1.5px solid #f59e0b;font-size:13px;font-weight:700;color:#451a03;background:#fff;">' +
+                    stuOptions +
+                    '</select>' +
+                    '<input type="text" id="perm-stu-input" value="' + esc(curStudent) + '" placeholder="Hoặc gõ tên Bạn (VD: Bạn A, Nguyễn Văn A)..." style="flex:1;min-width:180px;padding:8px 10px;border-radius:8px;border:1.5px solid #f59e0b;font-size:13px;font-weight:700;color:#451a03;background:#fff;">' +
                     '</div>' +
                     stuBadge +
                     '</div>';
@@ -2038,7 +2038,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 activeRulesHtml = '<div style="padding:10px;font-size:12.5px;color:#64748b;text-align:center;font-style:italic;">Chưa có Lớp hoặc Bạn nào có quyền riêng biệt (Tất cả đang theo quy tắc chung toàn bộ).</div>';
             } else {
                 activeRulesHtml = '<div style="display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto;padding-right:2px;">';
-                classRulesList.forEach(function(ck) {
+                classRulesList.forEach(function (ck) {
                     var r = pm.classes[ck];
                     var nm = r.originalName || ('Lớp ' + ck);
                     var subjsCount = (r.allowedSubjects || []).length;
@@ -2054,7 +2054,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         '<button type="button" class="btn-del-c-rule" data-ck="' + esc(ck) + '" style="background:#fee2e2;color:#b91c1c;border:none;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer;">🗑️</button>' +
                         '</div></div>';
                 });
-                stuRulesList.forEach(function(sk) {
+                stuRulesList.forEach(function (sk) {
                     var r = pm.students[sk];
                     var nm = r.originalName || sk;
                     var subjsCount = (r.allowedSubjects || []).length;
@@ -2076,132 +2076,132 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             m.innerHTML = '<div style="background:#f8fafc;border-radius:0;width:100vw;height:100vh;max-width:none;max-height:none;display:flex;flex-direction:column;overflow:hidden;">' +
                 // Modal Header
                 '<div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:14px 24px;border-radius:0;display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;box-shadow:0 2px 10px rgba(79,70,229,0.25);">' +
-                    '<div style="font-weight:900;font-size:18px;display:flex;align-items:center;gap:10px;"><span>🛡️</span> CẤP QUYỀN HỌC SINH (MÔN, KHỐI LỚP, CHƯƠNG &amp; BÀI HỌC)</div>' +
-                    '<button type="button" id="btn-close-perm-modal" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>' +
+                '<div style="font-weight:900;font-size:18px;display:flex;align-items:center;gap:10px;"><span>🛡️</span> CẤP QUYỀN HỌC SINH (MÔN, KHỐI LỚP, CHƯƠNG &amp; BÀI HỌC)</div>' +
+                '<button type="button" id="btn-close-perm-modal" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>' +
                 '</div>' +
                 // Modal Body (Full-screen 2-column responsive layout)
                 '<div style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:18px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;align-items:start;">' +
-                    // CỘT TRÁI: 1. Đối tượng + 2. Môn + 3. Khối + Danh sách quyền riêng
-                    '<div style="display:flex;flex-direction:column;gap:14px;min-width:0;">' +
-                        // Scope Selector Tabs
-                        '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;">' +
-                            '<div style="font-size:12.5px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px;">1. Chọn đối tượng áp dụng quyền:</div>' +
-                            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                                tabBtn('global', '🌐', 'Toàn bộ', 'Quy tắc chung') +
-                                tabBtn('class', '🏫', 'Cả Lớp', 'Áp dụng cho 1 lớp') +
-                                tabBtn('student', '👤', 'Từng Bạn', 'Bạn A, Bạn B, C...') +
-                            '</div>' +
-                        '</div>' +
-                        // Scope Sub-panel
-                        scopeSubPanel +
-                        // Section: Môn học
-                        '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;">' +
-                            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">' +
-                                '<b style="color:#1e1b4b;font-size:14px;">2. 📚 Môn học cho phép xem:</b>' +
-                                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                                    '<button type="button" id="btn-perm-none-subj" style="background:#fee2e2;color:#b91c1c;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">🔒 Khóa hết</button>' +
-                                    '<button type="button" id="btn-perm-hoa-only" style="background:#e0e7ff;color:#4338ca;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">Chỉ môn Hóa</button>' +
-                                    '<button type="button" id="btn-perm-all-subj" style="background:#f1f5f9;color:#475569;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">Tất cả môn</button>' +
-                                '</div>' +
-                            '</div>' +
-                            '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Chỉ các môn được tích chọn dưới đây mới hiển thị cho học sinh.</div>' +
-                            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:210px;overflow-y:auto;padding:2px;">' +
-                                subjCheckboxes +
-                            '</div>' +
-                        '</div>' +
-                        // Section: Khối lớp
-                        '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px;">' +
-                            '<b style="color:#9a3412;font-size:14px;display:block;margin-bottom:8px;">3. 🏫 Phân quyền Khối lớp:</b>' +
-                            '<div style="display:flex;flex-direction:column;gap:8px;">' +
-                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                    '<input type="radio" name="perm-grade-mode" value="my_grade_only"' + (gradeMode === 'my_grade_only' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
-                                    '<div><div>🎯 Học sinh khối nào CHỈ XEM khối đó <span style="background:#ffedd5;color:#c2410c;font-size:10.5px;padding:2px 6px;border-radius:6px;font-weight:800;">Khuyên dùng</span></div>' +
-                                    '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">HS lớp 10 chỉ thấy khối 10, lớp 12 chỉ thấy khối 12, không nhầm lẫn.</div></div>' +
-                                '</label>' +
-                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                    '<input type="radio" name="perm-grade-mode" value="all_grades"' + (gradeMode === 'all_grades' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
-                                    '<div><div>🌐 Cho phép xem TẤT CẢ các khối lớp</div>' +
-                                    '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">Để học sinh ôn thi tốt nghiệp THPT, thi ĐGNL hoặc HSG ôn vượt cấp.</div></div>' +
-                                '</label>' +
-                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                    '<input type="radio" name="perm-grade-mode" value="custom_grades"' + (gradeMode === 'custom_grades' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
-                                    '<div><div>⚙️ Tùy chọn mở các khối lớp chỉ định:</div></div>' +
-                                '</label>' +
-                                '<div id="perm-custom-grades-box" style="display:' + (gradeMode === 'custom_grades' ? 'flex' : 'none') + ';flex-wrap:wrap;gap:6px;padding-left:24px;margin-top:4px;">' +
-                                    gradesList +
-                                '</div>' +
-                            '</div>' +
-                        '</div>' +
-                        // Section: Điều chỉnh cấu hình Ôn luyện cho HS (số câu & thời gian)
-                        '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:14px;">' +
-                            '<b style="color:#1e3a8a;font-size:14px;display:block;margin-bottom:8px;">🎛️ Điều chỉnh cấu hình Ôn luyện (bên Tự luyện):</b>' +
-                            '<div style="display:flex;flex-direction:column;gap:7px;">' +
-                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                    '<input type="radio" name="perm-prac-mode" value="student_choice"' + (pracCfg.mode === 'student_choice' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
-                                    '<div><div>🎓 Học sinh tự điều chỉnh số câu &amp; mức độ</div>' +
-                                    '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">HS được tự tick mức độ và tự tăng/giảm số câu mỗi lần vào Tự luyện.</div></div>' +
-                                '</label>' +
-                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                    '<input type="radio" name="perm-prac-mode" value="fixed_counts"' + (pracCfg.mode === 'fixed_counts' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
-                                    '<div><div>🔒 Thầy cố định số câu theo từng mức (NB / TH / VD)</div></div>' +
-                                '</label>' +
-                                '<div id="perm-pc-counts-box" style="display:' + (pracCfg.mode === 'fixed_counts' ? 'flex' : 'none') + ';flex-wrap:wrap;gap:8px;padding-left:24px;align-items:center;">' +
-                                    '<label style="font-size:12px;font-weight:700;color:#059669;">Nhận biết: <input type="number" id="perm-pc-nb" min="0" max="100" value="' + pracCfg.counts.NB + '" style="width:58px;padding:4px 6px;border:1.5px solid #86efac;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
-                                    '<label style="font-size:12px;font-weight:700;color:#0284c7;">Thông hiểu: <input type="number" id="perm-pc-th" min="0" max="100" value="' + pracCfg.counts.TH + '" style="width:58px;padding:4px 6px;border:1.5px solid #7dd3fc;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
-                                    '<label style="font-size:12px;font-weight:700;color:#ea580c;">Vận dụng: <input type="number" id="perm-pc-vd" min="0" max="100" value="' + pracCfg.counts.VD + '" style="width:58px;padding:4px 6px;border:1.5px solid #fdba74;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
-                                '</div>' +
-                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                    '<input type="radio" name="perm-prac-mode" value="auto_struct"' + (pracCfg.mode === 'auto_struct' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
-                                    '<div><div>🎯 Khóa theo Cấu trúc chuẩn Bộ GD-ĐT (40% NB – 30% TH – 30% VD)</div></div>' +
-                                '</label>' +
-                                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
-                                    '<input type="radio" name="perm-prac-mode" value="all_questions"' + (pracCfg.mode === 'all_questions' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
-                                    '<div><div>📋 Làm TẤT CẢ câu hỏi hiện có trong bài / mục kiểm tra</div>' +
-                                    '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">Khuyên dùng nếu đưa nguyên bộ đề vào mục Kiểm tra Chương / Giữa kì / Cuối kì.</div></div>' +
-                                '</label>' +
-                                '<div id="perm-pc-time-box" style="display:' + (pracCfg.mode !== 'student_choice' ? 'flex' : 'none') + ';padding-left:24px;align-items:center;gap:8px;margin-top:2px;">' +
-                                    '<label style="font-size:12px;font-weight:700;color:#1e3a8a;">⏱ Thời gian làm bài (phút, để 0 = tự động): ' +
-                                    '<input type="number" id="perm-pc-time" min="0" max="240" value="' + pracCfg.timeMinutes + '" style="width:64px;padding:4px 6px;border:1.5px solid #93c5fd;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
-                                '</div>' +
-                                '<div style="margin-top:6px;padding-top:8px;border-top:1px dashed #bfdbfe;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
-                                    '<label for="perm-pc-shuffle" style="font-size:12.5px;font-weight:800;color:#1e3a8a;">🔀 Chế độ đảo đề / đáp án:</label>' +
-                                    '<select id="perm-pc-shuffle" style="padding:5px 10px;border:1.5px solid #93c5fd;border-radius:8px;font-size:12.5px;font-weight:800;color:#0f172a;background:#fff;cursor:pointer;">' +
-                                        '<option value="both"' + (pracCfg.shuffleMode === 'both' ? ' selected' : '') + '>🔀 Đảo cả đề và đáp án</option>' +
-                                        '<option value="questions"' + (pracCfg.shuffleMode === 'questions' ? ' selected' : '') + '>📄 Chỉ đảo đề (giữ nguyên đáp án)</option>' +
-                                        '<option value="options"' + (pracCfg.shuffleMode === 'options' ? ' selected' : '') + '>🔤 Chỉ đảo đáp án (giữ nguyên đề)</option>' +
-                                        '<option value="none"' + (pracCfg.shuffleMode === 'none' ? ' selected' : '') + '>📌 Không đảo (giữ nguyên đề &amp; đáp án)</option>' +
-                                    '</select>' +
-                                '</div>' +
-                            '</div>' +
-                        '</div>' +
-                        // Section: Quyền riêng đang áp dụng
-                        '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:14px;">' +
-                            '<div style="font-size:13px;font-weight:800;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📋 DANH SÁCH QUYỀN RIÊNG ĐANG ÁP DỤNG:</div>' +
-                            (stuRulesList.length ? '<div style="font-size:11.5px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:5px 9px;margin-bottom:8px;font-weight:700;">💡 Thứ tự ưu tiên: <b>Từng Bạn &gt; Cả Lớp &gt; Toàn bộ</b>. Nếu tài khoản học sinh có tên ở mục <b>Bạn ...</b> thì quyền riêng đó sẽ ghi đè quyền của Lớp.</div>' : '') +
-                            activeRulesHtml +
-                        '</div>' +
-                    '</div>' +
-                    // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC (cố định khi cuộn cột trái để không bị trắng bên phải)
-                    '<div id="bk-perm-right-col" style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;position:sticky;top:0;align-self:start;">' +
-                        '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG, BÀI &amp; DẠNG BÀI:</b>' +
-                        '<div style="display:flex;flex-direction:column;gap:8px;">' +
-                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
-                                '<input type="radio" name="perm-lesson-mode" value="all_lessons"' + (draftLessonMode !== 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
-                                '<div><div>✅ Mở TẤT CẢ các chương, bài &amp; dạng bài</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài và dạng bài thuộc môn &amp; khối đã chọn.</div></div>' +
-                            '</label>' +
-                            '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
-                                '<input type="radio" name="perm-lesson-mode" value="custom_lessons"' + (draftLessonMode === 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
-                                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI / DẠNG BÀI được tích chọn dưới đây</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Tick vào Chương để mở cả chương, tick Bài để mở cả bài, hoặc tick từng Dạng bài (Đồng phân, Danh pháp...).</div></div>' +
-                            '</label>' +
-                        '</div>' +
-                        '<div id="perm-sec4-host">' + buildLessonTreeHtml() + '</div>' +
-                    '</div>' +
+                // CỘT TRÁI: 1. Đối tượng + 2. Môn + 3. Khối + Danh sách quyền riêng
+                '<div style="display:flex;flex-direction:column;gap:14px;min-width:0;">' +
+                // Scope Selector Tabs
+                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;">' +
+                '<div style="font-size:12.5px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:8px;letter-spacing:0.5px;">1. Chọn đối tượng áp dụng quyền:</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                tabBtn('global', '🌐', 'Toàn bộ', 'Quy tắc chung') +
+                tabBtn('class', '🏫', 'Cả Lớp', 'Áp dụng cho 1 lớp') +
+                tabBtn('student', '👤', 'Từng Bạn', 'Bạn A, Bạn B, C...') +
+                '</div>' +
+                '</div>' +
+                // Scope Sub-panel
+                scopeSubPanel +
+                // Section: Môn học
+                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">' +
+                '<b style="color:#1e1b4b;font-size:14px;">2. 📚 Môn học cho phép xem:</b>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button type="button" id="btn-perm-none-subj" style="background:#fee2e2;color:#b91c1c;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">🔒 Khóa hết</button>' +
+                '<button type="button" id="btn-perm-hoa-only" style="background:#e0e7ff;color:#4338ca;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">Chỉ môn Hóa</button>' +
+                '<button type="button" id="btn-perm-all-subj" style="background:#f1f5f9;color:#475569;border:none;padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;">Tất cả môn</button>' +
+                '</div>' +
+                '</div>' +
+                '<div style="font-size:12px;color:#64748b;margin-bottom:10px;">Chỉ các môn được tích chọn dưới đây mới hiển thị cho học sinh.</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:210px;overflow-y:auto;padding:2px;">' +
+                subjCheckboxes +
+                '</div>' +
+                '</div>' +
+                // Section: Khối lớp
+                '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px;">' +
+                '<b style="color:#9a3412;font-size:14px;display:block;margin-bottom:8px;">3. 🏫 Phân quyền Khối lớp:</b>' +
+                '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-grade-mode" value="my_grade_only"' + (gradeMode === 'my_grade_only' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
+                '<div><div>🎯 Học sinh khối nào CHỈ XEM khối đó <span style="background:#ffedd5;color:#c2410c;font-size:10.5px;padding:2px 6px;border-radius:6px;font-weight:800;">Khuyên dùng</span></div>' +
+                '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">HS lớp 10 chỉ thấy khối 10, lớp 12 chỉ thấy khối 12, không nhầm lẫn.</div></div>' +
+                '</label>' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-grade-mode" value="all_grades"' + (gradeMode === 'all_grades' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
+                '<div><div>🌐 Cho phép xem TẤT CẢ các khối lớp</div>' +
+                '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">Để học sinh ôn thi tốt nghiệp THPT, thi ĐGNL hoặc HSG ôn vượt cấp.</div></div>' +
+                '</label>' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-grade-mode" value="custom_grades"' + (gradeMode === 'custom_grades' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#ea580c;">' +
+                '<div><div>⚙️ Tùy chọn mở các khối lớp chỉ định:</div></div>' +
+                '</label>' +
+                '<div id="perm-custom-grades-box" style="display:' + (gradeMode === 'custom_grades' ? 'flex' : 'none') + ';flex-wrap:wrap;gap:6px;padding-left:24px;margin-top:4px;">' +
+                gradesList +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                // Section: Điều chỉnh cấu hình Ôn luyện cho HS (số câu & thời gian)
+                '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:14px;">' +
+                '<b style="color:#1e3a8a;font-size:14px;display:block;margin-bottom:8px;">🎛️ Điều chỉnh cấu hình Ôn luyện (bên Tự luyện):</b>' +
+                '<div style="display:flex;flex-direction:column;gap:7px;">' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-prac-mode" value="student_choice"' + (pracCfg.mode === 'student_choice' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
+                '<div><div>🎓 Học sinh tự điều chỉnh số câu &amp; mức độ</div>' +
+                '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">HS được tự tick mức độ và tự tăng/giảm số câu mỗi lần vào Tự luyện.</div></div>' +
+                '</label>' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-prac-mode" value="fixed_counts"' + (pracCfg.mode === 'fixed_counts' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
+                '<div><div>🔒 Thầy cố định số câu theo từng mức (NB / TH / VD)</div></div>' +
+                '</label>' +
+                '<div id="perm-pc-counts-box" style="display:' + (pracCfg.mode === 'fixed_counts' ? 'flex' : 'none') + ';flex-wrap:wrap;gap:8px;padding-left:24px;align-items:center;">' +
+                '<label style="font-size:12px;font-weight:700;color:#059669;">Nhận biết: <input type="number" id="perm-pc-nb" min="0" max="100" value="' + pracCfg.counts.NB + '" style="width:58px;padding:4px 6px;border:1.5px solid #86efac;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
+                '<label style="font-size:12px;font-weight:700;color:#0284c7;">Thông hiểu: <input type="number" id="perm-pc-th" min="0" max="100" value="' + pracCfg.counts.TH + '" style="width:58px;padding:4px 6px;border:1.5px solid #7dd3fc;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
+                '<label style="font-size:12px;font-weight:700;color:#ea580c;">Vận dụng: <input type="number" id="perm-pc-vd" min="0" max="100" value="' + pracCfg.counts.VD + '" style="width:58px;padding:4px 6px;border:1.5px solid #fdba74;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
+                '</div>' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-prac-mode" value="auto_struct"' + (pracCfg.mode === 'auto_struct' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
+                '<div><div>🎯 Khóa theo Cấu trúc chuẩn Bộ GD-ĐT (40% NB – 30% TH – 30% VD)</div></div>' +
+                '</label>' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-prac-mode" value="all_questions"' + (pracCfg.mode === 'all_questions' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#2563eb;">' +
+                '<div><div>📋 Làm TẤT CẢ câu hỏi hiện có trong bài / mục kiểm tra</div>' +
+                '<div style="font-size:11.5px;color:#64748b;font-weight:normal;">Khuyên dùng nếu đưa nguyên bộ đề vào mục Kiểm tra Chương / Giữa kì / Cuối kì.</div></div>' +
+                '</label>' +
+                '<div id="perm-pc-time-box" style="display:' + (pracCfg.mode !== 'student_choice' ? 'flex' : 'none') + ';padding-left:24px;align-items:center;gap:8px;margin-top:2px;">' +
+                '<label style="font-size:12px;font-weight:700;color:#1e3a8a;">⏱ Thời gian làm bài (phút, để 0 = tự động): ' +
+                '<input type="number" id="perm-pc-time" min="0" max="240" value="' + pracCfg.timeMinutes + '" style="width:64px;padding:4px 6px;border:1.5px solid #93c5fd;border-radius:7px;font-weight:800;text-align:center;color:#0f172a;background:#fff;"></label>' +
+                '</div>' +
+                '<div style="margin-top:6px;padding-top:8px;border-top:1px dashed #bfdbfe;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+                '<label for="perm-pc-shuffle" style="font-size:12.5px;font-weight:800;color:#1e3a8a;">🔀 Chế độ đảo đề / đáp án:</label>' +
+                '<select id="perm-pc-shuffle" style="padding:5px 10px;border:1.5px solid #93c5fd;border-radius:8px;font-size:12.5px;font-weight:800;color:#0f172a;background:#fff;cursor:pointer;">' +
+                '<option value="both"' + (pracCfg.shuffleMode === 'both' ? ' selected' : '') + '>🔀 Đảo cả đề và đáp án</option>' +
+                '<option value="questions"' + (pracCfg.shuffleMode === 'questions' ? ' selected' : '') + '>📄 Chỉ đảo đề (giữ nguyên đáp án)</option>' +
+                '<option value="options"' + (pracCfg.shuffleMode === 'options' ? ' selected' : '') + '>🔤 Chỉ đảo đáp án (giữ nguyên đề)</option>' +
+                '<option value="none"' + (pracCfg.shuffleMode === 'none' ? ' selected' : '') + '>📌 Không đảo (giữ nguyên đề &amp; đáp án)</option>' +
+                '</select>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                // Section: Quyền riêng đang áp dụng
+                '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:14px;">' +
+                '<div style="font-size:13px;font-weight:800;color:#334155;margin-bottom:8px;display:flex;align-items:center;gap:6px;">📋 DANH SÁCH QUYỀN RIÊNG ĐANG ÁP DỤNG:</div>' +
+                (stuRulesList.length ? '<div style="font-size:11.5px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:5px 9px;margin-bottom:8px;font-weight:700;">💡 Thứ tự ưu tiên: <b>Từng Bạn &gt; Cả Lớp &gt; Toàn bộ</b>. Nếu tài khoản học sinh có tên ở mục <b>Bạn ...</b> thì quyền riêng đó sẽ ghi đè quyền của Lớp.</div>' : '') +
+                activeRulesHtml +
+                '</div>' +
+                '</div>' +
+                // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC (cố định khi cuộn cột trái để không bị trắng bên phải)
+                '<div id="bk-perm-right-col" style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;position:sticky;top:0;align-self:start;">' +
+                '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG, BÀI &amp; DẠNG BÀI:</b>' +
+                '<div style="display:flex;flex-direction:column;gap:8px;">' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-lesson-mode" value="all_lessons"' + (draftLessonMode !== 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
+                '<div><div>✅ Mở TẤT CẢ các chương, bài &amp; dạng bài</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Học sinh xem được toàn bộ chương, bài và dạng bài thuộc môn &amp; khối đã chọn.</div></div>' +
+                '</label>' +
+                '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
+                '<input type="radio" name="perm-lesson-mode" value="custom_lessons"' + (draftLessonMode === 'custom_lessons' ? ' checked' : '') + ' style="margin-top:3px;accent-color:#059669;">' +
+                '<div><div>🎯 Chỉ mở các CHƯƠNG / BÀI / DẠNG BÀI được tích chọn dưới đây</div><div style="font-size:12px;color:#64748b;font-weight:normal;">Tick vào Chương để mở cả chương, tick Bài để mở cả bài, hoặc tick từng Dạng bài (Đồng phân, Danh pháp...).</div></div>' +
+                '</label>' +
+                '</div>' +
+                '<div id="perm-sec4-host">' + buildLessonTreeHtml() + '</div>' +
+                '</div>' +
                 '</div>' +
                 // Modal Footer
                 '<div style="padding:12px 24px;background:#fff;border-top:1px solid #e2e8f0;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;flex-wrap:wrap;">' +
-                    '<button type="button" id="btn-footer-close" style="padding:10px 22px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:14px;cursor:pointer;">Đóng</button>' +
-                    '<div id="perm-save-status" style="flex:1;text-align:right;font-size:13px;font-weight:800;color:#059669;">' + esc(lastSavedNotice) + '</div>' +
-                    '<button type="button" id="btn-save-perm" style="padding:10px 28px;border-radius:10px;border:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 4px 14px rgba(79,70,229,0.35);">💾 LƯU CẤP QUYỀN</button>' +
+                '<button type="button" id="btn-footer-close" style="padding:10px 22px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:14px;cursor:pointer;">Đóng</button>' +
+                '<div id="perm-save-status" style="flex:1;text-align:right;font-size:13px;font-weight:800;color:#059669;">' + esc(lastSavedNotice) + '</div>' +
+                '<button type="button" id="btn-save-perm" style="padding:10px 28px;border-radius:10px;border:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 4px 14px rgba(79,70,229,0.35);">💾 LƯU CẤP QUYỀN</button>' +
                 '</div>' +
                 '</div>';
 
@@ -2209,15 +2209,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
 
             // Gán sự kiện
             // 1. Đóng modal
-            var closeFn = function() { m.style.display = 'none'; };
+            var closeFn = function () { m.style.display = 'none'; };
             var btnClose = m.querySelector('#btn-close-perm-modal');
             if (btnClose) btnClose.onclick = closeFn;
             var btnFootClose = m.querySelector('#btn-footer-close');
             if (btnFootClose) btnFootClose.onclick = closeFn;
 
             // 2. Chuyển Tab Scope
-            m.querySelectorAll('.perm-tab-btn').forEach(function(b) {
-                b.onclick = function() {
+            m.querySelectorAll('.perm-tab-btn').forEach(function (b) {
+                b.onclick = function () {
                     curScope = b.getAttribute('data-scope');
                     renderModalUI();
                 };
@@ -2227,17 +2227,17 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var selClass = m.querySelector('#perm-class-select');
             var inpClass = m.querySelector('#perm-class-input');
             if (selClass) {
-                selClass.onchange = function() {
+                selClass.onchange = function () {
                     curClass = selClass.value;
                     renderModalUI();
                 };
             }
             if (inpClass) {
-                inpClass.onchange = function() {
+                inpClass.onchange = function () {
                     curClass = inpClass.value.trim();
                     renderModalUI();
                 };
-                inpClass.onkeydown = function(e) {
+                inpClass.onkeydown = function (e) {
                     if (e.key === 'Enter') {
                         curClass = inpClass.value.trim();
                         renderModalUI();
@@ -2249,17 +2249,17 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             var selStu = m.querySelector('#perm-stu-select');
             var inpStu = m.querySelector('#perm-stu-input');
             if (selStu) {
-                selStu.onchange = function() {
+                selStu.onchange = function () {
                     curStudent = selStu.value;
                     renderModalUI();
                 };
             }
             if (inpStu) {
-                inpStu.onchange = function() {
+                inpStu.onchange = function () {
                     curStudent = inpStu.value.trim();
                     renderModalUI();
                 };
-                inpStu.onkeydown = function(e) {
+                inpStu.onkeydown = function (e) {
                     if (e.key === 'Enter') {
                         curStudent = inpStu.value.trim();
                         renderModalUI();
@@ -2270,7 +2270,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             // 5. Nút xóa nhanh quyền riêng hiện tại
             var btnDelClassRule = m.querySelector('#btn-del-class-rule');
             if (btnDelClassRule) {
-                btnDelClassRule.onclick = function() {
+                btnDelClassRule.onclick = function () {
                     var ck = normClassKey(curClass);
                     var p = getPerms();
                     if (p.classes && p.classes[ck]) {
@@ -2284,7 +2284,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             }
             var btnDelStuRule = m.querySelector('#btn-del-stu-rule');
             if (btnDelStuRule) {
-                btnDelStuRule.onclick = function() {
+                btnDelStuRule.onclick = function () {
                     var sk = normKey(curStudent);
                     var p = getPerms();
                     if (p.students && p.students[sk]) {
@@ -2298,15 +2298,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             }
 
             // 6. Nút sửa / xóa trong danh sách
-            m.querySelectorAll('.btn-edit-c-rule').forEach(function(b) {
-                b.onclick = function() {
+            m.querySelectorAll('.btn-edit-c-rule').forEach(function (b) {
+                b.onclick = function () {
                     curScope = 'class';
                     curClass = b.getAttribute('data-name') || b.getAttribute('data-ck');
                     renderModalUI();
                 };
             });
-            m.querySelectorAll('.btn-del-c-rule').forEach(function(b) {
-                b.onclick = function() {
+            m.querySelectorAll('.btn-del-c-rule').forEach(function (b) {
+                b.onclick = function () {
                     var ck = b.getAttribute('data-ck');
                     var p = getPerms();
                     if (p.classes && p.classes[ck]) {
@@ -2318,15 +2318,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     }
                 };
             });
-            m.querySelectorAll('.btn-edit-s-rule').forEach(function(b) {
-                b.onclick = function() {
+            m.querySelectorAll('.btn-edit-s-rule').forEach(function (b) {
+                b.onclick = function () {
                     curScope = 'student';
                     curStudent = b.getAttribute('data-name') || b.getAttribute('data-sk');
                     renderModalUI();
                 };
             });
-            m.querySelectorAll('.btn-del-s-rule').forEach(function(b) {
-                b.onclick = function() {
+            m.querySelectorAll('.btn-del-s-rule').forEach(function (b) {
+                b.onclick = function () {
                     var sk = b.getAttribute('data-sk');
                     var p = getPerms();
                     if (p.students && p.students[sk]) {
@@ -2342,7 +2342,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             // 7. Chọn môn nhanh & đồng bộ sang Mục 4
             function syncSubjUIAndSec4() {
                 var picked = [];
-                m.querySelectorAll('.perm-sj-chk').forEach(function(c) {
+                m.querySelectorAll('.perm-sj-chk').forEach(function (c) {
                     if (c.checked) picked.push(c.value);
                     var lbl = c.closest('label');
                     if (lbl) { lbl.style.borderColor = c.checked ? '#6366f1' : '#cbd5e1'; lbl.style.background = c.checked ? '#eef2ff' : '#fff'; }
@@ -2357,38 +2357,38 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             }
             var btnNoneSubj = m.querySelector('#btn-perm-none-subj');
             if (btnNoneSubj) {
-                btnNoneSubj.onclick = function() {
-                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) { c.checked = false; });
+                btnNoneSubj.onclick = function () {
+                    m.querySelectorAll('.perm-sj-chk').forEach(function (c) { c.checked = false; });
                     syncSubjUIAndSec4();
                 };
             }
             var btnHoaOnly = m.querySelector('#btn-perm-hoa-only');
             if (btnHoaOnly) {
-                btnHoaOnly.onclick = function() {
-                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) { c.checked = (c.value === 'Hóa học'); });
+                btnHoaOnly.onclick = function () {
+                    m.querySelectorAll('.perm-sj-chk').forEach(function (c) { c.checked = (c.value === 'Hóa học'); });
                     syncSubjUIAndSec4();
                 };
             }
             var btnAllSubj = m.querySelector('#btn-perm-all-subj');
             if (btnAllSubj) {
-                btnAllSubj.onclick = function() {
-                    m.querySelectorAll('.perm-sj-chk').forEach(function(c) { c.checked = true; });
+                btnAllSubj.onclick = function () {
+                    m.querySelectorAll('.perm-sj-chk').forEach(function (c) { c.checked = true; });
                     syncSubjUIAndSec4();
                 };
             }
-            m.querySelectorAll('.perm-sj-chk').forEach(function(c) {
+            m.querySelectorAll('.perm-sj-chk').forEach(function (c) {
                 c.onchange = syncSubjUIAndSec4;
             });
 
             // 8. Chế độ khối & cấu hình ôn luyện
-            m.querySelectorAll('input[name="perm-grade-mode"]').forEach(function(r) {
-                r.onchange = function() {
+            m.querySelectorAll('input[name="perm-grade-mode"]').forEach(function (r) {
+                r.onchange = function () {
                     var cg = m.querySelector('#perm-custom-grades-box');
                     if (cg) cg.style.display = (r.value === 'custom_grades') ? 'flex' : 'none';
                 };
             });
-            m.querySelectorAll('input[name="perm-prac-mode"]').forEach(function(r) {
-                r.onchange = function() {
+            m.querySelectorAll('input[name="perm-prac-mode"]').forEach(function (r) {
+                r.onchange = function () {
                     var cb = m.querySelector('#perm-pc-counts-box');
                     var tb = m.querySelector('#perm-pc-time-box');
                     if (cb) cb.style.display = (r.value === 'fixed_counts') ? 'flex' : 'none';
@@ -2402,7 +2402,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 if (!host) return;
                 var selBrSubj = host.querySelector('#perm-browse-subj');
                 if (selBrSubj) {
-                    selBrSubj.onchange = function() {
+                    selBrSubj.onchange = function () {
                         curBrowseSubj = selBrSubj.value;
                         var gs = (info(curBrowseSubj) && info(curBrowseSubj)[2]) || [6, 7, 8, 9, 10, 11, 12];
                         if (gs.indexOf(curBrowseGrade) < 0) curBrowseGrade = gs[0];
@@ -2412,7 +2412,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 }
                 var selBrGrade = host.querySelector('#perm-browse-grade');
                 if (selBrGrade) {
-                    selBrGrade.onchange = function() {
+                    selBrGrade.onchange = function () {
                         curBrowseGrade = +selBrGrade.value;
                         host.innerHTML = buildLessonTreeHtml();
                         bindLessonPickerEvents();
@@ -2421,65 +2421,65 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 var curBkKey = curBrowseSubj + '|' + curBrowseGrade;
                 var btnLsAll = host.querySelector('#btn-perm-ls-all');
                 if (btnLsAll) {
-                    btnLsAll.onclick = function() {
-                        draftAllowedLessons[curBkKey] = lessons(curBrowseSubj, curBrowseGrade).filter(function(x) { return !x.h; }).map(function(x) { return x.id; });
+                    btnLsAll.onclick = function () {
+                        draftAllowedLessons[curBkKey] = lessons(curBrowseSubj, curBrowseGrade).filter(function (x) { return !x.h; }).map(function (x) { return x.id; });
                         host.innerHTML = buildLessonTreeHtml();
                         bindLessonPickerEvents();
                     };
                 }
                 var btnLsNone = host.querySelector('#btn-perm-ls-none');
                 if (btnLsNone) {
-                    btnLsNone.onclick = function() {
+                    btnLsNone.onclick = function () {
                         delete draftAllowedLessons[curBkKey];
                         host.innerHTML = buildLessonTreeHtml();
                         bindLessonPickerEvents();
                     };
                 }
-                host.querySelectorAll('.perm-ch-chk').forEach(function(chk) {
-                    chk.onchange = function() {
+                host.querySelectorAll('.perm-ch-chk').forEach(function (chk) {
+                    chk.onchange = function () {
                         var ids = (chk.getAttribute('data-ids') || '').split(',').filter(Boolean);
                         var cur = Array.isArray(draftAllowedLessons[curBkKey]) ? draftAllowedLessons[curBkKey].slice() : [];
                         if (chk.checked) {
-                            ids.forEach(function(id) { if (cur.indexOf(id) < 0) cur.push(id); });
+                            ids.forEach(function (id) { if (cur.indexOf(id) < 0) cur.push(id); });
                         } else {
-                            cur = cur.filter(function(id) { return ids.indexOf(id) < 0; });
+                            cur = cur.filter(function (id) { return ids.indexOf(id) < 0; });
                         }
                         if (cur.length) draftAllowedLessons[curBkKey] = cur; else delete draftAllowedLessons[curBkKey];
                         host.innerHTML = buildLessonTreeHtml();
                         bindLessonPickerEvents();
                     };
                 });
-                host.querySelectorAll('.perm-ls-chk').forEach(function(chk) {
-                    chk.onchange = function() {
+                host.querySelectorAll('.perm-ls-chk').forEach(function (chk) {
+                    chk.onchange = function () {
                         var subIdsAttr = chk.getAttribute('data-subids') || '';
                         var ids = subIdsAttr ? subIdsAttr.split(',').filter(Boolean) : [chk.value];
                         var cur = Array.isArray(draftAllowedLessons[curBkKey]) ? draftAllowedLessons[curBkKey].slice() : [];
                         if (chk.checked) {
-                            ids.forEach(function(id) { if (cur.indexOf(id) < 0) cur.push(id); });
+                            ids.forEach(function (id) { if (cur.indexOf(id) < 0) cur.push(id); });
                         } else {
-                            cur = cur.filter(function(x) { return ids.indexOf(x) < 0; });
+                            cur = cur.filter(function (x) { return ids.indexOf(x) < 0; });
                         }
                         if (cur.length) draftAllowedLessons[curBkKey] = cur; else delete draftAllowedLessons[curBkKey];
                         host.innerHTML = buildLessonTreeHtml();
                         bindLessonPickerEvents();
                     };
                 });
-                host.querySelectorAll('.perm-sub-chk').forEach(function(chk) {
-                    chk.onchange = function() {
+                host.querySelectorAll('.perm-sub-chk').forEach(function (chk) {
+                    chk.onchange = function () {
                         var sid = chk.value;
                         var pid = chk.getAttribute('data-parent') || '';
                         var sibs = (chk.getAttribute('data-siblings') || '').split(',').filter(Boolean);
                         var cur = Array.isArray(draftAllowedLessons[curBkKey]) ? draftAllowedLessons[curBkKey].slice() : [];
                         if (pid && cur.indexOf(pid) >= 0) {
-                            sibs.forEach(function(s) { if (cur.indexOf(s) < 0) cur.push(s); });
+                            sibs.forEach(function (s) { if (cur.indexOf(s) < 0) cur.push(s); });
                         }
                         if (chk.checked) {
                             if (cur.indexOf(sid) < 0) cur.push(sid);
-                            if (pid && sibs.length && sibs.every(function(s) { return cur.indexOf(s) >= 0; })) {
+                            if (pid && sibs.length && sibs.every(function (s) { return cur.indexOf(s) >= 0; })) {
                                 if (cur.indexOf(pid) < 0) cur.push(pid);
                             }
                         } else {
-                            cur = cur.filter(function(x) { return x !== sid && x !== pid; });
+                            cur = cur.filter(function (x) { return x !== sid && x !== pid; });
                         }
                         if (cur.length) draftAllowedLessons[curBkKey] = cur; else delete draftAllowedLessons[curBkKey];
                         host.innerHTML = buildLessonTreeHtml();
@@ -2487,8 +2487,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     };
                 });
             }
-            m.querySelectorAll('input[name="perm-lesson-mode"]').forEach(function(r) {
-                r.onchange = function() {
+            m.querySelectorAll('input[name="perm-lesson-mode"]').forEach(function (r) {
+                r.onchange = function () {
                     draftLessonMode = r.value;
                     var box = m.querySelector('#perm-lesson-picker-box');
                     if (box) box.style.display = (draftLessonMode === 'custom_lessons') ? 'block' : 'none';
@@ -2499,15 +2499,15 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             // 9. Lưu cấp quyền
             var btnSave = m.querySelector('#btn-save-perm');
             if (btnSave) {
-                btnSave.onclick = function() {
+                btnSave.onclick = function () {
                     var selSubjs = [];
-                    m.querySelectorAll('.perm-sj-chk:checked').forEach(function(c) { selSubjs.push(c.value); });
+                    m.querySelectorAll('.perm-sj-chk:checked').forEach(function (c) { selSubjs.push(c.value); });
 
                     var gmRadio = m.querySelector('input[name="perm-grade-mode"]:checked');
                     var gm = gmRadio ? gmRadio.value : 'my_grade_only';
 
                     var selGrades = [];
-                    m.querySelectorAll('.perm-gr-chk:checked').forEach(function(c) { selGrades.push(+c.value); });
+                    m.querySelectorAll('.perm-gr-chk:checked').forEach(function (c) { selGrades.push(+c.value); });
                     if (!selGrades.length) selGrades = [10, 11, 12];
 
                     var lmRadio = m.querySelector('input[name="perm-lesson-mode"]:checked');
@@ -2624,7 +2624,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         if (q('[data-qsave]')) { saveEdit(); return; }
         if (q('[data-qcancel]')) { cancelEdit(); return; }
         if ((b = q('[data-qdel]'))) { delQ(+b.getAttribute('data-qdel')); return; }
-        if (q('[data-file]')) { pickFile(sj, g, arr); } else if (q('[data-add]')) { bulk(sj, g, arr);
+        if (q('[data-file]')) { pickFile(sj, g, arr); } else if (q('[data-add]')) {
+            bulk(sj, g, arr);
         } else if ((b = q('[data-togallsub]'))) { var expVal = b.getAttribute('data-togallsub') === '1'; arr.forEach(function (x) { if (!x.h && x.p) expandedSub[x.p] = expVal; }); render(true); }
         else if ((b = q('[data-togsub]'))) { id = b.getAttribute('data-togsub'); expandedSub[id] = !expandedSub[id]; render(true); }
         else if (!q('[data-chap]') && !q('[data-ren]') && !q('[data-del]') && (b = q('[data-togch]'))) { var ck = b.getAttribute('data-togch'), defOpen = b.getAttribute('data-chdef') === '1'; expandedCh[ck] = (ck in expandedCh) ? !expandedCh[ck] : !defOpen; render(true); }
@@ -2653,14 +2654,14 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:stretch;justify-content:stretch;padding:0;';
             ov.innerHTML =
                 '<div style="background:#fff;border-radius:0;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;">' +
-                    '<div style="padding:14px 24px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;">' +
-                        '<div style="font-weight:800;font-size:17px;">📖 ' + esc(thObj.title) + '</div>' +
-                        '<button type="button" data-cfclose="1" style="background:rgba(255,255,255,.22);border:0;color:#fff;border-radius:8px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer;">✕ Đóng</button>' +
-                    '</div>' +
-                    '<div style="padding:24px 32px;overflow-y:auto;color:#1e293b;flex:1;font-size:15.5px;line-height:1.65;">' + thObj.html + '</div>' +
-                    '<div style="padding:12px 24px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:10px;flex:none;">' +
-                        '<button type="button" data-cfclose="1" class="bk-b">Đóng</button>' +
-                    '</div>' +
+                '<div style="padding:14px 24px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;">' +
+                '<div style="font-weight:800;font-size:17px;">📖 ' + esc(thObj.title) + '</div>' +
+                '<button type="button" data-cfclose="1" style="background:rgba(255,255,255,.22);border:0;color:#fff;border-radius:8px;padding:6px 14px;font-weight:800;font-size:14px;cursor:pointer;">✕ Đóng</button>' +
+                '</div>' +
+                '<div style="padding:24px 32px;overflow-y:auto;color:#1e293b;flex:1;font-size:15.5px;line-height:1.65;">' + thObj.html + '</div>' +
+                '<div style="padding:12px 24px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:10px;flex:none;">' +
+                '<button type="button" data-cfclose="1" class="bk-b">Đóng</button>' +
+                '</div>' +
                 '</div>';
             ov.addEventListener('click', function (ev) { if (ev.target === ov || (ev.target.closest && ev.target.closest('[data-cfclose]'))) ov.remove(); });
             document.body.appendChild(ov);
@@ -2681,12 +2682,12 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                 if (_thDocsMeta[ek] && String(_thDocsMeta[ek].key || '').indexOf(prefixW) === 0) {
                     delete _thDocsMeta[ek];
                     if (ta && ta.teacherReady()) {
-                        ta.req('DELETE', 's', 'bank_theory_data/' + ek).catch(function () {});
-                        ta.req('DELETE', 's', 'bank_theory_meta/' + ek).catch(function () {});
+                        ta.req('DELETE', 's', 'bank_theory_data/' + ek).catch(function () { });
+                        ta.req('DELETE', 's', 'bank_theory_meta/' + ek).catch(function () { });
                     }
                 }
             });
-            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) {}
+            try { localStorage.setItem(LS_TH_META, JSON.stringify(_thDocsMeta)); } catch (e) { }
             save(); BS.touch(true); render();
             if (typeof showAppToast === 'function') showAppToast('🗑️ Đã xóa sạch dữ liệu cũ của Củng cố Hóa!', 'success');
             return;
@@ -2920,8 +2921,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         function api() { return window.CloudSync && window.CloudSync.api ? window.CloudSync.api : null; }
         function connected() { try { var a = api(); return !!(a && a.effStu()); } catch (e) { return false; } }
         function mk() { return 'matrix_bank_sync' + (isStu() ? '_stu' : ''); }
-        function metaGet() { try { var m = JSON.parse(localStorage.getItem(mk()) || 'null'); if (m && m.k) return m; } catch (e) {} return { rev: '', k: {} }; }
-        function metaSet(m) { try { localStorage.setItem(mk(), JSON.stringify(m)); } catch (e) {} }
+        function metaGet() { try { var m = JSON.parse(localStorage.getItem(mk()) || 'null'); if (m && m.k) return m; } catch (e) { } return { rev: '', k: {} }; }
+        function metaSet(m) { try { localStorage.setItem(mk(), JSON.stringify(m)); } catch (e) { } }
         function hhmm() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()); }
         function setMsg(t, ok) { SY.msg = t; SY.ok = ok !== false; var e = document.getElementById('bk-synctxt'); if (e) e.textContent = t; var b = document.getElementById('bk-syncbar'); if (b) { b.className = 'bk-sync ' + (SY.ok ? 'ok' : 'bad'); b.style.display = SY.ok ? 'none' : 'flex'; } }
         function barHtml() {
@@ -2989,7 +2990,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                     else setMsg('Giáo viên chưa đưa ngân hàng đề lên máy chủ.', false);
                     return;
                 }
-                var lackLocal = false; try { var Q0 = readQ(), rk0 = idx.keys || {}; lackLocal = Object.keys(rk0).some(function (ek) { var r0 = rk0[ek]; return r0 && r0.k && !Q0[r0.k]; }); } catch (e) {}   /* [CODE154] */
+                var lackLocal = false; try { var Q0 = readQ(), rk0 = idx.keys || {}; lackLocal = Object.keys(rk0).some(function (ek) { var r0 = rk0[ek]; return r0 && r0.k && !Q0[r0.k]; }); } catch (e) { }   /* [CODE154] */
                 if (!force && idx.rev === M.rev && !lackLocal) { SY.pbusy = false; setMsg('☁ Đã cập nhật • ' + hhmm(), true); return; }
                 if (!isStu() && !force && !M.rev && hasLocal()) {
                     if (silent) { SY.pbusy = false; return; }
@@ -3019,7 +3020,7 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
                         st.noAutoExam = (rs.noAutoExam && typeof rs.noAutoExam === 'object') ? rs.noAutoExam : {};
                         if (rs.perms && typeof rs.perms === 'object') {
                             st.perms = rs.perms;
-                            try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(rs.perms)); } catch (e) {}
+                            try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(rs.perms)); } catch (e) { }
                         }
                         Object.keys(newQ).forEach(function (k) { st.q[k] = (newQ[k].q || []).length; st.m[k] = lvCount(newQ[k].q || []); });
                         save();
@@ -3066,12 +3067,13 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
             try {
                 if (isStu() || SY.auto || SY.busy || SY.pbusy || SY.timer || !connected() || metaGet().rev || !hasLocal()) return;
                 SY.auto = true; pull(false, true);
-            } catch (e) {}
+            } catch (e) { }
         }, 60000);
         return { touch: touch, push: push, pull: pull, manual: manual, onOpen: onOpen, barHtml: barHtml, fetchLessons: fetchLessons };
     })();
 
-    var API = { sync: BS, path: function () { return path.slice(); },
+    var API = {
+        sync: BS, path: function () { return path.slice(); },
         getPerms: getPerms, savePerms: savePerms, getStudentGrade: getStudentGradeNum, getStudentAllGrades: getStudentAllGrades, openPermModal: openPermModal,
         /* [CODE153] đọc danh sách môn / khối / bài + câu hỏi cho trình soạn đề */
         subjectNames: function () { return subjects(); },
@@ -3092,7 +3094,8 @@ try { if (!isStu() && !localStorage.getItem(LSK0 + '_c137')) { st.lessons = {}; 
         getEffectivePerms: getEffectivePerms, getPerms: getPerms, savePerms: savePerms, openPermModal: openPermModal,
         syncBankBtnVisibility: syncBankBtnVisibility, pullPermsFast: pullPermsFast,
         restore: function () { keepPath = true; window.CODE126Bank.open(); },
-        toast: function (t) { status(t); setTimeout(unstatus, 4000); } };
+        toast: function (t) { status(t); setTimeout(unstatus, 4000); }
+    };
     window.CODE129Bank = API;
     function hook() { if (window.CODE126Bank) window.CODE126Bank.onOpen = init; }
     hook();
