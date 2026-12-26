@@ -36671,6 +36671,41 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var sel = curSubj.toLowerCase() === pair[0].toLowerCase() ? ' selected' : '';
             return '<option value="' + esc(pair[0]) + '"' + sel + '>' + esc(pair[1]) + '</option>';
         }).join('');
+        var availClasses = (typeof getAvailableClasses === 'function') ? getAvailableClasses() : [];
+        var curClsId = String(d.classId || '');
+        var curClsName = String(d.className || '');
+        var matchedCls = curClsId ? availClasses.find(function (c) { return c.id === curClsId; }) : availClasses.find(function (c) { return c.name === curClsName; });
+        var clsOpts = '<option value="">-- Nhập tên lớp khác --</option>' + availClasses.map(function (c) {
+            var sel = matchedCls && matchedCls.id === c.id ? ' selected' : '';
+            return '<option value="' + esc(c.id) + '"' + sel + '>' + esc(c.name) + ' (' + ((c.students || []).length) + ' HS)</option>';
+        }).join('');
+        var curMaxMB = Number(d.maxSizeMB) || 8;
+        var maxSizeOpts = [5, 8, 10, 15, 25].map(function (mb) {
+            return '<option value="' + mb + '"' + (curMaxMB === mb ? ' selected' : '') + '>' + mb + ' MB / HS</option>';
+        }).join('');
+        var curAllowFree = d.allowFreeName !== false;
+        var hw = d.hwConfig || null;
+        var hwMode = (hw && (hw.mode === 'sheet_only' || hw.mode === 'full_exam')) ? hw.mode : 'photo_only';
+        var hwTopicId = (hw && hw.topicId) ? String(hw.topicId) : '';
+        var hwMcCnt = hw && hw.mc ? (Number(hw.mc.count) || 0) : 12;
+        var hwMcPts = hw && hw.mc ? (Number(hw.mc.points) || 0) : 3;
+        var hwTfCnt = hw && hw.tf ? (Number(hw.tf.count) || 0) : 2;
+        var hwTfPts = hw && hw.tf ? (Number(hw.tf.points) || 0) : 2;
+        var hwSaCnt = hw && hw.sa ? (Number(hw.sa.count) || 0) : 2;
+        var hwSaPts = hw && hw.sa ? (Number(hw.sa.points) || 0) : 2;
+        var hwMcAnsStr = (hw && hw.mc && Array.isArray(hw.mc.answers)) ? hw.mc.answers.join('') : '';
+        var hwTfAnsStr = (hw && hw.tf && Array.isArray(hw.tf.answers)) ? hw.tf.answers.map(function (row) {
+            return (Array.isArray(row) ? row : []).map(function (v) { return v ? 'Đ' : 'S'; }).join('');
+        }).join(', ') : '';
+        var hwSaAnsStr = (hw && hw.sa && Array.isArray(hw.sa.answers)) ? hw.sa.answers.join('; ') : '';
+        var hwEsOn = (hw && hw.essay) ? (hw.essay.enabled !== false) : true;
+        var hwEsPtsStr = (hw && hw.essay && Array.isArray(hw.essay.maxPoints) && hw.essay.maxPoints.length) ? hw.essay.maxPoints.join(', ') : '1, 1, 1';
+        var pqeTopics = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics.slice().sort(function (a, b) { return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0); }) : [];
+        var pqeTopicOpts = '<option value="">-- Chọn đề trong Thư viện --</option>' + pqeTopics.map(function (t) {
+            var lbl = [t.subtitle || t.title || 'Đề', t.subject, t.grade].filter(Boolean).join(' • ');
+            var sel = hwTopicId === String(t.id) ? ' selected' : '';
+            return '<option value="' + esc(t.id) + '"' + sel + '>' + esc(lbl) + ' (' + ((t.questions || []).length) + ' câu)</option>';
+        }).join('');
         var m = document.createElement('div');
         m.id = 'pdf-quick-edit-modal';
         m.style.cssText = 'position:fixed;inset:0;z-index:100005;background:#f1f5f9;display:flex;flex-direction:column;font-family:Roboto,Arial,sans-serif';
@@ -36694,7 +36729,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
                                 '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:6px;display:block">📚 Môn học</label>' +
                                 '<select id="pqe-subj" class="pdfd-select" style="font-size:15px;padding:11px 14px;border-radius:12px;width:100%">' + subjOpts + '</select>' +
                             '</div>' +
+                            '<div>' +
+                                '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:6px;display:block">🏫 Lớp</label>' +
+                                '<select id="pqe-cls-sel" class="pdfd-select" style="font-size:15px;padding:11px 14px;border-radius:12px;width:100%">' + clsOpts + '</select>' +
+                                '<input id="pqe-cls-name" type="text" value="' + esc(curClsName) + '" placeholder="Nhập tên lớp (VD: 7B)" class="pdfd-input" style="display:' + (matchedCls ? 'none' : 'block') + ';margin-top:8px;font-size:14px;padding:9px 12px;border-radius:10px">' +
+                            '</div>' +
+                            '<div>' +
+                                '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:6px;display:block">📦 Dung lượng tối đa</label>' +
+                                '<select id="pqe-maxsize" class="pdfd-select" style="font-size:15px;padding:11px 14px;border-radius:12px;width:100%">' + maxSizeOpts + '</select>' +
+                            '</div>' +
                         '</div>' +
+                        '<label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#334155;cursor:pointer">' +
+                            '<input id="pqe-freename" type="checkbox" ' + (curAllowFree ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:#0284c7">' +
+                            '<span>Cho phép học sinh tự gõ tên nếu chưa có trong danh sách lớp</span>' +
+                        '</label>' +
                         '<div style="padding-top:16px;border-top:1px solid #f1f5f9">' +
                             '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:8px;display:block">⏰ Hạn nộp (giờ Việt Nam — 24h)</label>' +
                             '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
@@ -36710,6 +36758,51 @@ function enHeader(doc, cfg, ver, withAns, total) {
                                 '<span style="font-size:12px;font-weight:800;color:#64748b;margin-right:2px">Chọn nhanh giờ:</span>' + quickHrs +
                             '</div>' +
                             '<div id="pqe-dl-preview" style="margin-top:10px;font-size:13.5px;font-weight:800;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px"></div>' +
+                        '</div>' +
+                        '<div style="padding-top:16px;border-top:1px solid #f1f5f9">' +
+                            '<label class="pdfd-label" style="font-size:13px;color:#be123c;margin-bottom:8px;display:block">⚡ Chế độ Phiếu BTVN &amp; Đáp án</label>' +
+                            '<div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px">' +
+                                '<button type="button" data-pqe-mode="photo_only" style="text-align:left;padding:10px 13px;border-radius:11px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:13.5px;font-weight:800;cursor:pointer">📷 Chỉ chụp ảnh / PDF toàn bài</button>' +
+                                '<button type="button" data-pqe-mode="sheet_only" style="text-align:left;padding:10px 13px;border-radius:11px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:13.5px;font-weight:800;cursor:pointer">📝 Đã phát phiếu giấy (Chỉ điền đáp án TN + Chụp Tự luận)</button>' +
+                                '<button type="button" data-pqe-mode="full_exam" style="text-align:left;padding:10px 13px;border-radius:11px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:13.5px;font-weight:800;cursor:pointer">📄 Hiện cả đề trên web + Chụp Tự luận</button>' +
+                            '</div>' +
+                            '<div id="pqe-hw-box" style="display:' + (hwMode === 'photo_only' ? 'none' : 'block') + ';background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px">' +
+                                '<div id="pqe-topic-wrap" style="display:' + (hwMode === 'full_exam' ? 'block' : 'none') + ';margin-bottom:12px">' +
+                                    '<label class="pdfd-label" style="font-size:12px;color:#334155;margin-bottom:5px;display:block">📚 Chọn đề Trắc nghiệm từ Thư viện</label>' +
+                                    '<select id="pqe-topic-sel" class="pdfd-select" style="font-size:14px;padding:9px 12px;border-radius:10px;width:100%">' + pqeTopicOpts + '</select>' +
+                                '</div>' +
+                                '<div style="display:flex;justify-content:flex-end;margin-bottom:10px">' +
+                                    '<button type="button" id="pqe-only3" class="pdfd-btn" style="padding:7px 12px;font-size:12.5px;border-radius:9px;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd">⚡ Chỉ Trắc nghiệm 3 phần (Bỏ Tự luận — Thang 10đ)</button>' +
+                                '</div>' +
+                                '<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:13px">' +
+                                    '<span style="font-weight:800;color:#0369a1">P.I (A/B/C/D)</span>' +
+                                    '<input id="pqe-mc-cnt" type="number" min="0" value="' + hwMcCnt + '" class="pdfd-input" style="padding:7px 10px;font-size:13px" placeholder="Số câu">' +
+                                    '<input id="pqe-mc-pts" type="number" min="0" step="0.25" value="' + hwMcPts + '" class="pdfd-input" style="padding:7px 10px;font-size:13px" placeholder="Điểm">' +
+                                '</div>' +
+                                '<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:13px">' +
+                                    '<span style="font-weight:800;color:#047857">P.II (Đúng/Sai)</span>' +
+                                    '<input id="pqe-tf-cnt" type="number" min="0" value="' + hwTfCnt + '" class="pdfd-input" style="padding:7px 10px;font-size:13px" placeholder="Số câu">' +
+                                    '<input id="pqe-tf-pts" type="number" min="0" step="0.25" value="' + hwTfPts + '" class="pdfd-input" style="padding:7px 10px;font-size:13px" placeholder="Điểm">' +
+                                '</div>' +
+                                '<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:10px;font-size:13px">' +
+                                    '<span style="font-weight:800;color:#7c3aed">P.III (Trả lời ngắn)</span>' +
+                                    '<input id="pqe-sa-cnt" type="number" min="0" value="' + hwSaCnt + '" class="pdfd-input" style="padding:7px 10px;font-size:13px" placeholder="Số câu">' +
+                                    '<input id="pqe-sa-pts" type="number" min="0" step="0.25" value="' + hwSaPts + '" class="pdfd-input" style="padding:7px 10px;font-size:13px" placeholder="Điểm">' +
+                                '</div>' +
+                                '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:10px">' +
+                                    '<div style="font-weight:800;font-size:12.5px;color:#334155;margin-bottom:6px">🔑 Đáp án đúng (để máy tự chấm):</div>' +
+                                    '<input id="pqe-mc-ans" type="text" value="' + esc(hwMcAnsStr) + '" placeholder="P.I (VD: ABCDABCD...)" class="pdfd-input" style="padding:7px 10px;font-size:13px;margin-bottom:6px">' +
+                                    '<input id="pqe-tf-ans" type="text" value="' + esc(hwTfAnsStr) + '" placeholder="P.II (VD: ĐSĐS, SSĐĐ)" class="pdfd-input" style="padding:7px 10px;font-size:13px;margin-bottom:6px">' +
+                                    '<input id="pqe-sa-ans" type="text" value="' + esc(hwSaAnsStr) + '" placeholder="P.III cách nhau dấu ; (VD: 4; 16,2)" class="pdfd-input" style="padding:7px 10px;font-size:13px">' +
+                                '</div>' +
+                                '<div style="border-top:1px dashed #cbd5e1;padding-top:10px">' +
+                                    '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#be123c;margin-bottom:6px;cursor:pointer">' +
+                                        '<input id="pqe-es-on" type="checkbox" ' + (hwEsOn ? 'checked' : '') + ' style="width:17px;height:17px;accent-color:#be123c"> <span>P.IV Tự luận chụp ảnh (điểm từng câu cách dấu phẩy)</span>' +
+                                    '</label>' +
+                                    '<input id="pqe-es-pts" type="text" value="' + esc(hwEsPtsStr) + '" placeholder="VD: 1, 1, 1" class="pdfd-input" style="display:' + (hwEsOn ? 'block' : 'none') + ';padding:7px 10px;font-size:13px">' +
+                                '</div>' +
+                                '<div id="pqe-total-preview" style="margin-top:8px;font-size:13px;font-weight:900;color:#059669;text-align:right"></div>' +
+                            '</div>' +
                         '</div>' +
                         '<div style="padding-top:16px;border-top:1px solid #f1f5f9">' +
                             '<label class="pdfd-label" style="font-size:13px;color:#334155;margin-bottom:8px;display:block">📄 Đề bài PDF (tùy chọn)</label>' +
@@ -36776,6 +36869,83 @@ function enHeader(doc, cfg, ver, withAns, total) {
         document.getElementById('pqe-close').onclick = function () { m.remove(); };
         document.getElementById('pqe-cancel').onclick = function () { m.remove(); };
         document.getElementById('pqe-clear-dl').onclick = function () { dlActive = false; updateDlPreview(); };
+        document.getElementById('pqe-cls-sel').onchange = function () {
+            var ni = document.getElementById('pqe-cls-name');
+            if (ni) ni.style.display = this.value ? 'none' : 'block';
+        };
+        var curHwMode = hwMode;
+        function applyPqeHwMode(mode) {
+            curHwMode = mode;
+            m.querySelectorAll('[data-pqe-mode]').forEach(function (b) {
+                var active = b.getAttribute('data-pqe-mode') === mode;
+                b.style.background = active ? 'linear-gradient(135deg,#be123c,#e11d48)' : '#f8fafc';
+                b.style.color = active ? '#fff' : '#334155';
+                b.style.borderColor = active ? '#be123c' : '#cbd5e1';
+            });
+            var box = document.getElementById('pqe-hw-box');
+            var tw = document.getElementById('pqe-topic-wrap');
+            if (box) box.style.display = mode === 'photo_only' ? 'none' : 'block';
+            if (tw) tw.style.display = mode === 'full_exam' ? 'block' : 'none';
+        }
+        function updatePqeTotal() {
+            var p = function (id) { return Number(document.getElementById(id) && document.getElementById(id).value) || 0; };
+            var tn = r2(p('pqe-mc-pts') + p('pqe-tf-pts') + p('pqe-sa-pts'));
+            var esOn = document.getElementById('pqe-es-on') && document.getElementById('pqe-es-on').checked;
+            var esArr = esOn ? String((document.getElementById('pqe-es-pts') && document.getElementById('pqe-es-pts').value) || '').split(/[\s,;]+/).map(Number).filter(function (x) { return !isNaN(x) && x >= 0; }) : [];
+            var tl = r2(esArr.reduce(function (a, b) { return a + b; }, 0));
+            var tot = r2(tn + tl);
+            var pv = document.getElementById('pqe-total-preview');
+            if (pv) {
+                pv.style.color = tot === 10 ? '#059669' : '#d97706';
+                pv.textContent = 'Tổng: ' + tot + ' điểm (TN: ' + tn + 'đ + TL: ' + tl + 'đ)';
+            }
+        }
+        applyPqeHwMode(curHwMode);
+        updatePqeTotal();
+        m.querySelectorAll('[data-pqe-mode]').forEach(function (b) {
+            b.onclick = function () { applyPqeHwMode(b.getAttribute('data-pqe-mode')); };
+        });
+        ['pqe-mc-cnt','pqe-mc-pts','pqe-tf-cnt','pqe-tf-pts','pqe-sa-cnt','pqe-sa-pts','pqe-es-pts'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.oninput = updatePqeTotal;
+        });
+        document.getElementById('pqe-es-on').onchange = function () {
+            var ep = document.getElementById('pqe-es-pts');
+            if (ep) ep.style.display = this.checked ? 'block' : 'none';
+            updatePqeTotal();
+        };
+        document.getElementById('pqe-only3').onclick = function () {
+            var esCb = document.getElementById('pqe-es-on'), esInp = document.getElementById('pqe-es-pts');
+            if (esCb) esCb.checked = false;
+            if (esInp) esInp.style.display = 'none';
+            var mcCnt = Math.max(0, parseInt(document.getElementById('pqe-mc-cnt').value || '0', 10) || 0);
+            var tfCnt = Math.max(0, parseInt(document.getElementById('pqe-tf-cnt').value || '0', 10) || 0);
+            var saCnt = Math.max(0, parseInt(document.getElementById('pqe-sa-cnt').value || '0', 10) || 0);
+            var p1 = mcCnt ? r2(mcCnt * 0.25) : 0;
+            var p2 = tfCnt ? r2(tfCnt * 1) : 0;
+            var p3 = saCnt ? r2(Math.max(0, 10 - p1 - p2)) : 0;
+            document.getElementById('pqe-mc-pts').value = p1;
+            document.getElementById('pqe-tf-pts').value = p2;
+            document.getElementById('pqe-sa-pts').value = p3;
+            updatePqeTotal();
+        };
+        document.getElementById('pqe-topic-sel').onchange = function () {
+            var tid = this.value;
+            if (!tid || typeof savedTopics === 'undefined') return;
+            var tp = savedTopics.find(function (x) { return x && x.id === tid; });
+            if (!tp) return;
+            var parsed = HW4.fromTopic(tp);
+            document.getElementById('pqe-mc-cnt').value = parsed.mc.count;
+            document.getElementById('pqe-mc-pts').value = parsed.mc.points;
+            document.getElementById('pqe-tf-cnt').value = parsed.tf.count;
+            document.getElementById('pqe-tf-pts').value = parsed.tf.points;
+            document.getElementById('pqe-sa-cnt').value = parsed.sa.count;
+            document.getElementById('pqe-sa-pts').value = parsed.sa.points;
+            document.getElementById('pqe-mc-ans').value = parsed.mc.answers.join('');
+            document.getElementById('pqe-tf-ans').value = parsed.tf.answers.map(function (r) { return r.map(function (v) { return v ? 'Đ' : 'S'; }).join(''); }).join(', ');
+            document.getElementById('pqe-sa-ans').value = parsed.sa.answers.join('; ');
+            updatePqeTotal();
+        };
         var pdfAction = 'keep';
         var pendingPdf = null;
         function renderPqePdfState(msgHtml, tone) {
@@ -36834,6 +37004,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
         document.getElementById('pqe-save').onclick = function () {
             var newTitle = (document.getElementById('pqe-title').value || '').trim() || d.title;
             var newSubj = (document.getElementById('pqe-subj').value || '').trim();
+            var clsSelEl = document.getElementById('pqe-cls-sel');
+            var newClsId = clsSelEl ? clsSelEl.value : '';
+            var clsObj = newClsId ? availClasses.find(function (c) { return c.id === newClsId; }) : null;
+            var newClsName = clsObj ? clsObj.name : ((document.getElementById('pqe-cls-name').value || '').trim() || d.className);
+            var newMaxMB = Number(document.getElementById('pqe-maxsize').value) || 8;
+            var newAllowFree = !!document.getElementById('pqe-freename').checked;
             var newDl = 0;
             if (dlActive) {
                 var dv = document.getElementById('pqe-date').value;
@@ -36842,9 +37018,56 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 newDl = new Date(dv + 'T' + hv + ':' + mv + ':00+07:00').getTime();
                 if (isNaN(newDl)) newDl = 0;
             }
+            var newHwConfig = null;
+            if (curHwMode !== 'photo_only') {
+                var selTopicId = curHwMode === 'full_exam' ? (document.getElementById('pqe-topic-sel').value || '') : '';
+                if (curHwMode === 'full_exam' && !selTopicId) {
+                    toast('Vui lòng chọn 1 đề trong Thư viện cho chế độ Hiện cả đề!', 'error');
+                    return;
+                }
+                var mcCnt = Math.max(0, parseInt(document.getElementById('pqe-mc-cnt').value || '0', 10) || 0);
+                var mcPts = Math.max(0, Number(document.getElementById('pqe-mc-pts').value) || 0);
+                var tfCnt = Math.max(0, parseInt(document.getElementById('pqe-tf-cnt').value || '0', 10) || 0);
+                var tfPts = Math.max(0, Number(document.getElementById('pqe-tf-pts').value) || 0);
+                var saCnt = Math.max(0, parseInt(document.getElementById('pqe-sa-cnt').value || '0', 10) || 0);
+                var saPts = Math.max(0, Number(document.getElementById('pqe-sa-pts').value) || 0);
+                var esOn = !!document.getElementById('pqe-es-on').checked;
+                var esMax = esOn ? String(document.getElementById('pqe-es-pts').value || '1, 1, 1').split(/[\s,;]+/).map(Number).filter(function (x) { return !isNaN(x) && x >= 0; }) : [];
+                if (esOn && !esMax.length) esMax = [1, 1, 1];
+                newHwConfig = {
+                    mode: curHwMode,
+                    topicId: selTopicId,
+                    mc: { count: mcCnt, points: mcPts, answers: HW4.parseMcAns(document.getElementById('pqe-mc-ans').value, mcCnt) },
+                    tf: { count: tfCnt, points: tfPts, answers: HW4.parseTfAns(document.getElementById('pqe-tf-ans').value, tfCnt) },
+                    sa: { count: saCnt, points: saPts, answers: HW4.parseSaAns(document.getElementById('pqe-sa-ans').value, saCnt) },
+                    essay: { enabled: esOn, count: esMax.length, maxPoints: esMax }
+                };
+            }
             var newClosed = !!document.getElementById('pqe-closed').checked;
-            var patchMeta = { title: newTitle, subject: newSubj, deadline: newDl, closed: newClosed };
+            var patchMeta = {
+                title: newTitle,
+                subject: newSubj,
+                className: newClsName,
+                classId: newClsId || '',
+                maxSizeMB: newMaxMB,
+                allowFreeName: newAllowFree,
+                deadline: newDl,
+                closed: newClosed,
+                hwConfig: newHwConfig
+            };
+            if (clsObj && Array.isArray(clsObj.students) && (newClsId !== curClsId || newClsName !== curClsName)) {
+                patchMeta.students = clsObj.students.map(function (s) { return { code: String(s.code || ''), name: String(s.name || '') }; });
+            }
             var jobs = [];
+            if (newHwConfig && newHwConfig.mode === 'full_exam' && newHwConfig.topicId && typeof savedTopics !== 'undefined') {
+                var tp = savedTopics.find(function (x) { return x && x.id === newHwConfig.topicId; });
+                if (tp) {
+                    var csApi = window.CloudSync && window.CloudSync.api;
+                    if (csApi && csApi.teacherReady()) {
+                        jobs.push(csApi.req('PUT', 's', 'pub/' + csApi.enc(tp.id), { d: JSON.stringify(tp), at: Date.now() }));
+                    }
+                }
+            }
             if (pdfAction === 'replace' && pendingPdf) {
                 patchMeta.hasPromptPdf = true;
                 patchMeta.promptPdfName = pendingPdf.fileName || 'De_bai.pdf';
