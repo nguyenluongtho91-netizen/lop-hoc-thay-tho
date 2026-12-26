@@ -33327,31 +33327,65 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         });
                     }
                     parsed = parseExamRichLines(richPdfLines) || [];
-                    // Bổ sung nhận diện bảng đáp án nhanh cuối file PDF (VD: 1A 2B 3C... hoặc 1.A 2.B...)
+                    // Bổ sung nhận diện bảng đáp án nhanh cuối file PDF (dọc 1A 2B..., ngang Câu 1 2 3 / A B C..., và P.II/P.III)
                     var fullPdfTxt = pdfPlainLines.join('\n');
                     var mcQsInPdf = parsed.filter(function (q) { return q && q.type === 'mc'; });
-                    if (mcQsInPdf.length) {
-                        var ansMatches = [];
-                        var rePair = /(?:^|\s)(\d{1,2})\s*[.:)\-]?\s*([ABCD])\b/g;
-                        var mPair;
-                        while ((mPair = rePair.exec(fullPdfTxt)) !== null) {
-                            var qNo = parseInt(mPair[1], 10);
-                            if (qNo >= 1 && qNo <= mcQsInPdf.length) ansMatches[qNo - 1] = mPair[2];
+                    var tfQsInPdf = parsed.filter(function (q) { return q && q.type === 'tf'; });
+                    var saQsInPdf = parsed.filter(function (q) { return q && q.type === 'sa'; });
+                    var ansMatches = [];
+                    // 1) Bảng ngang: dòng số (1 2 3...) ngay trước dòng chữ cái (A B C D...)
+                    for (var li = 0; li < pdfPlainLines.length - 1; li++) {
+                        var numsRow = pdfPlainLines[li].match(/\b\d{1,2}\b/g);
+                        var letsRow = pdfPlainLines[li + 1].match(/\b[ABCD]\b/g);
+                        if (numsRow && letsRow && numsRow.length >= 3 && letsRow.length >= numsRow.length) {
+                            var seqOk = numsRow.every(function (n, k) { return k === 0 || parseInt(n, 10) === parseInt(numsRow[k - 1], 10) + 1; });
+                            if (seqOk) {
+                                numsRow.forEach(function (n, k) {
+                                    var qn = parseInt(n, 10);
+                                    if (qn >= 1 && qn <= 60 && letsRow[k]) ansMatches[qn - 1] = letsRow[k].toUpperCase();
+                                });
+                            }
                         }
-                        if (ansMatches.filter(Boolean).length >= Math.ceil(mcQsInPdf.length * 0.5)) {
-                            mcQsInPdf.forEach(function (q, idx) { if (ansMatches[idx]) q.correct = ansMatches[idx]; });
+                    }
+                    // 2) Cặp 1A / 1. A / Câu 1: A
+                    var rePair = /(?:^|[\s,;|])(?:Câu\s*)?(\d{1,2})\s*[.:)\-]?\s*([ABCD])(?=$|[\s,;|.])/gi;
+                    var mPair;
+                    while ((mPair = rePair.exec(fullPdfTxt)) !== null) {
+                        var qNo = parseInt(mPair[1], 10);
+                        if (qNo >= 1 && qNo <= 60 && !ansMatches[qNo - 1]) ansMatches[qNo - 1] = mPair[2].toUpperCase();
+                    }
+                    if (mcQsInPdf.length && ansMatches.filter(Boolean).length >= Math.ceil(mcQsInPdf.length * 0.4)) {
+                        mcQsInPdf.forEach(function (q, idx) { if (ansMatches[idx]) q.correct = ansMatches[idx]; });
+                    }
+                    // 3) Đáp án P.II (Đúng/Sai): dạng 1. ĐSĐS hoặc 1: Đ - S - Đ - S
+                    if (tfQsInPdf.length) {
+                        var tfFound = [];
+                        var reTfRow = /(?:^|[\s,;|])(?:Câu\s*)?(\d{1,2})\s*[.:)\-]?\s*([ĐDS])[\s,\-\/]*([ĐDS])[\s,\-\/]*([ĐDS])[\s,\-\/]*([ĐDS])(?=$|[\s,;|])/gi;
+                        var mTf;
+                        while ((mTf = reTfRow.exec(fullPdfTxt)) !== null) {
+                            var tNo = parseInt(mTf[1], 10);
+                            if (tNo >= 1 && tNo <= tfQsInPdf.length) {
+                                tfFound[tNo - 1] = [mTf[2], mTf[3], mTf[4], mTf[5]].map(function (c) { return c.toUpperCase() !== 'S'; });
+                            }
+                        }
+                        if (tfFound.filter(Boolean).length) {
+                            tfQsInPdf.forEach(function (q, idx) { if (tfFound[idx]) q.tfAnswers = tfFound[idx]; });
+                        }
+                    }
+                    // 4) Đáp án P.III (Trả lời ngắn): Trả lời: ... hoặc Đáp án: số
+                    if (saQsInPdf.length) {
+                        var saFound = [];
+                        var reSaKey = /(?:Trả\s*lời|Đáp\s*(?:án|số))\s*[:：]?\s*([-+]?\d+(?:[.,]\d+)?)/gi;
+                        var mSaK;
+                        while ((mSaK = reSaKey.exec(fullPdfTxt)) !== null) saFound.push(mSaK[1].trim());
+                        if (saFound.length) {
+                            saQsInPdf.forEach(function (q, idx) { if (saFound[idx] && !q.shortAnswer) q.shortAnswer = saFound[idx]; });
                         }
                     }
                     // Fallback: nếu PDF chỉ chứa bảng đáp án (1A 2B 3C... / ĐSĐS / Trả lời:) mà không tách được câu hỏi đầy đủ
                     if (!parsed.length && fullPdfTxt.trim().length >= 10) {
-                        var fbMc = [], fbSa = [];
-                        var reFbMc = /(?:^|[\s,;])(?:Câu\s*)?(\d{1,2})\s*[.:)\-]?\s*([ABCD])(?=$|[\s,;])/gi;
-                        var mFb;
-                        while ((mFb = reFbMc.exec(fullPdfTxt)) !== null) {
-                            var idxMc = parseInt(mFb[1], 10) - 1;
-                            if (idxMc >= 0 && idxMc < 50) fbMc[idxMc] = mFb[2].toUpperCase();
-                        }
-                        var reFbSa = /Trả\s*lời\s*[:：]?\s*([^\n\r]+)/gi;
+                        var fbMc = ansMatches.slice(), fbSa = [];
+                        var reFbSa = /(?:Trả\s*lời|Đáp\s*số)\s*[:：]?\s*([^\n\r]+)/gi;
                         var mSa;
                         while ((mSa = reFbSa.exec(fullPdfTxt)) !== null) {
                             fbSa.push(mSa[1].trim());
