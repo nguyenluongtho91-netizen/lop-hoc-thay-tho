@@ -3049,7 +3049,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         });
         g.removeAttribute('data-f');
         let chosen = order[2];
+        const hasLongFrac = btns.some(b => b.querySelector('.mfrac') && b.innerText.trim().length > 20);
         for (const cls of order.slice(0, 2)) {
+            if (cls === 'q-options-one-row' && hasLongFrac) continue;
             g.classList.remove.apply(g.classList, order); g.classList.add(cls);
             if (fits()) { chosen = cls; break; }
         }

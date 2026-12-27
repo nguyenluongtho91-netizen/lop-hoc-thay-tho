@@ -155,7 +155,10 @@
         /* [CODE36] Khoảng hở nghiêng của KaTeX (italic correction) vẫn còn khi ép chữ đứng -> gây hở thừa sau chữ in hoa, VD "(P )". Bỏ đi. */
         .katex .mord.mathnormal { margin-right: 0 !important; }
         :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .sol-panel .katex, 
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .q-option-btn .katex,
+        :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .q-tf-text .katex,
         :is(#questions-container, .qc-live, #word-import-modal, #pdf-import-modal, #bank-modal, .math-content) .q-title-text .katex { font-family: 'Roboto', KaTeX_Main, 'Times New Roman', serif !important; }
+        .q-option-btn .katex .mfrac .vlist-t, .sol-panel .katex .mfrac .vlist-t { font-size: 1.12em; }
         /* Hệ nhiều dòng nằm giữa dòng chữ: chừa khoảng trống trên/dưới để không đè lên dòng kế bên */
         .math-content .katex:has(.delimsizing.mult), .math-content .katex:has(.mtable) { display: inline-block; margin: .3em 0; vertical-align: middle; }
         .math-content sub, .q-title-text sub, button sub {
