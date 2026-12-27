@@ -994,6 +994,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-logout-ico:active{tran
 #bank-modal .bk-title .t-mob{display:none}
 #bank-modal .bk-ib{width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.22);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 #bank-modal .bk-ib:hover{background:rgba(255,255,255,.34)}
+#bank-modal .bk-fs-ctrl{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.2);border-radius:12px;padding:2px 4px;margin-right:2px}
+#bank-modal .bk-fs-b{border:0;background:transparent;color:#fff;font-weight:900;font-size:14px;padding:4px 8px;border-radius:8px;cursor:pointer;line-height:1}
+#bank-modal .bk-fs-b:hover{background:rgba(255,255,255,.24)}
+#bank-modal .bk-fs-v{font-size:12px;font-weight:800;min-width:22px;text-align:center;color:#fff}
 #bank-modal .bk-body{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 22px;font-family:Roboto,Arial,sans-serif}
 #bank-modal .bk-empty{height:100%;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#64748b;gap:8px}
 #bank-modal .bk-empty b{color:#c2410c;font-size:18px}
@@ -30138,6 +30142,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '<div class="bk-panel">' +
               '<div class="bk-head">' +
                 '<div class="bk-title"><span class="t-desk">📚 Ngân hàng đề</span><span class="t-mob">📚 Tự luyện</span></div>' +
+                '<div class="bk-fs-ctrl" title="Điều chỉnh cỡ chữ câu hỏi">' +
+                  '<button type="button" class="bk-fs-b" data-fs="-1" aria-label="Giảm cỡ chữ">A-</button>' +
+                  '<span class="bk-fs-v" id="bk-fs-val">17</span>' +
+                  '<button type="button" class="bk-fs-b" data-fs="1" aria-label="Tăng cỡ chữ">A+</button>' +
+                '</div>' +
                 '<button type="button" class="bk-ib" data-act="home" title="Trang chủ" aria-label="Trang chủ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></button>' +
                 '<button type="button" class="bk-ib" data-act="close" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
               '</div>' +
@@ -30145,8 +30154,19 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '</div>';
         document.body.appendChild(modal);
         body = modal.querySelector('#bank-body');
+        function applyFs(n) {
+            var v = Math.max(13, Math.min(26, Number(n) || 17));
+            modal.style.setProperty('--bk-qfs', v + 'px');
+            var el = modal.querySelector('#bk-fs-val'); if (el) el.textContent = v;
+            try { localStorage.setItem('bk_font_size_v1', String(v)); } catch (x) {}
+            return v;
+        }
+        var curFs = 17; try { curFs = Number(localStorage.getItem('bk_font_size_v1')) || 17; } catch (x) {}
+        curFs = applyFs(curFs);
         modal.addEventListener('click', function (e) {
             if (e.target === modal) { close(); return; }
+            var fb = e.target.closest ? e.target.closest('[data-fs]') : null;
+            if (fb) { curFs = applyFs(curFs + Number(fb.getAttribute('data-fs') || 0)); return; }
             var b = e.target.closest ? e.target.closest('[data-act]') : null;
             if (!b) return;
             if (b.getAttribute('data-act') === 'close') close();
