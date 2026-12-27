@@ -7375,7 +7375,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     subItems.push({ label: m[1], text: m[2] });
                 } else {
                     flushSubItems();
-                    const isReactionLine = /(?:\\(?:rightleftharpoons|xrightarrow|to|rightarrow)|[⇌→])/.test(trimmed) && !/^(?:câu|cho|xét|có|hãy|số)\b/i.test(trimmed);
+                    const isProseStart = /^(?:câu|cho|xét|có|hãy|số|vậy|suy|do|từ|ta|vì|nên|chọn|đáp|phát|nhận|bước|gọi|đặt|theo|khi|nếu|giả|biết|tính|trong|tại|ở|lời|giải|kết|mặt|ngoài|để|với|trên|dưới)(?=\s|$)|^[-•*→⇒]|^\d+[.)]\s/i.test(trimmed);
+                    const hasProsePhrase = /(?:đúng|sai)\s*:|→\s*(?:chọn|đáp\s*án)|phát\s*biểu/i.test(trimmed);
+                    const isReactionLine = /(?:\\(?:rightleftharpoons|xrightarrow|to|rightarrow)|[⇌→])/.test(trimmed) && !isProseStart && !hasProsePhrase;
                     if (isReactionLine && trimmed.length < 160) {
                         out.push(`<div class="q-reaction-block">${trimmed}</div>`);
                     } else {
@@ -9233,8 +9235,23 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             const p = questionSolutionPayload(q);
             const enI = Boolean(window.CODE121EN && CODE121EN.isQ(q));   // [CODE121]
             let html = enI ? '<div class="sol-title">📖 Instructions</div>' : '<div class="sol-title">📖 Hướng dẫn giải</div>';
-            if (p.t === 'mc' && q.correct) html += `<div class="sol-key">${enI ? 'Correct answer' : 'Đáp án đúng'}: ${_escHtml(q.correct)}</div>`;
-            if (p.main) html += `<div class="sol-text math-content">${formatMathAndChemHTML(remapSolutionLetters(p.main, q))}</div>`;
+            if (p.t === 'mc' && q.correct) html += `<div class="sol-key">✔ ${enI ? 'Correct answer' : 'Đáp án đúng'}: ${_escHtml(q.correct)}</div>`;
+            else if (p.t === 'sa' && q.shortAnswer !== undefined && String(q.shortAnswer).trim() !== '') html += `<div class="sol-key">✔ ${enI ? 'Correct answer' : 'Đáp án đúng'}: ${_escHtml(String(q.shortAnswer).trim())}</div>`;
+            if (p.main) {
+                let mainText = remapSolutionLetters(p.main, q);
+                if ((p.t === 'mc' && q.correct) || (p.t === 'sa' && q.shortAnswer !== undefined && String(q.shortAnswer).trim() !== '')) {
+                    mainText = mainText.replace(/^\s*Đáp\s*án(?:\s+đúng)?\s*[:\-]\s*[^\r\n]+\r?\n?/i, '').trim();
+                }
+                if (mainText) {
+                    let solBody = formatMathAndChemHTML(mainText);
+                    solBody = solBody.replace(/(^|<br>)\s*[-•]\s*(Phát biểu\s*\([a-d]\)\s*)(đúng|sai)(\s*:)/gi,
+                        (_, pre, lbl, v, col) => `${pre}<span class="sol-bullet">•</span> <b>${lbl}</b><span class="sol-v ${v.toLowerCase() === 'đúng' ? 't' : 'f'}">${v}</span>${col}`);
+                    solBody = solBody.replace(/(^|<br>)\s*[-•]\s+/g, '$1<span class="sol-bullet">•</span> ');
+                    solBody = solBody.replace(/(^|<br>)([^<\r\n]*?(?:→|⇒)\s*(?:Chọn|Đáp\s*án)\s*[^<\r\n]*)$/i,
+                        '$1<div class="sol-concl">$2</div>');
+                    html += `<div class="sol-text math-content">${solBody}</div>`;
+                }
+            }
             if (p.t === 'tf') {
                 const key = Array.isArray(q.tfAnswers) ? q.tfAnswers : [];
                 const rows = (q.options || []).slice(0, 4).map((st, j) => {

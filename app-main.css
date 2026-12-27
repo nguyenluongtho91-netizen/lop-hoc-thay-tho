@@ -1139,34 +1139,38 @@
         .sol-toggle-btn { display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:7px 18px; border-radius:999px; border:0; cursor:pointer;
             font-weight:900; font-size:15px; text-transform:uppercase; color:#fff; background:linear-gradient(90deg,#f59e0b,#ea580c); box-shadow:0 2px 6px rgba(234,88,12,.35); }
         .sol-toggle-btn.open { background:linear-gradient(90deg,#64748b,#475569); box-shadow:0 2px 6px rgba(71,85,105,.35); }
-        .sol-panel { margin-top:8px; padding:10px 12px; border-radius:12px; background:#fffbeb; border:2px solid #fcd34d; font-size:18px; line-height:1.55; color:#1e293b; text-align:left; }
-        .sol-title { font-weight:900; color:#b45309; text-transform:uppercase; font-size:14px; margin-bottom:6px; }
-        .sol-key { font-weight:900; color:#047857; margin-bottom:6px; }
-        .sol-text { margin-bottom:6px; }
-        .sol-tf-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        .sol-panel { margin-top:10px; padding:14px 18px; border-radius:14px; background:linear-gradient(180deg,#fffdf5 0%,#fffbeb 100%); border:1.5px solid #fcd34d; border-left:5px solid #f59e0b; box-shadow:0 2px 10px rgba(245,158,11,.08); font-size:18px; line-height:1.6; color:#1e293b; text-align:left; }
+        .sol-title { font-weight:800; color:#b45309; text-transform:uppercase; font-size:14px; letter-spacing:.03em; padding-bottom:6px; margin-bottom:10px; border-bottom:1px dashed #fde68a; }
+        .sol-key { display:inline-flex; align-items:center; gap:6px; padding:3px 12px; border-radius:999px; background:#ecfdf5; border:1px solid #86efac; font-weight:700; color:#047857; margin-bottom:10px; }
+        .sol-text { margin-bottom:6px; line-height:1.65; }
+        .sol-bullet { color:#d97706; font-weight:700; margin-right:2px; }
+        .sol-v.t { color:#047857; font-weight:700 !important; }
+        .sol-v.f { color:#dc2626; font-weight:700 !important; }
+        .sol-concl { margin-top:8px; padding:6px 12px; border-radius:10px; background:#ecfdf5; border-left:4px solid #10b981; color:#065f46; font-weight:700 !important; display:inline-block; }
+        .sol-tf-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:6px; border-radius:10px; overflow:hidden; border:1.5px solid #cbd5e1; }
         .sol-tf-table { width:100%; border-collapse:collapse; background:#fff; }
-        .sol-tf-table td { border:1.5px solid #cbd5e1; padding:6px 10px; vertical-align:top; }
-        .sol-tf-table td.sol-verdict { width:92px; white-space:nowrap; font-weight:900; text-align:center; vertical-align:middle; }
+        .sol-tf-table td { border:1px solid #cbd5e1; padding:8px 12px; vertical-align:top; }
+        .sol-tf-table td.sol-verdict { width:96px; white-space:nowrap; font-weight:700; text-align:center; vertical-align:middle; }
         .sol-tf-table td.sol-verdict.t { color:#047857; background:#ecfdf5; }
         .sol-tf-table td.sol-verdict.f { color:#dc2626; background:#fef2f2; }
         body.layout-portrait:not(.printing-a4) #btn-header-home { font-size: 13px; padding: 5px 12px; }
-        body.layout-portrait .sol-panel { font-size:16px; padding:8px 9px; }
+        body.layout-portrait .sol-panel { font-size:16px; padding:10px 12px; }
         /* ===== CODE27: Hướng dẫn giải đồng bộ font với lời dẫn câu hỏi (Roboto, in thường) ===== */
-        .sol-panel, .sol-panel *:not(.katex):not(.katex *) { font-family: 'Roboto', 'Segoe UI', sans-serif !important; font-weight: 400 !important; }
-        .sol-panel { font-size: 20px !important; line-height: 1.42 !important; }
-        .sol-panel .sol-title, .sol-panel .sol-key { font-weight: 700 !important; }
-        .sol-panel .sol-title { font-size: 16px !important; }
+        .sol-panel, .sol-panel *:not(.katex):not(.katex *) { font-family: 'Roboto', 'Segoe UI', sans-serif !important; }
+        .sol-panel { font-size: 20px !important; line-height: 1.6 !important; }
+        .sol-panel .sol-title, .sol-panel .sol-key, .sol-panel b, .sol-panel strong, .sol-panel .sol-v, .sol-panel .sol-concl { font-weight: 700 !important; }
+        .sol-panel .sol-title { font-size: 15px !important; }
         .sol-panel .sol-tf-table td.sol-verdict { font-weight: 700 !important; }
-        .sol-panel .sol-tf-table td { font-size: 20px; line-height: 1.42; }
+        .sol-panel .sol-tf-table td { font-size: 20px; line-height: 1.55; }
         .sol-panel img, :is(#questions-container, .qc-live) .q-title-text img, :is(#questions-container, .qc-live) .q-option-text img { max-width: 100%; height: auto; }
-        body.layout-portrait .sol-panel { font-size: 16px !important; line-height: 1.4 !important; }
+        body.layout-portrait .sol-panel { font-size: 16px !important; line-height: 1.5 !important; }
         body.layout-portrait .sol-panel .sol-tf-table td { font-size: 16px; }
 
-        body.layout-portrait .sol-tf-table td { padding:5px 6px; }
-        body.layout-portrait .sol-tf-table td.sol-verdict { width:70px; font-size:14px; }
+        body.layout-portrait .sol-tf-table td { padding:6px 8px; }
+        body.layout-portrait .sol-tf-table td.sol-verdict { width:74px; font-size:14px; }
 
-        /* [CODE28] (1) Hướng dẫn giải: căn đều 2 bên */
-        .sol-panel, .sol-panel .sol-text, .sol-panel .sol-tf-table td.math-content { text-align: justify !important; text-justify: inter-word; }
+        /* [CODE28] (1) Hướng dẫn giải: căn lề trái gọn gàng, đều đặn cho chữ & phương trình hóa học */
+        .sol-panel, .sol-panel .sol-text, .sol-panel .sol-tf-table td.math-content { text-align: left !important; }
         .sol-panel .sol-tf-table td.sol-verdict { text-align: center !important; }
         .sol-panel .katex-display { text-align: center; }
 
