@@ -7481,7 +7481,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     const alone = off === 0 || whole.charAt(off - 1) === '\n';
                     return (run.match(/^[ \t\u00A0]*/)[0]) + `__IMG_TOKEN_${imgPlaceholders.length - 1}__` + (alone ? '' : tail);
                 }
-                if (al) {   // nguồn có thông tin căn lề -> bọc cả dòng ảnh trong một khối căn lề
+                const alone = (off === 0 || whole.charAt(off - 1) === '\n') && (!tail || /\r?\n$/.test(tail) || off + m0.length === whole.length);
+                if (al && alone) {   // nguồn có thông tin căn lề và ảnh nằm riêng 1 dòng -> bọc cả dòng ảnh trong một khối căn lề
                     const imgs = items.filter(it => it.du).map(it => {
                         const sizeStyle = it.w ? `width:${it.w}px;max-width:100%;height:auto;` : 'max-width:100%;height:auto;';
                         return `<img src="${it.du}" alt="hình minh họa" data-al="${al}" style="${sizeStyle}display:inline-block;vertical-align:middle;margin:3px 4px;" />`;
