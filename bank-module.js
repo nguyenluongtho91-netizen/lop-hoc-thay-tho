@@ -298,6 +298,8 @@
             recs.push({ name: n || g, key: k, gradeNum: m ? parseInt(m[0], 10) : 0 });
         };
         var loginCls = getStudentClassStr();
+        var loginKey = normClassKey(loginCls);
+        var loginGrade = getStudentGradeNum();
         if (loginCls) addRec(loginCls, loginCls);
         var myName = normKeyLoose(getStudentName());
         var myCode = '';
@@ -320,6 +322,20 @@
                 }
             } catch (e) { }
         }
+        var isSameStudent = function (sCode, sNameStr, clsName, clsGrade) {
+            var sc = String(sCode || '').trim().toLowerCase();
+            if (myCode && sc) return sc === myCode;
+            if (myName && sNameStr && normKeyLoose(sNameStr) === myName) {
+                if (loginKey) {
+                    var ck = normClassKey(clsName);
+                    if (ck === loginKey) return true;
+                    if (loginGrade > 0 && clsGrade > 0 && clsGrade === loginGrade) return true;
+                    return false;
+                }
+                return true;
+            }
+            return false;
+        };
         try {
             var myMap = JSON.parse(localStorage.getItem('matrix_my_classes_v1') || '{}');
             var cacheRaw = JSON.parse(localStorage.getItem('matrix_classnet_mycache_v1') || '[]');
@@ -327,20 +343,19 @@
             var liveArr = (window.ClassNet && typeof window.ClassNet._classes === 'function') ? window.ClassNet._classes() : [];
             cArr.concat(liveArr).forEach(function (c) {
                 if (!c) return;
-                var hit = !!(c.id && myMap && myMap[c.id]);
+                var cm = String(c.grade || c.name || '').match(/\d+/);
+                var cGrade = cm ? parseInt(cm[0], 10) : 0;
+                var hit = !!(c.id && myMap && myMap[c.id] && (!loginKey || normClassKey(c.name) === loginKey || (loginGrade > 0 && cGrade === loginGrade)));
                 if (!hit && Array.isArray(c.sc)) {
                     hit = c.sc.some(function (s) {
-                        if (!s) return false;
-                        if (myCode && s.c && String(s.c).trim().toLowerCase() === myCode) return true;
-                        if (myName && s.n && normKeyLoose(s.n) === myName) return true;
-                        return false;
+                        return s && isSameStudent(s.c, s.n, c.name, cGrade);
                     });
                 }
-                if (!hit && window.ClassNet && typeof window.ClassNet._rosterHas === 'function' && window.ClassNet._rosterHas(c)) {
+                if (!hit && window.ClassNet && typeof window.ClassNet._rosterHas === 'function' && (!loginKey || normClassKey(c.name) === loginKey || (loginGrade > 0 && cGrade === loginGrade)) && window.ClassNet._rosterHas(c)) {
                     hit = true;
                 }
                 if (!hit && myName && Array.isArray(c.rk)) {
-                    hit = c.rk.some(function (r) { return normKeyLoose(r) === myName; });
+                    hit = c.rk.some(function (r) { return isSameStudent('', r, c.name, cGrade); });
                 }
                 if (hit) addRec(c.name, c.grade || c.name);
             });
@@ -350,12 +365,12 @@
             if (Array.isArray(localCls)) {
                 localCls.forEach(function (c) {
                     if (!c || !Array.isArray(c.students)) return;
+                    var cm = String(c.grade || c.name || '').match(/\d+/);
+                    var cGrade = cm ? parseInt(cm[0], 10) : 0;
                     var hit = c.students.some(function (s) {
                         if (!s) return false;
                         var cr = (typeof cmParseStudentCreds === 'function') ? cmParseStudentCreds(s) : { code: s.code || '' };
-                        if (myCode && cr.code && String(cr.code).trim().toLowerCase() === myCode) return true;
-                        if (myName && s.name && normKeyLoose(s.name) === myName) return true;
-                        return false;
+                        return isSameStudent(cr.code, s.name, c.name, cGrade);
                     });
                     if (hit) addRec(c.name, c.grade || c.name);
                 });
@@ -433,8 +448,9 @@
             matchedClassRules.push({ rec: rec, rule: cp ? buildEffectiveRule('class', cp.originalName || rec.name, cp) : globalRule, hasCustom: !!cp });
         });
         var customRules = matchedClassRules.filter(function (x) { return x.hasCustom; });
-        if (matchedClassRules.length > 1 || customRules.length >= 1) {
-            if (matchedClassRules.length === 1 && customRules.length === 1) return customRules[0].rule;
+        var rulesToMerge = customRules.length ? customRules : matchedClassRules;
+        if (rulesToMerge.length > 1 || customRules.length >= 1) {
+            if (rulesToMerge.length === 1 && customRules.length === 1) return customRules[0].rule;
             var subjSet = [];
             var gradeSet = [];
             var anyAllGrades = false;
@@ -443,11 +459,11 @@
             var names = [];
             var firstCustom = customRules.length ? customRules[0].rule : globalRule;
             var pickedPrac = firstCustom.practiceConfig;
-            for (var pi = 0; pi < matchedClassRules.length; pi++) {
-                var pr = matchedClassRules[pi].rule && matchedClassRules[pi].rule.practiceConfig;
+            for (var pi = 0; pi < rulesToMerge.length; pi++) {
+                var pr = rulesToMerge[pi].rule && rulesToMerge[pi].rule.practiceConfig;
                 if (pr && pr.mode === 'student_choice') { pickedPrac = pr; break; }
             }
-            matchedClassRules.forEach(function (item) {
+            rulesToMerge.forEach(function (item) {
                 var r = item.rule;
                 if (item.hasCustom) names.push(r.targetName);
                 (r.allowedSubjects || []).forEach(function (sj) { if (subjSet.indexOf(sj) < 0) subjSet.push(sj); });
