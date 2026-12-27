@@ -7338,6 +7338,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 if (!isInlineRefOnly) {
                     // Chỉ tách theo loại nhãn chính (nếu đã có (a),(b) thì tuyệt đối KHÔNG tách (1),(2) như "cốc (1)", "cốc (2)")
                     const labelPat = hasAB ? '[a-h]' : (hasRoman ? '(?:i{1,3}|iv|v|I{1,3}|IV|V)' : '\\d{1,2}');
+                    // Không tách các chuỗi tham chiếu liệt kê bằng dấu phẩy như "Các phát biểu (a), (b), (c) đúng."
+                    const isCommaRefList = new RegExp('\\(' + labelPat + '\\)\\s*,\\s*\\(' + labelPat + '\\)').test(s) && !new RegExp(':\\s*\\(' + labelPat + '\\)').test(s);
                     const tmp = s.replace(trailingQRe, (m, p, q) => (p === '.' ? '.' : '') + '\n' + q);
                     const firstPart = tmp.split('\n')[0];
                     const splitRe = new RegExp('(?=\\(' + labelPat + '\\)\\s+)');
@@ -7345,8 +7347,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     const itemChunks = firstPart.split(splitRe).filter(x => matchStartRe.test(x));
                     const avgItemLen = itemChunks.length >= 2 ? itemChunks.reduce((a, b) => a + b.replace(/<[^>]+>/g, '').length, 0) / itemChunks.length : 999;
 
-                    if (itemChunks.length >= 2 && avgItemLen < 28) {
-                        // Danh sách ngắn (VD: (1) Fe và Pb; (2) Fe và Zn...): giữ gọn trên 1 dòng chuẩn Bộ GD, chỉ xuống dòng câu hỏi chốt
+                    if (isCommaRefList || (itemChunks.length >= 2 && avgItemLen < 28)) {
+                        // Danh sách ngắn hoặc tham chiếu "(a), (b), (c)": giữ gọn trên 1 dòng chuẩn Bộ GD
                         s = tmp;
                     } else {
                         s = tmp;

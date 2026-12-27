@@ -1173,11 +1173,11 @@
         body.layout-portrait .sol-panel { font-size:16px; padding:10px 12px; }
         /* ===== CODE27: Hướng dẫn giải đồng bộ font với lời dẫn câu hỏi (Roboto, in thường) ===== */
         .sol-panel, .sol-panel *:not(.katex):not(.katex *) { font-family: 'Roboto', 'Segoe UI', sans-serif !important; }
-        .sol-panel { font-size: 20px !important; line-height: 1.6 !important; }
+        .sol-panel { font-size: 18px !important; line-height: 1.65 !important; }
         .sol-panel .sol-title, .sol-panel .sol-key, .sol-panel b, .sol-panel strong, .sol-panel .sol-v, .sol-panel .sol-concl { font-weight: 700 !important; }
         .sol-panel .sol-title { font-size: 15px !important; }
         .sol-panel .sol-tf-table td.sol-verdict { font-weight: 700 !important; }
-        .sol-panel .sol-tf-table td { font-size: 20px; line-height: 1.55; }
+        .sol-panel .sol-tf-table td { font-size: 18px; line-height: 1.6; }
         .sol-panel img, :is(#questions-container, .qc-live) .q-title-text img, :is(#questions-container, .qc-live) .q-option-text img { max-width: 100%; height: auto; }
         body.layout-portrait .sol-panel { font-size: 16px !important; line-height: 1.5 !important; }
         body.layout-portrait .sol-panel .sol-tf-table td { font-size: 16px; }
