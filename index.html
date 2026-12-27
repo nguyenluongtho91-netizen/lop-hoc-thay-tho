@@ -2953,7 +2953,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
     const VER = 'b54';
     const $ = id => document.getElementById(id);
     const E = s => _escHtml(String(s == null ? '' : s));
-    const F = t => formatMathAndChemHTML(t || '');
+    const F = (t, o) => formatMathAndChemHTML(t || '', o);
     const rid = n => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join('');
     const PEER_OPTS = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }] } };   // [CODE170] dự phòng WebRTC: thêm STUN/TURN
     /* [CODE170] KÊNH FIREBASE cho CHƠI TRỰC TIẾP: đi qua HTTPS tới máy chủ Firebase của giáo viên (đã ĐỒNG BỘ) thay cho WebRTC/PeerJS
@@ -3141,7 +3141,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 } else if (me) { b = 'bg-blue-600 text-white border-blue-700 shadow-md'; g = 'q-opt-badge--sel'; }
                 else if (done) lk = ' lv-lk';
                 const can = h && !k && !done;
-                s += `<button type="button" class="q-option-btn flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-[20px] font-normal transition-all ${b} ${can ? 'active:scale-95 cursor-pointer' : 'cursor-default'}${lk}" ${can ? `onclick="${h}.pick('${q.id}','${o.letter}')"` : ''}><span class="q-opt-badge flex items-center justify-center shrink-0 ${g}">${E(o.letter)}</span><span class="q-option-text math-content font-normal break-words leading-snug text-left flex-1">${F(o.text)}</span></button>`;
+                s += `<button type="button" class="q-option-btn flex items-center gap-2 px-3 py-1.5 rounded-2xl border text-[20px] font-normal transition-all ${b} ${can ? 'active:scale-95 cursor-pointer' : 'cursor-default'}${lk}" ${can ? `onclick="${h}.pick('${q.id}','${o.letter}')"` : ''}><span class="q-opt-badge flex items-center justify-center shrink-0 ${g}">${E(o.letter)}</span><span class="q-option-text math-content font-normal break-words leading-snug text-left flex-1">${F(o.text, { isOption: true })}</span></button>`;
             });
             s += '</div>';
             if (has && !k.a) s += `<div class="lv-note">${who} chưa chọn đáp án câu này</div>`;
@@ -3150,7 +3150,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             s += '<div class="q-tf-list">';
             (q.options || []).slice(0, 4).forEach((o, j) => {
                 const v = a && a.values ? a.values[j] : null, set = v === true || v === false;
-                s += `<div class="q-tf-row"><div class="q-tf-text math-content"><span class="q-tf-label">${'abcd'[j]})</span> <span>${F(o.text)}</span></div><div class="q-tf-ctrl">`;
+                s += `<div class="q-tf-row"><div class="q-tf-text math-content"><span class="q-tf-label">${'abcd'[j]})</span> <span>${F(o.text, { isOption: true })}</span></div><div class="q-tf-ctrl">`;
                 [true, false].forEach(bv => {
                     let c = 'q-tf-btn';
                     if (k) { if (v === bv) c += bv === !!key[j] ? ' ok' : ' bad'; else if (bv === !!key[j]) c += ' key'; }
@@ -7413,8 +7413,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         function formatMathAndChemHTML(rawText, fmtOpts) {
             if (!rawText) return '';
             let str = String(rawText);
-            // [CODE-BEAUTIFY] Tự động bóc tách cân chỉnh câu hỏi có (a), (b), (c)...
-            str = beautifyQuestionStem(str);
+            // [CODE-BEAUTIFY] Tự động bóc tách cân chỉnh câu hỏi có (a), (b), (c)... (chỉ áp dụng cho thân câu hỏi, không áp dụng cho từng đáp án)
+            if (!(fmtOpts && fmtOpts.isOption)) str = beautifyQuestionStem(str);
 
             // [CHEM-NORM] Chuẩn hóa tên gọi IUPAC (Polybuta-1,3-diene...) và công thức polime có gạch nối đầu/cuối (-CH2-CH2-)n
             str = (function normalizeChemAndPolymer(s) {
@@ -7704,7 +7704,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             }
 
             // [CODE9 + CODE-BEAUTIFY] Bóc tách & dàn trang thẩm mỹ các ý (a), (b), (c)... và phương trình hóa học
-            str = renderBeautifiedLines(str);
+            if (!(fmtOpts && fmtOpts.isOption)) str = renderBeautifiedLines(str);
+            else str = str.replace(/\r?\n/g, '<br>');
 
             // 5. Khôi phục các token KaTeX và Ảnh
             mathPlaceholders.forEach((html, idx) => {
@@ -10185,7 +10186,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     row.className = 'q-tf-row';
                     const left = document.createElement('div');
                     left.className = 'q-tf-text math-content';
-                    left.innerHTML = `<span class="q-tf-label">${'abcd'[j]})</span> <span>${formatMathAndChemHTML(st.text, { center: true })}</span>`;
+                    left.innerHTML = `<span class="q-tf-label">${'abcd'[j]})</span> <span>${formatMathAndChemHTML(st.text, { center: true, isOption: true })}</span>`;
                     const ctrl = document.createElement('div');
                     ctrl.className = 'q-tf-ctrl';
                     if (reviewing && vals[j] !== true && vals[j] !== false) {   // [CODE61]

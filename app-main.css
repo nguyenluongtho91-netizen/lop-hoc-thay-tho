@@ -815,6 +815,9 @@
             color: inherit !important;
             box-shadow: none !important;
             display: block !important;
+            max-width: 100% !important;
+            overflow-x: auto !important;
+            overflow-wrap: break-word !important;
             font-family: inherit !important;
         }
 
@@ -826,11 +829,12 @@
         :is(#questions-container, .qc-live) .q-part-header .q-part-count { font-family: 'Roboto', sans-serif !important; }
         :is(#questions-container, .qc-live) .q-tf-list { display: flex; flex-direction: column; gap: 6px; }
         :is(#questions-container, .qc-live) .q-tf-row {
-            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap;
+            box-sizing: border-box; max-width: 100%;
             gap: 8px 14px; padding: 6px 12px; border-radius: 14px; background: #fff; border: 1px solid #cbd5e1;
         }
         :is(#questions-container, .qc-live) .q-tf-text {
-            flex: 1 1 320px; min-width: 0; font-family: 'Roboto', sans-serif !important;
+            flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font-family: 'Roboto', sans-serif !important;
             font-size: 20px; font-weight: 400; line-height: 1.4; color: #0f172a;
         }
         :is(#questions-container, .qc-live) .q-tf-text *:not(.katex):not(.katex *) { font-family: 'Roboto', sans-serif !important; }
@@ -1093,6 +1097,8 @@
                 overflow: visible !important; height: auto !important; max-height: none !important; min-height: 0;
             }
             body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-title-text { overflow-wrap: anywhere; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-reaction-block { text-align: left !important; font-size: 16px !important; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-stem-subitem { padding-left: 8px !important; }
             /* [CODE23] Nút Đúng - Sai luôn nằm BÊN PHẢI mỗi ý (điện thoại & máy tính bảng) */
             body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-row { flex-wrap: nowrap; align-items: center; gap: 8px; padding: 5px 8px; }
             body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-text { flex: 1 1 0; min-width: 0; font-size: 16px; line-height: 1.45; text-align: justify; text-justify: inter-word; text-align-last: left; }
