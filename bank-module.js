@@ -2808,8 +2808,9 @@
         editIdx = -1; editDirty = false; lvFilter = 'all'; resetSol();
         if (!document.getElementById('code141-css')) {
             var c2 = document.createElement('style'); c2.id = 'code141-css';
-            c2.textContent = '#bank-modal .bk-panel{height:100vh;height:100dvh !important;max-height:100dvh !important}' +
-                '#bank-modal .bk-body{overflow-y:scroll !important;overflow-x:hidden !important;overscroll-behavior:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#94a3b8 #f1f5f9}' +
+            c2.textContent = '#bank-modal{position:fixed !important;inset:0 !important;width:100% !important;height:100% !important;max-height:100% !important;overflow:hidden !important;margin:0 !important;padding:0 !important}' +
+                '#bank-modal .bk-panel{width:100% !important;height:100% !important;max-height:100% !important;overflow:hidden !important;display:flex !important;flex-direction:column !important}' +
+                '#bank-modal .bk-body{flex:1 1 0% !important;min-height:0 !important;height:auto !important;max-height:none !important;overflow-y:scroll !important;overflow-x:hidden !important;padding-bottom:72px !important;box-sizing:border-box !important;overscroll-behavior:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#94a3b8 #f1f5f9}' +
                 '#bank-modal .bk-body::-webkit-scrollbar{width:10px}#bank-modal .bk-body::-webkit-scrollbar-track{background:#f1f5f9}#bank-modal .bk-body::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:999px;border:2px solid #f1f5f9}#bank-modal .bk-body::-webkit-scrollbar-thumb:hover{background:#64748b}' +
                 '#bank-modal .bk-view{touch-action:pan-y}' +
                 '#bank-modal .bk-view .qc-live .q-title-text,#bank-modal .bk-view .qc-live .q-stem-normal,#bank-modal .bk-view .qc-live .q-option-btn,#bank-modal .bk-view .qc-live .q-option-text,#bank-modal .bk-view .qc-live .q-tf-text,#bank-modal .bk-view .qc-live .q-tf-label,#bank-modal .bk-view .qc-live .q-sa-label,#bank-modal .bk-view .qc-live .sol-panel{font-size:var(--bk-qfs,17px) !important;line-height:1.5 !important;font-family:Roboto,Arial,"Helvetica Neue",sans-serif !important}' +
