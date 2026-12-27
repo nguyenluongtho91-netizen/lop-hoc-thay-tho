@@ -791,7 +791,7 @@
         }
         .q-stem-subitem .q-sub-label {
             color: inherit !important;
-            font-weight: 700 !important;
+            font-weight: 400 !important;
             flex-shrink: 0 !important;
             margin-right: 4px !important;
         }
