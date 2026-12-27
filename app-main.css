@@ -1170,7 +1170,8 @@
         body.layout-portrait .sol-tf-table td.sol-verdict { width:74px; font-size:14px; }
 
         /* [CODE28] (1) Hướng dẫn giải: căn lề trái gọn gàng, đều đặn cho chữ & phương trình hóa học */
-        .sol-panel, .sol-panel .sol-text, .sol-panel .sol-tf-table td.math-content { text-align: left !important; }
+        .sol-panel, .sol-panel .sol-text, .sol-panel .sol-tf-table td.math-content, .sol-panel .q-reaction-block { text-align: left !important; }
+        .sol-panel .q-reaction-block { margin: 4px 0 !important; padding-left: 16px !important; }
         .sol-panel .sol-tf-table td.sol-verdict { text-align: center !important; }
         .sol-panel .katex-display { text-align: center; }
 

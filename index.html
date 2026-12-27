@@ -7375,7 +7375,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     subItems.push({ label: m[1], text: m[2] });
                 } else {
                     flushSubItems();
-                    const isProseStart = /^(?:câu|cho|xét|có|hãy|số|vậy|suy|do|từ|ta|vì|nên|chọn|đáp|phát|nhận|bước|gọi|đặt|theo|khi|nếu|giả|biết|tính|trong|tại|ở|lời|giải|kết|mặt|ngoài|để|với|trên|dưới)(?=\s|$)|^[-•*→⇒]|^\d+[.)]\s/i.test(trimmed);
+                    const isProseStart = /^(?:câu|cho|xét|có|hãy|số|vậy|suy|do|từ|ta|vì|nên|chọn|đáp|phát|nhận|bước|gọi|đặt|theo|khi|nếu|giả|biết|tính|trong|tại|ở|lời|giải|kết|mặt|ngoài|để|với|trên|dưới)(?=\s|$)|^[-•*+→⇒]|^\d+[.)]\s/i.test(trimmed);
                     const hasProsePhrase = /(?:đúng|sai)\s*:|→\s*(?:chọn|đáp\s*án)|phát\s*biểu/i.test(trimmed);
                     const isReactionLine = /(?:\\(?:rightleftharpoons|xrightarrow|to|rightarrow)|[⇌→])/.test(trimmed) && !isProseStart && !hasProsePhrase;
                     if (isReactionLine && trimmed.length < 160) {
