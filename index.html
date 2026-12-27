@@ -7330,30 +7330,47 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             // 4) Dạng a) và b)
             const hasAbNoParen = /(?:^|\s)a\)\s+/.test(s) && /(?:^|\s)b\)\s+/.test(s);
 
+            const trailingQRe = /([\.?!;]?)\s+((?:có\s+bao\s+nhiêu|số\s+(?:lượng|phản\s*ứng|yếu\s*tố|phát\s*biểu|thí\s*nghiệm|ứng\s*dụng|chất|đồng\s*phân|chất\s*khí|kết\s*tủa|dung\s*dịch|nhận\s*định|nhận\s*xét|khẳng\s*định|mệnh\s*đề|hàm\s*số|giá\s*trị|nghiệm|phương\s*trình|đặc\s*điểm|cặp(?:\s+kim\s+loại)?|trường\s*hợp|câu|ý)|nhúng(?:\s+một|\s+thanh|\s+các|\s+vào)?|khi\s+(?:nhúng|cho|đun|đốt|thực\s+hiện)|sau\s+(?:khi|phản\s*ứng)|hãy\s*cho\s*biết|dãy\s*gồm|trong\s*các\s*(?:phát\s*biểu|phản\s*ứng|yếu\s*tố|thí\s*nghiệm|chất|mệnh\s*đề|khẳng\s*định|đặc\s*điểm)\s*trên|những\s*(?:phát\s*biểu|phản\s*ứng|yếu\s*tố|khẳng\s*định|mệnh\s*đề|đặc\s*điểm)\s*nào|yếu\s*tố\s*nào|phát\s*biểu\s*nào|mệnh\s*đề\s*nào|khẳng\s*định\s*nào|chất\s*nào)(?![A-Za-zÀ-ỹ0-9])[^\n]+)$/i;
+
             if (hasAB || has12 || hasRoman) {
                 // Không ngắt dòng các cụm danh từ ngắn trong đáp án/câu hỏi (VD: "Chất (1) và chất (2).", "các phản ứng (1), (2), (3).")
                 const isInlineRefOnly = s.length < 95 && !/[:\n]/.test(s) && /(?:chất|hình|phản\s*ứng|thí\s*nghiệm|ý|mệnh\s*đề|phát\s*biểu|câu|sơ\s*đồ|quá\s*trình|bước|cặp)\s*\((?:[a-h]|\d{1,2}|[ivx]{1,4}|I{1,3}|IV)\)/i.test(s);
                 if (!isInlineRefOnly) {
-                    // Tách câu dẫn nhập nếu dính liền với nhãn đầu tiên (VD: "Cho các yếu tố sau: (a) ...")
-                    s = s.replace(/((?:cho|xét|tiến\s*hành|thực\s*hiện)\s+(?:các|những)?\s*[^:\n\.\?]+[:\.])\s*(\((?:[a-h]|\d{1,2}|[ivx]{1,4}|I{1,3}|IV)\))/gi, '$1\n$2');
+                    const tmp = s.replace(trailingQRe, (m, p, q) => (p === '.' ? '.' : '') + '\n' + q);
+                    const firstPart = tmp.split('\n')[0];
+                    const itemChunks = firstPart.split(/(?=\((?:[a-h]|\d{1,2}|i{1,3}|iv|v|I{1,3}|IV|V)\)\s+)/).filter(x => /^\((?:[a-h]|\d{1,2}|i{1,3}|iv|v|I{1,3}|IV|V)\)/.test(x));
+                    const avgItemLen = itemChunks.length >= 2 ? itemChunks.reduce((a, b) => a + b.replace(/<[^>]+>/g, '').length, 0) / itemChunks.length : 999;
 
-                    // Ngắt dòng trước các nhãn tiếp theo (b), (c), (d)... hoặc (2), (3)...
-                    // TUYỆT ĐỐI CHỈ NHẬN: chữ thường [a-h], số 1-99, hoặc La Mã (i, ii, iii, iv hoặc I, II, III, IV)
-                    // KHÔNG BAO GIỜ NHẬN (X), (Y), (Z)... (tránh lỗi chất khí X) và không ngắt ngay sau danh từ "chất (1)", "phản ứng (2)"...
-                    const refNounBeforeRe = /(?:^|\s)(?:chất|hình|công\s*thức|phản\s*ứng|thí\s*nghiệm|ý|mệnh\s*đề|phát\s*biểu|câu|sơ\s*đồ|quá\s*trình|giai\s*đoạn|bước|ống\s*nghiệm|dung\s*dịch|cặp|vị\s*trí|từ|đến|tới|và|hoặc|chỗ\s*trống|số|mục|nhóm)\s*$/i;
-                    s = s.replace(/([,\;]?)\s+(\((?:[a-h]|\d{1,2}|i{1,3}|iv|v|I{1,3}|IV|V)\))\s+/g, (match, punct, label, offset) => {
-                        if (offset === 0) return label + ' ';
-                        if (!punct && refNounBeforeRe.test(s.slice(Math.max(0, offset - 30), offset))) return match;
-                        return '\n' + label + ' ';
-                    });
+                    if (itemChunks.length >= 2 && avgItemLen < 28) {
+                        // Danh sách ngắn (VD: (1) Fe và Pb; (2) Fe và Zn...): giữ gọn trên 1 dòng chuẩn Bộ GD, chỉ xuống dòng câu hỏi chốt
+                        s = tmp;
+                    } else {
+                        s = tmp;
+                        // Tách câu dẫn nhập nếu dính liền với nhãn đầu tiên (VD: "Cho các yếu tố sau: (a) ...")
+                        s = s.replace(/((?:có|cho|xét|tiến\s*hành|thực\s*hiện|lấy)\s+(?:các|những|\d+)?\s*[^:\n\.\?]+[:\.])\s*(\((?:[a-h]|\d{1,2}|[ivx]{1,4}|I{1,3}|IV)\))/gi, '$1\n$2');
 
-                    // Tách câu hỏi chốt ở cuối nếu dính liền với ý cuối cùng
-                    const trailingQRe = /([\.?!;]?)\s+((?:có\s+bao\s+nhiêu|số\s+(?:lượng|phản\s*ứng|yếu\s*tố|phát\s*biểu|thí\s*nghiệm|ứng\s*dụng|chất|đồng\s*phân|chất\s*khí|kết\s*tủa|dung\s*dịch|nhận\s*định|nhận\s*xét|khẳng\s*định|mệnh\s*đề|hàm\s*số|giá\s*trị|nghiệm|phương\s*trình|đặc\s*điểm|câu|ý)|hãy\s*cho\s*biết|dãy\s*gồm|trong\s*các\s*(?:phát\s*biểu|phản\s*ứng|yếu\s*tố|thí\s*nghiệm|chất|mệnh\s*đề|khẳng\s*định|đặc\s*điểm)\s*trên|những\s*(?:phát\s*biểu|phản\s*ứng|yếu\s*tố|khẳng\s*định|mệnh\s*đề|đặc\s*điểm)\s*nào|yếu\s*tố\s*nào|phát\s*biểu\s*nào|mệnh\s*đề\s*nào|khẳng\s*định\s*nào|chất\s*nào)(?![A-Za-zÀ-ỹ0-9])[^\n]+)$/i;
-                    s = s.replace(trailingQRe, (m, p, q) => '\n' + q);
+                        // Ngắt dòng trước các nhãn tiếp theo (b), (c), (d)... hoặc (2), (3)...
+                        const refNounBeforeRe = /(?:^|\s)(?:chất|hình|công\s*thức|phản\s*ứng|thí\s*nghiệm|ý|mệnh\s*đề|phát\s*biểu|câu|sơ\s*đồ|quá\s*trình|giai\s*đoạn|bước|ống\s*nghiệm|dung\s*dịch|cặp|vị\s*trí|từ|đến|tới|và|hoặc|chỗ\s*trống|số|mục|nhóm)\s*$/i;
+                        s = s.replace(/([,\;]?)\s+(\((?:[a-h]|\d{1,2}|i{1,3}|iv|v|I{1,3}|IV|V)\))\s+/g, (match, punct, label, offset) => {
+                            if (offset === 0) return label + ' ';
+                            if (!punct && refNounBeforeRe.test(s.slice(Math.max(0, offset - 30), offset))) return match;
+                            return '\n' + label + ' ';
+                        });
+                    }
                 }
             } else if (hasAbNoParen) {
-                s = s.replace(/((?:cho|xét|tiến\s*hành|thực\s*hiện)\s+(?:các|những)?\s*[^:\n\.\?]+[:\.])\s*([a-h]\))/gi, '$1\n$2');
-                s = s.replace(/([,\;]?)\s+([b-h]\))\s+/g, '\n$2 ');
+                const tmp = s.replace(trailingQRe, (m, p, q) => (p === '.' ? '.' : '') + '\n' + q);
+                const firstPart = tmp.split('\n')[0];
+                const itemChunks = firstPart.split(/(?=(?:^|\s)[a-h]\)\s+)/).filter(x => /^\s*[a-h]\)/.test(x));
+                const avgItemLen = itemChunks.length >= 2 ? itemChunks.reduce((a, b) => a + b.replace(/<[^>]+>/g, '').length, 0) / itemChunks.length : 999;
+
+                if (itemChunks.length >= 2 && avgItemLen < 28) {
+                    s = tmp;
+                } else {
+                    s = tmp;
+                    s = s.replace(/((?:có|cho|xét|tiến\s*hành|thực\s*hiện|lấy)\s+(?:các|những|\d+)?\s*[^:\n\.\?]+[:\.])\s*([a-h]\))/gi, '$1\n$2');
+                    s = s.replace(/([,\;]?)\s+([b-h]\))\s+/g, '\n$2 ');
+                }
             }
 
             // Tách phương trình phản ứng hóa học đứng giữa văn bản nếu dính liền với câu dẫn
