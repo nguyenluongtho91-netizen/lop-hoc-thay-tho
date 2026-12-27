@@ -920,18 +920,22 @@
         @media (max-width: 480px) {
             :is(#questions-container, .qc-live) .q-sa-box { width: 34px; height: 40px; font-size: 20px; }
         }
-        /* Căn đều 2 bên trong khung (dòng cuối căn trái) */
-        :is(#questions-container, .qc-live) .q-option-btn .q-option-text,
-        :is(#questions-container, .qc-live) .q-tf-text > span:last-child {
+        /* Căn lề trái tự nhiên trên màn hình (tránh kéo giãn chữ); giữ căn đều khi in A4 */
+        body:not(.printing-a4) :is(#questions-container, .qc-live) .q-option-btn .q-option-text,
+        body:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-text > span:last-child,
+        body:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-text,
+        body:not(.printing-a4) :is(#questions-container, .qc-live) .q-group-box,
+        body:not(.printing-a4) :is(#questions-container, .qc-live) .q-group-box > div {
+            text-align: left !important;
+        }
+        body.printing-a4 :is(#questions-container, .qc-live) .q-option-btn .q-option-text,
+        body.printing-a4 :is(#questions-container, .qc-live) .q-tf-text > span:last-child,
+        body.printing-a4 :is(#questions-container, .qc-live) .q-group-box,
+        body.printing-a4 :is(#questions-container, .qc-live) .q-group-box > div {
             text-align: justify !important;
             text-justify: inter-word;
             text-align-last: left;
         }
-        :is(#questions-container, .qc-live) .q-tf-text { text-align: justify; text-justify: inter-word; text-align-last: left; }
-
-        /* [CODE34] Khối lời dẫn câu nhóm: giống hệt câu hỏi (cùng font, cỡ chữ, căn đều 2 bên) trên mọi thiết bị */
-        :is(#questions-container, .qc-live) .q-group-box { text-align: justify !important; text-justify: inter-word; text-align-last: left; }
-        :is(#questions-container, .qc-live) .q-group-box > div { text-align: justify !important; text-justify: inter-word; text-align-last: left; }
         :is(#questions-container, .qc-live) .q-group-box .q-label-bold { margin-bottom: 4px; }
         :is(#questions-container, .qc-live) .q-group-box img { max-width: 100%; height: auto; }
         /* [CODE34] Khi bàn phím điện thoại mở: chừa chỗ cuối danh sách để câu đang nhập cuộn lên được */
