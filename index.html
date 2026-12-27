@@ -9245,9 +9245,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 }
                 if (mainText) {
                     let solBody = formatMathAndChemHTML(mainText);
-                    solBody = solBody.replace(/(^|<br>)\s*[-•]\s*(Phát biểu\s*\([a-d]\)\s*)(đúng|sai)(\s*:)/gi,
+                    solBody = solBody.replace(/(^|<br>)\s*[-•]\s*((?:Phát biểu\s*\([a-d]\)|[A-D]|\([1-9]\))\s+)(đúng|sai)(\s*:)/gi,
                         (_, pre, lbl, v, col) => `${pre}<span class="sol-bullet">•</span> <b>${lbl}</b><span class="sol-v ${v.toLowerCase() === 'đúng' ? 't' : 'f'}">${v}</span>${col}`);
                     solBody = solBody.replace(/(^|<br>)\s*[-•]\s+/g, '$1<span class="sol-bullet">•</span> ');
+                    solBody = solBody.replace(/(^|<br>)\s*\+\s+/g, '$1<span style="display:inline-block;width:16px"></span><span class="sol-bullet">›</span> ');
                     solBody = solBody.replace(/(^|<br>)([^<\r\n]*?(?:→|⇒)\s*(?:Chọn|Đáp\s*án)\s*[^<\r\n]*)$/i,
                         '$1<div class="sol-concl">$2</div>');
                     html += `<div class="sol-text math-content">${solBody}</div>`;
