@@ -22969,12 +22969,17 @@ function parseExamRichLines(richLines) {
                     const normC = String(code || '').trim().toUpperCase();
                     classesData.forEach(c => {
                         if (!c || !c.id) return;
-                        const hit = (Array.isArray(c.students) && c.students.some(st => {
+                        const hit = (clsName && typeof cmClassEq === 'function' && cmClassEq(c.name, clsName)) || (Array.isArray(c.students) && c.students.some(st => {
                             if (!st) return false;
                             const sc = String(st.code || '').trim().toUpperCase();
                             const sn = String(st.name || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
-                            return (normC && sc && sc === normC) || (normN && sn === normN);
-                        })) || (clsName && typeof cmClassEq === 'function' && cmClassEq(c.name, clsName));
+                            if (normC && sc) return sc === normC;
+                            if (normN && sn === normN) {
+                                if (!clsName) return true;
+                                return typeof cmClassEq === 'function' && cmClassEq(c.name, clsName);
+                            }
+                            return false;
+                        }));
                         if (hit) myObj[c.id] = 'approved';
                     });
                     localStorage.setItem('matrix_my_classes_v1', JSON.stringify(myObj));
