@@ -96,15 +96,17 @@
             table.q-tbl { min-width: var(--tbl-min, 0); font-size: .88em; }
             table.q-tbl td { min-width: 44px; }
         }
-        table.q-tbl td { padding: 4px 8px; line-height: 1.35; overflow-wrap: break-word; word-break: normal; vertical-align: top; color: #0f172a; }
-        table.q-tbl.q-tbl-bd td { border: 1px solid #1e293b; }
+        table.q-tbl td { padding: 7px 12px; line-height: 1.5; overflow-wrap: break-word; word-break: normal; vertical-align: middle; color: #0f172a; }
+        table.q-tbl.q-tbl-bd td { border: 1px solid #cbd5e1; }
+        body:not(.printing-a4) table.q-tbl.q-tbl-bd tbody tr:first-child td { background: #f8fafc; font-weight: 700; color: #0f172a; }
+        body.printing-a4 table.q-tbl.q-tbl-bd td { border: 1px solid #1e293b; }
         table.q-tbl b, table.q-tbl strong { font-weight: 700; }
         table.q-tbl i { font-style: italic; }
         :is(#questions-container, .qc-live) table.q-tbl.q-tbl b, :is(#questions-container, .qc-live) table.q-tbl.q-tbl strong,
         .sol-panel table.q-tbl.q-tbl b, .sol-panel table.q-tbl.q-tbl strong,
         .math-content table.q-tbl.q-tbl b { font-weight: 700 !important; }
         :is(#questions-container, .qc-live) table.q-tbl.q-tbl i, .sol-panel table.q-tbl.q-tbl i { font-style: italic !important; }
-        body.layout-portrait .q-tbl td { padding: 3px 5px; }
+        body.layout-portrait .q-tbl td { padding: 5px 8px; }
         body.printing-a4 .q-tbl-wrap { overflow: visible; margin: 3px 0; }
         body.printing-a4 table.q-tbl td { padding: 1px 5px; line-height: 1.2; }
 
