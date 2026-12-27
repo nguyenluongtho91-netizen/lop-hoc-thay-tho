@@ -2791,11 +2791,27 @@
                 var b = e.target.closest && e.target.closest('[data-act="close"]');
                 if (b && path.length) { e.stopPropagation(); up(); }
             }, true);
+            modal.addEventListener('wheel', function (e) {
+                if (!e.deltaY || !body || body.scrollHeight <= body.clientHeight) return;
+                var el = e.target;
+                while (el && el !== body && el !== modal) {
+                    var cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+                    if (cs && (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight) return;
+                    el = el.parentElement;
+                }
+                if (el !== body) {
+                    body.scrollTop += e.deltaY;
+                    e.preventDefault();
+                }
+            }, { passive: false });
         }
         editIdx = -1; editDirty = false; lvFilter = 'all'; resetSol();
         if (!document.getElementById('code141-css')) {
             var c2 = document.createElement('style'); c2.id = 'code141-css';
-            c2.textContent = '#bank-modal .bk-body{overflow-y:auto !important;overscroll-behavior:auto !important;-webkit-overflow-scrolling:touch}' +
+            c2.textContent = '#bank-modal .bk-panel{height:100vh;height:100dvh !important;max-height:100dvh !important}' +
+                '#bank-modal .bk-body{overflow-y:scroll !important;overflow-x:hidden !important;overscroll-behavior:auto !important;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#94a3b8 #f1f5f9}' +
+                '#bank-modal .bk-body::-webkit-scrollbar{width:10px}#bank-modal .bk-body::-webkit-scrollbar-track{background:#f1f5f9}#bank-modal .bk-body::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:999px;border:2px solid #f1f5f9}#bank-modal .bk-body::-webkit-scrollbar-thumb:hover{background:#64748b}' +
+                '#bank-modal .bk-view{touch-action:pan-y}' +
                 '#bank-modal .bk-view .qc-live{display:flex !important;flex-direction:column !important;justify-content:flex-start !important;align-items:stretch !important;gap:14px;flex:none !important;height:auto !important;min-height:0 !important;max-height:none !important;margin:0 0 8px !important;padding:0 !important;overflow:visible !important;overflow-x:visible !important;overflow-y:visible !important;overscroll-behavior:auto !important}' +
                 '.bk-ctb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.bk-lsl{font-size:14px;font-weight:700;color:#075985}.bk-lsel{border:1px solid #7dd3fc;border-radius:8px;padding:3px 6px;background:#f0f9ff;font-weight:700;font-size:14px;color:#0c4a6e;cursor:pointer}' +
                 '.bk-flt{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.bk-fc{border:2px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;cursor:pointer}.bk-fc span{opacity:.75;font-weight:400}.bk-fc.on{color:#fff;border-color:transparent;background:linear-gradient(90deg,#f59e0b,#ea580c)}' +
