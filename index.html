@@ -7441,8 +7441,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         function formatMathAndChemHTML(rawText, fmtOpts) {
             if (!rawText) return '';
             let str = String(rawText);
-            // [CODE-BEAUTIFY] Tự động bóc tách cân chỉnh câu hỏi có (a), (b), (c)... (chỉ áp dụng cho thân câu hỏi, không áp dụng cho từng đáp án)
-            if (!(fmtOpts && fmtOpts.isOption)) str = beautifyQuestionStem(str);
+            // [CODE-BEAUTIFY] Tự động bóc tách cân chỉnh câu hỏi có (a), (b), (c)... (chỉ áp dụng cho thân câu hỏi, không áp dụng cho đáp án/lời giải)
+            if (!(fmtOpts && (fmtOpts.isOption || fmtOpts.isSolution))) str = beautifyQuestionStem(str);
 
             // [CHEM-NORM] Chuẩn hóa tên gọi IUPAC (Polybuta-1,3-diene...) và công thức polime có gạch nối đầu/cuối (-CH2-CH2-)n
             str = (function normalizeChemAndPolymer(s) {
@@ -9285,7 +9285,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     mainText = mainText.replace(/^\s*Đáp\s*án(?:\s+đúng)?\s*[:\-]\s*[^\r\n]+\r?\n?/i, '').trim();
                 }
                 if (mainText) {
-                    let solBody = formatMathAndChemHTML(mainText);
+                    let solBody = formatMathAndChemHTML(mainText, { isSolution: true });
                     solBody = solBody.replace(/(^|<br>)\s*[-•]\s*((?:Phát biểu\s*\([a-d]\)|[A-D]|\([1-9]\))\s+)(đúng|sai)(\s*:)/gi,
                         (_, pre, lbl, v, col) => `${pre}<span class="sol-bullet">•</span> <b>${lbl}</b><span class="sol-v ${v.toLowerCase() === 'đúng' ? 't' : 'f'}">${v}</span>${col}`);
                     solBody = solBody.replace(/(^|<br>)\s*[-•]\s+/g, '$1<span class="sol-bullet">•</span> ');
@@ -9300,7 +9300,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 const key = Array.isArray(q.tfAnswers) ? q.tfAnswers : [];
                 const rows = (q.options || []).slice(0, 4).map((st, j) => {
                     const ok = Boolean(key[j]);
-                    const ex = p.tfs[j] ? formatMathAndChemHTML(p.tfs[j]) : '<span style="color:#94a3b8">—</span>';
+                    const ex = p.tfs[j] ? formatMathAndChemHTML(p.tfs[j], { isSolution: true }) : '<span style="color:#94a3b8">—</span>';
                     return `<tr><td class="sol-verdict ${ok ? 't' : 'f'}">${'abcd'[j]}) ${ok ? 'Đúng' : 'Sai'}</td><td class="math-content">${ex}</td></tr>`;
                 }).join('');
                 html += `<div class="sol-tf-wrap"><table class="sol-tf-table"><tbody>${rows}</tbody></table></div>`;
