@@ -20717,15 +20717,25 @@ function parseExamRichLines(richLines) {
             practiceBalRot = 0;
             types.forEach(t => {
                 const n = struct.q[t]; if (!(n > 0)) return;
-                const raw = LV.map(l => n * ratio[l] / 10), tg = raw.map(Math.floor);
-                let rest = n - tg.reduce((a, b) => a + b, 0);
-                raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(x => { if (rest > 0) { tg[x[1]]++; rest--; } });
                 let left = n;
                 const take = (l, k) => {
                     if (!(k > 0) || left <= 0) return;
                     balancedTake(pool[t][l], Math.min(k, left)).forEach(u => { out.push(...u); w[l] += u.length; got[t] += u.length; left -= u.length; });   // [CODE157] chia đều chương -> bài
                 };
-                LV.forEach((l, i) => take(l, tg[i]));
+                if (t === 'tf') {
+                    // Phần II (Đúng/Sai): 50% mức bình thường (NB/TH) + 50% Vận dụng (VD) -> 4 câu = 2 bình thường + 2 vận dụng
+                    const vdWant = Math.floor(n / 2), normWant = n - vdWant;
+                    const nbHalf = Math.floor(normWant / 2);
+                    take('NB', nbHalf);
+                    take('TH', normWant - (n - left));
+                    if (n - left < normWant) take('NB', normWant - (n - left));
+                    take('VD', vdWant);
+                } else {
+                    const raw = LV.map(l => n * ratio[l] / 10), tg = raw.map(Math.floor);
+                    let rest = n - tg.reduce((a, b) => a + b, 0);
+                    raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(x => { if (rest > 0) { tg[x[1]]++; rest--; } });
+                    LV.forEach((l, i) => take(l, tg[i]));
+                }
                 ['TH', 'NB', 'VD'].forEach(l => take(l, left));
             });
             return { qs: out, w, got };
@@ -30507,14 +30517,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var cells = { NB: [], TH: [], VD: [], NO: [] };
             units.forEach(function (u) { if (u.p === p[0]) cells[u.t].push(u); });
             if (rnd) Object.keys(cells).forEach(function (t) { shuffle(cells[t]); });
-            var raw = TIERS.map(function (l) { return n * RATIO[l] / 10; }), tg = raw.map(Math.floor), rest = n - tg.reduce(function (a, b) { return a + b; }, 0);
-            raw.map(function (v, i) { return [v - Math.floor(v), i]; }).sort(function (a, b) { return b[0] - a[0]; }).forEach(function (x) { if (rest > 0) { tg[x[1]]++; rest--; } });
             var left = n, got = 0;
             var take = function (t, k) {
                 if (!(k > 0) || left <= 0) return;
                 balancedTake(cells[t], Math.min(k, left), T).forEach(function (u) { picked.push(u); left -= u.length; got += u.length; });
             };
-            TIERS.forEach(function (l, i) { take(l, tg[i]); });
+            if (p[0] === 'tf') {
+                var vdWant = Math.floor(n / 2), normWant = n - vdWant;
+                take('NB', Math.floor(normWant / 2));
+                take('TH', normWant - got);
+                if (got < normWant) take('NB', normWant - got);
+                take('VD', vdWant);
+            } else {
+                var raw = TIERS.map(function (l) { return n * RATIO[l] / 10; }), tg = raw.map(Math.floor), rest = n - tg.reduce(function (a, b) { return a + b; }, 0);
+                raw.map(function (v, i) { return [v - Math.floor(v), i]; }).sort(function (a, b) { return b[0] - a[0]; }).forEach(function (x) { if (rest > 0) { tg[x[1]]++; rest--; } });
+                TIERS.forEach(function (l, i) { take(l, tg[i]); });
+            }
             ['TH', 'NB', 'VD', 'NO'].forEach(function (l) { take(l, left); });
             if (got < n) lack.push(p[1] + ': cần ' + n + ', chỉ có ' + got);
         });
@@ -30979,14 +30997,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 var cells = { NB: [], TH: [], VD: [], NO: [] };
                 units.forEach(function (u) { if (u.p === p[0]) cells[u.t].push(u); });
                 if (rnd) Object.keys(cells).forEach(function (t) { shuffle(cells[t]); });
-                var raw = TIERS.map(function (l) { return n * RATIO[l] / 10; }), tg = raw.map(Math.floor), rest = n - tg.reduce(function (a, b) { return a + b; }, 0);
-                raw.map(function (v, i) { return [v - Math.floor(v), i]; }).sort(function (a, b) { return b[0] - a[0]; }).forEach(function (x) { if (rest > 0) { tg[x[1]]++; rest--; } });
                 var left = n, got = 0;
                 var take = function (t, k) {
                     if (!(k > 0) || left <= 0) return;
                     balancedTake(cells[t], Math.min(k, left), T).forEach(function (u) { picked.push(u); left -= u.length; got += u.length; });
                 };
-                TIERS.forEach(function (l, i) { take(l, tg[i]); });
+                if (p[0] === 'tf') {
+                    var vdWant = Math.floor(n / 2), normWant = n - vdWant;
+                    take('NB', Math.floor(normWant / 2));
+                    take('TH', normWant - got);
+                    if (got < normWant) take('NB', normWant - got);
+                    take('VD', vdWant);
+                } else {
+                    var raw = TIERS.map(function (l) { return n * RATIO[l] / 10; }), tg = raw.map(Math.floor), rest = n - tg.reduce(function (a, b) { return a + b; }, 0);
+                    raw.map(function (v, i) { return [v - Math.floor(v), i]; }).sort(function (a, b) { return b[0] - a[0]; }).forEach(function (x) { if (rest > 0) { tg[x[1]]++; rest--; } });
+                    TIERS.forEach(function (l, i) { take(l, tg[i]); });
+                }
                 ['TH', 'NB', 'VD', 'NO'].forEach(function (l) { take(l, left); });
                 if (got < n) lack.push(p[1] + ': cần ' + n + ', chỉ có ' + got);
             });
