@@ -7406,7 +7406,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 let gridStyle = '';
                 if (!hasBlock && subItems.length >= 4 && maxLen <= 52 && avgLen <= 34) {
                     const cols = (subItems.length >= 6 && maxLen <= 22) ? 3 : 2;
-                    gridStyle = ` style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:4px 20px;"`;
+                    const minW = cols === 3 ? 160 : 220;
+                    gridStyle = ` style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,${minW}px),1fr));gap:4px 20px;"`;
                 }
                 const inner = subItems.map(it => 
                     `<div class="q-stem-subitem"><b class="q-sub-label">${it.label}</b><span class="q-sub-text">${it.text}</span></div>`
