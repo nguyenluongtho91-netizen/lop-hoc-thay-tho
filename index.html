@@ -7332,7 +7332,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             // 4) Dạng a) và b)
             const hasAbNoParen = /(?:^|\s)a\)\s+/.test(s) && /(?:^|\s)b\)\s+/.test(s);
 
-            const trailingQRe = /([\.?!;]?)\s+((?:có\s+bao\s+nhiêu|số\s+(?:lượng|phản\s*ứng|yếu\s*tố|phát\s*biểu|thí\s*nghiệm|ứng\s*dụng|chất|đồng\s*phân|chất\s*khí|kết\s*tủa|dung\s*dịch|nhận\s*định|nhận\s*xét|khẳng\s*định|mệnh\s*đề|hàm\s*số|giá\s*trị|nghiệm|phương\s*trình|đặc\s*điểm|cặp(?:\s+kim\s+loại)?|trường\s*hợp|câu|ý)|nhúng(?:\s+một|\s+thanh|\s+các|\s+vào)?|khi\s+(?:nhúng|cho|đun|đốt|thực\s+hiện)|sau\s+(?:khi|phản\s*ứng)|hãy\s*cho\s*biết|dãy\s*gồm|trong\s*các\s*(?:phát\s*biểu|phản\s*ứng|yếu\s*tố|thí\s*nghiệm|chất|mệnh\s*đề|khẳng\s*định|đặc\s*điểm)\s*trên|những\s*(?:phát\s*biểu|phản\s*ứng|yếu\s*tố|khẳng\s*định|mệnh\s*đề|đặc\s*điểm)\s*nào|yếu\s*tố\s*nào|phát\s*biểu\s*nào|mệnh\s*đề\s*nào|khẳng\s*định\s*nào|chất\s*nào)(?![A-Za-zÀ-ỹ0-9])[^\n]+)$/i;
+            const trailingQRe = /([\.?!;]?)\s+((?:có\s+bao\s+nhiêu|chọn\s+(?:các|những)|số\s+(?:lượng|phản\s*ứng|yếu\s*tố|phát\s*biểu|thí\s*nghiệm|ứng\s*dụng|chất|đồng\s*phân|chất\s*khí|kết\s*tủa|dung\s*dịch|nhận\s*định|nhận\s*xét|khẳng\s*định|mệnh\s*đề|hàm\s*số|giá\s*trị|nghiệm|phương\s*trình|đặc\s*điểm|cặp(?:\s+kim\s+loại)?|trường\s*hợp|câu|ý)|nhúng(?:\s+một|\s+thanh|\s+các|\s+vào)?|khi\s+(?:nhúng|cho|đun|đốt|thực\s+hiện)|sau\s+(?:khi|phản\s*ứng)|hãy\s*cho\s*biết|dãy\s*gồm|trong\s*các\s*(?:phát\s*biểu|phản\s*ứng|yếu\s*tố|thí\s*nghiệm|chất|mệnh\s*đề|khẳng\s*định|đặc\s*điểm)\s*trên|những\s*(?:phát\s*biểu|phản\s*ứng|yếu\s*tố|khẳng\s*định|mệnh\s*đề|đặc\s*điểm)\s*nào|yếu\s*tố\s*nào|phát\s*biểu\s*nào|mệnh\s*đề\s*nào|khẳng\s*định\s*nào|chất\s*nào)(?![A-Za-zÀ-ỹ0-9])[^\n]+)$/i;
 
             if (hasAB || has12 || hasRoman) {
                 // Không ngắt dòng các cụm danh từ ngắn trong đáp án/câu hỏi (VD: "Chất (1) và chất (2).", "các phản ứng (1), (2), (3).")
@@ -7399,10 +7399,19 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
 
             const flushSubItems = () => {
                 if (!subItems.length) return;
+                const plainLens = subItems.map(it => it.text.replace(/<[^>]+>/g, '').replace(/__(?:MATH|IMG|TBL)_TOKEN_\d+__/g, 'XXXX').trim().length);
+                const maxLen = Math.max.apply(null, plainLens);
+                const avgLen = plainLens.reduce((a, b) => a + b, 0) / plainLens.length;
+                const hasBlock = subItems.some(it => /__(?:IMG|TBL)_TOKEN_/.test(it.text));
+                let gridStyle = '';
+                if (!hasBlock && subItems.length >= 4 && maxLen <= 52 && avgLen <= 34) {
+                    const cols = (subItems.length >= 6 && maxLen <= 22) ? 3 : 2;
+                    gridStyle = ` style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:4px 20px;"`;
+                }
                 const inner = subItems.map(it => 
                     `<div class="q-stem-subitem"><b class="q-sub-label">${it.label}</b><span class="q-sub-text">${it.text}</span></div>`
                 ).join('');
-                out.push(`<div class="q-stem-sublist">${inner}</div>`);
+                out.push(`<div class="q-stem-sublist"${gridStyle}>${inner}</div>`);
                 subItems = [];
             };
 
