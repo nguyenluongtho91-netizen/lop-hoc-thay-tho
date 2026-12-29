@@ -37462,6 +37462,38 @@ function enHeader(doc, cfg, ver, withAns, total) {
         }
     }
 
+    var _hitCanvas = null;
+    function isPointOnMarkStroke(ex, nx, ny, cw, ch) {
+        var fs = Math.max(13, Math.round((ex.s || (ex.v === '✓' ? 0.042 : 0.032)) * cw));
+        if (!_hitCanvas) _hitCanvas = document.createElement('canvas');
+        var ctx = _hitCanvas.getContext('2d');
+        ctx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
+        var tw = Math.ceil(ctx.measureText(ex.v).width);
+        var pad = 6;
+        var originY = Math.ceil(fs * 0.8);
+        var lx = Math.round((nx - ex.x) * cw + pad);
+        var ly = Math.round((ny - ex.y) * ch + originY);
+        var bw = tw + pad * 2;
+        var bh = originY * 2;
+        if (lx < 0 || lx >= bw || ly < 0 || ly >= bh) return false;
+        _hitCanvas.width = bw;
+        _hitCanvas.height = bh;
+        ctx = _hitCanvas.getContext('2d');
+        ctx.clearRect(0, 0, bw, bh);
+        ctx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
+        ctx.fillStyle = '#000';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(ex.v, pad, originY);
+        var r = 3;
+        var sx = Math.max(0, lx - r), sy = Math.max(0, ly - r);
+        var exx = Math.min(bw - 1, lx + r), eyy = Math.min(bh - 1, ly + r);
+        var data = ctx.getImageData(sx, sy, exx - sx + 1, eyy - sy + 1).data;
+        for (var i = 3; i < data.length; i += 4) {
+            if (data[i] > 20) return true;
+        }
+        return false;
+    }
+
     function attachDrawEvents(drawCanvas, pageNo) {
         var activePtrId = null;
         var curStroke = null;
@@ -37504,31 +37536,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (G.tool === 'check' || G.tool === 'cross') {
                 if (G.tool === 'check') {
                     var arr = G.pages[key];
-                    var dcCtx = drawCanvas.getContext('2d');
                     var cw = drawCanvas.width || 1, ch = drawCanvas.height || 1;
                     for (var si = arr.length - 1; si >= 0; si--) {
                         var ex = arr[si];
-                        if (ex && ex.t === 'txt' && (ex.v === '✓' || ex.v === '✕ Sai')) {
-                            var fs = Math.max(13, Math.round((ex.s || (ex.v === '✓' ? 0.042 : 0.032)) * cw));
-                            dcCtx.save();
-                            dcCtx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
-                            var boxW = dcCtx.measureText(ex.v).width / cw;
-                            dcCtx.restore();
-                            var halfH = (fs * 0.5) / ch;
-                            if (pt[0] >= ex.x - 0.0015 && pt[0] <= ex.x + boxW + 0.0015 && Math.abs(pt[1] - ex.y) <= halfH + 0.0015) {
-                                if (ex.v === '✓') {
-                                    ex.v = '✕ Sai';
-                                    ex.c = '#dc2626';
-                                    ex.s = 0.032 * G.sizeMul;
-                                } else {
-                                    ex.v = '✓';
-                                    ex.c = '#dc2626';
-                                    ex.s = 0.042 * G.sizeMul;
-                                }
-                                G.dirty = true;
-                                redrawPage(pageNo);
-                                return;
+                        if (ex && ex.t === 'txt' && (ex.v === '✓' || ex.v === '✕ Sai') && isPointOnMarkStroke(ex, pt[0], pt[1], cw, ch)) {
+                            if (ex.v === '✓') {
+                                ex.v = '✕ Sai';
+                                ex.c = '#dc2626';
+                                ex.s = 0.032 * G.sizeMul;
+                            } else {
+                                ex.v = '✓';
+                                ex.c = '#dc2626';
+                                ex.s = 0.042 * G.sizeMul;
                             }
+                            G.dirty = true;
+                            redrawPage(pageNo);
+                            return;
                         }
                     }
                 }
