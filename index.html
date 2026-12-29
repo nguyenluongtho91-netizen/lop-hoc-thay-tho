@@ -9202,8 +9202,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         card.classList.add('border-slate-200', 'bg-white');
                         const b = card.querySelector('.q-card-badge');
                         if (b) {
-                            b.className = 'q-card-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0';
-                            b.textContent = 'Chưa làm';
+                            b.className = 'q-card-badge hidden';
+                            b.textContent = '';
                         }
                     }
                 }
@@ -10173,7 +10173,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     statusBadgeHtml = `<span class="q-card-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 shrink-0">⏳ Chưa đủ ý (${qStatus.text})</span>`;
                 } else {
                     cardStatusCls = 'border-2 border-slate-200 bg-white hover:border-slate-300 shadow-sm';
-                    statusBadgeHtml = `<span class="q-card-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0">Chưa làm</span>`;
+                    statusBadgeHtml = `<span class="q-card-badge hidden"></span>`;
                 }
             } else {
                 cardStatusCls = 'border border-slate-200 bg-slate-50/80 shadow-sm';
