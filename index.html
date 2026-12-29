@@ -37370,6 +37370,41 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return m;
     }
 
+    function drawSoftGradeMark(ctx, val, x, y, fs, color) {
+        ctx.save();
+        ctx.strokeStyle = color || '#dc2626';
+        ctx.fillStyle = color || '#dc2626';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (val === '✓') {
+            var lw = Math.max(2.2, fs * 0.135);
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(x + fs * 0.06, y + fs * 0.02);
+            ctx.quadraticCurveTo(x + fs * 0.20, y + fs * 0.15, x + fs * 0.28, y + fs * 0.27);
+            ctx.quadraticCurveTo(x + fs * 0.48, y - fs * 0.04, x + fs * 0.76, y - fs * 0.34);
+            ctx.stroke();
+        } else {
+            var lwx = Math.max(2.0, fs * 0.14);
+            ctx.lineWidth = lwx;
+            var r = fs * 0.30;
+            var cx = x + r + lwx * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - r, y - r);
+            ctx.quadraticCurveTo(cx - r * 0.08, y + r * 0.06, cx + r, y + r);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx + r, y - r * 0.95);
+            ctx.quadraticCurveTo(cx + r * 0.08, y - r * 0.04, cx - r, y + r);
+            ctx.stroke();
+            var labelFs = Math.max(12, Math.round(fs * 0.78));
+            ctx.font = 'italic 600 ' + labelFs + 'px "Segoe UI", Roboto, Arial, sans-serif';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Sai', cx + r + fs * 0.22, y + fs * 0.03);
+        }
+        ctx.restore();
+    }
+
     function drawItemOnCtx(ctx, item, W, H) {
         ctx.save();
         if (item.t === 'pen' || item.t === 'hl') {
@@ -37398,13 +37433,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
             ctx.stroke();
         } else if (item.t === 'txt') {
             var fs = Math.max(13, Math.round((item.s || 0.025) * W));
-            ctx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
-            ctx.fillStyle = item.c || '#dc2626';
-            ctx.textBaseline = 'middle';
-            var lines = String(item.v || '').split('\n');
-            lines.forEach(function (ln, idx) {
-                ctx.fillText(ln, item.x * W, item.y * H + idx * (fs * 1.25));
-            });
+            if (item.v === '✓' || item.v === '✕ Sai') {
+                drawSoftGradeMark(ctx, item.v, item.x * W, item.y * H, fs, item.c || '#dc2626');
+            } else {
+                ctx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
+                ctx.fillStyle = item.c || '#dc2626';
+                ctx.textBaseline = 'middle';
+                var lines = String(item.v || '').split('\n');
+                lines.forEach(function (ln, idx) {
+                    ctx.fillText(ln, item.x * W, item.y * H + idx * (fs * 1.25));
+                });
+            }
         }
         ctx.restore();
     }
@@ -37466,24 +37505,18 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function isPointOnMarkStroke(ex, nx, ny, cw, ch) {
         var fs = Math.max(13, Math.round((ex.s || (ex.v === '✓' ? 0.042 : 0.032)) * cw));
         if (!_hitCanvas) _hitCanvas = document.createElement('canvas');
-        var ctx = _hitCanvas.getContext('2d');
-        ctx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
-        var tw = Math.ceil(ctx.measureText(ex.v).width);
         var pad = 6;
-        var originY = Math.ceil(fs * 0.8);
+        var originY = Math.ceil(fs * 0.75);
         var lx = Math.round((nx - ex.x) * cw + pad);
         var ly = Math.round((ny - ex.y) * ch + originY);
-        var bw = tw + pad * 2;
+        var bw = Math.ceil((ex.v === '✓' ? fs * 0.95 : fs * 2.5) + pad * 2);
         var bh = originY * 2;
         if (lx < 0 || lx >= bw || ly < 0 || ly >= bh) return false;
         _hitCanvas.width = bw;
         _hitCanvas.height = bh;
-        ctx = _hitCanvas.getContext('2d');
+        var ctx = _hitCanvas.getContext('2d');
         ctx.clearRect(0, 0, bw, bh);
-        ctx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
-        ctx.fillStyle = '#000';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(ex.v, pad, originY);
+        drawSoftGradeMark(ctx, ex.v, pad, originY, fs, '#000');
         var r = 3;
         var sx = Math.max(0, lx - r), sy = Math.max(0, ly - r);
         var exx = Math.min(bw - 1, lx + r), eyy = Math.min(bh - 1, ly + r);
