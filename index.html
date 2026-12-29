@@ -3039,13 +3039,17 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         const gw = g.clientWidth; if (!gw) return;
         g.removeAttribute('data-fit');
         const order = ['q-options-one-row', 'q-options-two-rows', 'q-options-four-rows'];
-        const fits = () => btns.every(btn => {   /* [CODE64] thử thật: nội dung đáp án (không xuống dòng) phải nhỏ hơn chỗ trống trong ô */
+        const fits = () => btns.every(btn => {   /* [CODE64] đo theo khoảng trống thực của nút (trừ badge + padding + gap) */
             const txt = btn.querySelector('.q-option-text'); if (!txt) return true;
-            const avail = txt.clientWidth, keep = txt.style.cssText;
+            const badge = btn.firstElementChild;
+            const badgeW = (badge && badge !== txt) ? badge.getBoundingClientRect().width : 28;
+            const avail = btn.clientWidth - badgeW - 36;
+            if (avail <= 0) return false;
+            const keep = txt.style.cssText;
             ['flex:0 0 auto', 'width:max-content', 'max-width:none', 'min-width:0', 'white-space:nowrap', 'overflow:visible'].forEach(d => { const k = d.split(':'); txt.style.setProperty(k[0], k[1], 'important'); });
             const nat = txt.getBoundingClientRect().width;
-            txt.style.cssText = keep;   // [CODE65] đo đúng bề rộng khi nằm 1 dòng (trước đây bị max-width:100% làm đo sai)
-            return nat * 1.10 + 14 <= avail;
+            txt.style.cssText = keep;
+            return nat * 1.05 + 6 <= avail;
         });
         g.removeAttribute('data-f');
         let chosen = order[2];
@@ -10844,13 +10848,17 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 if (!btns.length) return;
                 const order = ['q-options-one-row', 'q-options-two-rows', 'q-options-four-rows'];
                 grid.removeAttribute('data-fit');   // [CODE117] đo ở chế độ tự do rồi mới khóa 1 dòng
-                const fitsNow = () => btns.every(btn => {   // [CODE64] thử thật từng bố cục, đáp án không bị xuống dòng thì mới nhận
+                const fitsNow = () => btns.every(btn => {   // [CODE64] đo theo khoảng trống thực của nút (trừ badge + padding + gap)
                     const txt = btn.querySelector('.q-option-text'); if (!txt) return true;
-                    const avail = txt.clientWidth, keep = txt.style.cssText;
+                    const badge = btn.firstElementChild;
+                    const badgeW = (badge && badge !== txt) ? badge.getBoundingClientRect().width : 28;
+                    const avail = btn.clientWidth - badgeW - 36;
+                    if (avail <= 0) return false;
+                    const keep = txt.style.cssText;
                     ['flex:0 0 auto', 'width:max-content', 'max-width:none', 'min-width:0', 'white-space:nowrap', 'overflow:visible'].forEach(d => { const k = d.split(':'); txt.style.setProperty(k[0], k[1], 'important'); });
                     const nat = txt.getBoundingClientRect().width;
-                    txt.style.cssText = keep;   // [CODE65] đo đúng bề rộng khi nằm 1 dòng
-                    return nat * 1.10 + 14 <= avail;   // [CODE117] chừa 3px an toàn để chấm/ký tự cuối không rớt xuống dòng
+                    txt.style.cssText = keep;
+                    return nat * 1.05 + 6 <= avail;
                 });
                 let cls = order[2];
                 for (const c of order.slice(0, 2)) {
