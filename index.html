@@ -30871,6 +30871,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         fillInfo(); closeNote();
         $('xw-info').open = window.innerWidth > 767;
         renderTree(); showM();
+        if (B.whenReady) B.whenReady().then(function () { updateSummary(); });
         setTimeout(function () { try { var f = document.querySelector('#xw-tree input[data-ls]:checked'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60);
     }
 
@@ -30906,10 +30907,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var out = []; tree(S.sj, S.g).forEach(function (c) { c.items.forEach(function (it) { if (S.sel[it.key] && it.cnt) out.push({ it: it, chap: c }); }); }); return out;
     }
     function partOf(q) { return q && q.type === 'tf' ? 'tf' : (q && q.type === 'sa' ? 'sa' : 'mc'); }
+    var _ensuringBank = false;
     function updateSummary() {   // số câu có sẵn & ước lượng số mặt A4
         var sl = selectedItems(), pc = { mc: 0, tf: 0, sa: 0 }, lSum = { mc: 0, tf: 0, sa: 0 };
+        var B = bank();
         try {
-            if (sl.length) bank().getMany(sl.map(function (x) { return x.it.key; })).forEach(function (arr) {
+            if (sl.length && B) B.getMany(sl.map(function (x) { return x.it.key; })).forEach(function (arr) {
                 (arr || []).forEach(function (q) {
                     var pt = partOf(q);
                     pc[pt]++;
@@ -30922,6 +30925,21 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 });
             });
         } catch (e) {}
+        if (sl.length && (pc.mc + pc.tf + pc.sa === 0) && B && B.ensureLessons && !_ensuringBank) {
+            _ensuringBank = true;
+            var estWait = $('xw-page-est');
+            if (estWait) estWait.textContent = '⏳ Đang nạp dữ liệu câu hỏi từ bộ nhớ / máy chủ...';
+            B.ensureLessons(sl.map(function (x) { return x.it.key; })).then(function (updated) {
+                _ensuringBank = false;
+                if (updated) updateSummary();
+                else {
+                    var B2 = bank();
+                    var stillZero = true;
+                    try { stillZero = B2.getMany(sl.map(function (x) { return x.it.key; })).every(function (a) { return !a || !a.length; }); } catch (e) {}
+                    if (!stillZero) updateSummary();
+                }
+            }).catch(function () { _ensuringBank = false; });
+        }
         PART.forEach(function (p) { var a = $('xw-pv-' + p[0]); if (a) a.textContent = 'có ' + pc[p[0]]; });
         var estEl = $('xw-page-est');
         if (estEl) {

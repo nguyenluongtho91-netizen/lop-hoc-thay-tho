@@ -923,7 +923,10 @@
             s.saved[k] = r.t || 0;
         });
         persist(s);   /* đưa dữ liệu cũ còn trong localStorage (nếu có) sang IndexedDB */
-        if (changed) { try { if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true); } catch (e) { } }
+        if (changed) {
+            try { if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true); } catch (e) { }
+            try { window.dispatchEvent(new CustomEvent('code129-bank-ready')); } catch (e) { }
+        }
     }
     function persist(s) {
         s.chain = s.chain.then(function () { return s.loadP; }).then(function () { return s.dbP; }).then(function (db) {
@@ -3122,6 +3125,15 @@
             });
         },
         meta: function (key) { return { n: (st.q && st.q[key]) || 0, m: (st.m && st.m[key]) || {} }; },
+        whenReady: function () { return qdb().loadP; },
+        ensureLessons: function (keys) {
+            return qdb().loadP.then(function () {
+                var o = readQ();
+                var missing = (keys || []).filter(function (k) { return (st.q && st.q[k] > 0) && !(o[k] && o[k].q && o[k].q.length); });
+                if (!missing.length || !BS || !BS.fetchLessons) return false;
+                return BS.fetchLessons(missing).then(function () { return true; }, function () { return false; });
+            });
+        },
         getMany: function (keys) { var o = readQ(); return keys.map(function (k) { return (o[k] && o[k].q) ? o[k].q : []; }); },
         LEVELS: ['NB', 'TH', 'VD', 'VDC'], getByLevel: function (key, lv) { return getQuestions(key).filter(function (x) { return lvOf(x) === (lv || ''); }); },
         levelCounts: function (key) { return lvCount(getQuestions(key)); }, onLessonAction: null, setCount: function (key, n) { st.q[key] = n; save(); render(true); }, open: function () { window.CODE126Bank.open(); },
