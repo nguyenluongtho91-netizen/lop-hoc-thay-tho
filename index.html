@@ -37377,30 +37377,30 @@ function enHeader(doc, cfg, ver, withAns, total) {
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         if (val === '✓') {
-            var lw = Math.max(2.2, fs * 0.135);
+            var lw = Math.max(1.8, fs * 0.095);
             ctx.lineWidth = lw;
             ctx.beginPath();
-            ctx.moveTo(x + fs * 0.06, y + fs * 0.02);
-            ctx.quadraticCurveTo(x + fs * 0.20, y + fs * 0.15, x + fs * 0.28, y + fs * 0.27);
-            ctx.quadraticCurveTo(x + fs * 0.48, y - fs * 0.04, x + fs * 0.76, y - fs * 0.34);
+            ctx.moveTo(x + fs * 0.05, y + fs * 0.01);
+            ctx.quadraticCurveTo(x + fs * 0.19, y + fs * 0.14, x + fs * 0.27, y + fs * 0.26);
+            ctx.quadraticCurveTo(x + fs * 0.46, y - fs * 0.06, x + fs * 0.78, y - fs * 0.36);
             ctx.stroke();
         } else {
-            var lwx = Math.max(2.0, fs * 0.14);
+            var lwx = Math.max(1.8, fs * 0.098);
             ctx.lineWidth = lwx;
-            var r = fs * 0.30;
+            var r = fs * 0.27;
             var cx = x + r + lwx * 0.5;
             ctx.beginPath();
-            ctx.moveTo(cx - r, y - r);
-            ctx.quadraticCurveTo(cx - r * 0.08, y + r * 0.06, cx + r, y + r);
+            ctx.moveTo(cx - r * 0.95, y - r * 0.90);
+            ctx.quadraticCurveTo(cx - r * 0.05, y + r * 0.08, cx + r, y + r * 0.95);
             ctx.stroke();
             ctx.beginPath();
-            ctx.moveTo(cx + r, y - r * 0.95);
-            ctx.quadraticCurveTo(cx + r * 0.08, y - r * 0.04, cx - r, y + r);
+            ctx.moveTo(cx + r * 1.02, y - r * 0.96);
+            ctx.quadraticCurveTo(cx + r * 0.06, y - r * 0.04, cx - r * 0.92, y + r * 0.96);
             ctx.stroke();
-            var labelFs = Math.max(12, Math.round(fs * 0.78));
-            ctx.font = 'italic 600 ' + labelFs + 'px "Segoe UI", Roboto, Arial, sans-serif';
+            var labelFs = Math.max(11, Math.round(fs * 0.68));
+            ctx.font = 'italic 500 ' + labelFs + 'px Georgia, "Times New Roman", serif';
             ctx.textBaseline = 'middle';
-            ctx.fillText('Sai', cx + r + fs * 0.22, y + fs * 0.03);
+            ctx.fillText('Sai', cx + r + fs * 0.18, y + fs * 0.02);
         }
         ctx.restore();
     }
