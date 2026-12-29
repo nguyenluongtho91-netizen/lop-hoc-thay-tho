@@ -909,10 +909,35 @@
 
         /* ===== [CODE19] Thu nhỏ nút tròn Đúng/Sai & 4 ô trả lời ngắn; căn đều 2 bên đáp án ===== */
         :is(#questions-container, .qc-live) .q-tf-btn {
-            width: 38px; height: 38px; min-width: 38px; font-size: 12.5px; border-width: 2px; letter-spacing: -0.2px;
+            min-width: 64px; width: auto; height: 34px; padding: 0 14px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: 0.01em;
+            border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: all .15s ease;
         }
-        :is(#questions-container, .qc-live) .q-tf-ctrl { gap: 7px; }
-        :is(#questions-container, .qc-live) .q-tf-row { padding: 5px 12px; }
+        :is(#questions-container, .qc-live) .q-tf-btn:not(.locked):hover {
+            background: #eff6ff; border-color: #93c5fd; color: #1d4ed8;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.1);
+        }
+        :is(#questions-container, .qc-live) .q-tf-btn.sel {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #1d4ed8; color: #fff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+        }
+        :is(#questions-container, .qc-live) .q-tf-btn.ok {
+            background: linear-gradient(135deg, #16a34a, #15803d); border-color: #15803d; color: #fff;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28);
+        }
+        :is(#questions-container, .qc-live) .q-tf-btn.bad {
+            background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #b91c1c; color: #fff;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+        }
+        :is(#questions-container, .qc-live) .q-tf-btn.key {
+            background: #dcfce7; border-color: #16a34a; color: #15803d;
+            box-shadow: 0 0 0 2px #bbf7d0;
+        }
+        :is(#questions-container, .qc-live) .q-tf-ctrl { gap: 8px; }
+        :is(#questions-container, .qc-live) .q-tf-row { padding: 8px 14px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); }
         :is(#questions-container, .qc-live) .q-sa-boxes { gap: 6px; }
         :is(#questions-container, .qc-live) .q-sa-box {
             width: 38px; height: 44px; font-size: 22px; border-radius: 9px; border-width: 2px;
@@ -1121,7 +1146,7 @@
             body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-text { flex: 1 1 0; min-width: 0; font-size: 16px; line-height: 1.55; text-align: left; }
             body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-text > span:last-child { text-align: left !important; }
             body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-ctrl { flex: 0 0 auto; width: auto; gap: 6px; justify-content: flex-end; }
-            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-btn { width: 40px; height: 40px; min-width: 40px; font-size: 12.5px; }
+            body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-tf-btn { min-width: 54px; width: auto; height: 32px; padding: 0 11px; font-size: 13.5px; }
             body.layout-portrait:not(.printing-a4) :is(#questions-container, .qc-live) .q-sa-input { width: 130px; font-size: 20px; }
             body.layout-portrait:not(.printing-a4) #right-pane { min-height: 0; overflow: hidden; }
         }
