@@ -37504,28 +37504,34 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (G.tool === 'check' || G.tool === 'cross') {
                 if (G.tool === 'check') {
                     var arr = G.pages[key];
+                    var aspect = (drawCanvas.width || 1) / (drawCanvas.height || 1);
                     for (var si = arr.length - 1; si >= 0; si--) {
                         var ex = arr[si];
-                        if (ex && ex.t === 'txt' && (ex.v === '✓' || ex.v === '✕ Sai') && Math.hypot(pt[0] - ex.x, pt[1] - ex.y) <= 0.045) {
-                            if (ex.v === '✓') {
-                                ex.v = '✕ Sai';
-                                ex.c = '#dc2626';
-                                ex.s = 0.032 * G.sizeMul;
-                            } else {
-                                ex.v = '✓';
-                                ex.c = '#16a34a';
-                                ex.s = 0.042 * G.sizeMul;
+                        if (ex && ex.t === 'txt' && (ex.v === '✓' || ex.v === '✕ Sai')) {
+                            var sz = ex.s || (ex.v === '✓' ? 0.042 : 0.032);
+                            var boxW = (ex.v === '✓' ? 0.85 : 2.65) * sz;
+                            var halfH = (0.55 * sz) * aspect;
+                            if (pt[0] >= ex.x - 0.004 && pt[0] <= ex.x + boxW + 0.004 && Math.abs(pt[1] - ex.y) <= halfH + 0.004) {
+                                if (ex.v === '✓') {
+                                    ex.v = '✕ Sai';
+                                    ex.c = '#dc2626';
+                                    ex.s = 0.032 * G.sizeMul;
+                                } else {
+                                    ex.v = '✓';
+                                    ex.c = '#dc2626';
+                                    ex.s = 0.042 * G.sizeMul;
+                                }
+                                G.dirty = true;
+                                redrawPage(pageNo);
+                                return;
                             }
-                            G.dirty = true;
-                            redrawPage(pageNo);
-                            return;
                         }
                     }
                 }
                 var isCross = G.tool === 'cross';
                 var sItem = {
                     t: 'txt',
-                    c: isCross ? '#dc2626' : '#16a34a',
+                    c: '#dc2626',
                     s: (isCross ? 0.032 : 0.042) * G.sizeMul,
                     x: pt[0],
                     y: pt[1],
@@ -37711,7 +37717,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '<button type="button" data-pg-tool="pen_purple" class="pg-tbtn" title="Bút tím"><span class="pg-dot" style="background:#7c3aed"></span></button>' +
                 '<button type="button" data-pg-tool="hl" class="pg-tbtn" title="Dạ quang vàng"><span class="pg-dot" style="background:#facc15"></span></button>' +
                 '<span class="pg-sep"></span>' +
-                '<button type="button" data-pg-tool="check" class="pg-tbtn" style="color:#4ade80;font-weight:900" title="Chạm 1 lần = ✓ Đúng · Chạm lần 2 = ✕ Sai">✓</button>' +
+                '<button type="button" data-pg-tool="check" class="pg-tbtn" style="color:#f87171;font-weight:900" title="Chạm 1 lần = ✓ Đúng (màu đỏ) · Chạm đúng vào dấu = đổi ✕ Sai">✓</button>' +
                 '<button type="button" data-pg-tool="cross" class="pg-tbtn" style="color:#fb7185;font-weight:900" title="Đóng dấu ✕ Sai">✕ Sai</button>' +
                 '<button type="button" data-pg-tool="txt" class="pg-tbtn" title="Viết chữ">T</button>' +
                 '<button type="button" data-pg-tool="eraser" class="pg-tbtn" title="Tẩy nét">🧹</button>' +
