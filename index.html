@@ -3171,7 +3171,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             s += `<div class="q-sa-row"><span class="q-sa-label">Trả lời:</span><div class="q-sa-boxes" data-len="${val.length}">`;
             for (let i = 0; i < N; i++) s += `<input type="text" class="q-sa-box${cls}" inputmode="${window.SAKB ? SAKB.mode() : 'decimal'}" enterkeyhint="done" maxlength="1" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Ô ${i + 1}" value="${E(val[i] || '')}" ${ro ? 'readonly' : `oninput="LVB.inp(this,'${h}','${q.id}')" onkeydown="LVB.key(event,this,'${h}','${q.id}')" onfocus="LVB.foc1(this)" onpaste="LVB.paste(event,this,'${h}','${q.id}')"`}>`;
             s += '</div>';
-            if (!ro && window.SAKB) s += SAKB.btnHtml();   // [CODE77]
+            // Đã bỏ nút SAKB.btnHtml() theo yêu cầu
             if (once && !k && h && !lk) s += `<button type="button" class="lv-ok-btn" onclick="${h}.saOk('${q.id}')">CHỐT</button>`;
             if (k && k.sa !== undefined && !(has && k.ok)) s += `<span class="q-sa-key">Đáp án đúng: ${E(k.sa)}</span>`;
             s += '</div>';
@@ -10344,7 +10344,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     wrap.appendChild(b);
                 }
                 row.appendChild(wrap);
-                if (!(reviewing || isLocked || isPrintingMode) && window.SAKB) row.appendChild(SAKB.makeBtn());   // [CODE77]
+                // Đã bỏ nút SAKB.makeBtn() theo yêu cầu
 
                 if (reviewing) {
                     if (!ok && SHOW_CORRECT_IN_REVIEW) {
