@@ -32763,6 +32763,55 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var ts = new Date(dv + 'T' + hv + ':' + mv + ':00+07:00').getTime();
         return isNaN(ts) ? 0 : ts;
     }
+    function putChunkedFilePayload(path, filePayload) {
+        if (!filePayload || !filePayload.b64) return Promise.resolve();
+        var CHUNK_SIZE = 3500000; // ~3.5 MB/mảnh để tránh giới hạn parse JSON của Firebase
+        var b64 = filePayload.b64;
+        if (b64.length <= CHUNK_SIZE) {
+            return fbReq('PUT', path, filePayload);
+        }
+        var chunks = [];
+        for (var i = 0; i < b64.length; i += CHUNK_SIZE) {
+            chunks.push(b64.slice(i, i + CHUNK_SIZE));
+        }
+        var header = {
+            chunkCount: chunks.length,
+            fileName: filePayload.fileName,
+            size: filePayload.size,
+            submittedAt: filePayload.submittedAt
+        };
+        return fbReq('PUT', path, header).then(function () {
+            var seq = Promise.resolve();
+            chunks.forEach(function (part, idx) {
+                seq = seq.then(function () {
+                    var b = $('pdf-stu-submit');
+                    if (b && S.uploading) b.textContent = '⏳ Đang tải lên phần ' + (idx + 1) + '/' + chunks.length + '...';
+                    return fbReq('PUT', path + '/chunks/' + idx, part);
+                });
+            });
+            return seq;
+        });
+    }
+
+    function resolveFileB64(fileData, path) {
+        if (!fileData || typeof fileData !== 'object') return Promise.resolve('');
+        if (fileData.b64) return Promise.resolve(fileData.b64);
+        var cnt = Number(fileData.chunkCount) || 0;
+        if (cnt > 0) {
+            if (Array.isArray(fileData.chunks) && fileData.chunks.length >= cnt) {
+                return Promise.resolve(fileData.chunks.slice(0, cnt).join(''));
+            }
+            var jobs = [];
+            for (var i = 0; i < cnt; i++) {
+                jobs.push(fbReq('GET', path + '/chunks/' + i));
+            }
+            return Promise.all(jobs).then(function (parts) {
+                return parts.map(function (p) { return p || ''; }).join('');
+            });
+        }
+        return Promise.resolve('');
+    }
+
     function abToBase64(buf) {
         var bytes = new Uint8Array(buf);
         var chunks = [];
@@ -32819,7 +32868,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 try {
                     var w = img.naturalWidth || img.width;
                     var h = img.naturalHeight || img.height;
-                    var maxDim = 4096;
+                    var maxDim = 2600;
                     if (w > maxDim || h > maxDim) {
                         var sc = maxDim / Math.max(w, h);
                         w = Math.round(w * sc);
@@ -32843,7 +32892,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     } else {
                         ctx.drawImage(img, 0, 0, w, h);
                     }
-                    var dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+                    var dataUrl = canvas.toDataURL('image/jpeg', 0.90);
                     var bytes = dataUrlToUint8(dataUrl);
                     if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
                     resolve({ w: cw, h: ch, bytes: bytes, previewUrl: dataUrl, name: file.name || 'anh.jpg' });
@@ -34843,14 +34892,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var fb = buildObjectiveFallbackPdf(stuKey);
             if (fb) return Promise.resolve(fb);
         }
-        return fbReq('GET', 'pdf_drops/' + T.meta.id + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
-            if (!data || !data.b64) {
-                var fb2 = buildObjectiveFallbackPdf(stuKey);
-                if (fb2) return fb2;
-                throw new Error('Không tìm thấy dữ liệu file PDF.');
-            }
-            var bytes = base64ToUint8(data.b64);
-            return { blob: new Blob([bytes], { type: 'application/pdf' }), bytes: bytes, meta: data };
+        var fPath = 'pdf_drops/' + T.meta.id + '/files/' + encodeURIComponent(stuKey);
+        return fbReq('GET', fPath).then(function (data) {
+            return resolveFileB64(data, fPath).then(function (b64) {
+                if (!b64) {
+                    var fb2 = buildObjectiveFallbackPdf(stuKey);
+                    if (fb2) return fb2;
+                    throw new Error('Không tìm thấy dữ liệu file PDF.');
+                }
+                var bytes = base64ToUint8(b64);
+                return { blob: new Blob([bytes], { type: 'application/pdf' }), bytes: bytes, meta: data };
+            });
         });
     }
 
@@ -35425,9 +35477,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function viewFreeFile(classKey, stuKey, subId) {
         toast('⏳ Đang tải bài nộp...', 'info');
-        fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(classKey)) + '/files/' + encodeURIComponent(freeItemKey(stuKey, subId))).then(function (data) {
-            if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file.');
-            var bytes = base64ToUint8(data.b64);
+        var fPath = 'pdf_drops/' + encodeURIComponent(freeDropId(classKey)) + '/files/' + encodeURIComponent(freeItemKey(stuKey, subId));
+        fbReq('GET', fPath).then(function (data) {
+            return resolveFileB64(data, fPath);
+        }).then(function (b64) {
+            if (!b64) throw new Error('Không tìm thấy dữ liệu file.');
+            var bytes = base64ToUint8(b64);
             var u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
             window.open(u, '_blank');
         }).catch(function (err) {
@@ -35437,9 +35492,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function downloadFreeFile(classKey, stuKey, subId, label) {
         toast('⏳ Đang tải bài nộp...', 'info');
-        fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(classKey)) + '/files/' + encodeURIComponent(freeItemKey(stuKey, subId))).then(function (data) {
-            if (!data || !data.b64) throw new Error('Không tìm thấy dữ liệu file.');
-            var bytes = base64ToUint8(data.b64);
+        var fPath = 'pdf_drops/' + encodeURIComponent(freeDropId(classKey)) + '/files/' + encodeURIComponent(freeItemKey(stuKey, subId));
+        fbReq('GET', fPath).then(function (data) {
+            return resolveFileB64(data, fPath);
+        }).then(function (b64) {
+            if (!b64) throw new Error('Không tìm thấy dữ liệu file.');
+            var bytes = base64ToUint8(b64);
             var a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
             a.download = safeFilePart(label || stuKey) + '.pdf';
@@ -36208,7 +36266,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             ctx.translate(h / 2, w / 2);
             ctx.rotate(Math.PI / 2);
             ctx.drawImage(img, -w / 2, -h / 2, w, h);
-            var dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.90);
             S.selectedPhotos[idx] = {
                 w: h,
                 h: w,
@@ -36441,7 +36499,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 var dId = freeDropId(S.freeClassKey), ik = freeItemKey(stuKey, subId);
                 return ensureFreeDropMeta(S.freeClassKey, S.meta.classId, S.meta.className)
                     .then(function () {
-                        return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dId) + '/files/' + encodeURIComponent(ik), filePayload);
+                        return putChunkedFilePayload('pdf_drops/' + encodeURIComponent(dId) + '/files/' + encodeURIComponent(ik), filePayload);
                     })
                     .then(function () {
                         return fbReq('PUT', 'pdf_drops/' + encodeURIComponent(dId) + '/index/' + encodeURIComponent(ik), freeIdx);
@@ -36454,7 +36512,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     });
             }
             var putFile = filePayload
-                ? fbReq('PUT', 'pdf_drops/' + encodeURIComponent(S.dropId) + '/files/' + encodeURIComponent(stuKey), filePayload)
+                ? putChunkedFilePayload('pdf_drops/' + encodeURIComponent(S.dropId) + '/files/' + encodeURIComponent(stuKey), filePayload)
                 : Promise.resolve();
             return putFile
                 .then(function () {
@@ -36535,12 +36593,15 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function viewDropFile(dropId, stuKey) {
         toast('⏳ Đang tải file PDF...', 'info');
         var cachedIdx = _dropsIndexCache[dropId] && _dropsIndexCache[dropId][stuKey];
+        var fPath = 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey);
         var p = (cachedIdx && !cachedIdx.size && cachedIdx.objAnswers)
             ? fetchDropPdfFallback(dropId, stuKey)
-            : fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
-                if (!data || !data.b64) return fetchDropPdfFallback(dropId, stuKey);
-                var bytes = base64ToUint8(data.b64);
-                return new Blob([bytes], { type: 'application/pdf' });
+            : fbReq('GET', fPath).then(function (data) {
+                return resolveFileB64(data, fPath).then(function (b64) {
+                    if (!b64) return fetchDropPdfFallback(dropId, stuKey);
+                    var bytes = base64ToUint8(b64);
+                    return new Blob([bytes], { type: 'application/pdf' });
+                });
             });
         p.then(function (blob) {
             var u = URL.createObjectURL(blob);
@@ -36553,12 +36614,15 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function downloadDropFile(dropId, stuKey, label) {
         toast('⏳ Đang tải file PDF...', 'info');
         var cachedIdx = _dropsIndexCache[dropId] && _dropsIndexCache[dropId][stuKey];
+        var fPath = 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey);
         var p = (cachedIdx && !cachedIdx.size && cachedIdx.objAnswers)
             ? fetchDropPdfFallback(dropId, stuKey)
-            : fbReq('GET', 'pdf_drops/' + encodeURIComponent(dropId) + '/files/' + encodeURIComponent(stuKey)).then(function (data) {
-                if (!data || !data.b64) return fetchDropPdfFallback(dropId, stuKey);
-                var bytes = base64ToUint8(data.b64);
-                return new Blob([bytes], { type: 'application/pdf' });
+            : fbReq('GET', fPath).then(function (data) {
+                return resolveFileB64(data, fPath).then(function (b64) {
+                    if (!b64) return fetchDropPdfFallback(dropId, stuKey);
+                    var bytes = base64ToUint8(b64);
+                    return new Blob([bytes], { type: 'application/pdf' });
+                });
             });
         p.then(function (blob) {
             var a = document.createElement('a');
@@ -38488,9 +38552,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         renderGraderChrome();
 
-        var fileReq = G.isFree
-            ? fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/files/' + encodeURIComponent(freeItemKey(G.stuKey, G.freeSubId)))
-            : fbReq('GET', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/files/' + encodeURIComponent(G.stuKey));
+        var fPath = G.isFree
+            ? ('pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/files/' + encodeURIComponent(freeItemKey(G.stuKey, G.freeSubId)))
+            : ('pdf_drops/' + encodeURIComponent(G.dropId) + '/files/' + encodeURIComponent(G.stuKey));
+        var fileReq = fbReq('GET', fPath).then(function (fd) {
+            return resolveFileB64(fd, fPath).then(function (b64) { return b64 ? { b64: b64 } : fd; });
+        });
         var gradeReq = G.isFree
             ? fbReq('GET', 'pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/grades/' + encodeURIComponent(freeItemKey(G.stuKey, G.freeSubId))).catch(function () { return null; })
             : fbReq('GET', 'pdf_drops/' + encodeURIComponent(G.dropId) + '/grades/' + encodeURIComponent(G.stuKey)).catch(function () { return null; });
@@ -38774,7 +38841,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     : ('pdf_drops/' + encodeURIComponent(G.dropId) + '/index/' + encodeURIComponent(stu.stuKey));
 
                 return Promise.all([
-                    fbReq('GET', fPath),
+                    fbReq('GET', fPath).then(function (fd) {
+                        return resolveFileB64(fd, fPath).then(function (b64) { return b64 ? { b64: b64 } : fd; });
+                    }),
                     fbReq('GET', gPath).catch(function () { return null; })
                 ]).then(function (res) {
                     var fileData = res[0];
@@ -39210,6 +39279,55 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var u8 = new Uint8Array(buf, 0, Math.min(5, buf.byteLength));
         return u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46;
     }
+    function putChunkedFilePayload(path, filePayload) {
+        if (!filePayload || !filePayload.b64) return Promise.resolve();
+        var CHUNK_SIZE = 3500000; // ~3.5 MB/mảnh để tránh giới hạn parse JSON của Firebase
+        var b64 = filePayload.b64;
+        if (b64.length <= CHUNK_SIZE) {
+            return fbReq('PUT', path, filePayload);
+        }
+        var chunks = [];
+        for (var i = 0; i < b64.length; i += CHUNK_SIZE) {
+            chunks.push(b64.slice(i, i + CHUNK_SIZE));
+        }
+        var header = {
+            chunkCount: chunks.length,
+            fileName: filePayload.fileName,
+            size: filePayload.size,
+            submittedAt: filePayload.submittedAt
+        };
+        return fbReq('PUT', path, header).then(function () {
+            var seq = Promise.resolve();
+            chunks.forEach(function (part, idx) {
+                seq = seq.then(function () {
+                    var b = $('pdf-stu-submit');
+                    if (b && S.uploading) b.textContent = '⏳ Đang tải lên phần ' + (idx + 1) + '/' + chunks.length + '...';
+                    return fbReq('PUT', path + '/chunks/' + idx, part);
+                });
+            });
+            return seq;
+        });
+    }
+
+    function resolveFileB64(fileData, path) {
+        if (!fileData || typeof fileData !== 'object') return Promise.resolve('');
+        if (fileData.b64) return Promise.resolve(fileData.b64);
+        var cnt = Number(fileData.chunkCount) || 0;
+        if (cnt > 0) {
+            if (Array.isArray(fileData.chunks) && fileData.chunks.length >= cnt) {
+                return Promise.resolve(fileData.chunks.slice(0, cnt).join(''));
+            }
+            var jobs = [];
+            for (var i = 0; i < cnt; i++) {
+                jobs.push(fbReq('GET', path + '/chunks/' + i));
+            }
+            return Promise.all(jobs).then(function (parts) {
+                return parts.map(function (p) { return p || ''; }).join('');
+            });
+        }
+        return Promise.resolve('');
+    }
+
     function abToBase64(buf) {
         var bytes = new Uint8Array(buf), chunks = [], step = 0x8000;
         for (var i = 0; i < bytes.length; i += step) {
