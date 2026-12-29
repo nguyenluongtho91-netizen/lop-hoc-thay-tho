@@ -33943,9 +33943,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
                             '<div class="pdfd-field" style="margin-bottom:10px">' +
                                 '<label class="pdfd-label">Dung lượng tối đa</label>' +
                                 '<select id="pdf-new-maxsize" class="pdfd-select" style="font-size:13px">' +
-                                    '<option value="5">5 MB / HS</option>' +
-                                    '<option value="8" selected>8 MB / HS</option>' +
+                                    '<option value="0" selected>Không giới hạn</option>' +
                                     '<option value="10">10 MB / HS</option>' +
+                                    '<option value="25">25 MB / HS</option>' +
+                                    '<option value="50">50 MB / HS</option>' +
                                 '</select>' +
                             '</div>' +
                         '</div>' +
@@ -34127,7 +34128,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var subject = (($('pdf-new-subject') && $('pdf-new-subject').value) || '').trim();
         var title = (($('pdf-new-title') && $('pdf-new-title').value) || '').trim();
         var deadline = parseVnPicker('pdf-new-dl');
-        var maxSizeMB = Number($('pdf-new-maxsize') && $('pdf-new-maxsize').value) || 8;
+        var maxSizeMB = ($('pdf-new-maxsize') && $('pdf-new-maxsize').value !== '') ? Number($('pdf-new-maxsize').value) : 0;
         var allowFreeName = !!($('pdf-new-freename') && $('pdf-new-freename').checked);
 
         if (!clsName) { toast('Vui lòng chọn hoặc nhập tên lớp!', 'error'); return; }
@@ -35981,7 +35982,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         var uploadHtml = !needPhotoUpload ? '' :
             '<div>' +
-                '<div class="pdfd-step-lbl"><span>' + (hwCfg ? '3. Phần IV — Chụp ảnh Tự luận (' + hwCfg.essay.count + ' câu)' : '2. Chọn bài làm (Ảnh chụp hoặc PDF)') + '</span><span style="color:#64748b;font-weight:700;text-transform:none;font-size:13.5px">' + (hwCfg ? 'Không làm được có thể bỏ trống (0đ TL) • ' : '') + 'Tối đa ' + maxMB + ' MB</span></div>' +
+                '<div class="pdfd-step-lbl"><span>' + (hwCfg ? '3. Phần IV — Chụp ảnh Tự luận (' + hwCfg.essay.count + ' câu)' : '2. Chọn bài làm (Ảnh chụp hoặc PDF)') + '</span><span style="color:#059669;font-weight:700;text-transform:none;font-size:13.5px">' + (hwCfg ? 'Không làm được có thể bỏ trống (0đ TL) • ' : '') + 'Không giới hạn</span></div>' +
                 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">' +
                     '<button type="button" onclick="PdfDrop.setUploadMode(\'photo\')" class="pdfd-btn" style="padding:13px 16px;font-size:15px;border-radius:14px;' + (S.uploadMode === 'photo' ? 'background:#be123c;color:#fff;box-shadow:0 4px 12px rgba(190,18,60,.24)' : 'background:#f1f5f9;color:#475569;border:1px solid #e2e8f0') + '">📷 Chụp / Chọn ảnh</button>' +
                     '<button type="button" onclick="PdfDrop.setUploadMode(\'pdf\')" class="pdfd-btn" style="padding:13px 16px;font-size:15px;border-radius:14px;' + (S.uploadMode === 'pdf' ? 'background:#be123c;color:#fff;box-shadow:0 4px 12px rgba(190,18,60,.24)' : 'background:#f1f5f9;color:#475569;border:1px solid #e2e8f0') + '">📄 Chọn file PDF</button>' +
@@ -36131,7 +36132,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             '<div id="pdf-stu-file-label">' +
                 (S.selectedFile
                     ? '<div style="font-size:40px;margin-bottom:8px">📑</div><div style="font-weight:900;color:#047857;font-size:17px;word-break:break-all">' + esc(S.selectedFile.name) + '</div><div style="font-size:13.5px;color:#475569;font-weight:700;margin-top:4px">' + esc(fmtSize(S.selectedFile.size)) + ' — Bấm để chọn lại</div>'
-                    : '<div style="font-size:40px;margin-bottom:8px">📄</div><div style="font-weight:900;color:#be123c;font-size:17px">Bấm vào đây để chọn file PDF</div><div style="font-size:13.5px;color:#64748b;margin-top:4px">Chỉ nhận định dạng .pdf (tối đa ' + maxMB + ' MB)</div>') +
+                    : '<div style="font-size:40px;margin-bottom:8px">📄</div><div style="font-weight:900;color:#be123c;font-size:17px">Bấm vào đây để chọn file PDF</div><div style="font-size:13.5px;color:#64748b;margin-top:4px">Chỉ nhận định dạng .pdf (không giới hạn dung lượng)</div>') +
             '</div>' +
         '</label>';
     }
@@ -36244,17 +36245,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var f = input && input.files && input.files[0];
         var lbl = $('pdf-stu-file-label');
         if (!f) { S.selectedFile = null; return; }
-        var maxBytes = (S.meta && S.meta.maxSizeMB ? S.meta.maxSizeMB : 8) * 1024 * 1024;
         if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
             S.selectedFile = null;
             input.value = '';
             showStuErr('File em chọn không phải định dạng PDF (.pdf).');
-            return;
-        }
-        if (f.size > maxBytes) {
-            S.selectedFile = null;
-            input.value = '';
-            showStuErr('File quá lớn (' + fmtSize(f.size) + '). Giới hạn tối đa là ' + (S.meta.maxSizeMB || 8) + ' MB.');
             return;
         }
         S.selectedFile = f;
@@ -36393,10 +36387,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
             : (S.uploadMode === 'photo')
             ? Promise.resolve().then(function () {
                 var pdfBytes = buildPdfFromJpegs(S.selectedPhotos);
-                var maxBytes = (S.meta.maxSizeMB || 8) * 1024 * 1024;
-                if (pdfBytes.length > maxBytes) {
-                    throw new Error('Tổng dung lượng ảnh sau khi ghép (' + fmtSize(pdfBytes.length) + ') vượt quá ' + (S.meta.maxSizeMB || 8) + ' MB. Hãy bớt số ảnh hoặc giảm độ phân giải.');
-                }
                 return { buf: pdfBytes.buffer, fileName: 'BaiLam_' + safeFilePart(stuName) + '.pdf', size: pdfBytes.length };
             })
             : readFileAsArrayBuffer(S.selectedFile).then(function (buf) {
@@ -36848,9 +36838,9 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var sel = matchedCls && matchedCls.id === c.id ? ' selected' : '';
             return '<option value="' + esc(c.id) + '"' + sel + '>' + esc(c.name) + ' (' + ((c.students || []).length) + ' HS)</option>';
         }).join('');
-        var curMaxMB = Number(d.maxSizeMB) || 8;
-        var maxSizeOpts = [5, 8, 10, 15, 25].map(function (mb) {
-            return '<option value="' + mb + '"' + (curMaxMB === mb ? ' selected' : '') + '>' + mb + ' MB / HS</option>';
+        var curMaxMB = (d.maxSizeMB !== undefined && d.maxSizeMB !== null) ? Number(d.maxSizeMB) : 0;
+        var maxSizeOpts = [0, 10, 25, 50].map(function (mb) {
+            return '<option value="' + mb + '"' + (curMaxMB === mb ? ' selected' : '') + '>' + (mb === 0 ? 'Không giới hạn' : (mb + ' MB / HS')) + '</option>';
         }).join('');
         var curAllowFree = d.allowFreeName !== false;
         var hw = d.hwConfig || null;
@@ -37185,7 +37175,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var newClsId = clsSelEl ? clsSelEl.value : '';
             var clsObj = newClsId ? availClasses.find(function (c) { return c.id === newClsId; }) : null;
             var newClsName = clsObj ? clsObj.name : ((document.getElementById('pqe-cls-name').value || '').trim() || d.className);
-            var newMaxMB = Number(document.getElementById('pqe-maxsize').value) || 8;
+            var newMaxMB = document.getElementById('pqe-maxsize') ? Number(document.getElementById('pqe-maxsize').value) : 0;
             var newAllowFree = !!document.getElementById('pqe-freename').checked;
             var newDl = 0;
             if (dlActive) {
