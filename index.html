@@ -37838,21 +37838,26 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         esBlock +
                     '</div>';
                 })() +
-                '<div class="pg-card" style="background:linear-gradient(135deg,#1e1b4b,#312e81);border-color:#4338ca">' +
-                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">' +
-                        '<span style="font-size:11.5px;font-weight:900;color:#c7d2fe;text-transform:uppercase;letter-spacing:.4px">🤖 AI Chấm Tổng</span>' +
-                        '<button type="button" onclick="PdfDrop.toggleAiRubric()" class="pg-chip" style="background:rgba(255,255,255,.12);color:#e0e7ff;border-color:rgba(255,255,255,.2);font-size:11px">📝 Đáp án mẫu</button>' +
+                '<div class="pg-card" style="background:#0f172a;border-color:#1e293b;padding:8px 11px">' +
+                    '<div onclick="var b=document.getElementById(\'pg-ai-body\'),c=document.getElementById(\'pg-ai-chev\');if(b){b.classList.toggle(\'hidden\');if(c)c.textContent=b.classList.contains(\'hidden\')?\'▸\':\'▾\';}" style="display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;user-select:none">' +
+                        '<span style="font-size:11px;font-weight:700;color:#64748b;letter-spacing:.2px">⚙️ Hỗ trợ chấm</span>' +
+                        '<span id="pg-ai-chev" style="font-size:12px;font-weight:800;color:#64748b">▸</span>' +
                     '</div>' +
-                    '<div id="pg-ai-rubric-wrap" class="hidden" style="margin-bottom:8px">' +
-                        '<textarea id="pg-ai-rubric" rows="3" oninput="PdfDrop.saveAiRubric(this.value)" placeholder="Dán đáp án mẫu & thang điểm (Trắc nghiệm, Đúng/Sai, Tự luận...) — tự lưu cho cả lớp..." class="pg-inp" style="font-size:12px;resize:vertical;background:#0f172a;border-color:#4338ca;color:#f8fafc"></textarea>' +
-                    '</div>' +
-                    '<div style="display:flex;flex-direction:column;gap:6px">' +
-                        '<button type="button" id="pg-btn-ai-grade" onclick="PdfDrop.aiGradeEssay()" class="pdfd-btn" style="width:100%;padding:9px 12px;font-size:13px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 3px 10px rgba(99,102,241,.35)">✨ Chấm bài này (AI Tổng)</button>' +
-                        '<div style="display:flex;gap:6px;align-items:center">' +
-                            '<button type="button" id="pg-btn-ai-all" onclick="PdfDrop.aiGradeAll()" class="pdfd-btn" style="flex:1;padding:8px 10px;font-size:12.5px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.35)">🚀 Chấm TẤT CẢ bài (' + (G.stuList ? G.stuList.length : 0) + ')</button>' +
-                            '<button type="button" id="pg-btn-ai-stop" onclick="PdfDrop.stopAiGradeAll()" class="hidden pdfd-btn" style="padding:8px 10px;font-size:12px;border-radius:10px;background:#dc2626;color:#fff">⏹ Dừng</button>' +
+                    '<div id="pg-ai-body" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed #334155">' +
+                        '<div style="display:flex;justify-content:flex-end;margin-bottom:6px">' +
+                            '<button type="button" onclick="PdfDrop.toggleAiRubric()" class="pg-chip" style="background:rgba(255,255,255,.08);color:#e0e7ff;border-color:rgba(255,255,255,.16);font-size:11px">📝 Đáp án mẫu</button>' +
                         '</div>' +
-                        '<div id="pg-ai-batch-status" class="hidden" style="font-size:11.5px;font-weight:700;color:#bae6fd;background:rgba(15,23,42,.55);padding:6px 9px;border-radius:8px;border:1px solid rgba(56,189,248,.3);line-height:1.4"></div>' +
+                        '<div id="pg-ai-rubric-wrap" class="hidden" style="margin-bottom:8px">' +
+                            '<textarea id="pg-ai-rubric" rows="3" oninput="PdfDrop.saveAiRubric(this.value)" placeholder="Dán đáp án mẫu & thang điểm (Trắc nghiệm, Đúng/Sai, Tự luận...) — tự lưu cho cả lớp..." class="pg-inp" style="font-size:12px;resize:vertical;background:#0f172a;border-color:#4338ca;color:#f8fafc"></textarea>' +
+                        '</div>' +
+                        '<div style="display:flex;flex-direction:column;gap:6px">' +
+                            '<button type="button" id="pg-btn-ai-grade" onclick="PdfDrop.aiGradeEssay()" class="pdfd-btn" style="width:100%;padding:9px 12px;font-size:13px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 3px 10px rgba(99,102,241,.35)">✨ Chấm bài này (AI Tổng)</button>' +
+                            '<div style="display:flex;gap:6px;align-items:center">' +
+                                '<button type="button" id="pg-btn-ai-all" onclick="PdfDrop.aiGradeAll()" class="pdfd-btn" style="flex:1;padding:8px 10px;font-size:12.5px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.35)">🚀 Chấm TẤT CẢ bài (' + (G.stuList ? G.stuList.length : 0) + ')</button>' +
+                                '<button type="button" id="pg-btn-ai-stop" onclick="PdfDrop.stopAiGradeAll()" class="hidden pdfd-btn" style="padding:8px 10px;font-size:12px;border-radius:10px;background:#dc2626;color:#fff">⏹ Dừng</button>' +
+                            '</div>' +
+                            '<div id="pg-ai-batch-status" class="hidden" style="font-size:11.5px;font-weight:700;color:#bae6fd;background:rgba(15,23,42,.55);padding:6px 9px;border-radius:8px;border:1px solid rgba(56,189,248,.3);line-height:1.4"></div>' +
+                        '</div>' +
                     '</div>' +
                 '</div>' +
                 '<div class="pg-card">' +
