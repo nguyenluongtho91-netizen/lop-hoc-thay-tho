@@ -37670,7 +37670,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     var _hdZoomTimer = null;
     function getHdRenderWidth(displayW) {
         var dpr = Math.max(3, Math.min(4, Math.ceil(window.devicePixelRatio || 1)));
-        return Math.min(4096, Math.round((displayW || 800) * dpr));
+        return Math.min(4096, Math.max(2800, Math.round((displayW || 800) * dpr)));
     }
 
     function applyStageZoom() {
@@ -38222,7 +38222,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         } else {
             var cols = 2;
             var gap = 24;
-            var cellW = 1920; // 2 cột x 1920px = 3840px chuẩn 4K UHD
+            var cellW = 2048; // 2 cột x 2048px = 4096px chuẩn 4K UHD
             var rows = [];
             for (var i = 0; i < canvases.length; i += cols) {
                 var rowItems = canvases.slice(i, i + cols).map(function (c) {
