@@ -1583,6 +1583,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <span class="sb-txt">XEM NHƯ HS</span>
                 </button>
+                <!-- [Mobile Portrait Teacher Only: Menu đầy đủ công cụ GV như máy tính] -->
+                <button id="btn-gv-tools-mobile" type="button" onclick="openGvMobileTools()" title="Tất cả công cụ giáo viên" class="side-btn teacher-only-btn">
+                    <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                    <span class="sb-txt">CÔNG CỤ</span>
+                </button>
                 <!-- [Desktop Teacher Only: Trộn đề thi] -->
                 <button id="btn-mix-sidebar" type="button" onclick="if (window.CODE93Mix) CODE93Mix.open()" title="Trộn đề thi thành nhiều mã đề" class="side-btn teacher-only-btn">
                     🔀 TRỘN ĐỀ THI
@@ -14111,12 +14116,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             }
 
             const css = `
-                @page { size: A4; margin: 8mm 16mm 8mm 16mm; }
+                @page { size: A4; margin: 14mm 15mm 14mm 18mm; }
                 * { box-sizing: border-box; }
                 body {
                     margin: 0; padding: 0; background: #fff; color: #000;
                     font-family: "Times New Roman", Times, serif;
-                    font-size: 12pt; line-height: 1.42;
+                    font-size: 12pt; line-height: 1.3;
                     -webkit-print-color-adjust: exact; print-color-adjust: exact;
                 }
                 .p-wrap { width: 100%; max-width: 100%; margin: 0 auto; padding: 0; }
@@ -14126,13 +14131,13 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 }
                 .p-hd-l { width: 42%; text-align: center; }
                 .p-hd-r { width: 58%; text-align: center; }
-                .p-org { font-weight: 700; font-size: 11pt; text-transform: uppercase; }
-                .p-official { font-weight: 700; font-size: 11pt; margin-top: 1px; }
-                .p-title { font-weight: 700; font-size: 12.5pt; text-transform: uppercase; }
-                .p-time { font-style: italic; font-size: 11pt; margin-top: 2px; }
+                .p-org { font-weight: 700; font-size: 12pt; text-transform: uppercase; }
+                .p-official { font-weight: 700; font-size: 12pt; margin-top: 1px; }
+                .p-title { font-weight: 700; font-size: 13pt; text-transform: uppercase; }
+                .p-time { font-style: italic; font-size: 12pt; margin-top: 2px; }
                 .p-stu {
                     display: flex; justify-content: space-between; align-items: baseline; gap: 14px; flex-wrap: nowrap;
-                    padding: 4px 0 6px; margin-bottom: 8px; font-size: 11.5pt;
+                    padding: 4px 0 6px; margin-bottom: 6px; font-size: 12pt;
                     border-bottom: 0.8pt solid #000;
                 }
                 .p-score-inline { white-space: nowrap; flex-shrink: 0; }
@@ -14141,55 +14146,54 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 .katex { font-size: 1.03em !important; color: #000 !important; }
                 .katex * { color: #000 !important; }
                 .q-part-header {
-                    margin: 14px 0 6px !important; padding: 0 !important;
+                    margin: 8pt 0 4pt !important; padding: 0 !important;
                     background: none !important; border: none !important; box-shadow: none !important;
                     font-family: "Times New Roman", Times, serif !important;
-                    font-size: 12.5pt !important; color: #000 !important;
+                    font-size: 12pt !important; line-height: 1.3 !important; color: #000 !important;
                     break-after: avoid; page-break-after: avoid;
                 }
                 .q-part-header * { font-family: "Times New Roman", Times, serif !important; color: #000 !important; background: none !important; border: none !important; padding: 0 !important; }
-                .q-part-badge, .q-part-title { font-weight: 700 !important; font-size: 12.5pt !important; }
+                .q-part-badge, .q-part-title { font-weight: 700 !important; font-size: 12pt !important; }
                 .q-part-badge { margin-right: 5px !important; text-transform: uppercase; }
                 .q-part-badge::after { content: "."; }
-                .q-part-desc { font-style: italic !important; font-weight: 400 !important; font-size: 11.5pt !important; margin-top: 2px !important; }
+                .q-part-desc { font-style: italic !important; font-weight: 400 !important; font-size: 12pt !important; margin-top: 2px !important; }
                 sub, sup { font-size: 75% !important; line-height: 0 !important; position: relative !important; vertical-align: baseline !important; }
                 sup { top: -0.45em !important; }
                 sub { bottom: -0.22em !important; }
                 #p-body > div:not(.q-part-header) {
                     border: none !important; background: transparent !important; box-shadow: none !important;
-                    padding: 0 !important; margin: 0 0 10px 0 !important; border-radius: 0 !important;
-                    break-inside: avoid; page-break-inside: avoid;
+                    padding: 0 !important; margin: 0 0 4pt 0 !important; border-radius: 0 !important;
                 }
                 .q-title-text, .q-title-text *:not(.katex):not(.katex *) {
                     font-family: "Times New Roman", Times, serif !important;
-                    font-size: 12pt !important; line-height: 1.46 !important; color: #000 !important;
+                    font-size: 12pt !important; line-height: 1.3 !important; color: #000 !important;
                 }
                 .q-title-text { text-align: justify !important; text-justify: inter-word; }
                 .q-label-bold {
                     font-weight: 700 !important; color: #000 !important;
                     background: none !important; border: none !important; padding: 0 !important; margin-right: 4px !important;
                 }
-                .q-options-one-row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px 10px !important; margin-top: 5px !important; padding-left: 14px !important; }
-                .q-options-two-rows { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px 14px !important; margin-top: 5px !important; padding-left: 14px !important; }
-                .q-options-four-rows { display: grid !important; grid-template-columns: 1fr !important; gap: 3px !important; margin-top: 5px !important; padding-left: 14px !important; }
+                .q-options-one-row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 2pt 10px !important; margin-top: 2pt !important; padding-left: 14px !important; }
+                .q-options-two-rows { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 2pt 14px !important; margin-top: 2pt !important; padding-left: 14px !important; }
+                .q-options-four-rows { display: grid !important; grid-template-columns: 1fr !important; gap: 2pt !important; margin-top: 2pt !important; padding-left: 14px !important; }
                 .p-opt {
                     display: flex !important; align-items: baseline !important; gap: 5px !important;
                     background: none !important; border: none !important; padding: 1px 0 !important;
-                    font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; color: #000 !important;
+                    font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; line-height: 1.3 !important; color: #000 !important;
                     text-align: left !important; min-width: 0 !important;
                 }
                 .p-opt-let { font-weight: 700 !important; min-width: 18px; flex-shrink: 0; }
                 .p-opt .q-option-text { flex: 1; min-width: 0; }
-                .q-tf-list { margin-top: 4px !important; padding-left: 12px !important; }
-                .q-tf-row { display: flex !important; padding: 2px 0 !important; border: none !important; background: none !important; font-size: 12pt !important; }
+                .q-tf-list { margin-top: 2pt !important; padding-left: 12px !important; }
+                .q-tf-row { display: flex !important; padding: 1.5pt 0 !important; border: none !important; background: none !important; font-size: 12pt !important; line-height: 1.3 !important; }
                 .q-tf-label { font-weight: 700 !important; margin-right: 4px; }
-                .q-sa-row { display: flex !important; align-items: center !important; gap: 8px !important; margin-top: 5px !important; }
+                .q-sa-row { display: flex !important; align-items: center !important; gap: 8px !important; margin-top: 3pt !important; font-size: 12pt !important; }
                 .q-sa-boxes { display: inline-flex !important; gap: 4px !important; }
-                .q-sa-box { width: 24px !important; height: 24px !important; border: 1px solid #000 !important; text-align: center; font-size: 11pt; background: #fff !important; }
-                .q-group-box { border-left: 2px solid #000 !important; padding: 2px 0 2px 8px !important; margin-bottom: 5px !important; background: none !important; }
-                img { max-width: 100% !important; height: auto !important; }
-                table { border-collapse: collapse; margin: 4px 0; }
-                table td, table th { border: 1px solid #000; padding: 3px 6px; }
+                .q-sa-box { width: 24px !important; height: 24px !important; border: 1px solid #000 !important; text-align: center; font-size: 12pt; background: #fff !important; }
+                .q-group-box { border-left: 2px solid #000 !important; padding: 2px 0 2px 8px !important; margin-bottom: 4pt !important; background: none !important; }
+                img { max-width: 100% !important; height: auto !important; break-inside: avoid; page-break-inside: avoid; }
+                table { border-collapse: collapse; margin: 4pt 0; break-inside: avoid; page-break-inside: avoid; }
+                table td, table th { border: 1px solid #000; padding: 3px 6px; font-size: 11.5pt !important; }
                 .p-end { text-align: center; margin-top: 18px; break-inside: avoid; }
                 .p-end-line { font-weight: 700; font-size: 12pt; letter-spacing: 1px; }
                 .p-end-note { font-style: italic; font-size: 10.5pt; margin-top: 4px; }
@@ -42667,6 +42671,53 @@ body:not(.is-student) #left-sidebar #c99-cam {
     box-shadow: 0 8px 0 #d6d3d1, 0 18px 30px rgba(120, 53, 15, 0.14), inset 0 1px 0 #ffffff !important;
 }
 </style>
+<script id="gv-mobile-tools-js">
+window.openGvMobileTools = function () {
+    var old = document.getElementById('gv-mobile-tools-modal');
+    if (old) { old.remove(); return; }
+    var items = [
+        { icon: '🔀', label: 'Trộn đề thi', desc: 'Tạo nhiều mã đề Word', fn: function () { if (window.CODE93Mix) CODE93Mix.open(); } },
+        { icon: '🎯', label: 'Rèn luyện kì thi', desc: 'GK1, CK1, GK2, CK2, Thi thử', fn: function () { if (window.openExamPracticeModal) openExamPracticeModal(); } },
+        { icon: '📖', label: 'Tài liệu in', desc: 'Sách & tài liệu PDF cho HS', fn: function () { if (window.DocPrint) DocPrint.open(); } },
+        { icon: '🖨️', label: 'Quyền in đề (Tổng)', desc: 'Mở / khóa quyền in đề HS', fn: function () { if (window.ExamPrintAccess) ExamPrintAccess.openModal(); } },
+        { icon: '📝', label: 'Phiếu tô & chấm', desc: 'Tạo phiếu OMR & chấm ảnh', fn: function () { if (window.OMRModule) OMRModule.open(); } },
+        { icon: '💰', label: 'Quản lý học phí', desc: 'Thu học phí & hóa đơn', fn: function () { if (typeof openTuitionManager === 'function') openTuitionManager(); } },
+        { icon: '🗓', label: 'Khảo sát lịch', desc: 'Tổng hợp lịch trống HS', fn: function () { if (window.SurveyModule) SurveyModule.open(); } },
+        { icon: '🔑', label: 'Cài đặt AI', desc: 'Gemini API Key & chấm bài', fn: function () { if (typeof openAISettingsModal === 'function') openAISettingsModal(); } },
+        { icon: '🔍', label: 'Xem như học sinh', desc: 'Kiểm tra giao diện HS', fn: function () { if (typeof openTeacherPeekPicker === 'function') openTeacherPeekPicker(); } },
+        { icon: '📲', label: 'Cài đặt App', desc: 'Thêm ra màn hình chính', fn: function () { if (typeof installAppPwa === 'function') installAppPwa(); } },
+        { icon: '🚪', label: 'Đăng xuất', desc: 'Thoát chế độ giáo viên', fn: function () { if (typeof logoutTeacher === 'function') logoutTeacher(); else { var b = document.getElementById('btn-logout'); if (b) b.click(); } } }
+    ];
+    var m = document.createElement('div');
+    m.id = 'gv-mobile-tools-modal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:100050;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;padding:0;font-family:Roboto,sans-serif;';
+    var btnsHtml = items.map(function (it, idx) {
+        return '<button type="button" data-gvm-idx="' + idx + '" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:11px 12px;cursor:pointer;">' +
+            '<span style="font-size:22px;line-height:1;">' + it.icon + '</span>' +
+            '<div style="min-width:0;"><div style="font-size:13.5px;font-weight:800;color:#0f172a;line-height:1.2;">' + it.label + '</div>' +
+            '<div style="font-size:11px;font-weight:600;color:#64748b;margin-top:2px;">' + it.desc + '</div></div>' +
+        '</button>';
+    }).join('');
+    m.innerHTML =
+        '<div style="background:#fff;width:100%;max-width:560px;max-height:82vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 35px rgba(15,23,42,.25);">' +
+            '<div style="padding:14px 18px;background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff;display:flex;justify-content:space-between;align-items:center;">' +
+                '<div style="font-weight:900;font-size:15.5px;">⚙️ TẤT CẢ CÔNG CỤ GIÁO VIÊN</div>' +
+                '<button type="button" id="gvm-close" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:9px;padding:5px 12px;font-weight:800;cursor:pointer;">✕ Đóng</button>' +
+            '</div>' +
+            '<div style="padding:14px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;">' + btnsHtml + '</div>' +
+        '</div>';
+    document.body.appendChild(m);
+    m.onclick = function (e) { if (e.target === m) m.remove(); };
+    m.querySelector('#gvm-close').onclick = function () { m.remove(); };
+    m.querySelectorAll('[data-gvm-idx]').forEach(function (b) {
+        b.onclick = function () {
+            var idx = Number(b.getAttribute('data-gvm-idx'));
+            m.remove();
+            if (items[idx] && typeof items[idx].fn === 'function') items[idx].fn();
+        };
+    });
+};
+</script>
 <style id="bk-3d-polish-css">
 /* Hiệu ứng 3D nổi khối sang trọng cho Ngân hàng đề & Lộ trình Củng cố nền tảng */
 #bank-modal .bk-root {
@@ -42730,6 +42781,10 @@ body:not(.is-student) #left-sidebar #c99-cam {
 </style>
 <style id="tp-mobile-fix-css">
 /* Sửa lỗi tràn & chồng chữ trên điện thoại — KHÔNG ảnh hưởng giao diện máy tính */
+html body:not(.layout-portrait) #btn-gv-tools-mobile,
+html body.is-student #btn-gv-tools-mobile {
+    display: none !important;
+}
 html body.layout-portrait:not(.printing-a4) #left-sidebar :is(
     #btn-student-profiles-sidebar,
     #btn-exam-practice-sidebar,
@@ -42738,7 +42793,9 @@ html body.layout-portrait:not(.printing-a4) #left-sidebar :is(
     #btn-mix-sidebar,
     #btn-ai-settings-sidebar,
     #btn-tuition-manager,
-    #btn-logout
+    #btn-logout,
+    #sidebar-more-tools,
+    #btn-teacher-peek
 ) {
     display: none !important;
 }
