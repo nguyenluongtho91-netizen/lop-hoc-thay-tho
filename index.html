@@ -37774,13 +37774,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 })() +
                 '<div class="pg-card" style="background:linear-gradient(135deg,#1e1b4b,#312e81);border-color:#4338ca">' +
                     '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px">' +
-                        '<span style="font-size:11.5px;font-weight:900;color:#c7d2fe;text-transform:uppercase;letter-spacing:.4px">🤖 AI Chấm Tự luận</span>' +
+                        '<span style="font-size:11.5px;font-weight:900;color:#c7d2fe;text-transform:uppercase;letter-spacing:.4px">🤖 AI Chấm Tổng</span>' +
                         '<button type="button" onclick="PdfDrop.toggleAiRubric()" class="pg-chip" style="background:rgba(255,255,255,.12);color:#e0e7ff;border-color:rgba(255,255,255,.2);font-size:11px">📝 Đáp án mẫu</button>' +
                     '</div>' +
                     '<div id="pg-ai-rubric-wrap" class="hidden" style="margin-bottom:8px">' +
-                        '<textarea id="pg-ai-rubric" rows="3" oninput="PdfDrop.saveAiRubric(this.value)" placeholder="Dán đáp án / thang điểm Tự luận vào đây (tự lưu cho cả lớp)..." class="pg-inp" style="font-size:12px;resize:vertical;background:#0f172a;border-color:#4338ca;color:#f8fafc"></textarea>' +
+                        '<textarea id="pg-ai-rubric" rows="3" oninput="PdfDrop.saveAiRubric(this.value)" placeholder="Dán đáp án mẫu & thang điểm (Trắc nghiệm, Đúng/Sai, Tự luận...) — tự lưu cho cả lớp..." class="pg-inp" style="font-size:12px;resize:vertical;background:#0f172a;border-color:#4338ca;color:#f8fafc"></textarea>' +
                     '</div>' +
-                    '<button type="button" id="pg-btn-ai-grade" onclick="PdfDrop.aiGradeEssay()" class="pdfd-btn" style="width:100%;padding:9px 12px;font-size:13px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 3px 10px rgba(99,102,241,.35)">✨ AI Chấm gợi ý Tự luận (Gemini)</button>' +
+                    '<div style="display:flex;flex-direction:column;gap:6px">' +
+                        '<button type="button" id="pg-btn-ai-grade" onclick="PdfDrop.aiGradeEssay()" class="pdfd-btn" style="width:100%;padding:9px 12px;font-size:13px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 3px 10px rgba(99,102,241,.35)">✨ Chấm bài này (AI Tổng)</button>' +
+                        '<div style="display:flex;gap:6px;align-items:center">' +
+                            '<button type="button" id="pg-btn-ai-all" onclick="PdfDrop.aiGradeAll()" class="pdfd-btn" style="flex:1;padding:8px 10px;font-size:12.5px;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.35)">🚀 Chấm TẤT CẢ bài (' + (G.stuList ? G.stuList.length : 0) + ')</button>' +
+                            '<button type="button" id="pg-btn-ai-stop" onclick="PdfDrop.stopAiGradeAll()" class="hidden pdfd-btn" style="padding:8px 10px;font-size:12px;border-radius:10px;background:#dc2626;color:#fff">⏹ Dừng</button>' +
+                        '</div>' +
+                        '<div id="pg-ai-batch-status" class="hidden" style="font-size:11.5px;font-weight:700;color:#bae6fd;background:rgba(15,23,42,.55);padding:6px 9px;border-radius:8px;border:1px solid rgba(56,189,248,.3);line-height:1.4"></div>' +
+                    '</div>' +
                 '</div>' +
                 '<div class="pg-card">' +
                     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
@@ -38472,6 +38479,68 @@ function enHeader(doc, cfg, ver, withAns, total) {
         try { localStorage.setItem('hw4_ai_rubric_' + G.dropId, String(val || '')); } catch (e) {}
     }
 
+    var _aiBatchAbort = false;
+
+    function buildAiTotalPrompt(dropMeta, esMaxArr, rubric) {
+        var hasRubric = Boolean(rubric && rubric.trim());
+        return 'Bạn là giáo viên giỏi môn ' + ((dropMeta && dropMeta.subject) || 'Toán/Hóa') + ' (THCS/THPT), chấm bài TỔNG HỢP (cả Trắc nghiệm khoanh/gạch trên giấy, Đúng/Sai, Trả lời ngắn và Tự luận viết tay) cực kỳ cẩn thận và chính xác.\n' +
+            (dropMeta && dropMeta.title ? ('Tên bài: ' + dropMeta.title + '\n') : '') +
+            (esMaxArr.length
+                ? 'Phần Tự luận có ' + esMaxArr.length + ' câu với điểm tối đa lần lượt là: [' + esMaxArr.join(', ') + '] điểm.\n'
+                : 'Hãy đọc tất cả các câu trong bài làm của học sinh và chấm tổng điểm trên thang điểm 10 (hoặc theo thang điểm trong đáp án mẫu).\n') +
+            (hasRubric
+                ? ('ĐÁP ÁN & THANG ĐIỂM MẪU CỦA GIÁO VIÊN:\n' + rubric.trim() + '\n')
+                : 'CHƯA CÓ ĐÁP ÁN MẪU — BẮT BUỘC thực hiện 2 bước:\n' +
+                  'Bước 1: Đọc kỹ đề bài trong ảnh và TỰ GIẢI CHÍNH XÁC từng câu (cả trắc nghiệm A/B/C/D, đúng/sai và tự luận; kiểm tra lại phép tính, cân bằng phương trình hóa học, điều kiện, đơn vị).\n' +
+                  'Bước 2: Đọc đáp án học sinh đã khoanh/gạch/viết ở từng câu và đối chiếu với đáp án chuẩn để chấm điểm công bằng.\n') +
+            'Quy tắc chấm nghiêm ngặt:\n' +
+            '- Với câu Trắc nghiệm trên giấy: nhận diện kỹ ký hiệu khoanh tròn, gạch chân hoặc tô đậm của học sinh (A/B/C/D).\n' +
+            '- Với Tự luận: chấp nhận mọi cách giải đúng hợp lệ; phần gạch bỏ không chấm; câu bỏ trống cho 0 điểm; chỉ trừ điểm đúng bước bị sai.\n' +
+            '- Điểm làm tròn đến 0.25 (VD: 7.5, 8.25, 9, 10).\n' +
+            '- Trả về DUY NHẤT JSON theo mẫu: {"solutionSummary": "Tóm tắt đáp số chuẩn", "essayScores": [diem_cau_1, ...], "totalScore": tong_diem, "comment": "Nhận xét ngắn gọn rõ từng câu đúng/sai và đáp án đúng nếu làm sai"}';
+    }
+
+    function callGeminiGradeParts(parts) {
+        var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [];
+        var single = (typeof getAIApiKey === 'function') ? getAIApiKey() : '';
+        if (!keys.length && single) keys = [single];
+        if (!keys.length) return Promise.reject(new Error('Chưa có Gemini API Key.'));
+        var baseModel = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
+        var models = [baseModel, 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+        var attempts = [];
+        models.forEach(function (m) { keys.forEach(function (k) { attempts.push({ m: m, k: k }); }); });
+
+        var idx = 0;
+        function nextAttempt(lastErr) {
+            if (idx >= attempts.length) return Promise.reject(lastErr || new Error('Không kết nối được Gemini AI.'));
+            var a = attempts[idx++];
+            var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(a.m) + ':generateContent?key=' + encodeURIComponent(a.k);
+            return fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: parts }],
+                    generationConfig: { temperature: 0, responseMimeType: 'application/json' }
+                })
+            }).then(function (r) {
+                if (!r.ok) {
+                    return r.json().catch(function () { return {}; }).then(function (e) {
+                        var msg = (e.error && e.error.message) || ('HTTP ' + r.status);
+                        return nextAttempt(new Error(msg));
+                    });
+                }
+                return r.json().then(function (res) {
+                    var raw = (res && res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts && res.candidates[0].content.parts[0] && res.candidates[0].content.parts[0].text) || '';
+                    var cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+                    return JSON.parse(cleaned);
+                });
+            }).catch(function (err) {
+                return nextAttempt(err);
+            });
+        }
+        return nextAttempt(null);
+    }
+
     function aiGradeEssay() {
         var apiKey = (typeof getAIApiKey === 'function') ? getAIApiKey() : '';
         if (!apiKey) {
@@ -38482,7 +38551,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             }
             return;
         }
-        var pageNums = Object.keys(G.canvases || {}).map(Number).filter(function (n) { return !isNaN(n) && G.canvases[n]; }).sort(function (a, b) { return a - b; });
+        var pageNums = Object.keys(G.canvases || {}).map(Number).filter(function (n) { return !isNaN(n) && G.canvases[n] && G.canvases[n].pdfCanvas; }).sort(function (a, b) { return a - b; });
         if (!pageNums.length) {
             toast('Chưa có trang ảnh bài làm nào để AI đọc.', 'error');
             return;
@@ -38496,49 +38565,15 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var rubric = '';
         try { rubric = ($('pg-ai-rubric') && $('pg-ai-rubric').value) ? $('pg-ai-rubric').value : (localStorage.getItem('hw4_ai_rubric_' + G.dropId) || ''); } catch (e) {}
 
-        var parts = [];
-        var hasRubric = Boolean(rubric && rubric.trim());
-        var promptTxt = 'Bạn là giáo viên giỏi môn ' + ((dropMeta && dropMeta.subject) || 'Toán/Hóa') + ' (THCS/THPT), chấm bài Tự luận cực kỳ cẩn thận và chính xác.\n' +
-            (dropMeta && dropMeta.title ? ('Tên bài: ' + dropMeta.title + '\n') : '') +
-            (esMaxArr.length
-                ? 'Phần Tự luận có ' + esMaxArr.length + ' câu với điểm tối đa lần lượt là: [' + esMaxArr.join(', ') + '] điểm.\n'
-                : 'Hãy chấm tổng điểm bài làm trên thang điểm 10 (hoặc theo thang điểm trong đáp án mẫu).\n') +
-            (hasRubric
-                ? ('ĐÁP ÁN & THANG ĐIỂM MẪU CỦA GIÁO VIÊN:\n' + rubric.trim() + '\n')
-                : 'CHƯA CÓ ĐÁP ÁN MẪU — BẮT BUỘC thực hiện 2 bước:\n' +
-                  'Bước 1: Đọc kỹ đề bài (nếu thấy trong ảnh hoặc từ nội dung bài làm) và TỰ GIẢI CHÍNH XÁC từng câu ra nháp (kiểm tra lại phép tính, cân bằng phương trình hóa học, điều kiện, đơn vị).\n' +
-                  'Bước 2: So sánh từng bước bài làm viết tay của học sinh với lời giải chuẩn vừa tính để chấm điểm công bằng.\n') +
-            'Quy tắc chấm nghiêm ngặt:\n' +
-            '- Chấp nhận mọi cách giải đúng hợp lệ khác với cách thông thường.\n' +
-            '- Phần học sinh gạch bỏ không chấm; câu bỏ trống cho 0 điểm.\n' +
-            '- Chỉ trừ điểm đúng bước bị sai (sai dấu, tính nhầm số, thiếu cân bằng PT, thiếu điều kiện/đơn vị); các bước đúng trước đó hoặc hướng đúng vẫn cho điểm thành phần.\n' +
-            '- Điểm mỗi câu làm tròn đến 0.25 (VD: 0, 0.25, 0.5, 0.75, 1).\n' +
-            '- Trả về DUY NHẤT JSON theo mẫu: {"solutionSummary": "Tóm tắt đáp số chuẩn từng câu", "essayScores": [diem_cau_1, ...], "totalScore": tong_diem_tu_luan, "comment": "Nhận xét rõ từng câu đúng/sai ở bước nào (kèm đáp số đúng nếu HS làm sai)"}';
-        parts.push({ text: promptTxt });
-
-        pageNums.slice(0, 6).forEach(function (pn) {
-            var cv = G.canvases[pn];
-            var dataUrl = cv.toDataURL('image/jpeg', 0.92);
+        var parts = [{ text: buildAiTotalPrompt(dropMeta, esMaxArr, rubric) }];
+        pageNums.slice(0, 8).forEach(function (pn) {
+            var pc = G.canvases[pn].pdfCanvas;
+            var dataUrl = pc.toDataURL('image/jpeg', 0.90);
             var b64 = dataUrl.split(',')[1];
             if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
         });
 
-        var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
-        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
-        fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: parts }],
-                generationConfig: { temperature: 0, responseMimeType: 'application/json' }
-            })
-        }).then(function (r) {
-            if (!r.ok) return r.json().catch(function () { return {}; }).then(function (e) { throw new Error((e.error && e.error.message) || ('HTTP ' + r.status)); });
-            return r.json();
-        }).then(function (res) {
-            var raw = (res && res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts && res.candidates[0].content.parts[0] && res.candidates[0].content.parts[0].text) || '';
-            var cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-            var parsed = JSON.parse(cleaned);
+        callGeminiGradeParts(parts).then(function (parsed) {
             if (esMaxArr.length && Array.isArray(parsed.essayScores)) {
                 esMaxArr.forEach(function (mx, idx) {
                     var v = Number(parsed.essayScores[idx]);
@@ -38547,7 +38582,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     hwPickEssay(idx, v);
                 });
             } else if (parsed.totalScore !== undefined && parsed.totalScore !== null) {
-                var ts = r2(Number(parsed.totalScore) || 0);
+                var ts = r2(Math.max(0, Math.min(10, Math.round((Number(parsed.totalScore) || 0) * 4) / 4)));
                 if ($('pg-inp-score')) $('pg-inp-score').value = String(ts);
                 if ($('pg-compact-score')) $('pg-compact-score').value = String(ts);
                 updateScorePreview();
@@ -38556,11 +38591,178 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 $('pg-inp-note').value = String(parsed.comment).trim();
             }
             G.dirty = true;
-            toast('✅ AI đã chấm gợi ý xong! Thầy kiểm tra lại rồi bấm Lưu.', 'success');
+            toast('✅ AI đã chấm xong! Thầy kiểm tra lại rồi bấm Lưu.', 'success');
         }).catch(function (err) {
             toast('❌ Lỗi AI chấm bài: ' + ((err && err.message) || err), 'error');
         }).then(function () {
-            if (btn) { btn.disabled = false; btn.textContent = '✨ AI Chấm gợi ý Tự luận (Gemini)'; }
+            if (btn) { btn.disabled = false; btn.textContent = '✨ Chấm bài này (AI Tổng)'; }
+        });
+    }
+
+    function stopAiGradeAll() {
+        _aiBatchAbort = true;
+        var st = $('pg-ai-batch-status');
+        if (st) st.textContent = '⏹ Đang dừng sau bài hiện tại...';
+    }
+
+    function aiGradeAll() {
+        var apiKey = (typeof getAIApiKey === 'function') ? getAIApiKey() : '';
+        if (!apiKey) {
+            if (typeof openAISettingsModal === 'function') openAISettingsModal(function () { aiGradeAll(); });
+            else toast('Chưa có Gemini API Key. Vui lòng cài đặt AI Key trước.', 'error');
+            return;
+        }
+        var allList = Array.isArray(G.stuList) ? G.stuList.slice() : [];
+        if (!allList.length) { toast('Không có danh sách học sinh để chấm.', 'error'); return; }
+        var ungraded = allList.filter(function (s) { return !s.graded && (s.score === undefined || s.score === null || s.score === ''); });
+        var targets = ungraded.length ? ungraded : allList;
+        var msg = ungraded.length
+            ? ('AI sẽ tự động chấm ' + targets.length + '/' + allList.length + ' bài chưa chấm và lưu điểm lên hệ thống.\nThầy có muốn bắt đầu không?')
+            : ('Tất cả ' + allList.length + ' bài đều đã có điểm. Thầy muốn AI chấm lại toàn bộ ' + allList.length + ' bài không?');
+        if (!confirm(msg)) return;
+
+        _aiBatchAbort = false;
+        var btnAll = $('pg-btn-ai-all');
+        var btnStop = $('pg-btn-ai-stop');
+        var stBox = $('pg-ai-batch-status');
+        if (btnAll) btnAll.disabled = true;
+        if (btnStop) btnStop.classList.remove('hidden');
+        if (stBox) stBox.classList.remove('hidden');
+
+        var dropMeta = (T.meta && T.meta.id === G.dropId) ? T.meta : (_dropsCache.find(function (d) { return d && d.id === G.dropId; }) || null);
+        var hwCfg = (dropMeta && dropMeta.hwConfig && dropMeta.hwConfig.mode !== 'photo_only') ? dropMeta.hwConfig : null;
+        var esMaxArr = (hwCfg && hwCfg.essay && hwCfg.essay.enabled && Array.isArray(hwCfg.essay.maxPoints)) ? hwCfg.essay.maxPoints : [];
+        var rubric = '';
+        try { rubric = ($('pg-ai-rubric') && $('pg-ai-rubric').value) ? $('pg-ai-rubric').value : (localStorage.getItem('hw4_ai_rubric_' + G.dropId) || ''); } catch (e) {}
+
+        var okCount = 0, failCount = 0;
+        var seq = ensurePdfJs();
+
+        targets.forEach(function (stu, i) {
+            seq = seq.then(function (pdfjsLib) {
+                if (_aiBatchAbort) return pdfjsLib;
+                var stuName = stu.name || stu.stuKey || ('HS ' + (i + 1));
+                if (stBox) stBox.textContent = '⏳ Đang chấm ' + (i + 1) + '/' + targets.length + ': ' + stuName + '...';
+
+                var fPath = G.isFree
+                    ? ('pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/files/' + encodeURIComponent(freeItemKey(stu.stuKey, stu.subId)))
+                    : ('pdf_drops/' + encodeURIComponent(G.dropId) + '/files/' + encodeURIComponent(stu.stuKey));
+                var gPath = G.isFree
+                    ? ('pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/grades/' + encodeURIComponent(freeItemKey(stu.stuKey, stu.subId)))
+                    : ('pdf_drops/' + encodeURIComponent(G.dropId) + '/grades/' + encodeURIComponent(stu.stuKey));
+                var iPath = G.isFree
+                    ? ('pdf_drops/' + encodeURIComponent(freeDropId(G.freeClassKey)) + '/index/' + encodeURIComponent(freeItemKey(stu.stuKey, stu.subId)))
+                    : ('pdf_drops/' + encodeURIComponent(G.dropId) + '/index/' + encodeURIComponent(stu.stuKey));
+
+                return Promise.all([
+                    fbReq('GET', fPath),
+                    fbReq('GET', gPath).catch(function () { return null; })
+                ]).then(function (res) {
+                    var fileData = res[0];
+                    var oldGrade = res[1] || {};
+                    if (!fileData || !fileData.b64) throw new Error('Không có file bài nộp');
+                    var bytes = base64ToUint8(fileData.b64);
+                    return pdfjsLib.getDocument({ data: bytes }).promise.then(function (pdf) {
+                        var numPages = Math.min(8, pdf.numPages || 1);
+                        var parts = [{ text: buildAiTotalPrompt(dropMeta, esMaxArr, rubric) }];
+                        var pSeq = Promise.resolve();
+                        for (var p = 1; p <= numPages; p++) {
+                            (function (pn) {
+                                pSeq = pSeq.then(function () {
+                                    return pdf.getPage(pn).then(function (page) {
+                                        var rot = (page.rotate || 0) + Number((oldGrade.rot && oldGrade.rot[String(pn)]) || 0);
+                                        var vp0 = page.getViewport({ scale: 1, rotation: rot % 360 });
+                                        var vp = page.getViewport({ scale: 1600 / (vp0.width || 600), rotation: rot % 360 });
+                                        var cv = document.createElement('canvas');
+                                        cv.width = Math.round(vp.width);
+                                        cv.height = Math.round(vp.height);
+                                        return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
+                                            var b64 = cv.toDataURL('image/jpeg', 0.88).split(',')[1];
+                                            if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
+                                        });
+                                    });
+                                });
+                            })(p);
+                        }
+                        return pSeq.then(function () { return { parts: parts, oldGrade: oldGrade }; });
+                    });
+                }).then(function (ctxObj) {
+                    return callGeminiGradeParts(ctxObj.parts).then(function (parsed) {
+                        var finalScoreStr = '';
+                        var esArr = null;
+                        var esSum = 0;
+                        if (esMaxArr.length && Array.isArray(parsed.essayScores)) {
+                            esArr = esMaxArr.map(function (mx, idx) {
+                                var v = Number(parsed.essayScores[idx]);
+                                if (isNaN(v)) v = 0;
+                                v = Math.max(0, Math.min(mx, Math.round(v * 4) / 4));
+                                esSum = r2(esSum + v);
+                                return v;
+                            });
+                            finalScoreStr = String(r2((Number(stu.objScore) || 0) + esSum));
+                        } else {
+                            var ts = r2(Math.max(0, Math.min(10, Math.round((Number(parsed.totalScore) || 0) * 4) / 4)));
+                            finalScoreStr = String(ts);
+                        }
+                        var noteStr = String(parsed.comment || '').trim();
+                        var now = Date.now();
+                        var payload = {
+                            score: finalScoreStr,
+                            note: noteStr,
+                            gradedAt: now,
+                            pages: (ctxObj.oldGrade && ctxObj.oldGrade.pages) || {},
+                            rot: (ctxObj.oldGrade && ctxObj.oldGrade.rot) || {}
+                        };
+                        var idxPatch = { graded: true, score: finalScoreStr, note: noteStr, gradedAt: now };
+                        if (esArr) {
+                            payload.essayScores = esArr;
+                            payload.essayTotal = esSum;
+                            idxPatch.essayScores = esArr;
+                            idxPatch.essayTotal = esSum;
+                        }
+                        return Promise.all([
+                            fbReq('PUT', gPath, payload),
+                            fbReq('PATCH', iPath, idxPatch)
+                        ]).then(function () {
+                            okCount++;
+                            Object.assign(stu, idxPatch);
+                            if (G.isFree && _freeIndexCache[G.freeClassKey] && _freeIndexCache[G.freeClassKey][stu.stuKey] && _freeIndexCache[G.freeClassKey][stu.stuKey][stu.subId]) {
+                                Object.assign(_freeIndexCache[G.freeClassKey][stu.stuKey][stu.subId], idxPatch);
+                            } else {
+                                if (T.indexMap && T.indexMap[stu.stuKey]) Object.assign(T.indexMap[stu.stuKey], idxPatch);
+                                if (_dropsIndexCache[G.dropId] && _dropsIndexCache[G.dropId][stu.stuKey]) Object.assign(_dropsIndexCache[G.dropId][stu.stuKey], idxPatch);
+                            }
+                            var isCurrent = G.isFree ? (stu.stuKey === G.stuKey && stu.subId === G.freeSubId) : (stu.stuKey === G.stuKey);
+                            if (isCurrent) {
+                                if (esArr) { esArr.forEach(function (v, idx) { hwPickEssay(idx, v); }); }
+                                if ($('pg-inp-score')) $('pg-inp-score').value = finalScoreStr;
+                                if ($('pg-compact-score')) $('pg-compact-score').value = finalScoreStr;
+                                if ($('pg-inp-note')) $('pg-inp-note').value = noteStr;
+                                updateScorePreview();
+                                G.dirty = false;
+                            }
+                        });
+                    });
+                }).catch(function (err) {
+                    failCount++;
+                    console.error('AI batch grade error for', stuName, err);
+                }).then(function () {
+                    return pdfjsLib;
+                });
+            });
+        });
+
+        seq.then(function () {
+            if (btnAll) btnAll.disabled = false;
+            if (btnStop) btnStop.classList.add('hidden');
+            if (stBox) stBox.textContent = (_aiBatchAbort ? '⏹ Đã dừng! ' : '✅ Hoàn tất! ') + 'Đã chấm ' + okCount + '/' + targets.length + ' bài' + (failCount ? (' (lỗi ' + failCount + ' bài)') : '') + '.';
+            if (T.view === 'detail' && T.meta && T.meta.id === G.dropId) renderDetailView();
+            if (typeof cmRender === 'function') cmRender();
+            toast('✅ AI đã chấm xong ' + okCount + '/' + targets.length + ' bài!', okCount ? 'success' : 'error');
+        }).catch(function (err) {
+            if (btnAll) btnAll.disabled = false;
+            if (btnStop) btnStop.classList.add('hidden');
+            if (stBox) stBox.textContent = '❌ Lỗi: ' + ((err && err.message) || err);
         });
     }
 
@@ -38736,6 +38938,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         toggleAiRubric: toggleAiRubric,
         saveAiRubric: saveAiRubric,
         aiGradeEssay: aiGradeEssay,
+        aiGradeAll: aiGradeAll,
+        stopAiGradeAll: stopAiGradeAll,
         openManager: openManager,
         openFreeGrader: openFreeGrader,
         viewFreeGradedFile: viewFreeGradedFile,
