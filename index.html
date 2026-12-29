@@ -9355,7 +9355,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         // ============================================================
         // [CODE-TL] HỖ TRỢ PHẦN IV: CÂU HỎI TỰ LUẬN, CHỤP ẢNH & TÍCH ĐÚNG/SAI (AZOTA STYLE)
         // ============================================================
-        function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
+        function compressImageFile(file, maxWidth = 2000, quality = 0.90) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.readAsDataURL(file);
@@ -9377,6 +9377,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         canvas.width = w;
                         canvas.height = h;
                         const ctx = canvas.getContext('2d');
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
                         ctx.drawImage(img, 0, 0, w, h);
                         resolve(canvas.toDataURL('image/jpeg', quality));
                     };
@@ -32817,7 +32819,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 try {
                     var w = img.naturalWidth || img.width;
                     var h = img.naturalHeight || img.height;
-                    var maxDim = 1650;
+                    var maxDim = 2400;
                     if (w > maxDim || h > maxDim) {
                         var sc = maxDim / Math.max(w, h);
                         w = Math.round(w * sc);
@@ -32830,6 +32832,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     canvas.width = cw;
                     canvas.height = ch;
                     var ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
                     ctx.fillStyle = '#ffffff';
                     ctx.fillRect(0, 0, cw, ch);
                     if (autoRot) {
@@ -32839,7 +32843,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     } else {
                         ctx.drawImage(img, 0, 0, w, h);
                     }
-                    var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    var dataUrl = canvas.toDataURL('image/jpeg', 0.90);
                     var bytes = dataUrlToUint8(dataUrl);
                     if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
                     resolve({ w: cw, h: ch, bytes: bytes, previewUrl: dataUrl, name: file.name || 'anh.jpg' });
@@ -36196,12 +36200,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
             canvas.width = h;
             canvas.height = w;
             var ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, h, w);
             ctx.translate(h / 2, w / 2);
             ctx.rotate(Math.PI / 2);
             ctx.drawImage(img, -w / 2, -h / 2, w, h);
-            var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            var dataUrl = canvas.toDataURL('image/jpeg', 0.90);
             S.selectedPhotos[idx] = {
                 w: h,
                 h: w,
@@ -37583,18 +37589,39 @@ function enHeader(doc, cfg, ver, withAns, total) {
         applyCanvasTouchPolicy();
     }
 
+    var _hdZoomTimer = null;
+    function getHdRenderWidth(displayW) {
+        var dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+        return Math.min(3200, Math.max(1920, Math.round((displayW || 800) * dpr)));
+    }
+
     function applyStageZoom() {
         var stage = $('pg-stage');
         if (!stage) return;
         var baseW = Math.max(300, stage.clientWidth - 16);
         var targetW = Math.round(baseW * G.zoom);
+        var neededW = getHdRenderWidth(targetW);
+        var needRerender = false;
         Object.keys(G.canvases).forEach(function (k) {
             var cObj = G.canvases[k];
             cObj.wrap.style.width = targetW + 'px';
             if (cObj.shell) cObj.shell.style.width = targetW + 'px';
+            if (cObj.pdfCanvas && cObj.pdfCanvas.width < neededW - 40) needRerender = true;
         });
         var zLbl = $('pg-zoom-lbl');
         if (zLbl) zLbl.textContent = Math.round(G.zoom * 100) + '%';
+        if (needRerender && G.pdfDoc) {
+            clearTimeout(_hdZoomTimer);
+            _hdZoomTimer = setTimeout(function () {
+                if (!G.pdfDoc) return;
+                var st = $('pg-stage');
+                var bw = Math.max(300, (st ? st.clientWidth : 800) - 16);
+                var seq = Promise.resolve();
+                Object.keys(G.canvases).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (k) {
+                    seq = seq.then(function () { return renderSinglePdfPage(Number(k), bw); });
+                });
+            }, 180);
+        }
     }
 
     function updateScorePreview() {
@@ -38065,11 +38092,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
         if (canvases.length > 1) {
             var maxW = canvases.reduce(function (m, c) { return Math.max(m, c.width); }, 0);
             var totalH = canvases.reduce(function (s, c) { return s + c.height; }, 0);
-            var scale = totalH > 6000 ? (6000 / totalH) : 1;
+            var scale = totalH > 12000 ? (12000 / totalH) : 1;
             st = document.createElement('canvas');
             st.width = Math.round(maxW * scale);
             st.height = Math.round(totalH * scale);
             var ctx = st.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, st.width, st.height);
             var y = 0;
@@ -38124,7 +38153,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     var fr = new FileReader();
                     fr.onload = function () { res({ bytes: new Uint8Array(fr.result), w: c.width, h: c.height }); };
                     fr.readAsArrayBuffer(b);
-                }, 'image/jpeg', 0.90);
+                }, 'image/jpeg', 0.92);
             });
         })).then(function (pages) {
             var pdfBytes = buildPdfFromJpegs(pages);
@@ -38208,20 +38237,22 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
-    function renderSinglePdfPage(pageNo, baseW, dpr) {
+    function renderSinglePdfPage(pageNo, baseW) {
         if (!G.pdfDoc) return Promise.resolve();
         return G.pdfDoc.getPage(pageNo).then(function (page) {
             var extraRot = Number(G.rot[String(pageNo)] || 0);
             var rot = ((page.rotate || 0) + extraRot) % 360;
             var vp1 = page.getViewport({ scale: 1, rotation: rot });
-            var scale = (baseW * dpr) / (vp1.width || 600);
+            var displayW = Math.round(baseW * G.zoom);
+            var renderW = getHdRenderWidth(displayW);
+            var scale = renderW / (vp1.width || 600);
             var vp = page.getViewport({ scale: scale, rotation: rot });
 
             var cObj = G.canvases[pageNo];
             if (!cObj) {
                 var shell = document.createElement('div');
                 shell.className = 'pg-page-shell';
-                shell.style.width = Math.round(baseW * G.zoom) + 'px';
+                shell.style.width = displayW + 'px';
 
                 var pbar = document.createElement('div');
                 pbar.className = 'pg-page-bar';
@@ -38254,7 +38285,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         G.dirty = true;
                         var st = $('pg-stage');
                         var bw = Math.max(300, (st ? st.clientWidth : 800) - 16);
-                        renderSinglePdfPage(pageNo, bw, Math.min(2, window.devicePixelRatio || 1));
+                        renderSinglePdfPage(pageNo, bw);
                     };
                 }
             }
@@ -38388,14 +38419,13 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (!stage) return;
             stage.innerHTML = '';
 
-            var dpr = Math.min(2, window.devicePixelRatio || 1);
             var baseW = Math.max(300, stage.clientWidth - 16);
             var seq = Promise.resolve();
 
             for (var p = 1; p <= G.pageCount; p++) {
                 (function (pageNo) {
                     seq = seq.then(function () {
-                        return renderSinglePdfPage(pageNo, baseW, dpr);
+                        return renderSinglePdfPage(pageNo, baseW);
                     });
                 })(p);
             }
@@ -38578,7 +38608,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     seq = seq.then(function () {
                         return pdf.getPage(pn).then(function (page) {
                             var vp0 = page.getViewport({ scale: 1 });
-                            var scale = (targetW / vp0.width) * Math.min(2, window.devicePixelRatio || 1);
+                            var dprPdf = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+                            var scale = Math.max(1800, targetW * dprPdf) / (vp0.width || 600);
                             var vp = page.getViewport({ scale: scale });
                             var cv = document.createElement('canvas');
                             cv.width = Math.round(vp.width);
@@ -38629,7 +38660,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     seq = seq.then(function () {
                         return pdf.getPage(pn).then(function (page) {
                             var vp0 = page.getViewport({ scale: 1 });
-                            var vp = page.getViewport({ scale: 1120 / vp0.width });
+                            var vp = page.getViewport({ scale: 2200 / (vp0.width || 600) });
                             var cv = document.createElement('canvas');
                             cv.width = Math.round(vp.width);
                             cv.height = Math.round(vp.height);
