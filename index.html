@@ -1699,7 +1699,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             </div>
 
             <!-- Dải Bảng Câu Hỏi Mini (Sticky Mini Answer Bar) - Siêu Gọn ~34px, Luôn Hiển Thị, Tự Nhảy Đáp Án -->
-            <div id="exam-mini-answer-bar" class="no-print hidden my-1 px-2.5 py-1 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-xl border border-indigo-400/30 shadow-sm flex items-center justify-between gap-2 shrink-0 overflow-hidden">
+            <div id="exam-mini-answer-bar" class="no-print hidden my-1 px-2.5 py-1 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-xl border border-indigo-400/30 shadow-sm flex items-center justify-between gap-2 shrink-0 overflow-hidden transition-all">
                 <div class="flex items-center gap-1.5 shrink-0 text-amber-300 font-black text-xs">
                     <span>📋</span>
                     <span class="hidden sm:inline">BẢNG ĐÁP ÁN:</span>
@@ -1712,8 +1712,26 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <button type="button" onclick="openExamPaletteModal()" title="Mở bảng chi tiết" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] active:scale-90 transition flex items-center gap-1 cursor-pointer">
                         <span>Chi tiết</span> <span>🔍</span>
                     </button>
+                    <button type="button" id="mini-bar-toggle-btn" onclick="toggleMiniAnswerBar()" title="Gấp gọn / Mở rộng bảng đáp án" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 font-bold text-[11px] active:scale-90 transition flex items-center gap-1 cursor-pointer">
+                        <span id="mini-bar-toggle-icon">▲</span>
+                        <span id="mini-bar-toggle-txt" class="hidden sm:inline">Gấp gọn</span>
+                    </button>
                 </div>
             </div>
+            <script>
+                window.toggleMiniAnswerBar = function (forceCollapse) {
+                    var bar = document.getElementById('exam-mini-answer-bar');
+                    var box = document.getElementById('mini-bar-scroll-box');
+                    var ico = document.getElementById('mini-bar-toggle-icon');
+                    var txt = document.getElementById('mini-bar-toggle-txt');
+                    if (!bar || !box) return;
+                    var collapsed = typeof forceCollapse === 'boolean' ? forceCollapse : !bar.classList.contains('is-collapsed');
+                    bar.classList.toggle('is-collapsed', collapsed);
+                    box.style.display = collapsed ? 'none' : '';
+                    if (ico) ico.textContent = collapsed ? '▼' : '▲';
+                    if (txt) txt.textContent = collapsed ? 'Mở rộng' : 'Gấp gọn';
+                };
+            </script>
 
             <div id="questions-container" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar my-2 pr-1.5"></div>
 
