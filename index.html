@@ -38205,25 +38205,56 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function buildStitchedPngBlob() {
         var canvases = buildCompositePageCanvases();
         if (!canvases.length) return Promise.resolve(null);
-        var st = canvases[0];
-        if (canvases.length > 1) {
-            var maxW = canvases.reduce(function (m, c) { return Math.max(m, c.width); }, 0);
-            var totalH = canvases.reduce(function (s, c) { return s + c.height; }, 0);
-            var scale = totalH > 15000 ? (15000 / totalH) : 1;
+        var st = null;
+        if (canvases.length === 1) {
+            var c0 = canvases[0];
+            var targetW = Math.min(3840, Math.max(c0.width, 2400));
+            var sc0 = targetW / (c0.width || 1);
             st = document.createElement('canvas');
-            st.width = Math.round(maxW * scale);
-            st.height = Math.round(totalH * scale);
+            st.width = Math.round(c0.width * sc0);
+            st.height = Math.round(c0.height * sc0);
+            var ctx0 = st.getContext('2d');
+            ctx0.imageSmoothingEnabled = true;
+            ctx0.imageSmoothingQuality = 'high';
+            ctx0.fillStyle = '#ffffff';
+            ctx0.fillRect(0, 0, st.width, st.height);
+            ctx0.drawImage(c0, 0, 0, st.width, st.height);
+        } else {
+            var cols = 2;
+            var gap = 24;
+            var cellW = 1920; // 2 cột x 1920px = 3840px chuẩn 4K UHD
+            var rows = [];
+            for (var i = 0; i < canvases.length; i += cols) {
+                var rowItems = canvases.slice(i, i + cols).map(function (c) {
+                    var h = Math.round(c.height * (cellW / (c.width || 1)));
+                    return { c: c, w: cellW, h: h };
+                });
+                var rowH = rowItems.reduce(function (m, it) { return Math.max(m, it.h); }, 0);
+                rows.push({ items: rowItems, h: rowH });
+            }
+            var rawW = cols * cellW + (cols - 1) * gap;
+            var rawH = rows.reduce(function (s, r) { return s + r.h; }, 0) + Math.max(0, rows.length - 1) * gap;
+            var safeScale = rawH > 15500 ? (15500 / rawH) : 1;
+            st = document.createElement('canvas');
+            st.width = Math.round(rawW * safeScale);
+            st.height = Math.round(rawH * safeScale);
             var ctx = st.getContext('2d');
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = '#e2e8f0';
             ctx.fillRect(0, 0, st.width, st.height);
             var y = 0;
-            canvases.forEach(function (c) {
-                var w = Math.round(c.width * scale);
-                var h = Math.round(c.height * scale);
-                ctx.drawImage(c, 0, y, w, h);
-                y += h;
+            rows.forEach(function (r) {
+                var x = 0;
+                r.items.forEach(function (it) {
+                    var dw = Math.round(it.w * safeScale);
+                    var dh = Math.round(it.h * safeScale);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(x, y, dw, dh);
+                    ctx.drawImage(it.c, x, y, dw, dh);
+                    x += dw + Math.round(gap * safeScale);
+                });
+                y += Math.round((r.h + gap) * safeScale);
             });
         }
         return new Promise(function (res) {
