@@ -37504,14 +37504,18 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (G.tool === 'check' || G.tool === 'cross') {
                 if (G.tool === 'check') {
                     var arr = G.pages[key];
-                    var aspect = (drawCanvas.width || 1) / (drawCanvas.height || 1);
+                    var dcCtx = drawCanvas.getContext('2d');
+                    var cw = drawCanvas.width || 1, ch = drawCanvas.height || 1;
                     for (var si = arr.length - 1; si >= 0; si--) {
                         var ex = arr[si];
                         if (ex && ex.t === 'txt' && (ex.v === '✓' || ex.v === '✕ Sai')) {
-                            var sz = ex.s || (ex.v === '✓' ? 0.042 : 0.032);
-                            var boxW = (ex.v === '✓' ? 0.85 : 2.65) * sz;
-                            var halfH = (0.55 * sz) * aspect;
-                            if (pt[0] >= ex.x - 0.004 && pt[0] <= ex.x + boxW + 0.004 && Math.abs(pt[1] - ex.y) <= halfH + 0.004) {
+                            var fs = Math.max(13, Math.round((ex.s || (ex.v === '✓' ? 0.042 : 0.032)) * cw));
+                            dcCtx.save();
+                            dcCtx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
+                            var boxW = dcCtx.measureText(ex.v).width / cw;
+                            dcCtx.restore();
+                            var halfH = (fs * 0.5) / ch;
+                            if (pt[0] >= ex.x - 0.0015 && pt[0] <= ex.x + boxW + 0.0015 && Math.abs(pt[1] - ex.y) <= halfH + 0.0015) {
                                 if (ex.v === '✓') {
                                     ex.v = '✕ Sai';
                                     ex.c = '#dc2626';
