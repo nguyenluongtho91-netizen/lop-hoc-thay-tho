@@ -38113,28 +38113,55 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
     function buildParentMessage() {
         var sub = G.stuInfo || {};
-        var stuName = sub.name || G.stuKey || 'cháu';
+        var stuName = String(sub.name || G.stuKey || 'em').trim().toUpperCase();
+        var dropMeta = (T.meta && T.meta.id === G.dropId) ? T.meta : (_dropsCache.find(function (d) { return d && d.id === G.dropId; }) || null);
+        var clsName = (dropMeta && (dropMeta.className || dropMeta.gradeLabel)) || G.freeClassName || '';
+        var subj = (dropMeta && dropMeta.subject) ? dropMeta.subject : '';
+        var title = (dropMeta && dropMeta.title) ? dropMeta.title : '';
+        var infoTag = [clsName, subj].filter(Boolean).join(' – ');
+        if (!infoTag && title) infoTag = title;
+        var tagPart = infoTag ? (' (' + infoTag + ')') : '';
+
         var scoreVal = G.readOnly
             ? ($('pg-ro-score') ? $('pg-ro-score').textContent : '')
             : (($('pg-inp-score') ? $('pg-inp-score').value : '').trim());
         var noteVal = G.readOnly
             ? ($('pg-ro-note') ? $('pg-ro-note').textContent : '')
             : (($('pg-inp-note') ? $('pg-inp-note').value : '').trim());
-        var scPart = (scoreVal && scoreVal !== '—' && scoreVal !== 'Chưa ghi điểm') ? (' (' + scoreVal + (String(scoreVal).indexOf('điểm') === -1 ? ' điểm' : '') + ')') : '';
-        var detailPart = '';
+
+        var lines = [];
+        lines.push('Thầy chào quý phụ huynh ạ!');
+        lines.push('');
+        lines.push('Thầy gửi kết quả bài làm của em ' + stuName + tagPart + ':');
+        lines.push('');
+
+        var bullets = [];
+        if (scoreVal && scoreVal !== '—' && scoreVal !== 'Chưa ghi điểm') {
+            bullets.push('• Điểm số: ' + scoreVal + (String(scoreVal).indexOf('điểm') === -1 ? ' điểm' : ''));
+        }
         if (sub.objScore !== undefined) {
-            detailPart += ' Chi tiết: Trắc nghiệm ' + sub.objScore + '/' + (sub.objMax || '') + 'đ';
-            if (sub.objSummary) detailPart += ' (' + sub.objSummary + ')';
+            var objLine = '• Trắc nghiệm: ' + sub.objScore + '/' + (sub.objMax || '') + 'đ';
+            if (sub.objSummary) objLine += ' (' + sub.objSummary + ')';
+            bullets.push(objLine);
             var esArr = (Array.isArray(G.essayScores) && G.essayScores.length) ? G.essayScores : (Array.isArray(sub.essayScores) ? sub.essayScores : null);
             if (esArr && esArr.length) {
                 var esSum = r2(esArr.reduce(function (a, b) { return a + (Number(b) || 0); }, 0));
                 var esTxt = esArr.map(function (v, i) { return 'C' + (i + 1) + ': ' + (v != null ? v : 0) + 'đ'; }).join(', ');
-                detailPart += '; Tự luận ' + esSum + 'đ (' + esTxt + ')';
+                bullets.push('• Tự luận: ' + esSum + 'đ (' + esTxt + ')');
             }
-            detailPart += '.';
         }
-        var ntPart = (noteVal && noteVal !== 'Không có lời phê thêm.') ? (' Nhận xét: ' + noteVal + '.') : '';
-        return 'Chào phụ huynh, thầy gửi phiếu kết quả BTVN của cháu ' + stuName + scPart + '.' + detailPart + ntPart + ' Nhờ phụ huynh cho cháu xem để kiểm tra lại chỗ đúng, chỗ sai phụ huynh nhé!';
+        if (noteVal && noteVal !== 'Không có lời phê thêm.') {
+            bullets.push('• Nhận xét của thầy: ' + noteVal);
+        }
+        if (bullets.length) {
+            lines.push(bullets.join('\n'));
+            lines.push('');
+        }
+
+        lines.push('Quý phụ huynh cho em xem lại bài thầy đã chấm để củng cố kiến thức và rút kinh nghiệm những câu còn sai nhé ạ.');
+        lines.push('');
+        lines.push('Thầy cảm ơn quý phụ huynh!');
+        return lines.join('\n');
     }
 
     function buildStitchedPngBlob() {
