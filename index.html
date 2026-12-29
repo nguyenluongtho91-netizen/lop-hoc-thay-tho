@@ -21909,6 +21909,10 @@ function parseExamRichLines(richLines) {
                             🎯 Rèn luyện
                         </button>
                         ${publishBtnHtml}
+                        ${(() => {
+                            const canPr = (window.ExamPrintAccess && typeof ExamPrintAccess.isTopicAllowed === 'function') ? ExamPrintAccess.isTopicAllowed(topic.id) : false;
+                            return `<button type="button" onclick="window.ExamPrintAccess && ExamPrintAccess.toggleTopicPrint('${topic.id}').then(() => renderLibraryList())" class="px-3.5 py-2.5 rounded-xl font-black ${canPr ? 'text-teal-700 bg-teal-50 hover:bg-teal-100 border-teal-300' : 'text-slate-600 bg-slate-50 hover:bg-slate-100 border-slate-300'} border text-[15px] transition-transform active:scale-95" title="${canPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in'}">${canPr ? '🖨️ Mở in' : '🚫🖨️ Khóa in'}</button>`;
+                        })()}
                         <button type="button" onclick="openResultsModal('${topic.id}')" class="px-3.5 py-2.5 rounded-xl font-black text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[15px] transition-transform active:scale-95">
                             📊 Xem kết quả (${resultCount})
                         </button>
@@ -40507,10 +40511,12 @@ window.openExamPracticeModal = function (defaultTerm) {
                     var sub = null;
                     for (var i = 0; i < subs.length; i++) { if (Number(subs[i].subSlot) === k) { sub = subs[i]; break; } }
                     if (sub) {
+                        var subPr = (window.ExamPrintAccess && typeof ExamPrintAccess.isTopicAllowed === 'function') ? ExamPrintAccess.isTopicAllowed(sub.topicId) : false;
                         return '<div style="display:flex;align-items:center;justify-content:space-between;gap:4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 7px;">' +
                             '<span style="font-size:11px;font-weight:800;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(sub.title) + '">📎 Tương tự ' + k + ' (' + sub.nq + 'c)</span>' +
                             '<div style="display:flex;gap:3px;flex-shrink:0;">' +
                                 '<button type="button" data-epm-open="' + esc(sub.topicId) + '" style="background:#4f46e5;color:#fff;border:0;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:800;cursor:pointer;" title="Mở đề">👁</button>' +
+                                '<button type="button" data-epm-print="' + esc(sub.topicId) + '" style="background:' + (subPr ? '#ecfdf5' : '#fff') + ';color:' + (subPr ? '#047857' : '#64748b') + ';border:1px solid ' + (subPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="' + (subPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + (subPr ? '🖨️' : '🚫🖨️') + '</button>' +
                                 '<button type="button" data-epm-slot-word="' + slotNo + '" data-epm-slot-sub="' + k + '" data-epm-slot-school="' + esc(schoolId || '') + '" style="background:#ecfdf5;color:#047857;border:1px solid #86efac;border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="Thay đề Word">🔁</button>' +
                                 (sub.fromCloud ? '<button type="button" data-epm-lock="' + esc(sub.id) + '" data-epm-locked="' + (sub.locked ? '1' : '0') + '" style="background:' + (sub.locked ? '#fef2f2' : '#fff') + ';color:' + (sub.locked ? '#dc2626' : '#475569') + ';border:1px solid ' + (sub.locked ? '#fca5a5' : '#cbd5e1') + ';border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="' + (sub.locked ? 'Mở cho HS' : 'Khóa với HS') + '">' + (sub.locked ? '🔒' : '🔓') + '</button>' : '') +
                                 (sub.fromCloud ? '<button type="button" data-epm-del="' + esc(sub.id) + '" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="Gỡ đề">🗑</button>' : '') +
