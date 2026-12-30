@@ -41294,14 +41294,14 @@ window.openExamPracticeModal = function (defaultTerm) {
                         unassigned.push(it);
                     }
                 });
-                bodyHtml = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;">' +
-                    '<span style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>Khối ' + esc(curGrade) + '</b> (' + esc(tObj.label) + (curSubj !== 'all' ? ' · ' + esc(curSubj) : '') + ') — <span style="color:#7c3aed;">' + schList.length + ' thư mục trường</span> · <span style="color:#059669;">' + list.length + ' đề</span></span>' +
-                    '<span style="font-size:12.5px;font-weight:700;color:#64748b;">💡 Bấm <b>“+ Đưa đề Word”</b> trong từng thư mục trường hoặc bấm <b>“Mở đủ 10 ô →”</b></span>' +
-                '</div>' +
                 var epmCompareItems = function (a, b) {
                     var d = (Number(a.slot) || 9999) - (Number(b.slot) || 9999);
                     return d !== 0 ? d : String(a.title || '').localeCompare(String(b.title || ''), 'vi', { numeric: true });
                 };
+                bodyHtml = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;">' +
+                    '<span style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>Khối ' + esc(curGrade) + '</b> (' + esc(tObj.label) + (curSubj !== 'all' ? ' · ' + esc(curSubj) : '') + ') — <span style="color:#7c3aed;">' + schList.length + ' thư mục trường</span> · <span style="color:#059669;">' + list.length + ' đề</span></span>' +
+                    '<span style="font-size:12.5px;font-weight:700;color:#64748b;">💡 Bấm <b>“+ Đưa đề Word”</b> trong từng thư mục trường hoặc bấm <b>“Mở đủ 10 ô →”</b></span>' +
+                '</div>' +
                 schList.map(function (sch) {
                     var sItems = (bySchool[sch.id] || []).slice().sort(epmCompareItems);
                     return '<section style="background:#fff;border:1.5px solid #ddd6fe;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 16px rgba(109,40,217,.05);box-sizing:border-box;">' +
