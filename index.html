@@ -33997,7 +33997,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
             var top = stats.slice(0, 6);
             return '<div class="pdfd-card" style="background:#fff7ed;border-color:#fed7aa">' +
                 '<div style="font-weight:900;color:#c2410c;font-size:13.5px;margin-bottom:8px">📊 THỐNG KÊ CÂU HAY SAI NHẤT (' + total + ' bài trắc nghiệm)</div>' +
-                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:8px">' +
                     top.map(function (st) {
                         return '<div style="background:#fff;border:1px solid #fdba74;border-radius:10px;padding:8px 10px">' +
                             '<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#9a3412;font-size:13px">' + esc(st.label) + '</b><span style="background:#fee2e2;color:#b91c1c;font-weight:900;font-size:11.5px;padding:2px 7px;border-radius:999px">' + st.wrong + '/' + total + ' sai (' + st.pct + '%)</span></div>' +
@@ -40523,10 +40523,10 @@ window.openExamPracticeModal = function (defaultTerm) {
                     if (sub) {
                         var subPr = (window.ExamPrintAccess && typeof ExamPrintAccess.isTopicAllowed === 'function') ? ExamPrintAccess.isTopicAllowed(sub.topicId) : false;
                         return '<div style="display:flex;align-items:center;justify-content:space-between;gap:4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 7px;">' +
-                            '<span style="font-size:11px;font-weight:800;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(sub.title) + '">📎 Tương tự ' + k + ' (' + sub.nq + 'c)</span>' +
+                            '<span style="font-size:11px;font-weight:800;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(sub.title) + '">📎 TT ' + k + ' (' + sub.nq + 'c)</span>' +
                             '<div style="display:flex;gap:3px;flex-shrink:0;">' +
                                 '<button type="button" data-epm-open="' + esc(sub.topicId) + '" style="background:#4f46e5;color:#fff;border:0;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:800;cursor:pointer;" title="Mở đề">👁</button>' +
-                                '<button type="button" data-epm-print="' + esc(sub.topicId) + '" style="background:' + (subPr ? '#ecfdf5' : '#fff') + ';color:' + (subPr ? '#047857' : '#64748b') + ';border:1px solid ' + (subPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="' + (subPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + (subPr ? '🖨️' : '🚫🖨️') + '</button>' +
+                                '<button type="button" data-epm-print="' + esc(sub.topicId) + '" style="background:' + (subPr ? '#ecfdf5' : '#fff') + ';color:' + (subPr ? '#047857' : '#64748b') + ';border:1px solid ' + (subPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:6px;padding:2px 4px;font-size:10.5px;font-weight:800;cursor:pointer;" title="' + (subPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + (subPr ? '🖨️' : '🚫') + '</button>' +
                                 '<button type="button" data-epm-slot-word="' + slotNo + '" data-epm-slot-sub="' + k + '" data-epm-slot-school="' + esc(schoolId || '') + '" style="background:#ecfdf5;color:#047857;border:1px solid #86efac;border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="Thay đề Word">🔁</button>' +
                                 (sub.fromCloud ? '<button type="button" data-epm-lock="' + esc(sub.id) + '" data-epm-locked="' + (sub.locked ? '1' : '0') + '" style="background:' + (sub.locked ? '#fef2f2' : '#fff') + ';color:' + (sub.locked ? '#dc2626' : '#475569') + ';border:1px solid ' + (sub.locked ? '#fca5a5' : '#cbd5e1') + ';border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="' + (sub.locked ? 'Mở cho HS' : 'Khóa với HS') + '">' + (sub.locked ? '🔒' : '🔓') + '</button>' : '') +
                                 (sub.fromCloud ? '<button type="button" data-epm-del="' + esc(sub.id) + '" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="Gỡ đề">🗑</button>' : '') +
@@ -40585,12 +40585,12 @@ window.openExamPracticeModal = function (defaultTerm) {
                     (item.school ? '<div><span style="display:inline-block;background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">🏫 ' + esc(item.school) + '</span></div>' : '') +
                     '<div style="font-size:16.5px;font-weight:900;color:#0f172a;line-height:1.3;word-break:break-word;">' + esc(item.title) + '</div>' +
                     '<div style="font-size:12.5px;font-weight:700;color:#64748b;">📝 ' + item.nq + ' câu &nbsp;•&nbsp; ⏱ ' + item.timeLimit + ' phút</div>' +
-                    '<div style="display:flex;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;">' +
-                        '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:0;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👁 Mở</button>' +
-                        '<button type="button" data-epm-print="' + esc(item.topicId) + '" style="background:' + (canPr ? '#ecfdf5' : '#f8fafc') + ';color:' + (canPr ? '#047857' : '#64748b') + ';border:1px solid ' + (canPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:9px;padding:8px 9px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (canPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + (canPr ? '🖨️' : '🚫🖨️') + '</button>' +
-                        (slotNo ? '<button type="button" data-epm-slot-word="' + slotNo + '" data-epm-slot-school="' + esc(item.school || '') + '" style="background:#f0fdf4;color:#047857;border:1px solid #86efac;border-radius:9px;padding:8px 9px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;" title="Thay đề Word">🔁</button>' : '') +
-                        (item.fromCloud ? '<button type="button" data-epm-lock="' + esc(item.id) + '" data-epm-locked="' + (item.locked ? '1' : '0') + '" style="background:' + (item.locked ? '#fef2f2' : '#f8fafc') + ';color:' + (item.locked ? '#dc2626' : '#475569') + ';border:1px solid ' + (item.locked ? '#fca5a5' : '#cbd5e1') + ';border-radius:9px;padding:8px 9px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (item.locked ? 'Đang ẩn với HS — bấm để mở' : 'Đang mở cho HS — bấm để khóa') + '">' + (item.locked ? '🔒' : '🔓') + '</button>' : '') +
-                        (item.fromCloud ? '<button type="button" data-epm-del="' + esc(item.id) + '" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:9px;padding:8px 9px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="Gỡ đề">🗑</button>' : '') +
+                    '<div style="display:flex;gap:5px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">' +
+                        '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:62px;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:9px;padding:7px 10px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👁 Mở</button>' +
+                        '<button type="button" data-epm-print="' + esc(item.topicId) + '" style="background:' + (canPr ? '#ecfdf5' : '#f8fafc') + ';color:' + (canPr ? '#047857' : '#64748b') + ';border:1px solid ' + (canPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (canPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + (canPr ? '🖨️' : '🚫') + '</button>' +
+                        (slotNo ? '<button type="button" data-epm-slot-word="' + slotNo + '" data-epm-slot-school="' + esc(item.school || '') + '" style="background:#f0fdf4;color:#047857;border:1px solid #86efac;border-radius:9px;padding:7px 8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;" title="Thay đề Word">🔁</button>' : '') +
+                        (item.fromCloud ? '<button type="button" data-epm-lock="' + esc(item.id) + '" data-epm-locked="' + (item.locked ? '1' : '0') + '" style="background:' + (item.locked ? '#fef2f2' : '#f8fafc') + ';color:' + (item.locked ? '#dc2626' : '#475569') + ';border:1px solid ' + (item.locked ? '#fca5a5' : '#cbd5e1') + ';border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (item.locked ? 'Đang ẩn với HS — bấm để mở' : 'Đang mở cho HS — bấm để khóa') + '">' + (item.locked ? '🔒' : '🔓') + '</button>' : '') +
+                        (item.fromCloud ? '<button type="button" data-epm-del="' + esc(item.id) + '" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="Gỡ đề">🗑</button>' : '') +
                     '</div>' +
                     (slotNo && !item.subSlot ? renderSubSlotsBlock(slotNo, item.school || '', subItems) : '') +
                 '</div>';
@@ -40633,7 +40633,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                             '</div>' +
                         '</div>' +
                         (sItems.length
-                            ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;width:100%;box-sizing:border-box;">' +
+                            ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' +
                                 groupMainAndSubs(sItems).map(function (grp, idx) {
                                     var it = grp.main;
                                     return makeFilledCard(it, '✅ ĐỀ ' + (it.slot ? it.slot : (idx + 1)), grp.subs);
@@ -40647,7 +40647,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f8fafc;padding:10px 16px;border-radius:12px;">' +
                             '<span style="font-weight:900;font-size:15px;color:#334155;">📁 Đề chung / Chưa phân trường (' + unassigned.length + ' đề)</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;width:100%;box-sizing:border-box;">' +
+                        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' +
                             groupMainAndSubs(unassigned).map(function (grp, idx) {
                                 var it = grp.main;
                                 return makeFilledCard(it, '✅ ĐỀ ' + (it.slot ? it.slot : (idx + 1)), grp.subs);
@@ -40709,7 +40709,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                         '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;cursor:pointer;">← Tất cả trường</button>' +
                     '</div>' +
                 '</div>' +
-                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;width:100%;box-sizing:border-box;">' + cards.join('') + '</div>';
+                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' + cards.join('') + '</div>';
             } else if (curGrade !== 'all' && curSchool !== 'all') {
                 // Đã chọn Khối + 1 Trường, nhưng đang để "Tất cả môn"
                 var schOnlyItems = list.filter(function (it) { return String(it.school || '') === curSchool; });
@@ -40721,7 +40721,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '</div>' +
                 '</div>' +
                 (schOnlyItems.length
-                    ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;width:100%;box-sizing:border-box;">' +
+                    ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' +
                         groupMainAndSubs(schOnlyItems).map(function (grp, idx) { var it = grp.main; return makeFilledCard(it, '✅ ĐỀ ' + (it.slot ? it.slot : (idx + 1)), grp.subs); }).join('') +
                       '</div>'
                     : '<div style="background:#fff;border:2px dashed #ddd6fe;border-radius:16px;padding:42px 20px;text-align:center;color:#6d28d9;font-weight:700;">Chưa có đề nào trong thư mục trường này. Bấm <b>“+ Đưa đề Word”</b> hoặc chọn 1 Môn ở trên để mở lưới 10 ô!</div>');
@@ -40763,7 +40763,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                                 '</div>' +
                                 '<button type="button" data-epm-jump-subj="' + esc(grp.subject) + '" data-epm-jump-grade="' + esc(grp.grade) + '" style="background:#fff;color:' + hdFg + ';border:1px solid ' + hdBd + ';border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">Xem theo Trường →</button>' +
                             '</div>' +
-                            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;width:100%;box-sizing:border-box;">' +
+                            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' +
                                 groupMainAndSubs(sorted).map(function (grp, idx) {
                                     var it = grp.main;
                                     return makeFilledCard(it, '✅ ĐỀ ' + (it.slot ? it.slot : (idx + 1)), grp.subs);
