@@ -41277,8 +41277,12 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<span style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>Khối ' + esc(curGrade) + '</b> (' + esc(tObj.label) + (curSubj !== 'all' ? ' · ' + esc(curSubj) : '') + ') — <span style="color:#7c3aed;">' + schList.length + ' thư mục trường</span> · <span style="color:#059669;">' + list.length + ' đề</span></span>' +
                     '<span style="font-size:12.5px;font-weight:700;color:#64748b;">💡 Bấm <b>“+ Đưa đề Word”</b> trong từng thư mục trường hoặc bấm <b>“Mở đủ 10 ô →”</b></span>' +
                 '</div>' +
+                var epmCompareItems = function (a, b) {
+                    var d = (Number(a.slot) || 9999) - (Number(b.slot) || 9999);
+                    return d !== 0 ? d : String(a.title || '').localeCompare(String(b.title || ''), 'vi', { numeric: true });
+                };
                 schList.map(function (sch) {
-                    var sItems = (bySchool[sch.id] || []).slice().sort(function (a, b) { return (Number(a.slot) || 99) - (Number(b.slot) || 99); });
+                    var sItems = (bySchool[sch.id] || []).slice().sort(epmCompareItems);
                     return '<section style="background:#fff;border:1.5px solid #ddd6fe;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 16px rgba(109,40,217,.05);box-sizing:border-box;">' +
                         '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#f5f3ff,#eef2ff);padding:12px 16px;border-radius:12px;border:1px solid #e9d5ff;">' +
                             '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
@@ -41413,7 +41417,10 @@ window.openExamPracticeModal = function (defaultTerm) {
                         var hdBg = isMath ? 'linear-gradient(90deg,#e0f2fe,#f0f9ff)' : (grp.subject === 'Hóa học' ? 'linear-gradient(90deg,#d1fae5,#ecfdf5)' : '#f1f5f9');
                         var hdFg = isMath ? '#0369a1' : (grp.subject === 'Hóa học' ? '#047857' : '#334155');
                         var hdBd = isMath ? '#bae6fd' : (grp.subject === 'Hóa học' ? '#a7f3d0' : '#e2e8f0');
-                        var sorted = grp.items.slice().sort(function (a, b) { return (Number(a.slot) || 99) - (Number(b.slot) || 99); });
+                        var sorted = grp.items.slice().sort(function (a, b) {
+                            var d = (Number(a.slot) || 9999) - (Number(b.slot) || 9999);
+                            return d !== 0 ? d : String(a.title || '').localeCompare(String(b.title || ''), 'vi', { numeric: true });
+                        });
                         return '<section style="background:#fff;border:1.5px solid ' + hdBd + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 16px rgba(15,23,42,.04);box-sizing:border-box;">' +
                             '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:' + hdBg + ';padding:10px 16px;border-radius:12px;">' +
                                 '<div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:15.5px;color:' + hdFg + ';text-transform:uppercase;">' +
@@ -41449,7 +41456,10 @@ window.openExamPracticeModal = function (defaultTerm) {
             });
             gOrder.sort(function (a, b) { return a.localeCompare(b, 'vi'); });
             bodyHtml = gOrder.length ? gOrder.map(function (sjKey) {
-                var rawItems = groups[sjKey].slice().sort(function (a, b) { return (Number(a.slot) || 99) - (Number(b.slot) || 99); });
+                var rawItems = groups[sjKey].slice().sort(function (a, b) {
+                    var d = (Number(a.slot) || 9999) - (Number(b.slot) || 9999);
+                    return d !== 0 ? d : String(a.title || '').localeCompare(String(b.title || ''), 'vi', { numeric: true });
+                });
                 var subMap = {}, stuMains = [];
                 rawItems.forEach(function (it) {
                     var sn = Number(it.slot) || 0, sbn = Number(it.subSlot) || 0;
