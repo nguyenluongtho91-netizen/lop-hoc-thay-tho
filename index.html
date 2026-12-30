@@ -40625,6 +40625,7 @@ window.openExamPracticeModal = function (defaultTerm) {
     var cloudItems = [];
     var loadingCloud = false;
     var addOpen = false;
+    var moveSchoolOpen = false;
     var gradePermOpen = false;
     var LS_EP = 'matrix_exam_practice_cache_v1';
     var LS_EP_PERMS = 'matrix_exam_practice_perms_v1';
@@ -41126,6 +41127,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
                         '<button type="button" id="epm-word-exam" class="epm-btn-3d" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:900;letter-spacing:.02em;cursor:pointer;">+ TẠO ĐỀ WORD</button>' +
                         '<button type="button" id="epm-toggle-add" style="background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:800;cursor:pointer;">' + (addOpen ? '✕ Đóng thêm đề' : '+ Thêm từ Thư viện (' + esc(tObj.short) + ')') + '</button>' +
+                        '<button type="button" id="epm-move-school" style="background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;">' + (moveSchoolOpen ? '✕ Đóng chuyển' : '📁 Chuyển trường hàng loạt') + '</button>' +
                         permBtnHtml +
                         '<button type="button" id="epm-new-exam" style="background:#f8fafc;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;">✏️ Soạn đề mới</button>' +
                     '</div>' +
@@ -41170,6 +41172,25 @@ window.openExamPracticeModal = function (defaultTerm) {
                     : '<div style="font-weight:700;color:#475569;">Thư viện chưa có đề nào. Hãy bấm <b>“Soạn đề mới”</b> để tạo đề trước.</div>') +
             '</div>';
         }
+        var moveFormHtml = '';
+        if (isTeacher && moveSchoolOpen) {
+            var mvGrade = curGrade !== 'all' ? curGrade : '12';
+            var mvSchools = getSchoolsForGrade(mvGrade);
+            var mvCandidates = list.filter(function (x) { return x && x.fromCloud; });
+            var mvOpts = mvSchools.map(function (s) {
+                var lbl = schoolLabel(s);
+                var isKhap = /khap.*ca.*nuoc|khắp cả nước/i.test(s.id + ' ' + s.name);
+                return '<option value="' + esc(s.id) + '"' + (isKhap ? ' selected' : '') + '>' + esc(lbl) + '</option>';
+            }).join('');
+            moveFormHtml = '<div style="background:#fffbeb;border:2px solid #fcd34d;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;">' +
+                '<div style="font-weight:900;font-size:15px;color:#92400e;">📁 Chuyển hàng loạt ' + mvCandidates.length + ' đề đang lọc sang Trường / Thư mục khác</div>' +
+                '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">' +
+                    '<select id="epm-move-target" style="flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1.5px solid #fbbf24;font-weight:800;font-size:14px;background:#fff;">' + mvOpts + '</select>' +
+                    '<button type="button" id="epm-move-confirm" ' + (mvCandidates.length ? '' : 'disabled ') + 'style="background:linear-gradient(90deg,#d97706,#ea580c);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:900;cursor:pointer;">🚀 Chuyển ' + mvCandidates.length + ' đề ngay</button>' +
+                '</div>' +
+            '</div>';
+        }
+        addFormHtml += moveFormHtml;
 
         var bodyHtml = '';
         if (isTeacher) {
@@ -41593,7 +41614,36 @@ window.openExamPracticeModal = function (defaultTerm) {
             render();
         };
         var ta = ov.querySelector('#epm-toggle-add');
-        if (ta) ta.onclick = function () { addOpen = !addOpen; render(); };
+        if (ta) ta.onclick = function () { addOpen = !addOpen; if (addOpen) moveSchoolOpen = false; render(); };
+        var msBtn = ov.querySelector('#epm-move-school');
+        if (msBtn) msBtn.onclick = function () { moveSchoolOpen = !moveSchoolOpen; if (moveSchoolOpen) addOpen = false; render(); };
+        var msConfirm = ov.querySelector('#epm-move-confirm');
+        if (msConfirm) msConfirm.onclick = function () {
+            var a = api();
+            if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+            var targetSch = (ov.querySelector('#epm-move-target') && ov.querySelector('#epm-move-target').value) || '';
+            if (!targetSch) return;
+            var mvCandidates = list.filter(function (x) { return x && x.fromCloud; });
+            if (!mvCandidates.length) return;
+            msConfirm.disabled = true;
+            msConfirm.textContent = '⏳ Đang chuyển ' + mvCandidates.length + ' đề...';
+            (async function () {
+                var okCount = 0;
+                for (var i = 0; i < mvCandidates.length; i++) {
+                    var item = mvCandidates[i];
+                    try {
+                        await a.req('PATCH', 's', 'exam_practice/' + a.enc(item.id), { school: targetSch });
+                        cloudItems.forEach(function (x) { if (x && x.id === item.id) x.school = targetSch; });
+                        okCount++;
+                    } catch (e) {}
+                }
+                try { localStorage.setItem(LS_EP, JSON.stringify(cloudItems)); } catch (e) {}
+                moveSchoolOpen = false;
+                curSchool = targetSch;
+                render();
+                if (typeof showAppToast === 'function') showAppToast('✅ Đã chuyển ' + okCount + ' đề sang ' + targetSch + '!', 'success');
+            })();
+        };
         var we = ov.querySelector('#epm-word-exam');
         if (we) we.onclick = function () {
             window._pendingExamPractice = { term: curTerm, subject: curSubj !== 'all' ? curSubj : '', grade: curGrade !== 'all' ? curGrade : '', cls: curCls !== 'all' ? curCls : '', school: curSchool !== 'all' ? curSchool : '' };
