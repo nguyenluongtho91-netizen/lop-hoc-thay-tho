@@ -2399,6 +2399,14 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                             <input type="file" id="word-file-input" accept=".docx" onchange="handleWordFileSelect(event)" class="hidden">
                         </div>
 
+                        <div class="bg-gradient-to-r from-violet-50 to-fuchsia-50 p-3 rounded-xl border border-violet-300 shadow-sm flex items-center justify-between gap-3 flex-wrap">
+                            <div class="text-xs font-bold text-violet-900 leading-snug min-w-0 flex-1" style="min-width:180px">
+                                <span class="font-black uppercase block">📦 Có nhiều đề Word (.docx)?</span>
+                                Chọn hàng loạt (Ctrl+A) để tự động phân tích &amp; lưu tất cả vào Thư viện / Đề thi thử.
+                            </div>
+                            <button type="button" onclick="openBatchWordModal()" class="px-4 py-2 rounded-full font-black text-white bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 shadow-sm text-xs uppercase active:scale-95 whitespace-nowrap">📦 Nhập hàng loạt (.docx)</button>
+                        </div>
+
                         <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
                             <div class="flex items-center justify-between gap-1">
                                 <label class="block text-xs font-black text-slate-800 uppercase">⚡ Đáp án (Phần I, II, III)</label>
@@ -2461,6 +2469,73 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <button type="button" onclick="applyWordImportToEditor()" class="px-6 py-2 rounded-xl font-black text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 shadow-md uppercase text-sm">
                             Đưa vào bộ câu hỏi
                         </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="batch-word-modal" class="fixed inset-0 bg-black/75 z-[85] flex justify-center items-center p-3 sm:p-5 hidden">
+            <div class="bg-white w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-violet-200">
+                <div class="px-5 py-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white flex items-center justify-between shrink-0">
+                    <div>
+                        <h3 class="text-lg font-black uppercase tracking-wide">📦 Nhập hàng loạt nhiều file Word (.docx)</h3>
+                        <p class="text-xs font-bold text-violet-100">Chọn tất cả file đề (Ctrl+A) — tự động tách 3 phần, đáp án, hình vẽ &amp; lưu lên web</p>
+                    </div>
+                    <button type="button" onclick="closeBatchWordModal()" class="p-1.5 rounded-full hover:bg-white/20 text-white font-black text-lg leading-none">✕</button>
+                </div>
+
+                <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto custom-scrollbar flex-1 bg-slate-50">
+                    <div class="bg-white p-4 rounded-2xl border-2 border-dashed border-violet-300 hover:border-violet-500 text-center cursor-pointer transition-colors" ondragover="event.preventDefault()" ondrop="handleBatchWordDrop(event)" onclick="document.getElementById('batch-word-file-input').click()">
+                        <p id="batch-word-file-summary" class="text-sm font-black text-violet-800">Nhấn để chọn nhiều file Word (.docx) cùng lúc hoặc kéo thả vào đây</p>
+                        <p class="text-xs font-bold text-slate-500 mt-1">Tên mỗi đề trên web sẽ lấy tự động theo tên file Word (bỏ đuôi .docx)</p>
+                        <input type="file" id="batch-word-file-input" accept=".docx" multiple onchange="handleBatchWordFilesSelect(event)" class="hidden">
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-white p-3.5 rounded-2xl border border-slate-200">
+                        <label class="block text-xs font-black text-slate-700">
+                            Môn học
+                            <select id="batch-word-subject" class="mt-1 w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none"></select>
+                        </label>
+                        <label class="block text-xs font-black text-slate-700">
+                            Khối / Lớp
+                            <select id="batch-word-grade" class="mt-1 w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none"></select>
+                        </label>
+                        <label class="block text-xs font-black text-slate-700">
+                            Thời gian (phút)
+                            <input id="batch-word-time" type="number" min="1" max="300" value="50" class="mt-1 w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none">
+                        </label>
+                        <label class="block text-xs font-black text-slate-700">
+                            Thư mục Thư viện
+                            <select id="batch-word-folder" class="mt-1 w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none"></select>
+                        </label>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 bg-white px-4 py-2.5 rounded-2xl border border-slate-200 text-xs font-bold text-slate-800">
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="batch-word-publish" checked class="accent-violet-600"> Công khai cho học sinh</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="batch-word-ep" checked class="accent-violet-600"> Đồng thời đưa lên "Đề thi thử" (Rèn luyện các kì thi)</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="batch-word-skip-dup" checked class="accent-violet-600"> Bỏ qua nếu trùng tên đề đã có</label>
+                    </div>
+
+                    <div id="batch-word-progress-wrap" class="hidden space-y-1.5">
+                        <div class="flex justify-between text-xs font-black text-violet-900">
+                            <span id="batch-word-progress-text">Đang chuẩn bị...</span>
+                            <span id="batch-word-progress-pct">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="batch-word-progress-bar" class="h-full bg-gradient-to-r from-violet-600 to-fuchsia-600 transition-all duration-200" style="width:0%"></div>
+                        </div>
+                    </div>
+
+                    <div id="batch-word-log" class="bg-white border border-slate-200 rounded-2xl p-3 min-h-[140px] max-h-60 overflow-y-auto custom-scrollbar text-xs font-bold text-slate-700 space-y-1">
+                        <div class="text-slate-400">Chưa có file nào được chọn.</div>
+                    </div>
+                </div>
+
+                <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                    <span class="text-xs font-bold text-slate-500">💡 Sau khi nhập xong, dữ liệu sẽ tự đồng bộ lên Thư viện &amp; Cloud.</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeBatchWordModal()" class="px-4 py-2 rounded-xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 text-xs uppercase">Đóng</button>
+                        <button type="button" id="batch-word-start-btn" onclick="runBatchWordImport()" disabled class="px-5 py-2 rounded-xl font-black text-white bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 disabled:opacity-50 text-xs uppercase shadow-sm">🚀 Bắt đầu nhập &amp; lưu tất cả</button>
                     </div>
                 </div>
             </div>
@@ -44409,4 +44484,354 @@ body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn .sp-pf-dot {
     }
 }
 </style>
+<script id="batch-word-import-js">
+(function () {
+    var batchFiles = [];
+    var isBatchRunning = false;
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function appendBatchLog(html) {
+        var el = document.getElementById('batch-word-log');
+        if (!el) return;
+        var row = document.createElement('div');
+        row.innerHTML = html;
+        el.appendChild(row);
+        el.scrollTop = el.scrollHeight;
+    }
+
+    function setBatchProgress(done, total, label) {
+        var wrap = document.getElementById('batch-word-progress-wrap');
+        var txt = document.getElementById('batch-word-progress-text');
+        var pctEl = document.getElementById('batch-word-progress-pct');
+        var bar = document.getElementById('batch-word-progress-bar');
+        if (wrap) wrap.classList.remove('hidden');
+        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        if (txt) txt.textContent = label || '';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (bar) bar.style.width = pct + '%';
+    }
+
+    function populateBatchDropdowns() {
+        var subjSrc = document.getElementById('edit-subject');
+        var subjDst = document.getElementById('batch-word-subject');
+        if (subjSrc && subjDst) {
+            subjDst.innerHTML = subjSrc.innerHTML;
+            subjDst.value = subjSrc.value || 'Hóa học';
+            if (!subjDst.value) {
+                var hoaOpt = Array.from(subjDst.options).find(function (o) { return /hóa/i.test(o.value); });
+                if (hoaOpt) subjDst.value = hoaOpt.value;
+            }
+        }
+        var gradeSrc = document.getElementById('edit-grade');
+        var gradeDst = document.getElementById('batch-word-grade');
+        if (gradeSrc && gradeDst) {
+            gradeDst.innerHTML = gradeSrc.innerHTML;
+            gradeDst.value = gradeSrc.value || 'Lớp 12';
+        }
+        var folderDst = document.getElementById('batch-word-folder');
+        if (folderDst) {
+            var opts = '<option value="">(Thư viện chung)</option>';
+            if (typeof savedFolders !== 'undefined' && Array.isArray(savedFolders)) {
+                savedFolders.forEach(function (f) {
+                    opts += '<option value="' + esc(f.id) + '">' + esc(f.name || f.title || f.id) + ' (' + esc(f.subject || '') + ')</option>';
+                });
+            }
+            folderDst.innerHTML = opts;
+            if (typeof editorTargetFolderId !== 'undefined' && editorTargetFolderId) {
+                folderDst.value = editorTargetFolderId;
+            }
+        }
+    }
+
+    window.openBatchWordModal = function () {
+        populateBatchDropdowns();
+        var m = document.getElementById('batch-word-modal');
+        if (m) m.classList.remove('hidden');
+    };
+
+    window.closeBatchWordModal = function () {
+        if (isBatchRunning) return;
+        var m = document.getElementById('batch-word-modal');
+        if (m) m.classList.add('hidden');
+    };
+
+    function setSelectedBatchFiles(fileList) {
+        batchFiles = Array.from(fileList || []).filter(function (f) { return /\.docx$/i.test(f.name || ''); });
+        batchFiles.sort(function (a, b) { return (a.name || '').localeCompare(b.name || '', 'vi', { numeric: true }); });
+        var sum = document.getElementById('batch-word-file-summary');
+        var log = document.getElementById('batch-word-log');
+        var btn = document.getElementById('batch-word-start-btn');
+        if (batchFiles.length === 0) {
+            if (sum) sum.textContent = 'Chưa có file .docx hợp lệ nào được chọn';
+            if (log) log.innerHTML = '<div class="text-slate-400">Chưa có file nào được chọn.</div>';
+            if (btn) btn.disabled = true;
+            return;
+        }
+        if (sum) sum.textContent = 'Đã chọn ' + batchFiles.length + ' file Word (.docx) — sẵn sàng nhập!';
+        if (log) {
+            log.innerHTML = batchFiles.map(function (f, i) {
+                return '<div class="text-slate-600">' + (i + 1) + '. ' + esc(f.name) + ' (' + (f.size / 1024).toFixed(0) + ' KB)</div>';
+            }).join('');
+        }
+        if (btn) btn.disabled = false;
+    }
+
+    window.handleBatchWordFilesSelect = function (event) {
+        setSelectedBatchFiles(event && event.target ? event.target.files : []);
+    };
+
+    window.handleBatchWordDrop = function (event) {
+        event.preventDefault();
+        setSelectedBatchFiles(event && event.dataTransfer ? event.dataTransfer.files : []);
+    };
+
+    function buildBatchMatrixConfig(targetCount) {
+        var count = Math.max(1, targetCount);
+        var palette = JSON.parse(JSON.stringify(DEFAULT_PALETTE));
+        while (palette.length < count) {
+            var nextIdx = palette.length;
+            var used = new Set(palette.map(function (p) { return p.letter; }));
+            var avail = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(function (c) { return !used.has(c); });
+            var baseRef = DEFAULT_PALETTE[nextIdx] || COLOR_OPTIONS[nextIdx % COLOR_OPTIONS.length];
+            palette.push({
+                slot: nextIdx,
+                letter: avail[0] || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[nextIdx % 26],
+                color: baseRef.color || baseRef.hex,
+                colorName: baseRef.colorName || baseRef.name
+            });
+        }
+        if (palette.length > count) palette = palette.slice(0, count);
+        palette.forEach(function (p, idx) { p.slot = idx; });
+        var pattern = normalizePatternGrid(adaptPresetToPalette('default', palette));
+        var gridChars = buildDeterministicGridChars(palette, pattern);
+        return { palette: palette, pattern: pattern, gridChars: gridChars };
+    }
+
+    function convertParsedToQuestions(draft, subject) {
+        var formatted = draft.map(function (q) {
+            var t = qType(q);
+            var d = makeBlankDraft(t);
+            d.text = q.text;
+            d.solution = String(q.solution || '');
+            d.tfSol = [0, 1, 2, 3].map(function (i) { return String((q.tfSol && q.tfSol[i]) || ''); });
+            if (t === 'tf') {
+                d.options = [0, 1, 2, 3].map(function (i) { return { text: (q.options[i] && q.options[i].text) || '' }; });
+                d.tf = [0, 1, 2, 3].map(function (i) { return Boolean(q.tfAnswers && q.tfAnswers[i]); });
+            } else if (t === 'sa') {
+                d.answer = String(q.shortAnswer || '');
+            } else if (t === 'tl') {
+                d.pts = _num(q.pts) > 0 ? _num(q.pts) : 1.0;
+            } else {
+                d.options = (q.options || []).map(function (o) { return { text: o.text }; });
+                d.correctIndex = q.correctIndex || 0;
+            }
+            if (q.gid) d.gid = String(q.gid);
+            if (q.ginfo) d.ginfo = String(q.ginfo);
+            if (q.gm) d.gm = String(q.gm);
+            if (q.level) d.level = q.level;
+            return ensureDraftShape(d);
+        });
+        var ordered = normalizeDraftGroups(sortDraftsByType(formatted));
+        return ordered.map(function (draftItem, i) {
+            var t = qType(draftItem);
+            var qText = (draftItem.text || '').trim();
+            if (t === 'tf') {
+                return {
+                    id: i + 1,
+                    type: 'tf',
+                    text: qText || ('Câu hỏi ' + (i + 1) + '?'),
+                    options: [0, 1, 2, 3].map(function (j) { return { letter: 'abcd'[j], text: ((draftItem.options[j] && draftItem.options[j].text) || '').trim() || '...' }; }),
+                    tfAnswers: [0, 1, 2, 3].map(function (j) { return Boolean(draftItem.tf[j]); }),
+                    ...solFieldsFromDraft(draftItem, 'tf'),
+                    ...groupFieldsFromDraft(draftItem),
+                    ...levelFieldsFromDraft(draftItem),
+                    correct: null
+                };
+            }
+            if (t === 'sa') {
+                return {
+                    id: i + 1,
+                    type: 'sa',
+                    text: qText || ('Câu hỏi ' + (i + 1) + '?'),
+                    options: [],
+                    shortAnswer: String(draftItem.answer || '').trim(),
+                    ...solFieldsFromDraft(draftItem, 'sa'),
+                    ...groupFieldsFromDraft(draftItem),
+                    ...levelFieldsFromDraft(draftItem),
+                    correct: null
+                };
+            }
+            if (t === 'tl') {
+                return {
+                    id: i + 1,
+                    type: 'tl',
+                    text: qText || ('Câu hỏi tự luận ' + (i + 1) + '?'),
+                    options: [],
+                    ...solFieldsFromDraft(draftItem, 'tl'),
+                    ...groupFieldsFromDraft(draftItem),
+                    ...levelFieldsFromDraft(draftItem),
+                    pts: _num(draftItem.pts) > 0 ? _num(draftItem.pts) : 1.0,
+                    detectedByStyle: true,
+                    correct: null
+                };
+            }
+            var cIdx = draftItem.correctIndex || 0;
+            var optTexts = [0, 1, 2, 3].map(function (j) { return ((draftItem.options[j] && draftItem.options[j].text) || '').trim() || '...'; });
+            return {
+                id: i + 1,
+                type: 'mc',
+                text: qText || ((draftItem.gm || draftItem.en || subject === 'Tiếng Anh') ? '' : ('Câu hỏi ' + (i + 1) + '?')),
+                options: optTexts.map(function (tx, j) { return { letter: 'ABCD'[j], text: tx }; }),
+                ...solFieldsFromDraft(draftItem, 'mc'),
+                ...groupFieldsFromDraft(draftItem),
+                ...levelFieldsFromDraft(draftItem),
+                correct: 'ABCD'[cIdx]
+            };
+        });
+    }
+
+    window.runBatchWordImport = async function () {
+        if (isBatchRunning || batchFiles.length === 0) return;
+        isBatchRunning = true;
+        var btn = document.getElementById('batch-word-start-btn');
+        var logEl = document.getElementById('batch-word-log');
+        if (btn) btn.disabled = true;
+        if (logEl) logEl.innerHTML = '';
+
+        var subject = document.getElementById('batch-word-subject')?.value || 'Hóa học';
+        var grade = document.getElementById('batch-word-grade')?.value || 'Lớp 12';
+        var timeLimit = parseInt(document.getElementById('batch-word-time')?.value || '50', 10) || 50;
+        var folderId = document.getElementById('batch-word-folder')?.value || null;
+        var isPublished = Boolean(document.getElementById('batch-word-publish')?.checked);
+        var pushExamPractice = Boolean(document.getElementById('batch-word-ep')?.checked);
+        var skipDup = Boolean(document.getElementById('batch-word-skip-dup')?.checked);
+
+        var existingNames = new Set(savedTopics.map(function (t) { return String(t.subtitle || '').trim().toLowerCase(); }));
+        var createdTopics = [];
+        var skippedCount = 0;
+        var errorCount = 0;
+
+        for (var i = 0; i < batchFiles.length; i++) {
+            var file = batchFiles[i];
+            var baseName = String(file.name || '').replace(/\.docx$/i, '').trim() || ('Đề ' + (i + 1));
+            setBatchProgress(i, batchFiles.length, 'Đang xử lý (' + (i + 1) + '/' + batchFiles.length + '): ' + file.name);
+            try {
+                if (skipDup && existingNames.has(baseName.toLowerCase())) {
+                    skippedCount++;
+                    appendBatchLog('<span class="text-amber-700">⏭ Bỏ qua (đã có): ' + esc(baseName) + '</span>');
+                    continue;
+                }
+                var arrayBuffer = await file.arrayBuffer();
+                var zip = await JSZip.loadAsync(arrayBuffer);
+                var bufObj = {
+                    fileName: file.name,
+                    fileSize: file.size,
+                    loadedAt: Date.now(),
+                    arrayBuffer: arrayBuffer,
+                    zip: zip,
+                    formulaCache: new Map()
+                };
+                var richLines = await extractRichLinesFromDocxBuffer(bufObj);
+                var parsed = parseExamRichLines(richLines);
+                if (!parsed || parsed.length === 0) {
+                    errorCount++;
+                    appendBatchLog('<span class="text-red-600">❌ Không nhận diện được câu hỏi: ' + esc(file.name) + '</span>');
+                    continue;
+                }
+
+                var questionsData = convertParsedToQuestions(parsed, subject);
+                var nowTs = Date.now() + i;
+                var newTopicId = 'topic_' + nowTs + '_' + Math.random().toString(36).substring(2, 7);
+                deletedTopicIds = deletedTopicIds.filter(function (id) { return id !== newTopicId; });
+                markTopicLocallyModified(newTopicId);
+
+                var newTopic = {
+                    id: newTopicId,
+                    title: questionsData.length + ' CÂU HỎI TRẮC NGHIỆM',
+                    subtitle: baseName,
+                    subject: subject,
+                    grade: grade,
+                    secretMessage: 'BIẾT ƠN THẦY CÔ',
+                    timeLimit: timeLimit,
+                    presetKey: 'default',
+                    isCustomMatrixEdited: false,
+                    matrixConfig: buildBatchMatrixConfig(questionsData.length),
+                    questions: questionsData,
+                    scoring: { mc: null, tf: null, sa: null, tl: null, ty: null, tier: null },
+                    shuffle: { questions: false, options: false },
+                    isPublished: isPublished,
+                    folderId: folderId || null,
+                    date: new Date().toLocaleDateString('vi-VN'),
+                    updatedAt: nowTs
+                };
+
+                savedTopics.push(newTopic);
+                existingNames.add(baseName.toLowerCase());
+                createdTopics.push(newTopic);
+
+                var mcC = questionsData.filter(function (q) { return q.type === 'mc'; }).length;
+                var tfC = questionsData.filter(function (q) { return q.type === 'tf'; }).length;
+                var saC = questionsData.filter(function (q) { return q.type === 'sa'; }).length;
+                appendBatchLog('<span class="text-emerald-700">✅ ' + esc(baseName) + ' — ' + questionsData.length + ' câu (I: ' + mcC + ', II: ' + tfC + ', III: ' + saC + ')</span>');
+            } catch (err) {
+                errorCount++;
+                appendBatchLog('<span class="text-red-600">❌ Lỗi ' + esc(file.name) + ': ' + esc(err && err.message ? err.message : err) + '</span>');
+            }
+            await new Promise(function (r) { setTimeout(r, 15); });
+        }
+
+        if (createdTopics.length > 0) {
+            saveToStorage();
+            if (typeof renderLibraryList === 'function') renderLibraryList();
+        }
+
+        var epUploaded = 0;
+        if (pushExamPractice && createdTopics.length > 0) {
+            var api = window.CloudSync && window.CloudSync.api;
+            if (api && api.teacherReady()) {
+                var rawSj = String(subject).toLowerCase();
+                var epSj = (rawSj.indexOf('toán') >= 0 || rawSj.indexOf('toan') >= 0) ? 'Toán' : ((rawSj.indexOf('hóa') >= 0 || rawSj.indexOf('hoa') >= 0) ? 'Hóa học' : subject);
+                var gm = String(grade).match(/\b(6|7|8|9|10|11|12)\b/);
+                var epGr = gm ? gm[1] : '12';
+                for (var j = 0; j < createdTopics.length; j++) {
+                    var tp = createdTopics[j];
+                    setBatchProgress(j + 1, createdTopics.length, 'Đang đưa lên Đề thi thử (' + (j + 1) + '/' + createdTopics.length + '): ' + tp.subtitle);
+                    try {
+                        var epId = 'ep_thithu_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+                        var rec = {
+                            id: epId,
+                            term: 'thithu',
+                            slot: 0,
+                            subSlot: 0,
+                            topicId: tp.id,
+                            title: tp.subtitle,
+                            subject: epSj,
+                            grade: epGr,
+                            cls: '',
+                            school: '',
+                            nq: tp.questions.length,
+                            timeLimit: timeLimit,
+                            at: Date.now()
+                        };
+                        await api.req('PUT', 's', 'pub/' + api.enc(tp.id), { d: JSON.stringify(tp), at: Date.now() });
+                        await api.req('PUT', 's', 'exam_practice/' + api.enc(epId), rec);
+                        epUploaded++;
+                    } catch (e2) {
+                        appendBatchLog('<span class="text-amber-700">⚠ Chưa đưa được lên Đề thi thử: ' + esc(tp.subtitle) + '</span>');
+                    }
+                }
+            } else {
+                appendBatchLog('<span class="text-amber-700">⚠ Chưa bật Đồng bộ Firebase giáo viên nên mới lưu vào Thư viện local.</span>');
+            }
+        }
+
+        setBatchProgress(batchFiles.length, batchFiles.length, 'Hoàn tất: Đã nhập ' + createdTopics.length + '/' + batchFiles.length + ' đề' + (epUploaded ? (' • ' + epUploaded + ' đề lên Đề thi thử') : '') + (skippedCount ? (' • Bỏ qua ' + skippedCount) : '') + (errorCount ? (' • Lỗi ' + errorCount) : ''));
+        isBatchRunning = false;
+        if (btn) btn.disabled = false;
+    };
+})();
+</script>
 </body></html>
