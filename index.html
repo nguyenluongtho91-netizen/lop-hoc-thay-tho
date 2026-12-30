@@ -37926,9 +37926,102 @@ function enHeader(doc, cfg, ver, withAns, total) {
         setTimeout(function () { try { ta.focus(); } catch (e) {} }, 30);
     }
 
+    var _activeMarkAdjuster = null;
+    function closeMarkAdjuster() {
+        if (!_activeMarkAdjuster) return;
+        try { _activeMarkAdjuster.box.remove(); } catch (e) {}
+        _activeMarkAdjuster = null;
+    }
+
+    function findMarkItemAt(pageNo, nx, ny, drawCanvas) {
+        var arr = G.pages[String(pageNo)] || [];
+        var cw = drawCanvas.width || 1, ch = drawCanvas.height || 1;
+        for (var si = arr.length - 1; si >= 0; si--) {
+            var ex = arr[si];
+            if (ex && ex.t === 'txt' && (ex.v === '✓' || ex.v === '✕ Sai') && isPointOnMarkStroke(ex, nx, ny, cw, ch)) {
+                return ex;
+            }
+        }
+        return null;
+    }
+
+    function openMarkAdjuster(pageNo, markItem) {
+        commitActiveTextBox();
+        closeMarkAdjuster();
+        var cObj = G.canvases[pageNo];
+        if (!cObj || !cObj.wrap || !markItem) return;
+        var box = document.createElement('div');
+        box.style.cssText = 'position:absolute;z-index:26;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:10px;background:rgba(15,23,42,0.92);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,0.35);border:1.5px solid #38bdf8;font-size:11.5px;font-weight:800;transform:translate(-15%,-125%);user-select:none;';
+        box.style.left = (markItem.x * 100) + '%';
+        box.style.top = (Math.max(0.06, markItem.y) * 100) + '%';
+        box.innerHTML =
+            '<span class="pg-mk-drag" style="cursor:grab;padding:2px 5px;background:rgba(255,255,255,.12);border-radius:6px;touch-action:none;">✥ Kéo</span>' +
+            '<button type="button" class="pg-mk-sm" title="Thu nhỏ" style="padding:2px 7px;border:none;border-radius:6px;background:#334155;color:#fff;font-weight:900;cursor:pointer;">−</button>' +
+            '<button type="button" class="pg-mk-lg" title="Phóng to" style="padding:2px 7px;border:none;border-radius:6px;background:#334155;color:#fff;font-weight:900;cursor:pointer;">+</button>' +
+            '<button type="button" class="pg-mk-sw" title="Đổi ✓ / ✕ Sai" style="padding:2px 7px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:900;cursor:pointer;">⇄</button>' +
+            '<button type="button" class="pg-mk-del" title="Xóa" style="padding:2px 6px;border:none;border-radius:6px;background:#dc2626;color:#fff;font-weight:900;cursor:pointer;">🗑️</button>' +
+            '<button type="button" class="pg-mk-ok" title="Xong" style="padding:2px 7px;border:none;border-radius:6px;background:#16a34a;color:#fff;font-weight:900;cursor:pointer;">✓</button>';
+        cObj.wrap.appendChild(box);
+        _activeMarkAdjuster = { pageNo: pageNo, item: markItem, box: box };
+
+        function syncPos() {
+            box.style.left = (markItem.x * 100) + '%';
+            box.style.top = (Math.max(0.06, markItem.y) * 100) + '%';
+        }
+        box.querySelector('.pg-mk-sm').onclick = function () {
+            markItem.s = Math.max(0.014, (markItem.s || 0.036) * 0.85);
+            G.dirty = true; redrawPage(pageNo);
+        };
+        box.querySelector('.pg-mk-lg').onclick = function () {
+            markItem.s = Math.min(0.095, (markItem.s || 0.036) * 1.15);
+            G.dirty = true; redrawPage(pageNo);
+        };
+        box.querySelector('.pg-mk-sw').onclick = function () {
+            if (markItem.v === '✓') {
+                markItem.v = '✕ Sai';
+                markItem.s = 0.032 * (G.sizeMul || 1);
+            } else {
+                markItem.v = '✓';
+                markItem.s = 0.042 * (G.sizeMul || 1);
+            }
+            G.dirty = true; redrawPage(pageNo);
+        };
+        box.querySelector('.pg-mk-del').onclick = function () {
+            var arr = G.pages[String(pageNo)] || [];
+            var idx = arr.indexOf(markItem);
+            if (idx >= 0) arr.splice(idx, 1);
+            G.dirty = true; redrawPage(pageNo); closeMarkAdjuster();
+        };
+        box.querySelector('.pg-mk-ok').onclick = closeMarkAdjuster;
+
+        var dragEl = box.querySelector('.pg-mk-drag');
+        var dPtr = null, dStart = null;
+        dragEl.addEventListener('pointerdown', function (ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            dPtr = ev.pointerId;
+            try { dragEl.setPointerCapture(ev.pointerId); } catch (e) {}
+            dStart = { cx: ev.clientX, cy: ev.clientY, x: markItem.x, y: markItem.y };
+            dragEl.style.cursor = 'grabbing';
+        });
+        dragEl.addEventListener('pointermove', function (ev) {
+            if (dPtr !== ev.pointerId || !dStart) return;
+            var r = cObj.wrap.getBoundingClientRect();
+            markItem.x = Math.max(0.01, Math.min(0.96, dStart.x + (ev.clientX - dStart.cx) / (r.width || 1)));
+            markItem.y = Math.max(0.02, Math.min(0.97, dStart.y + (ev.clientY - dStart.cy) / (r.height || 1)));
+            G.dirty = true; syncPos(); redrawPage(pageNo);
+        });
+        var dEnd = function (ev) {
+            if (dPtr !== ev.pointerId) return;
+            dPtr = null; dStart = null; dragEl.style.cursor = 'grab';
+        };
+        dragEl.addEventListener('pointerup', dEnd);
+        dragEl.addEventListener('pointercancel', dEnd);
+    }
+
     function attachDrawEvents(drawCanvas, pageNo) {
         var activePtrId = null;
         var curStroke = null;
+        var dragItemState = null;
 
         function getNorm(ev) {
             var r = drawCanvas.getBoundingClientRect();
@@ -37938,15 +38031,46 @@ function enHeader(doc, cfg, ver, withAns, total) {
             ];
         }
 
+        drawCanvas.addEventListener('contextmenu', function (ev) {
+            if (G.readOnly) return;
+            ev.preventDefault();
+            var pt = getNorm(ev);
+            var hitTxt = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
+            if (hitTxt) {
+                openInlineTextBox(pageNo, hitTxt, pt[0], pt[1]);
+                return;
+            }
+            var hitMark = findMarkItemAt(pageNo, pt[0], pt[1], drawCanvas);
+            if (hitMark) {
+                openMarkAdjuster(pageNo, hitMark);
+            }
+        });
+
         drawCanvas.addEventListener('pointerdown', function (ev) {
-            if (G.readOnly || G.tool === 'pan') return;
+            if (G.readOnly) return;
             if (G.inputMode === 'penOnly' && ev.pointerType !== 'pen') return;
             if (ev.button && ev.button !== 0) return;
 
-            ev.preventDefault();
             var pt = getNorm(ev);
             var key = String(pageNo);
             if (!G.pages[key]) G.pages[key] = [];
+
+            if (_activeMarkAdjuster) closeMarkAdjuster();
+
+            if (G.tool === 'pan') {
+                if (ev.pointerType !== 'mouse') return;
+                var panTxt = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
+                var panMark = !panTxt ? findMarkItemAt(pageNo, pt[0], pt[1], drawCanvas) : null;
+                var panHit = panTxt || panMark;
+                if (!panHit) return;
+                ev.preventDefault();
+                activePtrId = ev.pointerId;
+                try { drawCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+                dragItemState = { item: panHit, isMark: !!panMark, sx: pt[0], sy: pt[1], ox: panHit.x, oy: panHit.y, moved: false };
+                return;
+            }
+
+            ev.preventDefault();
 
             if (G.tool === 'eraser') {
                 activePtrId = ev.pointerId;
@@ -37960,30 +38084,42 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     return;
                 }
                 var hitTxt = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
-                openInlineTextBox(pageNo, hitTxt, pt[0], pt[1]);
+                if (hitTxt) {
+                    activePtrId = ev.pointerId;
+                    try { drawCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+                    dragItemState = { item: hitTxt, isMark: false, sx: pt[0], sy: pt[1], ox: hitTxt.x, oy: hitTxt.y, moved: false };
+                    return;
+                }
+                var hitMarkOnTxt = findMarkItemAt(pageNo, pt[0], pt[1], drawCanvas);
+                if (hitMarkOnTxt) {
+                    activePtrId = ev.pointerId;
+                    try { drawCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+                    dragItemState = { item: hitMarkOnTxt, isMark: true, sx: pt[0], sy: pt[1], ox: hitMarkOnTxt.x, oy: hitMarkOnTxt.y, moved: false };
+                    return;
+                }
+                openInlineTextBox(pageNo, null, pt[0], pt[1]);
                 return;
             }
             if (G.tool === 'check' || G.tool === 'cross') {
-                if (G.tool === 'check') {
-                    var arr = G.pages[key];
-                    var cw = drawCanvas.width || 1, ch = drawCanvas.height || 1;
-                    for (var si = arr.length - 1; si >= 0; si--) {
-                        var ex = arr[si];
-                        if (ex && ex.t === 'txt' && (ex.v === '✓' || ex.v === '✕ Sai') && isPointOnMarkStroke(ex, pt[0], pt[1], cw, ch)) {
-                            if (ex.v === '✓') {
-                                ex.v = '✕ Sai';
-                                ex.c = '#dc2626';
-                                ex.s = 0.032 * G.sizeMul;
-                            } else {
-                                ex.v = '✓';
-                                ex.c = '#dc2626';
-                                ex.s = 0.042 * G.sizeMul;
-                            }
-                            G.dirty = true;
-                            redrawPage(pageNo);
-                            return;
+                var hitTxtOnMark = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
+                if (hitTxtOnMark) {
+                    activePtrId = ev.pointerId;
+                    try { drawCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+                    dragItemState = { item: hitTxtOnMark, isMark: false, sx: pt[0], sy: pt[1], ox: hitTxtOnMark.x, oy: hitTxtOnMark.y, moved: false };
+                    return;
+                }
+                var hitMark = findMarkItemAt(pageNo, pt[0], pt[1], drawCanvas);
+                if (hitMark) {
+                    activePtrId = ev.pointerId;
+                    try { drawCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+                    var lpTimer = setTimeout(function () {
+                        if (dragItemState && !dragItemState.moved) {
+                            dragItemState.longOpened = true;
+                            openMarkAdjuster(pageNo, hitMark);
                         }
-                    }
+                    }, 420);
+                    dragItemState = { item: hitMark, isMark: true, sx: pt[0], sy: pt[1], ox: hitMark.x, oy: hitMark.y, moved: false, lpTimer: lpTimer };
+                    return;
                 }
                 var isCross = G.tool === 'cross';
                 var sItem = {
@@ -38023,6 +38159,21 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (activePtrId !== ev.pointerId) return;
             ev.preventDefault();
             var pt = getNorm(ev);
+            if (dragItemState) {
+                var dx = pt[0] - dragItemState.sx;
+                var dy = pt[1] - dragItemState.sy;
+                if (!dragItemState.moved && Math.hypot(dx, dy) > 0.004) {
+                    dragItemState.moved = true;
+                    if (dragItemState.lpTimer) { clearTimeout(dragItemState.lpTimer); dragItemState.lpTimer = null; }
+                }
+                if (dragItemState.moved) {
+                    dragItemState.item.x = Math.max(0.01, Math.min(0.96, dragItemState.ox + dx));
+                    dragItemState.item.y = Math.max(0.01, Math.min(0.97, dragItemState.oy + dy));
+                    G.dirty = true;
+                    redrawPage(pageNo);
+                }
+                return;
+            }
             if (G.tool === 'eraser') {
                 eraseAt(pageNo, pt[0], pt[1]);
                 return;
@@ -38038,6 +38189,28 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (activePtrId !== ev.pointerId) return;
             activePtrId = null;
             curStroke = null;
+            if (dragItemState) {
+                var ds = dragItemState;
+                dragItemState = null;
+                if (ds.lpTimer) { clearTimeout(ds.lpTimer); ds.lpTimer = null; }
+                if (!ds.moved && !ds.longOpened) {
+                    if (!ds.isMark) {
+                        openInlineTextBox(pageNo, ds.item, ds.item.x, ds.item.y);
+                    } else if (G.tool === 'check') {
+                        if (ds.item.v === '✓') {
+                            ds.item.v = '✕ Sai';
+                            ds.item.s = 0.032 * G.sizeMul;
+                        } else {
+                            ds.item.v = '✓';
+                            ds.item.s = 0.042 * G.sizeMul;
+                        }
+                        G.dirty = true;
+                        redrawPage(pageNo);
+                    } else {
+                        openMarkAdjuster(pageNo, ds.item);
+                    }
+                }
+            }
             try { drawCanvas.releasePointerCapture(ev.pointerId); } catch (e) {}
         }
         drawCanvas.addEventListener('pointerup', endPtr);
