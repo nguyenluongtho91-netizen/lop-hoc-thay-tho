@@ -2583,7 +2583,13 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         </button>
                     </div>
                 </div>
-                <iframe id="tuition-iframe" title="Quản Lý Học Phí - Thầy Nguyễn Lương Thọ" class="flex-1 w-full h-full border-0 bg-slate-50" loading="lazy"></iframe>
+                <div class="relative flex-1 w-full h-full bg-slate-50">
+                    <div id="tuition-loading" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-50/95 p-4 text-center">
+                        <div class="text-sm font-black text-slate-700">⏳ Đang tải Quản Lý Học Phí...</div>
+                        <button type="button" onclick="window.reloadTuitionIframe && window.reloadTuitionIframe()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow">🔄 Tải lại</button>
+                    </div>
+                    <iframe id="tuition-iframe" title="Quản Lý Học Phí - Thầy Nguyễn Lương Thọ" class="w-full h-full border-0 bg-slate-50"></iframe>
+                </div>
                 <div class="px-3 py-1.5 bg-white border-t border-slate-200 flex justify-end items-center gap-2 shrink-0">
                     <button type="button" onclick="closeTuitionManager()" class="px-6 py-2 rounded-xl font-black text-slate-700 bg-slate-200 hover:bg-slate-300 uppercase text-sm">← Thoát / Đóng</button>
                 </div>
@@ -2705,9 +2711,29 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     pm.remove();
                     const modal = document.getElementById('tuition-modal');
                     const iframe = document.getElementById('tuition-iframe');
+                    const loadingEl = document.getElementById('tuition-loading');
                     if (!modal) return;
-                    if (iframe && !iframe.getAttribute('src')) {
-                        iframe.setAttribute('src', 'https://nguyenluongtho91-netizen.github.io/quan-ly-hoc-phi/');
+                    try { if (window.AppNav && typeof AppNav.push === 'function') AppNav.push('tuitionManager'); } catch (e) {}
+                    const showLoading = function(on) {
+                        if (loadingEl) loadingEl.classList.toggle('hidden', !on);
+                    };
+                    window.reloadTuitionIframe = function() {
+                        if (!iframe) return;
+                        showLoading(true);
+                        iframe.dataset.loaded = '';
+                        iframe.setAttribute('src', 'https://nguyenluongtho91-netizen.github.io/quan-ly-hoc-phi/?_t=' + Date.now());
+                    };
+                    if (iframe) {
+                        iframe.onload = function() {
+                            iframe.dataset.loaded = '1';
+                            showLoading(false);
+                        };
+                        if (!iframe.getAttribute('src')) {
+                            showLoading(true);
+                            iframe.setAttribute('src', 'https://nguyenluongtho91-netizen.github.io/quan-ly-hoc-phi/');
+                        } else if (iframe.dataset.loaded === '1') {
+                            showLoading(false);
+                        }
                     }
                     modal.classList.remove('hidden');
                     requestAnimationFrame(function() { modal.classList.remove('opacity-0'); });
@@ -31642,7 +31668,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
         wrap('openBankEditor', 'bankEditor');
         wrap('showMyResults', 'myResults');
         wrap('cmOpenClass', 'cmClassDetail');
-        wrap('openTuitionManager', 'tuitionManager');
         if (window.PdfDrop) {
             ['openStudentPage', 'openManager', 'openDetail', 'openGrader', 'viewGradedFile', 'openFreeGrader', 'viewFreeGradedFile', 'viewMyOmrResult', 'openFreeBox'].forEach(function(m) {
                 if (typeof window.PdfDrop[m] === 'function') {
