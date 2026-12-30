@@ -41069,18 +41069,22 @@ window.openExamPracticeModal = function (defaultTerm) {
             : '';
 
         var schoolFilterHtml = '';
-        if (activeGradeForSchools && (isTeacher || gradeSchools.length > 1)) {
-            schoolFilterHtml = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-                '<span class="epm-lbl">🏫 Trường</span>' +
-                '<div class="epm-seg">' +
-                '<button type="button" data-epm-school="all" class="epm-seg-btn' + (curSchool === 'all' ? ' is-violet' : '') + '">Tất cả trường</button>' +
-                gradeSchools.map(function (sch) {
-                    var son = curSchool === sch.id;
-                    return '<button type="button" data-epm-school="' + esc(sch.id) + '" class="epm-seg-btn' + (son ? ' is-violet' : '') + '">' + esc(sch.id) + '</button>';
-                }).join('') +
-                (isTeacher ? '<button type="button" id="epm-add-school-btn" class="epm-seg-btn" style="color:#6d28d9;background:#f5f3ff;border:1px dashed #c4b5fd;">+ Thêm trường</button>' : '') +
-                '</div>' +
-            '</div>';
+        if (activeGradeForSchools && (isTeacher || gradeSchools.length > 0)) {
+            var visibleFilterSchools = isTeacher
+                ? gradeSchools
+                : gradeSchools.filter(function (sch) { return list.some(function (it) { return String(it.school || '') === sch.id; }); });
+            if (isTeacher || visibleFilterSchools.length > 0) {
+                schoolFilterHtml = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+                    '<span class="epm-lbl">🏫 Trường</span>' +
+                    '<div class="epm-seg">' +
+                    visibleFilterSchools.map(function (sch) {
+                        var son = curSchool === sch.id;
+                        return '<button type="button" data-epm-school="' + esc(sch.id) + '" class="epm-seg-btn' + (son ? ' is-violet' : '') + '">' + esc(sch.id) + '</button>';
+                    }).join('') +
+                    (isTeacher ? '<button type="button" id="epm-add-school-btn" class="epm-seg-btn" style="color:#6d28d9;background:#f5f3ff;border:1px dashed #c4b5fd;">+ Thêm trường</button>' : '') +
+                    '</div>' +
+                '</div>';
+            }
         }
 
         var isHighSchool = (curGrade === '10' || curGrade === '11' || curGrade === '12');
@@ -41313,48 +41317,36 @@ window.openExamPracticeModal = function (defaultTerm) {
                 };
                 bodyHtml = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;">' +
                     '<span style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>Khối ' + esc(curGrade) + '</b> (' + esc(tObj.label) + (curSubj !== 'all' ? ' · ' + esc(curSubj) : '') + ') — <span style="color:#7c3aed;">' + schList.length + ' thư mục trường</span> · <span style="color:#059669;">' + list.length + ' đề</span></span>' +
-                    '<span style="font-size:12.5px;font-weight:700;color:#64748b;">💡 Bấm <b>“+ Đưa đề Word”</b> trong từng thư mục trường hoặc bấm <b>“Mở đủ 10 ô →”</b></span>' +
+                    '<span style="font-size:12.5px;font-weight:700;color:#64748b;">💡 Bấm vào từng thư mục để xem các đề bên trong</span>' +
                 '</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;width:100%;box-sizing:border-box;">' +
                 schList.map(function (sch) {
                     var sItems = (bySchool[sch.id] || []).slice().sort(epmCompareItems);
-                    return '<section style="background:#fff;border:1.5px solid #ddd6fe;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 4px 16px rgba(109,40,217,.05);box-sizing:border-box;">' +
-                        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(90deg,#f5f3ff,#eef2ff);padding:12px 16px;border-radius:12px;border:1px solid #e9d5ff;">' +
-                            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-                                '<span style="font-weight:900;font-size:16px;color:#4c1d95;">🏫 ' + esc(schoolLabel(sch)) + '</span>' +
-                                '<span style="background:#fff;color:#6d28d9;border:1px solid #ddd6fe;font-size:12px;font-weight:900;padding:2px 10px;border-radius:999px;">' + sItems.length + ' đề</span>' +
-                            '</div>' +
-                            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                                '<button type="button" data-epm-school-word="' + esc(sch.id) + '" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">+ Đưa đề Word</button>' +
-                                '<button type="button" data-epm-school-lib="' + esc(sch.id) + '" style="background:#fff;color:#4338ca;border:1px solid #c7d2fe;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">+ Từ Thư viện</button>' +
-                                '<button type="button" data-epm-jump-school="' + esc(sch.id) + '" style="background:#fff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">Mở đủ 10 ô →</button>' +
-                            '</div>' +
+                    return '<div style="background:#fff;border:1.5px solid #ddd6fe;border-top:4px solid #7c3aed;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 16px rgba(109,40,217,.06);box-sizing:border-box;">' +
+                        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                            '<span style="font-weight:900;font-size:16px;color:#4c1d95;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📁 ' + esc(schoolLabel(sch)) + '</span>' +
+                            '<span style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;white-space:nowrap;">' + sItems.length + ' đề</span>' +
                         '</div>' +
-                        (sItems.length
-                            ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' +
-                                groupMainAndSubs(sItems).map(function (grp, idx) {
-                                    var it = grp.main;
-                                    return makeFilledCard(it, '✅ ĐỀ ' + (it.slot ? it.slot : (idx + 1)), grp.subs);
-                                }).join('') +
-                              '</div>'
-                            : '<div style="background:#faf5ff;border:1.5px dashed #d8b4fe;border-radius:12px;padding:18px;text-align:center;font-size:13px;font-weight:700;color:#7e22ce;">Thư mục <b>' + esc(sch.id) + '</b> chưa có đề nào — bấm <b>“+ Đưa đề Word”</b> ở góc phải để tải đề lên!</div>') +
-                    '</section>';
+                        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                            '<button type="button" data-epm-school="' + esc(sch.id) + '" style="flex:1;background:linear-gradient(90deg,#4f46e5,#6d28d9);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">📂 Mở thư mục (' + sItems.length + ')</button>' +
+                            '<button type="button" data-epm-school-word="' + esc(sch.id) + '" style="background:#ecfdf5;color:#047857;border:1px solid #86efac;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">+ Word</button>' +
+                            '<button type="button" data-epm-school-lib="' + esc(sch.id) + '" style="background:#fff;color:#4338ca;border:1px solid #c7d2fe;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">+ TV</button>' +
+                        '</div>' +
+                    '</div>';
                 }).join('') +
                 (unassigned.length
-                    ? '<section style="background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;">' +
-                        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f8fafc;padding:10px 16px;border-radius:12px;">' +
-                            '<span style="font-weight:900;font-size:15px;color:#334155;">📁 Đề chung / Chưa phân trường (' + unassigned.length + ' đề)</span>' +
+                    ? '<div style="background:#fff;border:1.5px solid #cbd5e1;border-top:4px solid #64748b;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;">' +
+                        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                            '<span style="font-weight:900;font-size:16px;color:#334155;">📁 Đề chung / Chưa phân trường</span>' +
+                            '<span style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;">' + unassigned.length + ' đề</span>' +
                         '</div>' +
-                        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' +
-                            groupMainAndSubs(unassigned).map(function (grp, idx) {
-                                var it = grp.main;
-                                return makeFilledCard(it, '✅ ĐỀ ' + (it.slot ? it.slot : (idx + 1)), grp.subs);
-                            }).join('') +
-                        '</div>' +
-                      '</section>'
-                    : '');
+                        '<button type="button" data-epm-school="__NONE__" style="background:#334155;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:900;cursor:pointer;">📂 Mở thư mục (' + unassigned.length + ')</button>' +
+                      '</div>'
+                    : '') +
+                '</div>';
             } else if (curSubj !== 'all' && curGrade !== 'all') {
                 // Đã chọn Môn + Khối + 1 Trường cụ thể: hiển thị lưới 10 ô Đề 1 → Đề 10 (mỗi ô có 1 đề chính + 2 đề tương tự)
-                var schoolFiltered = list.filter(function (it) { return String(it.school || '') === curSchool; });
+                var schoolFiltered = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
                 var slotMap = {};
                 for (var sInit = 1; sInit <= 10; sInit++) slotMap[sInit] = { main: null, subs: [] };
                 var extras = [];
@@ -41461,13 +41453,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                                     '<span>' + (isMath ? '📐' : (grp.subject === 'Hóa học' ? '🧪' : '📚')) + ' ' + esc(grp.subject) + (grp.grade ? ' • Khối ' + esc(grp.grade) : '') + '</span>' +
                                     '<span style="background:rgba(255,255,255,.75);font-size:12px;padding:2px 10px;border-radius:999px;">' + sorted.length + ' đề</span>' +
                                 '</div>' +
-                                '<button type="button" data-epm-jump-subj="' + esc(grp.subject) + '" data-epm-jump-grade="' + esc(grp.grade) + '" style="background:#fff;color:' + hdFg + ';border:1px solid ' + hdBd + ';border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">Xem theo Trường →</button>' +
-                            '</div>' +
-                            '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' +
-                                groupMainAndSubs(sorted).map(function (grp, idx) {
-                                    var it = grp.main;
-                                    return makeFilledCard(it, '✅ ĐỀ ' + (it.slot ? it.slot : (idx + 1)), grp.subs);
-                                }).join('') +
+                                '<button type="button" data-epm-jump-subj="' + esc(grp.subject) + '" data-epm-jump-grade="' + esc(grp.grade) + '" style="background:#fff;color:' + hdFg + ';border:1px solid ' + hdBd + ';border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">Mở thư mục Trường →</button>' +
                             '</div>' +
                         '</section>';
                     }).join('');
@@ -41480,8 +41466,47 @@ window.openExamPracticeModal = function (defaultTerm) {
                 '<div style="font-size:14.5px;font-weight:700;color:#7f1d1d;">Thầy chưa mở quyền làm bài cho mục này. Em vui lòng chọn kì thi khác hoặc chờ thầy mở nhé!</div>' +
             '</div>';
         } else if (list.length) {
-            // Học sinh: lọc theo trường nếu HS chọn pill trường, và hiển thị badge trường
-            var stuList = curSchool !== 'all' ? list.filter(function (it) { return String(it.school || '') === curSchool; }) : list;
+            // Học sinh: mặc định hiển thị gọn các thư mục Trường (chỉ những thư mục ĐÃ CÓ ĐỀ); bấm vào mới hiện toàn bộ đề bên trong
+            if (curSchool === 'all') {
+                var stuFolderOrder = gradeSchools.map(function (s) { return s.id; });
+                var stuByFolder = {};
+                list.forEach(function (it) {
+                    var sid = String(it.school || '').trim() || '__NONE__';
+                    if (!stuByFolder[sid]) stuByFolder[sid] = [];
+                    stuByFolder[sid].push(it);
+                    if (sid !== '__NONE__' && stuFolderOrder.indexOf(sid) < 0) stuFolderOrder.push(sid);
+                });
+                if (stuByFolder['__NONE__'] && stuFolderOrder.indexOf('__NONE__') < 0) stuFolderOrder.push('__NONE__');
+                var nonEmptyFolders = stuFolderOrder.filter(function (sid) { return stuByFolder[sid] && stuByFolder[sid].length > 0; });
+                bodyHtml = '<div style="display:flex;flex-direction:column;gap:14px;">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;">' +
+                        '<span style="font-size:14.5px;font-weight:900;color:#1e293b;">📁 Chọn thư mục đề (' + nonEmptyFolders.length + ' thư mục có đề)</span>' +
+                        '<span style="font-size:12.5px;font-weight:700;color:#64748b;">Bấm vào thư mục để xem và làm bài</span>' +
+                    '</div>' +
+                    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;">' +
+                        nonEmptyFolders.map(function (sid) {
+                            var fItems = stuByFolder[sid];
+                            var fName = sid === '__NONE__' ? 'Đề chung' : findSchoolName(stuGrade, sid);
+                            return '<button type="button" data-epm-school="' + esc(sid) + '" class="epm-card-3d" style="text-align:left;background:#fff;border:1.5px solid #ddd6fe;border-top:4px solid #4f46e5;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px rgba(15,23,42,.06);cursor:pointer;">' +
+                                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">' +
+                                    '<span style="font-size:26px;line-height:1;">📁</span>' +
+                                    '<span style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;">' + fItems.length + ' đề</span>' +
+                                '</div>' +
+                                '<div style="font-size:16.5px;font-weight:900;color:#1e293b;line-height:1.3;">' + esc(fName) + '</div>' +
+                                '<div style="font-size:12.5px;font-weight:800;color:#4f46e5;">Bấm để mở tất cả đề →</div>' +
+                            '</button>';
+                        }).join('') +
+                    '</div>' +
+                '</div>';
+            } else {
+            var stuList = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
+            var curFolderTitle = curSchool === '__NONE__' ? 'Đề chung' : findSchoolName(stuGrade, curSchool);
+            var backFolderBar = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 16px;">' +
+                '<div style="display:flex;align-items:center;gap:10px;">' +
+                    '<button type="button" data-epm-school="all" style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:900;cursor:pointer;">← Quay lại thư mục</button>' +
+                    '<span style="font-size:15px;font-weight:900;color:#1e293b;">📁 ' + esc(curFolderTitle) + ' (' + stuList.length + ' đề)</span>' +
+                '</div>' +
+            '</div>';
             var groups = {}, gOrder = [];
             stuList.forEach(function (it) {
                 var key = it.subject || 'Khác';
@@ -41489,7 +41514,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 groups[key].push(it);
             });
             gOrder.sort(function (a, b) { return a.localeCompare(b, 'vi'); });
-            bodyHtml = gOrder.length ? gOrder.map(function (sjKey) {
+            bodyHtml = backFolderBar + (gOrder.length ? gOrder.map(function (sjKey) {
                 var rawItems = groups[sjKey].slice().sort(function (a, b) {
                     var d = (Number(a.slot) || 9999) - (Number(b.slot) || 9999);
                     return d !== 0 ? d : String(a.title || '').localeCompare(String(b.title || ''), 'vi', { numeric: true });
@@ -41556,7 +41581,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                         }).join('') +
                     '</div>' +
                 '</div>';
-            }).join('') : '<div style="background:#fff;border:2px dashed #cbd5e1;border-radius:18px;padding:48px 24px;text-align:center;color:#64748b;font-weight:700;">Chưa có đề nào của trường ' + esc(curSchool) + '. Em chọn trường khác hoặc “Tất cả trường” nhé!</div>';
+            }).join('') : '<div style="background:#fff;border:2px dashed #cbd5e1;border-radius:18px;padding:48px 24px;text-align:center;color:#64748b;font-weight:700;">Chưa có đề nào trong thư mục này.</div>');
+            }
         } else {
             bodyHtml = '<div style="background:#fff;border:2px dashed #cbd5e1;border-radius:18px;padding:64px 28px;text-align:center;">' +
                 '<div style="font-size:44px;margin-bottom:10px;">📚</div>' +
