@@ -37606,13 +37606,21 @@ function enHeader(doc, cfg, ver, withAns, total) {
             }
             ctx.stroke();
         } else if (item.t === 'txt') {
-            var fs = Math.max(13, Math.round((item.s || 0.025) * W));
+            if (item._editing) { ctx.restore(); return; }
+            var fs = Math.max(8, Math.round((item.s || 0.025) * W));
             if (item.v === '✓' || item.v === '✕ Sai') {
                 drawSoftGradeMark(ctx, item.v, item.x * W, item.y * H, fs, item.c || '#dc2626');
             } else {
-                ctx.font = '800 ' + fs + 'px Roboto, Arial, sans-serif';
+                var fMap = {
+                    sans: 'Roboto, Arial, sans-serif',
+                    serif: '"Times New Roman", Georgia, serif',
+                    hand: '"Segoe Script", "Comic Sans MS", cursive',
+                    mono: '"Courier New", Consolas, monospace'
+                };
+                var fontStack = fMap[item.f || 'sans'] || fMap.sans;
+                ctx.font = '800 ' + fs + 'px ' + fontStack;
                 ctx.fillStyle = item.c || '#dc2626';
-                ctx.textBaseline = 'middle';
+                ctx.textBaseline = (item.tb === 'top') ? 'top' : 'middle';
                 var lines = String(item.v || '').split('\n');
                 lines.forEach(function (ln, idx) {
                     ctx.fillText(ln, item.x * W, item.y * H + idx * (fs * 1.25));
@@ -37701,6 +37709,223 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return false;
     }
 
+    function pgFontCss(f) {
+        var fMap = {
+            sans: 'Roboto, Arial, sans-serif',
+            serif: '"Times New Roman", Georgia, serif',
+            hand: '"Segoe Script", "Comic Sans MS", cursive',
+            mono: '"Courier New", Consolas, monospace'
+        };
+        return fMap[f || 'sans'] || fMap.sans;
+    }
+
+    function findTextItemAt(pageNo, nx, ny, drawCanvas) {
+        var items = G.pages[String(pageNo)] || [];
+        var cw = drawCanvas.width || 800;
+        var ch = drawCanvas.height || 1000;
+        var ctx = drawCanvas.getContext('2d');
+        for (var i = items.length - 1; i >= 0; i--) {
+            var it = items[i];
+            if (!it || it.t !== 'txt' || it.v === '✓' || it.v === '✕ Sai') continue;
+            var fs = Math.max(8, Math.round((it.s || 0.024) * cw));
+            ctx.save();
+            ctx.font = '800 ' + fs + 'px ' + pgFontCss(it.f);
+            var lines = String(it.v || '').split('\n');
+            var maxW = 0;
+            for (var li = 0; li < lines.length; li++) {
+                maxW = Math.max(maxW, ctx.measureText(lines[li] || ' ').width);
+            }
+            ctx.restore();
+            var x0 = it.x * cw - 10;
+            var y0 = (it.tb === 'top' ? it.y * ch : it.y * ch - fs * 0.6) - 10;
+            var x1 = it.x * cw + Math.max(40, maxW) + 12;
+            var y1 = (it.tb === 'top' ? it.y * ch : it.y * ch - fs * 0.6) + Math.max(1, lines.length) * (fs * 1.25) + 10;
+            var px = nx * cw, py = ny * ch;
+            if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return it;
+        }
+        return null;
+    }
+
+    var _activeTextEditor = null;
+    function commitActiveTextBox() {
+        if (!_activeTextEditor) return;
+        var ed = _activeTextEditor;
+        _activeTextEditor = null;
+        window.__pgCommitTextBox = null;
+        var val = (ed.ta.value || '').replace(/\s+$/g, '');
+        var key = String(ed.pageNo);
+        if (!G.pages[key]) G.pages[key] = [];
+        if (ed.item) {
+            delete ed.item._editing;
+            if (val.trim()) {
+                ed.item.v = val;
+                ed.item.x = ed.state.x;
+                ed.item.y = ed.state.y;
+                ed.item.s = ed.state.s;
+                ed.item.f = ed.state.f;
+                ed.item.c = ed.state.c;
+                ed.item.tb = 'top';
+                G.dirty = true;
+            } else {
+                var idx = G.pages[key].indexOf(ed.item);
+                if (idx >= 0) G.pages[key].splice(idx, 1);
+                G.dirty = true;
+            }
+        } else if (val.trim()) {
+            var newItem = {
+                t: 'txt',
+                c: ed.state.c,
+                s: ed.state.s,
+                f: ed.state.f,
+                x: ed.state.x,
+                y: ed.state.y,
+                v: val,
+                tb: 'top'
+            };
+            G.pages[key].push(newItem);
+            G.history.push({ pageNo: key, item: newItem });
+            G.redoStack = [];
+            G.dirty = true;
+        }
+        try { ed.box.remove(); } catch (e) {}
+        redrawPage(ed.pageNo);
+    }
+
+    function openInlineTextBox(pageNo, existingItem, nx, ny) {
+        commitActiveTextBox();
+        var cObj = G.canvases[pageNo];
+        if (!cObj || !cObj.wrap || !cObj.drawCanvas) return;
+        var dc = cObj.drawCanvas;
+        var st = {
+            x: existingItem ? existingItem.x : Math.max(0.02, Math.min(0.82, nx)),
+            y: existingItem ? existingItem.y : Math.max(0.02, Math.min(0.90, ny)),
+            s: existingItem ? (existingItem.s || 0.024) : (0.024 * (G.sizeMul || 1)),
+            f: existingItem ? (existingItem.f || 'sans') : 'sans',
+            c: existingItem ? (existingItem.c || '#dc2626') : '#dc2626'
+        };
+        if (existingItem) {
+            existingItem._editing = true;
+            redrawPage(pageNo);
+        }
+
+        var box = document.createElement('div');
+        box.style.cssText = 'position:absolute;z-index:25;transform:translateZ(0);min-width:140px;max-width:92%;border:2px dashed #2563eb;border-radius:10px;background:rgba(255,255,255,0.88);box-shadow:0 8px 24px rgba(15,23,42,0.22);padding:4px;';
+
+        var bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px 4px 5px;margin-bottom:3px;border-bottom:1px solid #cbd5e1;cursor:grab;user-select:none;touch-action:none;background:#f8fafc;border-radius:7px 7px 0 0;';
+        bar.innerHTML =
+            '<span style="font-size:11px;font-weight:900;color:#1e40af;padding:0 4px;">✥ Kéo</span>' +
+            '<select class="pg-tb-font" style="font-size:11px;font-weight:700;padding:2px 4px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;cursor:pointer;">' +
+                '<option value="sans">Không chân</option>' +
+                '<option value="serif">Có chân (Times)</option>' +
+                '<option value="hand">Chữ viết tay</option>' +
+                '<option value="mono">Đơn cách</option>' +
+            '</select>' +
+            '<button type="button" class="pg-tb-sm" title="Thu nhỏ chữ" style="padding:2px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;font-size:11px;font-weight:900;cursor:pointer;">A−</button>' +
+            '<button type="button" class="pg-tb-lg" title="Phóng to chữ" style="padding:2px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;font-size:11px;font-weight:900;cursor:pointer;">A+</button>' +
+            '<button type="button" data-c="#dc2626" class="pg-tb-col" style="width:16px;height:16px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;background:#dc2626;cursor:pointer;"></button>' +
+            '<button type="button" data-c="#2563eb" class="pg-tb-col" style="width:16px;height:16px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;background:#2563eb;cursor:pointer;"></button>' +
+            '<button type="button" data-c="#0f172a" class="pg-tb-col" style="width:16px;height:16px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;background:#0f172a;cursor:pointer;"></button>' +
+            '<button type="button" class="pg-tb-del" title="Xóa nhận xét" style="margin-left:auto;padding:2px 7px;border:none;border-radius:6px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:900;cursor:pointer;">🗑️</button>' +
+            '<button type="button" class="pg-tb-ok" title="Đặt lên bài" style="padding:2px 8px;border:none;border-radius:6px;background:#16a34a;color:#fff;font-size:11px;font-weight:900;cursor:pointer;">✓ Đặt</button>';
+
+        var ta = document.createElement('textarea');
+        ta.rows = 2;
+        ta.placeholder = 'Nhập nhận xét trực tiếp...';
+        ta.value = existingItem ? (existingItem.v || '') : '';
+        ta.style.cssText = 'display:block;width:100%;min-width:160px;border:none;outline:none;background:transparent;resize:both;padding:2px 4px;line-height:1.25;font-weight:800;overflow:auto;';
+
+        var resizeHandle = document.createElement('div');
+        resizeHandle.title = 'Kéo để thu nhỏ / phóng to chữ';
+        resizeHandle.style.cssText = 'position:absolute;right:-6px;bottom:-6px;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:nwse-resize;touch-action:none;box-shadow:0 2px 6px rgba(0,0,0,0.3);';
+        resizeHandle.textContent = '↘';
+
+        box.appendChild(bar);
+        box.appendChild(ta);
+        box.appendChild(resizeHandle);
+        cObj.wrap.appendChild(box);
+
+        var fontSel = bar.querySelector('.pg-tb-font');
+        fontSel.value = st.f;
+
+        function syncBoxStyle() {
+            var dispW = dc.getBoundingClientRect().width || dc.width || 600;
+            var pxFs = Math.max(9, Math.round(st.s * dispW));
+            box.style.left = (st.x * 100) + '%';
+            box.style.top = (st.y * 100) + '%';
+            ta.style.fontSize = pxFs + 'px';
+            ta.style.fontFamily = pgFontCss(st.f);
+            ta.style.color = st.c;
+            ta.style.height = 'auto';
+            ta.style.height = Math.max(pxFs * 1.6, ta.scrollHeight) + 'px';
+        }
+        syncBoxStyle();
+
+        fontSel.onchange = function () { st.f = fontSel.value; syncBoxStyle(); ta.focus(); };
+        bar.querySelector('.pg-tb-sm').onclick = function () { st.s = Math.max(0.009, st.s * 0.85); syncBoxStyle(); ta.focus(); };
+        bar.querySelector('.pg-tb-lg').onclick = function () { st.s = Math.min(0.09, st.s * 1.15); syncBoxStyle(); ta.focus(); };
+        bar.querySelectorAll('.pg-tb-col').forEach(function (cb) {
+            cb.onclick = function () { st.c = cb.getAttribute('data-c'); syncBoxStyle(); ta.focus(); };
+        });
+        ta.oninput = syncBoxStyle;
+        bar.querySelector('.pg-tb-ok').onclick = function () { commitActiveTextBox(); };
+        bar.querySelector('.pg-tb-del').onclick = function () {
+            ta.value = '';
+            commitActiveTextBox();
+        };
+
+        // Kéo di chuyển hộp nhận xét
+        var dragPtr = null, dragStart = null;
+        bar.addEventListener('pointerdown', function (ev) {
+            if (ev.target.closest('button, select')) return;
+            ev.preventDefault();
+            dragPtr = ev.pointerId;
+            try { bar.setPointerCapture(ev.pointerId); } catch (e) {}
+            dragStart = { cx: ev.clientX, cy: ev.clientY, x: st.x, y: st.y };
+            bar.style.cursor = 'grabbing';
+        });
+        bar.addEventListener('pointermove', function (ev) {
+            if (dragPtr !== ev.pointerId || !dragStart) return;
+            var r = cObj.wrap.getBoundingClientRect();
+            st.x = Math.max(0, Math.min(0.92, dragStart.x + (ev.clientX - dragStart.cx) / (r.width || 1)));
+            st.y = Math.max(0, Math.min(0.95, dragStart.y + (ev.clientY - dragStart.cy) / (r.height || 1)));
+            syncBoxStyle();
+        });
+        var endDrag = function (ev) {
+            if (dragPtr !== ev.pointerId) return;
+            dragPtr = null; dragStart = null;
+            bar.style.cursor = 'grab';
+        };
+        bar.addEventListener('pointerup', endDrag);
+        bar.addEventListener('pointercancel', endDrag);
+
+        // Kéo góc phải dưới để thu nhỏ / phóng to cỡ chữ trực tiếp
+        var rsPtr = null, rsStart = null;
+        resizeHandle.addEventListener('pointerdown', function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            rsPtr = ev.pointerId;
+            try { resizeHandle.setPointerCapture(ev.pointerId); } catch (e) {}
+            rsStart = { cx: ev.clientX, cy: ev.clientY, s: st.s };
+        });
+        resizeHandle.addEventListener('pointermove', function (ev) {
+            if (rsPtr !== ev.pointerId || !rsStart) return;
+            var delta = (ev.clientX - rsStart.cx + ev.clientY - rsStart.cy) * 0.00012;
+            st.s = Math.max(0.009, Math.min(0.09, rsStart.s + delta));
+            syncBoxStyle();
+        });
+        var endRs = function (ev) {
+            if (rsPtr !== ev.pointerId) return;
+            rsPtr = null; rsStart = null;
+        };
+        resizeHandle.addEventListener('pointerup', endRs);
+        resizeHandle.addEventListener('pointercancel', endRs);
+
+        _activeTextEditor = { pageNo: pageNo, item: existingItem, box: box, ta: ta, state: st };
+        window.__pgCommitTextBox = commitActiveTextBox;
+        setTimeout(function () { try { ta.focus(); } catch (e) {} }, 30);
+    }
+
     function attachDrawEvents(drawCanvas, pageNo) {
         var activePtrId = null;
         var curStroke = null;
@@ -37730,14 +37955,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 return;
             }
             if (G.tool === 'txt') {
-                var val = prompt('Nhập lời phê / chữ viết lên bài:');
-                if (val && val.trim()) {
-                    var tItem = { t: 'txt', c: '#dc2626', s: 0.024 * G.sizeMul, x: pt[0], y: pt[1], v: val.trim() };
-                    G.pages[key].push(tItem);
-                    G.history.push({ pageNo: key, item: tItem });
-                    G.dirty = true;
-                    redrawPage(pageNo);
+                if (_activeTextEditor) {
+                    commitActiveTextBox();
+                    return;
                 }
+                var hitTxt = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
+                openInlineTextBox(pageNo, hitTxt, pt[0], pt[1]);
                 return;
             }
             if (G.tool === 'check' || G.tool === 'cross') {
@@ -38126,7 +38349,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
         if (!G.readOnly) {
             m.querySelectorAll('[data-pg-tool]').forEach(function (b) {
-                b.onclick = function () { G.tool = b.getAttribute('data-pg-tool'); updateGraderToolbarUI(); };
+                b.onclick = function () {
+                    if (typeof window.__pgCommitTextBox === 'function') window.__pgCommitTextBox();
+                    G.tool = b.getAttribute('data-pg-tool');
+                    updateGraderToolbarUI();
+                };
             });
             m.querySelectorAll('[data-pg-mode]').forEach(function (b) {
                 b.onclick = function () { G.inputMode = b.getAttribute('data-pg-mode'); updateGraderToolbarUI(); };
@@ -38204,6 +38431,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     }
 
     function saveGrade(goNext) {
+        if (typeof window.__pgCommitTextBox === 'function') window.__pgCommitTextBox();
         var scoreVal = ($('pg-inp-score') ? $('pg-inp-score').value : '').trim();
         var noteVal = ($('pg-inp-note') ? $('pg-inp-note').value : '').trim();
         var now = Date.now();
