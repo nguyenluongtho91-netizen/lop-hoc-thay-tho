@@ -40636,7 +40636,8 @@ window.openExamPracticeModal = function (defaultTerm) {
         { id: 'LY_TU_TRONG', name: 'Lý Tự Trọng' },
         { id: 'PHAN_DINH_PHUNG', name: 'Phan Đình Phùng' },
         { id: 'LE_QUY_DON', name: 'Lê Quý Đôn' },
-        { id: 'CAM_BINH', name: 'Cẩm Bình' }
+        { id: 'CAM_BINH', name: 'Cẩm Bình' },
+        { id: 'HA_TINH', name: 'Hà Tĩnh' }
     ];
     var THCS_SCHOOLS = [
         { id: 'THAY_THO', name: 'Thầy Thọ' },
@@ -40661,9 +40662,13 @@ window.openExamPracticeModal = function (defaultTerm) {
         var list = (schoolsByGrade && Array.isArray(schoolsByGrade[key]) && schoolsByGrade[key].length)
             ? schoolsByGrade[key]
             : (DEFAULT_SCHOOLS_BY_GRADE[key] || THCS_SCHOOLS);
-        return list.map(function (x) {
+        var res = list.map(function (x) {
             return (typeof x === 'string') ? { id: x, name: x } : { id: String(x.id || ''), name: String(x.name || x.id || '') };
         }).filter(function (x) { return x.id; });
+        if (key === '12' && !res.some(function (x) { return x.id === 'HA_TINH'; })) {
+            res.push({ id: 'HA_TINH', name: 'Hà Tĩnh' });
+        }
+        return res;
     }
     function schoolLabel(sch) {
         if (!sch) return '';
