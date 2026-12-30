@@ -2092,14 +2092,14 @@
                 activeRulesHtml += '</div>';
             }
 
-            m.innerHTML = '<div style="background:#f8fafc;border-radius:0;width:100vw;height:100vh;max-width:none;max-height:none;display:flex;flex-direction:column;overflow:hidden;">' +
+            m.innerHTML = '<div style="background:#f8fafc;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;display:flex;flex-direction:column;overflow:hidden;">' +
                 // Modal Header
-                '<div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:14px 24px;border-radius:0;display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;box-shadow:0 2px 10px rgba(79,70,229,0.25);">' +
-                '<div style="font-weight:900;font-size:18px;display:flex;align-items:center;gap:10px;"><span>🛡️</span> CẤP QUYỀN HỌC SINH (MÔN, KHỐI LỚP, CHƯƠNG &amp; BÀI HỌC)</div>' +
-                '<button type="button" id="btn-close-perm-modal" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>' +
+                '<div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;box-shadow:0 2px 10px rgba(79,70,229,0.25);">' +
+                '<div style="font-weight:900;font-size:15.5px;line-height:1.25;display:flex;align-items:center;gap:8px;min-width:0;"><span>🛡️</span><span>CẤP QUYỀN HỌC SINH (MÔN, KHỐI LỚP, CHƯƠNG &amp; BÀI HỌC)</span></div>' +
+                '<button type="button" id="btn-close-perm-modal" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:34px;height:34px;flex-shrink:0;font-size:20px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;">✕</button>' +
                 '</div>' +
                 // Modal Body (Full-screen 2-column responsive layout)
-                '<div style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:18px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;align-items:start;">' +
+                '<div style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;align-items:start;">' +
                 // CỘT TRÁI: 1. Đối tượng + 2. Môn + 3. Khối + Danh sách quyền riêng
                 '<div style="display:flex;flex-direction:column;gap:14px;min-width:0;">' +
                 // Scope Selector Tabs
@@ -2200,8 +2200,8 @@
                 activeRulesHtml +
                 '</div>' +
                 '</div>' +
-                // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC (cố định khi cuộn cột trái để không bị trắng bên phải)
-                '<div id="bk-perm-right-col" style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;position:sticky;top:0;align-self:start;">' +
+                // CỘT PHẢI: 4. Phân quyền chi tiết theo CHƯƠNG & BÀI HỌC
+                '<div id="bk-perm-right-col" style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:16px;min-width:0;align-self:start;">' +
                 '<b style="color:#065f46;font-size:14.5px;display:block;margin-bottom:10px;">4. 📖 Phân quyền chi tiết theo CHƯƠNG, BÀI &amp; DẠNG BÀI:</b>' +
                 '<div style="display:flex;flex-direction:column;gap:8px;">' +
                 '<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13.5px;font-weight:700;color:#0f172a;">' +
@@ -2217,7 +2217,7 @@
                 '</div>' +
                 '</div>' +
                 // Modal Footer
-                '<div style="padding:12px 24px;background:#fff;border-top:1px solid #e2e8f0;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;flex-wrap:wrap;">' +
+                '<div style="padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px));background:#fff;border-top:1px solid #e2e8f0;border-radius:0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;flex-wrap:wrap;">' +
                 '<button type="button" id="btn-footer-close" style="padding:10px 22px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:800;font-size:14px;cursor:pointer;">Đóng</button>' +
                 '<div id="perm-save-status" style="flex:1;text-align:right;font-size:13px;font-weight:800;color:#059669;">' + esc(lastSavedNotice) + '</div>' +
                 '<button type="button" id="btn-save-perm" style="padding:10px 28px;border-radius:10px;border:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 4px 14px rgba(79,70,229,0.35);">💾 LƯU CẤP QUYỀN</button>' +
