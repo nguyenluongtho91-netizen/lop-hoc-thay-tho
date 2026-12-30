@@ -40099,6 +40099,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 else if (g && g !== normGrade(curCls)) return;
             }
             var sj = normSubj(it.subject);
+            if ((g === '10' || g === '11' || g === '12') && sj === 'Toán') return;
             if (!ignoreSubj && curSubj !== 'all' && sj !== curSubj) return;
             seenTopic[it.topicId] = true;
             out.push({
@@ -40112,7 +40113,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 slot: Number(it.slot) || 0,
                 subSlot: Number(it.subSlot) || 0,
                 nq: Number(it.nq) || 0,
-                timeLimit: 45,
+                timeLimit: Number(it.timeLimit) || 45,
                 fromCloud: true,
                 locked: Boolean(it.locked),
                 at: it.at || 0
@@ -40127,6 +40128,7 @@ window.openExamPracticeModal = function (defaultTerm) {
             var g = normGrade(t.grade);
             if (curGrade !== 'all' && g && g !== curGrade) return;
             var sj = normSubj(t.subject);
+            if ((g === '10' || g === '11' || g === '12') && sj === 'Toán') return;
             if (!ignoreSubj && curSubj !== 'all' && sj !== curSubj) return;
             seenTopic[t.id] = true;
             out.push({
@@ -40413,11 +40415,14 @@ window.openExamPracticeModal = function (defaultTerm) {
             '</div>';
         }
 
+        var isHighSchool = (curGrade === '10' || curGrade === '11' || curGrade === '12');
+        if (isHighSchool && curSubj === 'Toán') curSubj = 'Hóa học';
+        var subjChoices = isHighSchool ? [['Hóa học','Hóa học']] : [['all','Tất cả môn'],['Toán','Toán'],['Hóa học','Hóa học']];
         var subjPills = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
             '<span class="epm-lbl">📚 Môn học</span>' +
             '<div class="epm-seg">' +
-            [['all','Tất cả môn'],['Toán','Toán'],['Hóa học','Hóa học']].map(function (pair) {
-                var on = curSubj === pair[0];
+            subjChoices.map(function (pair) {
+                var on = (isHighSchool ? 'Hóa học' : curSubj) === pair[0];
                 return '<button type="button" data-epm-subj="' + pair[0] + '" class="epm-seg-btn' + (on ? ' is-teal' : '') + '">' + pair[1] + '</button>';
             }).join('') +
             '</div>' +
