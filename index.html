@@ -7752,8 +7752,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     // [CODE37] Chuẩn hóa ký hiệu góc: chuyển \hat thành \widehat để KaTeX vẽ mũ góc trải rộng, rõ ràng trên tên góc (VD \widehat{BAC}, \widehat{A})
                     o = o.replace(/\\hat\s*\{([^{}]+)\}/g, '\\widehat{$1}');
                     o = o.replace(/\\hat\s+([A-Za-z0-9]+)/g, '\\widehat{$1}');
-                    o = o.replace(/([A-Z]{3})\^/g, '\\widehat{$1}');
-                    o = o.replace(/([A-Z])\^/g, '\\widehat{$1}');
+                    o = o.replace(/([A-Z]{3})\^(?![0-9+\-\{\(\\A-Za-z])/g, '\\widehat{$1}');
+                    o = o.replace(/([A-Z])\^(?![0-9+\-\{\(\\A-Za-z])/g, '\\widehat{$1}');
                     o = o.replace(/\bÂ\b/g, '\\widehat{A}');
                     o = o.replace(/\bÊ\b/g, '\\widehat{E}');
                     o = o.replace(/\bB̂\b/g, '\\widehat{B}');
