@@ -23094,11 +23094,11 @@ function parseExamRichLines(richLines) {
                 bar = document.createElement('div');
                 bar.id = 'teacher-peek-banner';
                 bar.className = 'no-print';
-                bar.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);color:#fff;padding:8px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(49,46,129,.38);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;max-width:94vw;flex-wrap:wrap;justify-content:center;border:1.5px solid rgba(255,255,255,.35);';
+                bar.style.cssText = 'position:fixed;bottom:calc(62px + env(safe-area-inset-bottom, 0px));left:10px;z-index:99999;background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);color:#fff;padding:6px 10px;border-radius:999px;box-shadow:0 6px 20px rgba(49,46,129,.38);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;max-width:calc(100vw - 20px);border:1.5px solid rgba(255,255,255,.35);';
                 document.body.appendChild(bar);
             }
-            bar.innerHTML = '<span>🔍 ĐANG XEM NHƯ HS: <b>' + _escHtml(name) + '</b> (' + _escHtml(clsName || '—') + (code ? ' · ' + _escHtml(code) : '') + ')</span>' +
-                '<button type="button" onclick="exitTeacherPeek()" style="background:#fff;color:#312e81;border:none;border-radius:999px;padding:4px 12px;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap;">↩️ Quay lại Giáo viên</button>';
+            bar.innerHTML = '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;">🔍 HS: <b>' + _escHtml(name) + '</b></span>' +
+                '<button type="button" onclick="exitTeacherPeek()" style="background:#fff;color:#312e81;border:none;border-radius:999px;padding:4px 10px;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;flex-shrink:0;">↩️ Về GV</button>';
 
             try { if (typeof syncUserInfoToHome === 'function') syncUserInfoToHome(name, clsName, 'HS'); } catch (e) {}
             try { if (typeof applyRolePermissionsUI === 'function') applyRolePermissionsUI('HS'); } catch (e) {}
@@ -40472,11 +40472,17 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '</div>' +
                   '</div>'
                 : (loadingCloud ? '<div style="font-size:12.5px;font-weight:700;color:#64748b;">⏳ Đang đồng bộ đề...</div>' : '')) +
-            '<div style="display:flex;flex-direction:column;gap:10px;">' +
-                subjPills +
-                gradeFilterHtml +
-                schoolFilterHtml +
-            '</div>' +
+            '<details id="epm-filter-details" style="margin:0;">' +
+                '<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12.5px;font-weight:800;color:#334155;user-select:none;">' +
+                    '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔍 Bộ lọc: <b style="color:#0f766e;">' + (curSubj === 'all' ? 'Tất cả môn' : esc(curSubj)) + '</b>' + (curGrade !== 'all' ? ' · Khối ' + esc(curGrade) : '') + (curSchool !== 'all' ? ' · <span style="color:#4f46e5;">' + esc(curSchool) + '</span>' : '') + '</span>' +
+                    '<span style="font-size:11.5px;color:#4f46e5;white-space:nowrap;flex-shrink:0;">Mở / Gấp gọn ▾</span>' +
+                '</summary>' +
+                '<div style="display:flex;flex-direction:column;gap:10px;padding-top:10px;">' +
+                    subjPills +
+                    gradeFilterHtml +
+                    schoolFilterHtml +
+                '</div>' +
+            '</details>' +
         '</div>';
 
         var addFormHtml = '';
