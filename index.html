@@ -1172,7 +1172,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
   .lv-g.c2{grid-template-columns:minmax(0,1fr)!important}
   .lv-o{font-size:15.5px;padding:9px 10px}
 }
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&amp;display=swap&amp;subset=vietnamese"><style id="code99-css">#c99-wrap{position:relative;width:80px;margin:0 auto 2px;flex:none;text-align:center}#c99-ring{position:relative;width:76px;height:76px;margin:0 auto;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(37,99,235,.35);background:linear-gradient(135deg,#6366f1,#2563eb);color:#fff;font-weight:900;font-size:28px;display:flex;align-items:center;justify-content:center;overflow:hidden}#c99-ring img{width:100%;height:100%;object-fit:cover;display:block}#c99-in{position:absolute;left:0;top:0;width:76px;height:76px;margin:0;padding:0;opacity:0;cursor:pointer;border-radius:50%;z-index:3;font-size:0}#c99-cam{position:absolute;right:2px;bottom:2px;width:24px;height:24px;border-radius:50%;background:#2563eb;color:#fff;border:2px solid #fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}#c99-cam.ok{background:#059669}#c99-cam.bad{background:#d97706}body.layout-portrait:not(.printing-a4) #c99-wrap{width:auto;display:flex;align-items:center;gap:6px;margin:0}body.layout-portrait:not(.printing-a4) #c99-ring{width:40px;height:40px;font-size:15px;border-width:2px;margin:0}body.layout-portrait:not(.printing-a4) #c99-in{width:40px;height:40px}body.layout-portrait:not(.printing-a4) #c99-cam{display:none}</style>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=Dancing+Script:wght@500;600;700&amp;family=Patrick+Hand&amp;family=Roboto:wght@400;700&amp;display=swap&amp;subset=vietnamese"><style id="code99-css">#c99-wrap{position:relative;width:80px;margin:0 auto 2px;flex:none;text-align:center}#c99-ring{position:relative;width:76px;height:76px;margin:0 auto;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(37,99,235,.35);background:linear-gradient(135deg,#6366f1,#2563eb);color:#fff;font-weight:900;font-size:28px;display:flex;align-items:center;justify-content:center;overflow:hidden}#c99-ring img{width:100%;height:100%;object-fit:cover;display:block}#c99-in{position:absolute;left:0;top:0;width:76px;height:76px;margin:0;padding:0;opacity:0;cursor:pointer;border-radius:50%;z-index:3;font-size:0}#c99-cam{position:absolute;right:2px;bottom:2px;width:24px;height:24px;border-radius:50%;background:#2563eb;color:#fff;border:2px solid #fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}#c99-cam.ok{background:#059669}#c99-cam.bad{background:#d97706}body.layout-portrait:not(.printing-a4) #c99-wrap{width:auto;display:flex;align-items:center;gap:6px;margin:0}body.layout-portrait:not(.printing-a4) #c99-ring{width:40px;height:40px;font-size:15px;border-width:2px;margin:0}body.layout-portrait:not(.printing-a4) #c99-in{width:40px;height:40px}body.layout-portrait:not(.printing-a4) #c99-cam{display:none}</style>
 <link id="luxury-edtech-theme" rel="stylesheet" href="luxury-theme.css">
 
     <style id="student-modern-ui">
@@ -37611,15 +37611,16 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (item.v === '✓' || item.v === '✕ Sai') {
                 drawSoftGradeMark(ctx, item.v, item.x * W, item.y * H, fs, item.c || '#dc2626');
             } else {
-                var fMap = {
-                    sans: 'Roboto, Arial, sans-serif',
-                    serif: '"Times New Roman", Georgia, serif',
-                    hand: '"Segoe Script", "Comic Sans MS", cursive',
-                    mono: '"Courier New", Consolas, monospace'
-                };
-                var fontStack = fMap[item.f || 'sans'] || fMap.sans;
-                ctx.font = '800 ' + fs + 'px ' + fontStack;
+                var fk = item.f || 'sans';
+                var isHand = (fk === 'hand' || fk === 'cursive');
+                var fw = isHand ? '600' : '700';
+                ctx.font = fw + ' ' + fs + 'px ' + pgFontCss(fk);
                 ctx.fillStyle = item.c || '#dc2626';
+                ctx.globalAlpha = isHand ? 0.90 : 0.96;
+                if (isHand) {
+                    ctx.shadowColor = item.c || '#dc2626';
+                    ctx.shadowBlur = 0.6;
+                }
                 ctx.textBaseline = (item.tb === 'top') ? 'top' : 'middle';
                 var lines = String(item.v || '').split('\n');
                 lines.forEach(function (ln, idx) {
@@ -37713,7 +37714,8 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var fMap = {
             sans: 'Roboto, Arial, sans-serif',
             serif: '"Times New Roman", Georgia, serif',
-            hand: '"Segoe Script", "Comic Sans MS", cursive',
+            hand: '"Caveat", "Patrick Hand", "Segoe Script", cursive',
+            cursive: '"Dancing Script", "Segoe Script", cursive',
             mono: '"Courier New", Consolas, monospace'
         };
         return fMap[f || 'sans'] || fMap.sans;
@@ -37724,22 +37726,25 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var cw = drawCanvas.width || 800;
         var ch = drawCanvas.height || 1000;
         var ctx = drawCanvas.getContext('2d');
+        var pad = Math.max(22, Math.round(cw * 0.02));
         for (var i = items.length - 1; i >= 0; i--) {
             var it = items[i];
             if (!it || it.t !== 'txt' || it.v === '✓' || it.v === '✕ Sai') continue;
+            var fk = it.f || 'sans';
+            var isHand = (fk === 'hand' || fk === 'cursive');
             var fs = Math.max(8, Math.round((it.s || 0.024) * cw));
             ctx.save();
-            ctx.font = '800 ' + fs + 'px ' + pgFontCss(it.f);
+            ctx.font = (isHand ? '600 ' : '700 ') + fs + 'px ' + pgFontCss(fk);
             var lines = String(it.v || '').split('\n');
             var maxW = 0;
             for (var li = 0; li < lines.length; li++) {
                 maxW = Math.max(maxW, ctx.measureText(lines[li] || ' ').width);
             }
             ctx.restore();
-            var x0 = it.x * cw - 10;
-            var y0 = (it.tb === 'top' ? it.y * ch : it.y * ch - fs * 0.6) - 10;
-            var x1 = it.x * cw + Math.max(40, maxW) + 12;
-            var y1 = (it.tb === 'top' ? it.y * ch : it.y * ch - fs * 0.6) + Math.max(1, lines.length) * (fs * 1.25) + 10;
+            var x0 = it.x * cw - pad;
+            var y0 = (it.tb === 'top' ? it.y * ch : it.y * ch - fs * 0.6) - pad;
+            var x1 = it.x * cw + Math.max(48, maxW) + pad;
+            var y1 = (it.tb === 'top' ? it.y * ch : it.y * ch - fs * 0.6) + Math.max(1, lines.length) * (fs * 1.25) + pad;
             var px = nx * cw, py = ny * ch;
             if (px >= x0 && px <= x1 && py >= y0 && py <= y1) return it;
         }
@@ -37814,11 +37819,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
         var bar = document.createElement('div');
         bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px 4px 5px;margin-bottom:3px;border-bottom:1px solid #cbd5e1;cursor:grab;user-select:none;touch-action:none;background:#f8fafc;border-radius:7px 7px 0 0;';
         bar.innerHTML =
-            '<span style="font-size:11px;font-weight:900;color:#1e40af;padding:0 4px;">✥ Kéo</span>' +
+            '<span style="font-size:11px;font-weight:900;color:#1e40af;padding:0 4px;">✥ Kéo di chuyển</span>' +
             '<select class="pg-tb-font" style="font-size:11px;font-weight:700;padding:2px 4px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;cursor:pointer;">' +
-                '<option value="sans">Không chân</option>' +
+                '<option value="hand">✍️ Viết tay tự nhiên</option>' +
+                '<option value="cursive">🖋️ Viết tay nét nghiêng</option>' +
+                '<option value="sans">Không chân (Roboto)</option>' +
                 '<option value="serif">Có chân (Times)</option>' +
-                '<option value="hand">Chữ viết tay</option>' +
                 '<option value="mono">Đơn cách</option>' +
             '</select>' +
             '<button type="button" class="pg-tb-sm" title="Thu nhỏ chữ" style="padding:2px 7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;font-size:11px;font-weight:900;cursor:pointer;">A−</button>' +
@@ -37851,10 +37857,12 @@ function enHeader(doc, cfg, ver, withAns, total) {
         function syncBoxStyle() {
             var dispW = dc.getBoundingClientRect().width || dc.width || 600;
             var pxFs = Math.max(9, Math.round(st.s * dispW));
+            var isHand = (st.f === 'hand' || st.f === 'cursive');
             box.style.left = (st.x * 100) + '%';
             box.style.top = (st.y * 100) + '%';
             ta.style.fontSize = pxFs + 'px';
             ta.style.fontFamily = pgFontCss(st.f);
+            ta.style.fontWeight = isHand ? '600' : '700';
             ta.style.color = st.c;
             ta.style.height = 'auto';
             ta.style.height = Math.max(pxFs * 1.6, ta.scrollHeight) + 'px';
@@ -37874,17 +37882,17 @@ function enHeader(doc, cfg, ver, withAns, total) {
             commitActiveTextBox();
         };
 
-        // Kéo di chuyển hộp nhận xét
+        // Kéo di chuyển hộp nhận xét (từ thanh trên hoặc viền hộp)
         var dragPtr = null, dragStart = null;
-        bar.addEventListener('pointerdown', function (ev) {
-            if (ev.target.closest('button, select')) return;
+        box.addEventListener('pointerdown', function (ev) {
+            if (ev.target === ta || ev.target === resizeHandle || ev.target.closest('button, select')) return;
             ev.preventDefault();
             dragPtr = ev.pointerId;
-            try { bar.setPointerCapture(ev.pointerId); } catch (e) {}
+            try { box.setPointerCapture(ev.pointerId); } catch (e) {}
             dragStart = { cx: ev.clientX, cy: ev.clientY, x: st.x, y: st.y };
             bar.style.cursor = 'grabbing';
         });
-        bar.addEventListener('pointermove', function (ev) {
+        box.addEventListener('pointermove', function (ev) {
             if (dragPtr !== ev.pointerId || !dragStart) return;
             var r = cObj.wrap.getBoundingClientRect();
             st.x = Math.max(0, Math.min(0.92, dragStart.x + (ev.clientX - dragStart.cx) / (r.width || 1)));
@@ -37895,9 +37903,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
             if (dragPtr !== ev.pointerId) return;
             dragPtr = null; dragStart = null;
             bar.style.cursor = 'grab';
+            try { box.releasePointerCapture(ev.pointerId); } catch (e) {}
         };
-        bar.addEventListener('pointerup', endDrag);
-        bar.addEventListener('pointercancel', endDrag);
+        box.addEventListener('pointerup', endDrag);
+        box.addEventListener('pointercancel', endDrag);
 
         // Kéo góc phải dưới để thu nhỏ / phóng to cỡ chữ trực tiếp
         var rsPtr = null, rsStart = null;
@@ -38031,9 +38040,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
             ];
         }
 
+        var _suppressNextCtx = false;
         drawCanvas.addEventListener('contextmenu', function (ev) {
             if (G.readOnly) return;
             ev.preventDefault();
+            if (_suppressNextCtx) { _suppressNextCtx = false; return; }
             var pt = getNorm(ev);
             var hitTxt = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
             if (hitTxt) {
@@ -38049,7 +38060,6 @@ function enHeader(doc, cfg, ver, withAns, total) {
         drawCanvas.addEventListener('pointerdown', function (ev) {
             if (G.readOnly) return;
             if (G.inputMode === 'penOnly' && ev.pointerType !== 'pen') return;
-            if (ev.button && ev.button !== 0) return;
 
             var pt = getNorm(ev);
             var key = String(pageNo);
@@ -38057,8 +38067,23 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
             if (_activeMarkAdjuster) closeMarkAdjuster();
 
+            // Chuột phải giữ để kéo di chuyển chữ hoặc nét tích ở mọi công cụ
+            if (ev.button === 2) {
+                var rTxt = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
+                var rMark = !rTxt ? findMarkItemAt(pageNo, pt[0], pt[1], drawCanvas) : null;
+                var rHit = rTxt || rMark;
+                if (rHit) {
+                    ev.preventDefault();
+                    activePtrId = ev.pointerId;
+                    try { drawCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+                    dragItemState = { item: rHit, isMark: !!rMark, isRight: true, sx: pt[0], sy: pt[1], ox: rHit.x, oy: rHit.y, moved: false };
+                }
+                return;
+            }
+
+            if (ev.button && ev.button !== 0) return;
+
             if (G.tool === 'pan') {
-                if (ev.pointerType !== 'mouse') return;
                 var panTxt = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
                 var panMark = !panTxt ? findMarkItemAt(pageNo, pt[0], pt[1], drawCanvas) : null;
                 var panHit = panTxt || panMark;
@@ -38071,6 +38096,18 @@ function enHeader(doc, cfg, ver, withAns, total) {
             }
 
             ev.preventDefault();
+
+            if (G.tool === 'move') {
+                var mvTxt = findTextItemAt(pageNo, pt[0], pt[1], drawCanvas);
+                var mvMark = !mvTxt ? findMarkItemAt(pageNo, pt[0], pt[1], drawCanvas) : null;
+                var mvHit = mvTxt || mvMark;
+                if (mvHit) {
+                    activePtrId = ev.pointerId;
+                    try { drawCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+                    dragItemState = { item: mvHit, isMark: !!mvMark, sx: pt[0], sy: pt[1], ox: mvHit.x, oy: mvHit.y, moved: false };
+                }
+                return;
+            }
 
             if (G.tool === 'eraser') {
                 activePtrId = ev.pointerId;
@@ -38156,7 +38193,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
 
         drawCanvas.addEventListener('pointermove', function (ev) {
-            if (activePtrId !== ev.pointerId) return;
+            if (activePtrId !== ev.pointerId) {
+                if (!G.readOnly && (G.tool === 'move' || G.tool === 'txt' || G.tool === 'check' || G.tool === 'cross')) {
+                    var hpt = getNorm(ev);
+                    var over = findTextItemAt(pageNo, hpt[0], hpt[1], drawCanvas) || findMarkItemAt(pageNo, hpt[0], hpt[1], drawCanvas);
+                    drawCanvas.style.cursor = over ? 'move' : (G.tool === 'move' ? 'default' : (G.tool === 'txt' ? 'text' : 'crosshair'));
+                }
+                return;
+            }
             ev.preventDefault();
             var pt = getNorm(ev);
             if (dragItemState) {
@@ -38164,6 +38208,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 var dy = pt[1] - dragItemState.sy;
                 if (!dragItemState.moved && Math.hypot(dx, dy) > 0.004) {
                     dragItemState.moved = true;
+                    if (dragItemState.isRight) _suppressNextCtx = true;
                     if (dragItemState.lpTimer) { clearTimeout(dragItemState.lpTimer); dragItemState.lpTimer = null; }
                 }
                 if (dragItemState.moved) {
@@ -38193,7 +38238,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 var ds = dragItemState;
                 dragItemState = null;
                 if (ds.lpTimer) { clearTimeout(ds.lpTimer); ds.lpTimer = null; }
-                if (!ds.moved && !ds.longOpened) {
+                if (!ds.moved && !ds.longOpened && !ds.isRight) {
                     if (!ds.isMark) {
                         openInlineTextBox(pageNo, ds.item, ds.item.x, ds.item.y);
                     } else if (G.tool === 'check') {
@@ -38350,6 +38395,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                 '<button type="button" data-pg-tool="check" class="pg-tbtn" style="color:#f87171;font-weight:900" title="Chạm 1 lần = ✓ Đúng (màu đỏ) · Chạm đúng vào dấu = đổi ✕ Sai">✓</button>' +
                 '<button type="button" data-pg-tool="cross" class="pg-tbtn" style="color:#fb7185;font-weight:900" title="Đóng dấu ✕ Sai">✕ Sai</button>' +
                 '<button type="button" data-pg-tool="txt" class="pg-tbtn" title="Viết chữ">T</button>' +
+                '<button type="button" data-pg-tool="move" class="pg-tbtn" title="Di chuyển & sửa chữ / dấu tích">✥ Di chuyển</button>' +
                 '<button type="button" data-pg-tool="eraser" class="pg-tbtn" title="Tẩy nét">🧹</button>' +
                 '<button type="button" data-pg-tool="pan" class="pg-tbtn" title="Cuộn trang">🖐️</button>' +
                 '<span class="pg-sep"></span>' +
