@@ -37796,17 +37796,42 @@ function enHeader(doc, cfg, ver, withAns, total) {
         redrawPage(ed.pageNo);
     }
 
+    var _pgDefaultQuickNotes = [
+        'Làm tốt!',
+        'Trình bày sạch đẹp',
+        'Làm tắt quá, cần trình bày rõ!',
+        'Cẩn thận tính toán',
+        'Cân bằng phương trình sai',
+        'Sai công thức hóa học',
+        'Thiếu đơn vị',
+        'Xem lại bài!'
+    ];
+    function getPgQuickNotes() {
+        try {
+            var raw = localStorage.getItem('pg_quick_notes_v1');
+            if (raw) {
+                var arr = JSON.parse(raw);
+                if (Array.isArray(arr) && arr.length) return arr;
+            }
+        } catch (e) {}
+        return _pgDefaultQuickNotes.slice();
+    }
+    function savePgQuickNotes(arr) {
+        try { localStorage.setItem('pg_quick_notes_v1', JSON.stringify(arr)); } catch (e) {}
+    }
+
     function openInlineTextBox(pageNo, existingItem, nx, ny) {
         commitActiveTextBox();
         var cObj = G.canvases[pageNo];
         if (!cObj || !cObj.wrap || !cObj.drawCanvas) return;
         var dc = cObj.drawCanvas;
+        var lastSt = G.lastTxtStyle || { s: 0.024 * (G.sizeMul || 1), f: 'hand', c: '#dc2626' };
         var st = {
             x: existingItem ? existingItem.x : Math.max(0.02, Math.min(0.82, nx)),
             y: existingItem ? existingItem.y : Math.max(0.02, Math.min(0.90, ny)),
-            s: existingItem ? (existingItem.s || 0.024) : (0.024 * (G.sizeMul || 1)),
-            f: existingItem ? (existingItem.f || 'sans') : 'sans',
-            c: existingItem ? (existingItem.c || '#dc2626') : '#dc2626'
+            s: existingItem ? (existingItem.s || 0.024) : lastSt.s,
+            f: existingItem ? (existingItem.f || 'sans') : lastSt.f,
+            c: existingItem ? (existingItem.c || '#dc2626') : lastSt.c
         };
         if (existingItem) {
             existingItem._editing = true;
@@ -37846,9 +37871,63 @@ function enHeader(doc, cfg, ver, withAns, total) {
         resizeHandle.style.cssText = 'position:absolute;right:-6px;bottom:-6px;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:nwse-resize;touch-action:none;box-shadow:0 2px 6px rgba(0,0,0,0.3);';
         resizeHandle.textContent = '↘';
 
+        var quickBar = document.createElement('div');
+        quickBar.style.cssText = 'position:absolute;left:0;top:calc(100% + 6px);width:max-content;max-width:340px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px;border:1px solid #cbd5e1;border-radius:10px;background:rgba(248,250,252,0.97);box-shadow:0 8px 20px rgba(15,23,42,0.22);z-index:26;';
+
+        function renderQuickBar() {
+            var notes = getPgQuickNotes();
+            quickBar.innerHTML = '';
+            notes.forEach(function (nt, idx) {
+                var wrapChip = document.createElement('span');
+                wrapChip.style.cssText = 'display:inline-flex;align-items:center;background:#fff;border:1px solid #cbd5e1;border-radius:99px;overflow:hidden;';
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = nt;
+                btn.style.cssText = 'border:none;background:transparent;padding:3px 8px;font-size:11px;font-weight:700;color:#0f172a;cursor:pointer;text-align:left;';
+                btn.onclick = function () {
+                    ta.value = ta.value.trim() ? (ta.value.replace(/\s+$/, '') + '\n' + nt) : nt;
+                    syncBoxStyle();
+                    ta.focus();
+                };
+                var del = document.createElement('button');
+                del.type = 'button';
+                del.textContent = '×';
+                del.title = 'Xóa mẫu này';
+                del.style.cssText = 'border:none;border-left:1px solid #e2e8f0;background:#f8fafc;padding:3px 5px;font-size:11px;font-weight:900;color:#94a3b8;cursor:pointer;';
+                del.onclick = function (ev) {
+                    ev.stopPropagation();
+                    var arr = getPgQuickNotes();
+                    arr.splice(idx, 1);
+                    savePgQuickNotes(arr);
+                    renderQuickBar();
+                };
+                wrapChip.appendChild(btn);
+                wrapChip.appendChild(del);
+                quickBar.appendChild(wrapChip);
+            });
+            var addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.textContent = '+ Lưu mẫu';
+            addBtn.title = 'Lưu câu đang gõ vào danh sách mẫu nhanh';
+            addBtn.style.cssText = 'border:1px dashed #2563eb;background:#eff6ff;color:#1d4ed8;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;';
+            addBtn.onclick = function () {
+                var cur = (ta.value || '').trim();
+                if (!cur) { ta.focus(); return; }
+                var arr = getPgQuickNotes();
+                if (arr.indexOf(cur) === -1) {
+                    arr.unshift(cur);
+                    savePgQuickNotes(arr);
+                    renderQuickBar();
+                }
+            };
+            quickBar.appendChild(addBtn);
+        }
+        renderQuickBar();
+
         box.appendChild(bar);
         box.appendChild(ta);
         box.appendChild(resizeHandle);
+        box.appendChild(quickBar);
         cObj.wrap.appendChild(box);
 
         var fontSel = bar.querySelector('.pg-tb-font');
@@ -37866,8 +37945,14 @@ function enHeader(doc, cfg, ver, withAns, total) {
             ta.style.color = st.c;
             ta.style.height = 'auto';
             ta.style.height = Math.max(pxFs * 1.35, ta.scrollHeight) + 'px';
-            if (st.y < 0.09) { bar.style.bottom = 'auto'; bar.style.top = 'calc(100% + 6px)'; }
-            else { bar.style.top = 'auto'; bar.style.bottom = 'calc(100% + 6px)'; }
+            if (st.y < 0.09) {
+                bar.style.bottom = 'auto'; bar.style.top = 'calc(100% + 6px)';
+                quickBar.style.top = 'calc(100% + 44px)';
+            } else {
+                bar.style.top = 'auto'; bar.style.bottom = 'calc(100% + 6px)';
+                quickBar.style.top = 'calc(100% + 6px)';
+            }
+            G.lastTxtStyle = { s: st.s, f: st.f, c: st.c };
         }
         syncBoxStyle();
 
