@@ -7830,6 +7830,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             str = str.replace(/\\\(([\s\S]+?)\\\)/g, (_, tex) => renderLatexChunk(tex, false));
 
             // 3. Xử lý các lệnh LaTeX rời bên ngoài dấu $ (nếu có)
+            str = str.replace(/\\{0,2}\s*\[\s*-?\d+(?:\.\d+)?\s*(?:pt|px|em|rem|ex|cm|mm|in)\s*\]/gi, '');
+            str = str.replace(/([ \t])--([ \t])/g, '$1–$2');
+            str = str.replace(/([^\s\-–—<>!])--(?=[^\s\-–—<>])/g, '$1-');
             str = str.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span class="num">$1</span><span class="den">$2</span></span>');
             str = str.replace(/\\sqrt\[([^\[\]]+)\]\{([^{}]+)\}/g, '<sup>$1</sup>√($2)');
             str = str.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
@@ -7853,6 +7856,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             str = str.replace(/10\s*([\-\−\–]\d+)/g, '10<sup>$1</sup>');
             str = str.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
             str = str.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+            str = str.replace(/(\[?[A-Za-z0-9()]+(?:<sub>[^<]+<\/sub>|<sup>[^<]+<\/sup>)+[A-Za-z0-9()]*\]?)/g, '<span style="white-space:nowrap">$1</span>');
+            str = str.replace(/\s*([→⇌])\s*\(([^()\n]{1,40})\)\s*/g, (m, arr, cond) => {
+                if (!/t°|°C|xt|xúc tác|enzyme|men|as|ánh sáng|diệp lục|H<sub>2<\/sub>SO<sub>4<\/sub>|HCl|HNO<sub>3<\/sub>|NaOH|KOH|Ni|Pt|Pd|Fe|Al<sub>2<\/sub>O<sub>3<\/sub>|đp|điện phân|nhiệt độ|\bp\b/i.test(cond)) return m;
+                return ` <span class="chem-arrow-cond"><span class="chem-cond">${cond.trim()}</span><span class="chem-arr">${arr === '⇌' ? '⇌' : '⟶'}</span></span> `;
+            });
 
             // [CODE115] Ảnh đứng riêng 1 dòng trong câu hỏi -> căn giữa
             if (fmtOpts && fmtOpts.center) {
@@ -44548,6 +44556,9 @@ body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn .sp-pf-dot {
         padding: 0 13px !important;
     }
 }
+.chem-arrow-cond { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 4px; }
+.chem-arrow-cond .chem-cond { font-size: 0.72em; font-weight: 700; white-space: nowrap; margin-bottom: -2px; }
+.chem-arrow-cond .chem-arr { font-size: 1.05em; line-height: 0.9; }
 </style>
 <script id="batch-word-import-js">
 (function () {
