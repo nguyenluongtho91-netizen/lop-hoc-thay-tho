@@ -7944,8 +7944,9 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             wrapper.style.zoom = String(finalScale);
             wrapper.style.transform = 'none';
             wrapper.style.left = (offsetX / finalScale) + 'px';
-            // [CODE34] iOS cuộn trang khi bật bàn phím: đặt khung bám đúng đầu vùng nhìn thấy
-            wrapper.style.top = (portrait && typing && vvp ? Math.max(0, Math.round(vvp.offsetTop)) : (offsetY / finalScale)) + 'px';
+            // [CODE34] Màn hình dọc (iOS/Android): luôn bám sát đỉnh top: 0px, không đẩy khung xuống theo vvp.offsetTop gây khoảng trống phía trên
+            wrapper.style.top = (portrait ? 0 : (offsetY / finalScale)) + 'px';
+            if (portrait && window.scrollY > 0) { try { window.scrollTo(0, 0); } catch (e) {} }
             document.body.classList.toggle('kb-typing', Boolean(portrait && typing));
             document.body.classList.toggle('kb-form', Boolean(portrait && typingForm));   // [CODE78]
 
@@ -32569,6 +32570,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         return evalEffectivePrint(topicId, perm).ok;
     }
     function toggleTopicPrint(topicId) {
+        if (typeof isStudentMode !== 'undefined' && isStudentMode) return Promise.resolve(false);
         if (!topicId) return Promise.resolve(false);
         var cur = evalEffectivePrint(topicId, perm).ok;
         var next = !cur;
@@ -42684,6 +42686,7 @@ body:not(.is-student) #left-sidebar #c99-cam {
 </style>
 <script id="gv-mobile-tools-js">
 window.openGvMobileTools = function () {
+    if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
     var old = document.getElementById('gv-mobile-tools-modal');
     if (old) { old.remove(); return; }
     var items = [
