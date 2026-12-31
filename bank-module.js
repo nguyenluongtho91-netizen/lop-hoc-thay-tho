@@ -2712,7 +2712,7 @@
                 for (var bi = 0; bi < todo.length; bi += batchSz) {
                     var chunk = todo.slice(bi, bi + batchSz);
                     status('✨ Đang soạn giải chi tiết: ' + done + '/' + todo.length + ' câu...');
-                    var prompt = 'Hãy viết LỜI GIẢI CHI TIẾT, ĐÚNG, TRÌNH BÀY ĐẸP RÕ RÀNG TỪNG BƯỚC (gạch đầu dòng, xuống dòng mạch lạc, công thức toán/hóa đặt trong $...$) cho các câu sau. Trả về JSON array [{"i":0,"solution":"..."}]. TUYỆT ĐỐI giữ đúng đáp án đã cho. TUYỆT ĐỐI KHÔNG viết lời chào hỏi, KHÔNG xưng "Chào các em", KHÔNG ghi "Thầy Thọ", KHÔNG ghi "Câu 0" hay "Hôm nay thầy sẽ..." — đi thẳng vào lời giải chi tiết.\n\n' +
+                    var prompt = 'Hãy viết LỜI GIẢI NGẮN GỌN, ĐÚNG, SÚC TÍCH, DỄ HIỂU, đi thẳng vào trọng tâm từng bước (không dài dòng cầu kì, công thức toán/hóa đặt trong $...$). Trả về JSON array [{"i":0,"solution":"..."}]. TUYỆT ĐỐI giữ đúng đáp án đã cho. TUYỆT ĐỐI KHÔNG dùng dấu ** hoặc * (Markdown), KHÔNG viết lời chào hỏi, KHÔNG xưng "Chào các em", KHÔNG ghi "Thầy Thọ" hay "Câu 0".\n\n' +
                         chunk.map(function (it, ci) {
                             var qq = it.q;
                             var ans = qq.type === 'mc' ? ('Đáp án: ' + (qq.correct || '')) : (qq.type === 'sa' ? ('Đáp án: ' + (qq.shortAnswer || '')) : ('Đáp án: ' + JSON.stringify(qq.tfAnswers || [])));
@@ -2741,6 +2741,7 @@
                                             if (qs1[target.idx]) {
                                                 qs1[target.idx].solution = String(item.solution)
                                                     .replace(/^(?:\s*(?:Chào các em[^\n]*|Hôm nay[^\n]*|Thầy Thọ[^\n]*|Hướng dẫn giải chi tiết[^\n]*)\n*)+/gi, '')
+                                                    .replace(/\*\*([^*]+)\*\*/g, '$1')
                                                     .trim();
                                                 touchedKeys[target.key] = qs1;
                                                 done++;
