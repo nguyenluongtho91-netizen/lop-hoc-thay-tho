@@ -11,7 +11,7 @@
         ['Toán', '🧮', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ['Tiếng Việt', '📖', [1, 2, 3, 4, 5]],
         ['Tiếng Anh', '🔤', [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ['Đạo đức', '🌱', [1, 2, 3, 4, 5]], ['Giáo dục công dân', '⚖️', [6, 7, 8, 9]],
         ['Tự nhiên và Xã hội', '🌿', [1, 2, 3]], ['Khoa học', '🔬', [4, 5]], ['Khoa học tự nhiên', '🧪', [6, 7, 8, 9]],
-        ['Lịch sử và Địa lí', '🗺️', [4, 5, 6, 7, 8, 9]], ['Vật lí', '⚛️', [6, 7, 8, 9, 10, 11, 12]], ['Hóa học', '⚗️', [6, 7, 8, 9, 10, 11, 12]], ['Sinh học', '🧬', [6, 7, 8, 9, 10, 11, 12]],
+        ['Lịch sử và Địa lí', '🗺️', [4, 5, 6, 7, 8, 9]], ['Vật lí', '⚛️', [6, 7, 8, 9, 10, 11, 12]], ['Hóa học', '⚗️', [6, 7, 8, 9, 10, 11, 112, 12]], ['Sinh học', '🧬', [6, 7, 8, 9, 10, 11, 12]],
         ['Lịch sử', '🏛️', [6, 7, 8, 9, 10, 11, 12]], ['Địa lí', '🌏', [6, 7, 8, 9, 10, 11, 12]], ['Giáo dục kinh tế và pháp luật', '⚖️', [10, 11, 12]],
         ['Tin học', '💻', [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ['Công nghệ', '🔧', [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
         ['Giáo dục quốc phòng và an ninh', '🛡️', [10, 11, 12]],
@@ -61,6 +61,8 @@
         'Hóa học|10': '#Chương 1: Cấu tạo nguyên tử|Bài 1: Thành phần của nguyên tử|Bài 2: Nguyên tố hóa học|Bài 3: Cấu trúc lớp vỏ electron nguyên tử|#Chương 2: Bảng tuần hoàn các nguyên tố hóa học|Bài 4: Cấu tạo bảng tuần hoàn|Bài 5: Xu hướng biến đổi tính chất|Bài 6: Định luật tuần hoàn và ý nghĩa|#Chương 3: Liên kết hóa học|Bài 7: Liên kết ion|Bài 8: Liên kết cộng hóa trị|Bài 9: Liên kết hydrogen và tương tác van der Waals|#Chương 4: Phản ứng oxi hóa - khử|Bài 10: Phản ứng oxi hóa - khử|#Chương 5: Năng lượng hóa học|Bài 11: Biến thiên enthalpy của phản ứng|#Chương 6: Tốc độ phản ứng hóa học|Bài 12: Tốc độ phản ứng hóa học|#Chương 7: Nguyên tố nhóm Halogen|Bài 13: Nhóm halogen|Bài 14: Hydrogen halide và hydrohalic acid',
 
         'Hóa học|11': '#Chương 1: Cân bằng hoá học|Bài 1: Khái niệm về cân bằng hoá học|Bài 2: Cân bằng trong dung dịch nước|#Chương 2: Nitrogen - Sulfur|Bài 4: Nitrogen|Bài 5: Ammonia • Muối ammonium|Bài 6: Một số hợp chất của nitrogen với oxygen|Bài 7: Sulfur và sulfur dioxide|Bài 8: Sulfuric acid và muối sulfate|#Chương 3: Đại cương về hoá học hữu cơ|Bài 10: Hợp chất hữu cơ và hoá học hữu cơ|Bài 11: Phương pháp tách biệt và tinh chế hợp chất hữu cơ|Bài 12: Công thức phân tử hợp chất hữu cơ|Bài 13: Cấu tạo hoá học hợp chất hữu cơ|#Chương 4: Hydrocarbon|Bài 15: Alkane|Bài 16: Hydrocarbon không no|Bài 17: Arene (Hydrocarbon thơm)|#Chương 5: Dẫn xuất halogen - Alcohol - Phenol|Bài 19: Dẫn xuất halogen|Bài 20: Alcohol|Bài 21: Phenol|#Chương 6: Hợp chất carbonyl - Carboxylic acid|Bài 22: Hợp chất carbonyl|Bài 23: Carboxylic acid',
+
+        'Hóa học|112': '#Chương 1: Ester - Lipid|Bài 1: Ester - Lipid|Bài 2: Xà phòng và chất giặt rửa|#Chương 2: Carbohydrate|Bài 3: Glucose và Fructose|Bài 4: Saccharose và Maltose|Bài 5: Tinh bột và Cellulose|#Chương 3: Hợp chất chứa nitrogen|Bài 6: Amine|Bài 7: Amino acid và Peptide|Bài 8: Protein và Enzyme|#Chương 4: Polymer|Bài 9: Đại cương về polymer|Bài 10: Vật liệu polymer|#Chương 5: Pin điện và điện phân|Bài 11: Thế điện cực và nguồn điện hóa học|Bài 12: Điện phân|#Chương 6: Đại cương về kim loại|Bài 13: Cấu tạo và tính chất của kim loại|Bài 14: Hợp kim và sự ăn mòn kim loại|Bài 15: Tách kim loại và phương pháp điều chế|#Chương 7: Nguyên tố nhóm IA và IIA|Bài 16: Kim loại nhóm IA|Bài 17: Kim loại nhóm IIA|#Chương 8: Sơ lược về dãy kim loại chuyển tiếp thứ nhất và phức chất|Bài 18: Kim loại chuyển tiếp dãy thứ nhất|Bài 19: Phức chất',
 
         'Hóa học|12': '#Chương 1: Ester - Lipid|Bài 1: Ester - Lipid|Bài 2: Xà phòng và chất giặt rửa|#Chương 2: Carbohydrate|Bài 3: Glucose và Fructose|Bài 4: Saccharose và Maltose|Bài 5: Tinh bột và Cellulose|#Chương 3: Hợp chất chứa nitrogen|Bài 6: Amine|Bài 7: Amino acid và Peptide|Bài 8: Protein và Enzyme|#Chương 4: Polymer|Bài 9: Đại cương về polymer|Bài 10: Vật liệu polymer|#Chương 5: Pin điện và điện phân|Bài 11: Thế điện cực và nguồn điện hóa học|Bài 12: Điện phân|#Chương 6: Đại cương về kim loại|Bài 13: Cấu tạo và tính chất của kim loại|Bài 14: Hợp kim và sự ăn mòn kim loại|Bài 15: Tách kim loại và phương pháp điều chế|#Chương 7: Nguyên tố nhóm IA và IIA|Bài 16: Kim loại nhóm IA|Bài 17: Kim loại nhóm IIA|#Chương 8: Sơ lược về dãy kim loại chuyển tiếp thứ nhất và phức chất|Bài 18: Kim loại chuyển tiếp dãy thứ nhất|Bài 19: Phức chất|#Chuyên đề Ôn tập Kiến thức nền (Lớp 10 – 11)|Bài 20: Kiến thức nền Hóa học 10 (Liên kết, Nhiệt hóa học, Tốc độ, Halogen)|Bài 21: Kiến thức nền Hóa học 11 (Cân bằng, pH, N–S, Hữu cơ 11 & Phổ IR/MS)'
     };
@@ -594,7 +596,13 @@
             if (typeof render === 'function') render(true);
         }).catch(function () { alert('Lỗi xóa tài liệu.'); });
     }
-    function bkGradeLabel(g) { return (+g === 0) ? '🌱 CỦNG CỐ NỀN TẢNG' : ('Lớp ' + g); }
+    function bkGradeLabel(g, sj) {
+        var n = +g;
+        if (n === 0) return '🌱 CỦNG CỐ NỀN TẢNG';
+        if (n === 112) return '📘 Lớp 12 – Nền tảng';
+        if (n === 12 && String(sj || '').toLowerCase().replace(/hoá/g, 'hóa') === 'hóa học') return '🎯 Lớp 12 – Thi ĐH';
+        return 'Lớp ' + g;
+    }
     function gradesForSubject(subj) {
         var all = ((info(subj) && info(subj)[2]) || [6, 7, 8, 9, 10, 11, 12]).slice();
         var _slw = String(subj || '').toLowerCase().replace(/hoá/g, 'hóa');
@@ -602,10 +610,11 @@
         if (_hasZero && all.indexOf(0) < 0) all.unshift(0);
         if (!isStu()) return all;
         var pm = getEffectivePerms();
+        var has12 = function (list) { return Array.isArray(list) && list.indexOf(12) >= 0; };
         if (pm.gradeMode === 'all_grades') {
             return all;
         } else if (pm.gradeMode === 'custom_grades') {
-            return all.filter(function (g) { return g === 0 || pm.customGrades.indexOf(g) >= 0; });
+            return all.filter(function (g) { return g === 0 || (g === 112 && _slw === 'hóa học' && has12(pm.customGrades)) || pm.customGrades.indexOf(g) >= 0; });
         } else {
             // 'my_grade_only' = Mặc định: Học sinh thuộc các lớp nào thì chỉ xem được đúng các khối đó!
             var stuGrades = getStudentAllGrades();
@@ -614,9 +623,9 @@
                 if (directG > 0) stuGrades = [directG];
             }
             if (stuGrades.length) {
-                return all.filter(function (g) { return g === 0 || stuGrades.indexOf(g) >= 0; });
+                return all.filter(function (g) { return g === 0 || (g === 112 && _slw === 'hóa học' && has12(stuGrades)) || stuGrades.indexOf(g) >= 0; });
             }
-            return all.filter(function (g) { return g === 0 || pm.customGrades.indexOf(g) >= 0; });
+            return all.filter(function (g) { return g === 0 || (g === 112 && _slw === 'hóa học' && has12(pm.customGrades)) || pm.customGrades.indexOf(g) >= 0; });
         }
     }
 
@@ -885,7 +894,7 @@
     function crumb() {
         var h = '<div class="bk-crumb"><a data-go="0">📚 Ngân hàng đề</a>';
         if (path[0]) h += ' › <a data-go="1">' + esc(path[0]) + '</a>';
-        if (path[1]) h += path.length > 2 ? ' › <a data-go="2">' + esc(path[0]) + ' ' + path[1] + '</a>' : ' › <b>' + esc(path[0]) + ' ' + path[1] + '</b>';
+        if (path[1] !== undefined) h += path.length > 2 ? ' › <a data-go="2">' + esc(path[0]) + ' – ' + esc(bkGradeLabel(path[1], path[0])) + '</a>' : ' › <b>' + esc(path[0]) + ' – ' + esc(bkGradeLabel(path[1], path[0])) + '</b>';
         if (path[2]) h += ' › <b>' + esc(lessonName(path)) + '</b>';
         return h + '</div>';
     }
@@ -1271,7 +1280,7 @@
                     var chipsHtml = qGrades.map(function (gr) {
                         var gk = n + '|' + gr + '|', gq = 0;
                         Object.keys(st.q || {}).forEach(function (k) { if (k.indexOf(gk) === 0) gq += (st.q[k] || 0); });
-                        var _glbl = bkGradeLabel(gr); var _gsty = (+gr === 0) ? ' style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:800;"' : ''; return '<button type="button" class="bk-qgr' + (gq ? ' has-q' : '') + '" data-sj-gr="' + esc(n + '|' + gr) + '"' + _gsty + ' title="Mở nhanh ' + esc(n + ' - ' + _glbl) + '">' + _glbl + (gq ? ' <b>(' + gq + ')</b>' : '') + '</button>';
+                        var _glbl = bkGradeLabel(gr, n); var _gsty = (+gr === 0) ? ' style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:800;"' : (+gr === 112 ? ' style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:800;"' : ''); return '<button type="button" class="bk-qgr' + (gq ? ' has-q' : '') + '" data-sj-gr="' + esc(n + '|' + gr) + '"' + _gsty + ' title="Mở nhanh ' + esc(n + ' - ' + _glbl) + '">' + _glbl + (gq ? ' <b>(' + gq + ')</b>' : '') + '</button>';
                     }).join('');
                     return '<div class="bk-card bk-hero-card' + clsTone + '" data-sj="' + esc(n) + '">' + artSvg +
                         '<div class="bk-hc-top">' +
@@ -1349,9 +1358,17 @@
                             '<div class="bk-gr-q' + (gq ? ' has' : '') + '">' + (gq ? (gq + ' câu hỏi đã lưu') : 'Mở xem & thêm bài →') + '</div>' +
                             '</div>';
                     }
+                    if (+g === 112) {
+                        return '<div class="bk-card bk-gr-card" data-gr="112" style="border:2px solid #93c5fd;background:linear-gradient(160deg,#eff6ff 0%,#ffffff 100%);">' +
+                            '<div class="bk-gr-ic" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-size:24px;">📘</div>' +
+                            '<div class="bk-nm" style="color:#1e3a8a;font-size:16.5px;">Lớp 12 – Nền tảng</div>' +
+                            '<div class="bk-sub">' + (c ? (c + ' bài học' + (sc ? ' • ' + sc + ' dạng bài' : '')) : 'Kiến thức cơ bản theo 8 chương Lớp 12') + '</div>' +
+                            '<div class="bk-gr-q' + (gq ? ' has' : '') + '">' + (gq ? (gq + ' câu hỏi đã lưu') : 'Mở xem chương & bài →') + '</div>' +
+                            '</div>';
+                    }
                     return '<div class="bk-card bk-gr-card' + (isM ? ' tone-math' : ' tone-chem') + '" data-gr="' + g + '">' +
                         '<div class="bk-gr-ic">' + g + '</div>' +
-                        '<div class="bk-nm">' + esc(sjDisp) + ' ' + g + '</div>' +
+                        '<div class="bk-nm">' + esc((+g === 12 && !isM) ? 'Hóa học 12 – Thi ĐH' : (sjDisp + ' ' + g)) + '</div>' +
                         '<div class="bk-sub">' + (c ? (c + ' bài học' + (sc ? ' • ' + sc + ' dạng bài' : '')) : (sc ? sc + ' dạng bài' : 'Chưa có danh sách bài')) + '</div>' +
                         '<div class="bk-gr-q' + (gq ? ' has' : '') + '">' + (gq ? (gq + ' câu hỏi đã lưu') : 'Mở xem chương & bài →') + '</div>' +
                         '</div>';
@@ -1382,7 +1399,7 @@
             var cfBtns = (sj === 'Hóa học' && +g === 0 && !stu)
                 ? '<button class="bk-b" data-cfload="1" style="background:#ecfdf5;color:#047857;border:1.5px solid #6ee7b7;font-weight:800;">⚡ Nạp Chặng 1 (30 câu mẫu)</button><button class="bk-b bk-rm" data-cfwipe="1" title="Xóa sạch toàn bộ câu hỏi, lý thuyết và danh sách bài cũ của Củng cố Hóa">🗑️ Xóa sạch Củng cố Hóa</button>'
                 : '';
-            h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + (+g === 0 ? ' — ' + bkGradeLabel(0) : ' ' + g) + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + cfBtns + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
+            h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + (+g === 0 ? ' — ' + bkGradeLabel(0, sj) : (+g === 112 || (+g === 12 && String(sj).toLowerCase().replace(/hoá/g, 'hóa') === 'hóa học') ? ' — ' + bkGradeLabel(g, sj) : ' ' + g)) + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + cfBtns + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
             if (!arr.length) h += '<div class="bk-empty"><b>Chưa có danh sách bài học</b><span>' + (stu ? 'Giáo viên sẽ cập nhật sớm.' : 'Bấm "➕ Thêm / dán danh sách bài" để nhập các bài học của lớp này.') + '</span></div>';
             var curChCollapsed = false;
             h += arr.map(function (x, ai) {
