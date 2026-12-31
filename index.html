@@ -42641,9 +42641,9 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
         var stEl = document.createElement('style');
         stEl.id = 'epm-note-modal-css';
         stEl.textContent =
-            '#epm-note-modal.is-compact{background:rgba(15,23,42,.62) !important;backdrop-filter:blur(4px);align-items:center !important;justify-content:center !important;padding:16px !important;}' +
-            '#epm-note-modal.is-compact .epm-note-shell{max-width:860px;height:88vh;height:88dvh;max-height:88dvh;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.35);}' +
-            '#epm-note-modal .epm-note-hdr{position:sticky;top:0;z-index:5;flex-shrink:0;}' +
+            '#epm-note-modal.is-compact{background:rgba(15,23,42,.62) !important;backdrop-filter:blur(4px);align-items:flex-start !important;justify-content:center !important;padding:16px !important;overflow:hidden !important;}' +
+            '#epm-note-modal.is-compact .epm-note-shell{max-width:860px;width:100%;height:calc(100vh - 32px) !important;max-height:calc(100vh - 32px) !important;margin:0 auto !important;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.35);overflow:hidden !important;}' +
+            '#epm-note-modal .epm-note-hdr{flex-shrink:0 !important;}' +
             '#epm-note-modal .epm-note-float{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:100025;display:inline-flex;gap:6px;align-items:center;}' +
             '#epm-note-modal .epm-float-btn{border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.82);backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,.28);}' +
             '#epm-note-modal .epm-float-btn:hover{background:#4f46e5;}' +
@@ -42664,7 +42664,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             '#epm-note-modal.theme-night .epm-note-shell{background:#0b1220;color:#e2e8f0;}' +
             '#epm-note-modal .epm-note-prog{height:3px;width:100%;background:rgba(148,163,184,.2);flex-shrink:0;overflow:hidden;}' +
             '#epm-note-modal .epm-note-prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#4f46e5);transition:width .1s linear;}' +
-            '#epm-note-modal .epm-note-scroll{flex:1 1 0%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 24px 48px;}' +
+            '#epm-note-modal .epm-note-scroll{flex:1 1 0%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 24px 88px;}' +
             '#epm-note-modal .epm-note-layout{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;}' +
             '#epm-note-modal .epm-note-layout.no-toc{grid-template-columns:minmax(0,860px);justify-content:center;}' +
             '#epm-note-modal .epm-note-toc{position:sticky;top:0;background:#fffdf8;border:1px solid #e7e2d4;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);max-height:calc(100vh - 130px);overflow-y:auto;}' +
