@@ -42397,7 +42397,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
 
     function normalizeChemLatex(str) {
         var s = String(str || '').replace(/\\text\s*\{\s*circ\s*\}/g, 'circ');
-        return s.replace(/\\xrightarrow\s*\{([^}]*)\}/g, function (_, inner) {
+        s = s.replace(/\\xrightarrow\s*\{([^}]*)\}/g, function (_, inner) {
             if (/\\text\s*\{/.test(inner)) return '\\xrightarrow{' + inner + '}';
             var fixed = inner.replace(/(^|[^\\A-Za-z])([A-Za-zÀ-ỹ]{2,}(?:\s+[A-Za-zÀ-ỹ0-9]+)*)/g, function (_, pre, w) {
                 if (/^(?:[A-Z][a-z]?\d*)+$/.test(w.trim())) return pre + w;
@@ -42405,6 +42405,16 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             });
             return '\\xrightarrow{' + fixed + '}';
         });
+        if (/\\(?:xrightarrow|rightleftharpoons)/.test(s)) {
+            var dollarCount = (s.match(/\$/g) || []).length;
+            if (dollarCount % 2 === 1) {
+                var stripped = s.replace(/\$/g, '').trim();
+                s = '$' + stripped + '$';
+            } else if (dollarCount === 0 && !/\\\(|\\\[/.test(s)) {
+                s = '$' + s.trim() + '$';
+            }
+        }
+        return s;
     }
 
     function renderFormattedText(raw) {
