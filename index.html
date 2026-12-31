@@ -10983,35 +10983,31 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             const grids = container.querySelectorAll('.q-options-one-row, .q-options-two-rows, .q-options-four-rows');
             grids.forEach(grid => {
                 const gridW = grid.clientWidth;
-                if (!gridW) return; // đang bị ẩn -> giữ bố cục ước lượng
+                if (!gridW) return;
                 const btns = Array.from(grid.querySelectorAll('.q-option-btn'));
                 if (!btns.length) return;
                 const order = ['q-options-one-row', 'q-options-two-rows', 'q-options-four-rows'];
-                grid.removeAttribute('data-fit');   // [CODE117] đo ở chế độ tự do rồi mới khóa 1 dòng
-                const fitsNow = () => btns.every(btn => {   // [CODE64] đo theo khoảng trống thực của nút (trừ badge + padding + gap)
-                    const txt = btn.querySelector('.q-option-text'); if (!txt) return true;
+                grid.removeAttribute('data-fit');
+                let maxNeeded = 0;
+                btns.forEach(btn => {
+                    const txt = btn.querySelector('.q-option-text');
+                    if (!txt) return;
                     const badge = btn.firstElementChild;
-                    const badgeW = (badge && badge !== txt) ? badge.getBoundingClientRect().width : 28;
-                    const avail = btn.clientWidth - badgeW - 36;
-                    if (avail <= 0) return false;
+                    const badgeW = (badge && badge !== txt) ? (badge.getBoundingClientRect().width || 28) : 28;
                     const keep = txt.style.cssText;
                     ['flex:0 0 auto', 'width:max-content', 'max-width:none', 'min-width:0', 'white-space:nowrap', 'overflow:visible'].forEach(d => { const k = d.split(':'); txt.style.setProperty(k[0], k[1], 'important'); });
                     const nat = txt.getBoundingClientRect().width;
                     txt.style.cssText = keep;
-                    return nat * 1.05 + 6 <= avail;
+                    const needed = nat + badgeW + 34;
+                    if (needed > maxNeeded) maxNeeded = needed;
                 });
-                let cls = order[2];
-                for (const c of order.slice(0, 2)) {
-                    grid.classList.remove.apply(grid.classList, order); grid.classList.add(c);
-                    if (fitsNow()) { cls = c; break; }
-                }
-                grid.classList.remove('q-options-one-row', 'q-options-two-rows', 'q-options-four-rows');
+                const col4W = (gridW - 30) / 4;
+                const col2W = (gridW - 10) / 2;
+                let cls = 'q-options-four-rows';
+                if (maxNeeded <= col4W) cls = 'q-options-one-row';
+                else if (maxNeeded <= col2W) cls = 'q-options-two-rows';
+                grid.classList.remove.apply(grid.classList, order);
                 grid.classList.add(cls);
-                /* [CODE124] kiểm tra tràn thật sau khi chọn: còn tràn thì nâng dần 1 dòng -> 2 dòng -> 4 dòng */
-                let _ix = order.indexOf(cls);
-                const _over = () => btns.some(b => b.scrollWidth > b.clientWidth + 1 || (b.querySelector('.q-option-text') && b.querySelector('.q-option-text').scrollWidth > b.querySelector('.q-option-text').clientWidth + 1));
-                while (_ix < 2 && _over()) { _ix++; grid.classList.remove.apply(grid.classList, order); grid.classList.add(order[_ix]); }
-                /* [CODE124] không khóa nowrap nữa: đáp án luôn được phép xuống dòng, không bao giờ bị che */   // 1 dòng / 2x2: mỗi đáp án nằm gọn 1 dòng trong khung
             });
         }
         let _autoFitTimer = null;
