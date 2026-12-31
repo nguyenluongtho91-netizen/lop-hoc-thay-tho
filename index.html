@@ -42028,7 +42028,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         if (ctEl) ctEl.oninput = function () { chainToVal = ctEl.value; };
         if (clEl) clEl.oninput = function () { chainListVal = clEl.value; };
         function getChainSelectedIndices(allMode) {
-            var folderItems = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
+            var folderItems = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; }).slice().sort(epmCompareItems);
             var grouped = groupMainAndSubs(folderItems).map(function (g) { return g.main; });
             if (allMode) return grouped;
             var listStr = (ov.querySelector('#epm-chain-list') && ov.querySelector('#epm-chain-list').value || '').trim();
