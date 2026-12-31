@@ -41628,6 +41628,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<div style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>' + esc(epmPrettyFolderName(curGrade, curSchool)) + '</b> · ' + esc(tObj.label) + ' · ' + esc(curSubj) + ' · ' + (curCls !== 'all' ? 'Lớp ' + esc(curCls) : 'Khối ' + esc(curGrade)) + ' — <span style="color:#059669;">' + countBadgeTxt + '</span></div>' +
                     '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
                         '<div style="width:120px;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#059669,#10b981);"></div></div>' +
+                        '<button type="button" id="epm-ai-notes-folder" style="background:linear-gradient(90deg,#d97706,#f59e0b);color:#fff;border:0;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(217,119,6,.25);">📖 AI Soạn lý thuyết tất cả đề</button>' +
                         '<button type="button" id="epm-ai-solve-folder" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(124,58,237,.25);">✨ AI Giải chi tiết tất cả đề</button>' +
                         '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;cursor:pointer;">← Quay lại thư mục</button>' +
                     '</div>' +
@@ -41639,6 +41640,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 bodyHtml = '<div style="background:#fff;border:1.5px solid #ddd6fe;border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
                     '<div style="font-size:15px;font-weight:900;color:#4c1d95;">🏫 ' + esc(findSchoolName(curGrade, curSchool)) + ' · Khối ' + esc(curGrade) + ' (' + schOnlyItems.length + ' đề)</div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                        '<button type="button" id="epm-ai-notes-folder" style="background:linear-gradient(90deg,#d97706,#f59e0b);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(217,119,6,.25);">📖 AI Soạn lý thuyết tất cả đề</button>' +
                         '<button type="button" id="epm-ai-solve-folder" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(124,58,237,.25);">✨ AI Giải chi tiết tất cả đề</button>' +
                         '<button type="button" data-epm-school-word="' + esc(curSchool) + '" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">+ Đưa đề Word</button>' +
                         '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:900;cursor:pointer;">← Quay lại thư mục</button>' +
@@ -41898,6 +41900,47 @@ window.openExamPracticeModal = function (defaultTerm) {
         if (ta) ta.onclick = function () { addOpen = !addOpen; if (addOpen) moveSchoolOpen = false; render(); };
         var msBtn = ov.querySelector('#epm-move-school');
         if (msBtn) msBtn.onclick = function () { moveSchoolOpen = !moveSchoolOpen; if (moveSchoolOpen) addOpen = false; render(); };
+        var aiNotesBtn = ov.querySelector('#epm-ai-notes-folder');
+        if (aiNotesBtn) aiNotesBtn.onclick = function () {
+            if (typeof getAIApiKey !== 'function' || !getAIApiKey()) {
+                if (typeof openAISettingsModal === 'function') openAISettingsModal(function () { var b = ov.querySelector('#epm-ai-notes-folder'); if (b) b.click(); });
+                else alert('Chưa cài đặt API Key AI.');
+                return;
+            }
+            var a = api();
+            if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+            var folderItems = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
+            var todoItems = folderItems.filter(function (it) { return !notesMeta[it.topicId]; });
+            if (!folderItems.length) { alert('Thư mục này chưa có đề nào.'); return; }
+            if (!todoItems.length) { alert('Tất cả ' + folderItems.length + ' đề trong thư mục này đều đã có Lý thuyết tổng ôn rồi!'); return; }
+            aiNotesBtn.disabled = true;
+            (async function () {
+                var doneCnt = 0;
+                for (var i = 0; i < todoItems.length; i++) {
+                    var it = todoItems[i];
+                    aiNotesBtn.textContent = '⏳ Đang soạn lý thuyết ' + (i + 1) + '/' + todoItems.length + '...';
+                    try {
+                        var outText = await window.epmGenerateTheoryNoteWithAI(it.topicId, it.title);
+                        var noteObj = { text: outText, pdfData: '', fileName: '', updatedAt: Date.now() };
+                        await Promise.all([
+                            a.req('PUT', 's', 'exam_practice_notes/' + a.enc(it.topicId), noteObj),
+                            a.req('PUT', 's', 'exam_practice_notes_meta/' + a.enc(it.topicId), { hasNote: true, updatedAt: noteObj.updatedAt })
+                        ]);
+                        notesMeta[it.topicId] = { hasNote: true, updatedAt: noteObj.updatedAt };
+                        try {
+                            localStorage.setItem('epm_note_cache_' + it.topicId, JSON.stringify(noteObj));
+                            localStorage.setItem(LS_EP_NOTES_META, JSON.stringify(notesMeta));
+                        } catch (e) {}
+                        doneCnt++;
+                    } catch (err) {
+                        console.warn('AI note error for', it.topicId, err);
+                    }
+                }
+                render();
+                if (typeof showAppToast === 'function') showAppToast('✅ Đã soạn xong lý thuyết nền tảng cho ' + doneCnt + '/' + todoItems.length + ' đề!', 'success');
+                else alert('Đã soạn xong lý thuyết nền tảng cho ' + doneCnt + '/' + todoItems.length + ' đề!');
+            })();
+        };
         var aiSolveBtn = ov.querySelector('#epm-ai-solve-folder');
         if (aiSolveBtn) aiSolveBtn.onclick = function () {
             if (typeof getAIApiKey !== 'function' || !getAIApiKey()) {
@@ -42210,6 +42253,48 @@ window.openExamPracticeModal = function (defaultTerm) {
 };
 </script>
 <script id="epm-theory-notes-js">
+window.epmGenerateTheoryNoteWithAI = async function (topicId, examTitle) {
+    var a = window.CloudSync && window.CloudSync.api;
+    var topic = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics.find(function (t) { return t && t.id === topicId; }) : null;
+    if (!topic && a && a.effStu && a.effStu()) {
+        try {
+            var rawPub = await a.req('GET', 's', 'pub/' + a.enc(topicId));
+            if (rawPub && rawPub.d) topic = JSON.parse(rawPub.d);
+        } catch (e) {}
+    }
+    var stripHtml = function (s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+    var qsText = (topic && Array.isArray(topic.questions))
+        ? topic.questions.slice(0, 35).map(function (q, i) { return (i + 1) + '. ' + stripHtml(q.text).slice(0, 220); }).join('\n')
+        : ('Tên đề: ' + examTitle);
+    var prompt = 'Bạn là giáo viên giỏi chuyên kèm học sinh mất gốc. Hãy soạn một bản LÝ THUYẾT TRỌNG TÂM & LƯU Ý LỖI SAI để học sinh mất gốc đọc hiểu và ôn lại kiến thức nền tảng TRƯỚC khi làm đề "' + examTitle + '".\n' +
+        'YÊU CẦU BẮT BUỘC:\n' +
+        '1. TUYỆT ĐỐI KHÔNG giải đề, KHÔNG nêu đáp án của bất kỳ câu hỏi nào.\n' +
+        '2. Giải thích thật DỄ HIỂU từ gốc (dành cho học sinh kiến thức còn non/mất gốc): chia thành các chuyên đề/dạng bài có mặt trong đề.\n' +
+        '3. Mỗi phần nêu rõ:\n' +
+        '   - 📌 Kiến thức nền tảng & công thức cốt lõi cần nhớ (kèm ví dụ minh họa đơn giản nếu cần).\n' +
+        '   - ⚠️ Bẫy & lỗi sai học sinh hay mắc phải + mẹo tránh sai.\n' +
+        '4. Trình bày mạch lạc, gạch đầu dòng rõ ràng. Mọi công thức toán/hóa đặt trong $...$ (LaTeX chuẩn).\n\n' +
+        'Danh sách câu hỏi trong đề để xác định phạm vi kiến thức:\n' + qsText;
+    var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
+    var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
+    var candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].filter(function (m, idx, arr) { return m && arr.indexOf(m) === idx; });
+    for (var ci = 0; ci < candidates.length; ci++) {
+        for (var ki = 0; ki < keys.length; ki++) {
+            try {
+                var resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + candidates[ci] + ':generateContent?key=' + keys[ki], {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.25 } })
+                });
+                if (!resp.ok) continue;
+                var data = await resp.json();
+                var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                if (txt && txt.trim()) return txt.trim();
+            } catch (e) {}
+        }
+    }
+    throw new Error('Không nhận được phản hồi từ AI (kiểm tra lại API Key).');
+};
 window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMetaChange) {
     if (!topicId) return;
     var old = document.getElementById('epm-note-modal');
@@ -42387,42 +42472,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             aiBtn.textContent = '⏳ AI đang tổng hợp kiến thức...';
             (async function () {
                 try {
-                    var a = api();
-                    var topic = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics.find(function (t) { return t && t.id === topicId; }) : null;
-                    if (!topic && a && a.effStu && a.effStu()) {
-                        try {
-                            var rawPub = await a.req('GET', 's', 'pub/' + a.enc(topicId));
-                            if (rawPub && rawPub.d) topic = JSON.parse(rawPub.d);
-                        } catch (e) {}
-                    }
-                    var qsText = (topic && Array.isArray(topic.questions))
-                        ? topic.questions.slice(0, 35).map(function (q, i) { return (i + 1) + '. ' + String(q.text || '').slice(0, 220); }).join('\n')
-                        : ('Tên đề: ' + examTitle);
-                    var prompt = 'Bạn là giáo viên giỏi chuyên kèm học sinh mất gốc. Hãy soạn một bản TỔNG ÔN LÝ THUYẾT NỀN TẢNG & LƯU Ý LỖI SAI để học sinh đọc TRƯỚC khi làm đề "' + examTitle + '".\n' +
-                        'YÊU CẦU QUAN TRỌNG:\n' +
-                        '1. TUYỆT ĐỐI KHÔNG giải đề, KHÔNG nêu đáp án của các câu hỏi dưới đây.\n' +
-                        '2. Chỉ tổng hợp: (I) Kiến thức/công thức nền tảng cốt lõi cần nhớ để làm được các dạng bài trong đề; (II) Các bẫy và lỗi sai học sinh mất gốc hay mắc phải + cách tránh.\n' +
-                        '3. Trình bày ngắn gọn, dễ hiểu, có gạch đầu dòng rõ ràng. Công thức toán/hóa đặt trong $...$ (LaTeX chuẩn).\n\n' +
-                        'Nội dung tham khảo của đề:\n' + qsText;
-                    var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
-                    var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
-                    var candidates = [model, 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(function (m, idx, arr) { return m && arr.indexOf(m) === idx; });
-                    var outText = '';
-                    for (var ci = 0; ci < candidates.length && !outText; ci++) {
-                        for (var ki = 0; ki < keys.length && !outText; ki++) {
-                            var resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + candidates[ci] + ':generateContent?key=' + keys[ki], {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } })
-                            });
-                            if (!resp.ok) continue;
-                            var data = await resp.json();
-                            var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-                            if (txt) outText = txt.trim();
-                        }
-                    }
-                    if (!outText) throw new Error('Không nhận được phản hồi từ AI.');
-                    noteData.text = outText;
+                    noteData.text = await window.epmGenerateTheoryNoteWithAI(topicId, examTitle);
                     renderModal();
                 } catch (err) {
                     alert('Lỗi AI: ' + ((err && err.message) || err));
