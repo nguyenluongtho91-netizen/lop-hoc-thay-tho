@@ -1280,7 +1280,7 @@
                     var chipsHtml = qGrades.map(function (gr) {
                         var gk = n + '|' + gr + '|', gq = 0;
                         Object.keys(st.q || {}).forEach(function (k) { if (k.indexOf(gk) === 0) gq += (st.q[k] || 0); });
-                        var _glbl = bkGradeLabel(gr, n); var _gsty = (+gr === 0) ? ' style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:800;"' : (+gr === 112 ? ' style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:800;"' : ''); return '<button type="button" class="bk-qgr' + (gq ? ' has-q' : '') + '" data-sj-gr="' + esc(n + '|' + gr) + '"' + _gsty + ' title="Mở nhanh ' + esc(n + ' - ' + _glbl) + '">' + _glbl + (gq ? ' <b>(' + gq + ')</b>' : '') + '</button>';
+                        var _glbl = bkGradeLabel(gr, n); var _gsty = (+gr === 0) ? ' style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:800;"' : (+gr === 112 ? ' style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:800;"' : (+gr === 12 && isChem ? ' style="background:#eef2ff;border-color:#a5b4fc;color:#3730a3;font-weight:800;"' : '')); return '<button type="button" class="bk-qgr' + (gq ? ' has-q' : '') + '" data-sj-gr="' + esc(n + '|' + gr) + '"' + _gsty + ' title="Mở nhanh ' + esc(n + ' - ' + _glbl) + '">' + _glbl + (gq ? ' <b>(' + gq + ')</b>' : '') + '</button>';
                     }).join('');
                     return '<div class="bk-card bk-hero-card' + clsTone + '" data-sj="' + esc(n) + '">' + artSvg +
                         '<div class="bk-hc-top">' +
@@ -1290,7 +1290,7 @@
                         '</div>' +
                         '<span class="bk-hc-stat' + (stats.qTotal ? ' has' : '') + '">' + (stats.qTotal ? (stats.qTotal + ' câu hỏi') : (grCount + ' khối lớp')) + '</span>' +
                         '</div>' +
-                        (chipsHtml ? '<div class="bk-hc-mid"><div class="bk-hc-mlbl">⚡ Mở nhanh theo khối lớp:</div><div class="bk-hc-grs">' + chipsHtml + '</div></div>' : '') +
+                        (chipsHtml ? '<div class="bk-hc-mid"><div class="bk-hc-mlbl">⚡ Mở nhanh theo khối lớp:</div><div class="bk-hc-grs' + (qGrades.length <= 3 ? ' few' : '') + '">' + chipsHtml + '</div></div>' : '') +
                         '<div class="bk-hc-ft">' +
                         (stu ? '' : '<div class="bk-mvw"><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="-1" title="Chuyển môn học lên trước"' + (i === 0 ? ' disabled' : '') + '>◀</button><button type="button" class="bk-mv" data-mvs="' + esc(n) + '" data-d="1" title="Chuyển môn học ra sau"' + (i === totalLen - 1 ? ' disabled' : '') + '>▶</button></div>') +
                         '<span class="bk-hc-go">Mở tất cả khối lớp →</span>' +
@@ -2915,8 +2915,9 @@
                 '.bk-hc-stat{flex:none;padding:7px 14px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:13.5px;font-weight:900;white-space:nowrap}.bk-hc-stat.has{background:#dbeafe;color:#1d4ed8;box-shadow:0 2px 8px rgba(37,99,235,.15)}' +
                 '.bk-hc-mid{position:relative;z-index:2;background:rgba(255,255,255,.72);border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:14px 16px}' +
                 '.bk-hc-mlbl{font-size:12.5px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.03em;margin-bottom:10px}' +
-                '.bk-hc-grs{display:flex;flex-wrap:wrap;gap:9px}' +
-                '.bk-qgr{border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:11px;padding:9px 15px;font-size:14px;font-weight:800;cursor:pointer;transition:.13s;box-shadow:0 2px 5px rgba(15,23,42,.04)}.bk-qgr:hover{border-color:#4f46e5;background:#eef2ff;color:#312e81;transform:translateY(-1px)}.bk-qgr.has-q{border-color:#6ee7b7;background:#ecfdf5;color:#065f46}.bk-qgr b{color:#047857;margin-left:3px}' +
+                '.bk-hc-grs{display:flex;flex-wrap:wrap;gap:8px}' +
+                '.bk-hc-grs.few{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px}' +
+                '.bk-qgr{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer;transition:.13s;box-shadow:0 2px 5px rgba(15,23,42,.04)}.bk-qgr:hover{border-color:#4f46e5;background:#eef2ff;color:#312e81;transform:translateY(-1px)}.bk-qgr.has-q{border-color:#6ee7b7;background:#ecfdf5;color:#065f46}.bk-qgr b{color:inherit;opacity:.9;margin-left:2px}' +
                 '.bk-hc-ft{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid rgba(148,163,184,.25)}' +
                 '.bk-hc-ft .bk-mvw{margin-top:0}.bk-hc-go{margin-left:auto;padding:9px 18px;border-radius:12px;font-size:14px;font-weight:900;background:#fff7ed;color:#c2410c;box-shadow:0 4px 12px rgba(15,23,42,.12);transition:.15s}' +
                 '.bk-others-box{border:1.5px solid #cbd5e1;border-radius:18px;background:#f8fafc;overflow:hidden;box-shadow:0 3px 12px rgba(15,23,42,.04)}' +
