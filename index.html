@@ -40875,6 +40875,9 @@ window.openExamPracticeModal = function (defaultTerm) {
                 if (document.getElementById('epm-overlay')) render();
             }
         }).catch(function () {});
+        if (window.ExamPrintAccess && typeof ExamPrintAccess.pull === 'function') {
+            ExamPrintAccess.pull().then(function () { if (document.getElementById('epm-overlay')) render(); }).catch(function () {});
+        }
         a.req('GET', 's', 'exam_practice?cb=' + Date.now()).then(function (data) {
             var arr = [];
             Object.keys(data || {}).forEach(function (k) {
@@ -40968,10 +40971,17 @@ window.openExamPracticeModal = function (defaultTerm) {
         });
         return out;
     }
-    function openExamTopic(topicId) {
-        try { if (typeof acRequestFullscreen === 'function' && acFsSupported() && !acInFullscreen()) acRequestFullscreen().catch(function(){}); } catch(e){}
+    function openExamTopic(topicId, autoPrint) {
+        if (!autoPrint) {
+            try { if (typeof acRequestFullscreen === 'function' && acFsSupported() && !acInFullscreen()) acRequestFullscreen().catch(function(){}); } catch(e){}
+        }
         var ovEl = document.getElementById('epm-overlay');
         if (ovEl) ovEl.remove();
+        var runAfter = function () {
+            if (autoPrint && typeof exportPDF === 'function') {
+                setTimeout(function () { exportPDF(); }, 250);
+            }
+        };
         var local = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics : [];
         var localIdx = local.findIndex(function (t) { return t && t.id === topicId; });
         var localT = localIdx >= 0 ? local[localIdx] : null;
@@ -40979,6 +40989,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         if (localT && !a) {
             if (typeof loadTopic === 'function') loadTopic(topicId);
             else if (typeof startTopic === 'function') startTopic(topicId);
+            runAfter();
             return;
         }
         if (!a) { alert('Chưa kết nối máy chủ để tải đề.'); return; }
@@ -40995,11 +41006,13 @@ window.openExamPracticeModal = function (defaultTerm) {
                 }
                 if (typeof startTopic === 'function') startTopic(o.id);
                 else if (typeof loadTopic === 'function') loadTopic(o.id);
+                runAfter();
                 return;
             }
             if (localT) {
                 if (typeof loadTopic === 'function') loadTopic(topicId);
                 else if (typeof startTopic === 'function') startTopic(topicId);
+                runAfter();
                 return;
             }
             throw new Error('Đề này chưa được giáo viên đẩy lên máy chủ.');
@@ -41007,6 +41020,7 @@ window.openExamPracticeModal = function (defaultTerm) {
             if (localT) {
                 if (typeof loadTopic === 'function') loadTopic(topicId);
                 else if (typeof startTopic === 'function') startTopic(topicId);
+                runAfter();
                 return;
             }
             if (typeof showModal === 'function') showModal('Chưa tải được đề', (err && err.message) || 'Hãy thử lại.', 'error');
@@ -41805,6 +41819,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                                   '</div>'
                                 : '';
                             var stuAccent = sjKey === 'Toán' ? '#0284c7' : (sjKey === 'Hóa học' ? '#059669' : '#4f46e5');
+                            var stuCanPr = (window.ExamPrintAccess && typeof ExamPrintAccess.canPrint === 'function') ? ExamPrintAccess.canPrint(it.topicId) : false;
+                            var stuPrinterSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1" fill="#d1fae5"/><circle cx="17.5" cy="11.5" r="0.8" fill="currentColor" stroke="none"/></svg>';
                             return '<div class="epm-card-3d" style="background:#fff;border:1.5px solid #e2e8f0;border-top:4px solid ' + stuAccent + ';border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px rgba(15,23,42,.06);">' +
                                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
                                     '<span style="background:#1e293b;color:#fff;font-size:12px;font-weight:900;padding:3px 10px;border-radius:8px;">' + ord + ' • ' + esc(tObj.short) + '</span>' +
@@ -41817,6 +41833,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                                     '<span style="font-size:13px;font-weight:700;color:#475569;">' + it.nq + ' câu • ' + it.timeLimit + ' phút</span>' +
                                     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
                                         (notesMeta[it.topicId] ? '<button type="button" data-epm-note="' + esc(it.topicId) + '" data-epm-note-title="' + esc(it.title) + '" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#fffbeb,#fef3c7);color:#92400e;border:1.5px solid #f59e0b;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(245,158,11,.15);" title="Đọc sách lý thuyết tổng ôn & lưu ý trước hoặc sau khi làm đề"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5A2.5 2.5 0 0 1 4.5 2H11a2 2 0 0 1 2 2v16.5a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 16.5v-12Z" fill="#fde68a"/><path d="M22 4.5A2.5 2.5 0 0 0 19.5 2H13a2 2 0 0 0-2 2v16.5a1.5 1.5 0 0 1 1.5-1.5h7a2.5 2.5 0 0 0 2.5-2.5v-12Z" fill="#fef3c7"/><path d="M16 2v6l1.5-1.2L19 8V2" fill="#d97706" stroke="none"/></svg><span>Lý thuyết</span></button>' : '') +
+                                        (stuCanPr ? '<button type="button" data-epm-stu-print="' + esc(it.topicId) + '" style="display:inline-flex;align-items:center;gap:5px;background:#ecfdf5;color:#047857;border:1.5px solid #6ee7b7;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;" title="In đề thi này">' + stuPrinterSvg + '<span>In đề</span></button>' : '') +
                                         '<button type="button" data-epm-open="' + esc(it.topicId) + '" class="epm-btn-3d" style="background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:11px;padding:9px 18px;font-size:14px;font-weight:900;cursor:pointer;">Làm bài →</button>' +
                                     '</div>' +
                                 '</div>' +
@@ -42250,6 +42267,9 @@ window.openExamPracticeModal = function (defaultTerm) {
         });
         ov.querySelectorAll('[data-epm-open]').forEach(function (b) {
             b.onclick = function () { openExamTopic(b.getAttribute('data-epm-open')); };
+        });
+        ov.querySelectorAll('[data-epm-stu-print]').forEach(function (b) {
+            b.onclick = function () { openExamTopic(b.getAttribute('data-epm-stu-print'), true); };
         });
         ov.querySelectorAll('[data-epm-note]').forEach(function (b) {
             b.onclick = function () {
