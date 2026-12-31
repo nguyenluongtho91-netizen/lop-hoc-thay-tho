@@ -42636,10 +42636,17 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
     modal.style.cssText = 'position:fixed;inset:0;z-index:100020;background:#faf8f3;display:flex;align-items:stretch;justify-content:stretch;padding:0;overflow:hidden;box-sizing:border-box;font-family:Roboto,Arial,sans-serif;';
     var noteFs = 15.5; try { noteFs = Math.max(13, Math.min(22, Number(localStorage.getItem('epm_note_fs_v1')) || 15.5)); } catch (e) {}
     var noteTheme = 'light'; try { var _nt = localStorage.getItem('epm_note_theme_v1'); if (_nt === 'night' || _nt === 'sepia' || _nt === 'sage' || _nt === 'light') noteTheme = _nt; } catch (e) {}
+    var noteCompact = false; try { noteCompact = localStorage.getItem('epm_note_compact_v1') === '1'; } catch (e) {}
     if (!document.getElementById('epm-note-modal-css')) {
         var stEl = document.createElement('style');
         stEl.id = 'epm-note-modal-css';
         stEl.textContent =
+            '#epm-note-modal.is-compact{background:rgba(15,23,42,.62) !important;backdrop-filter:blur(4px);align-items:center !important;justify-content:center !important;padding:16px !important;}' +
+            '#epm-note-modal.is-compact .epm-note-shell{max-width:860px;height:88vh;max-height:88vh;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.35);}' +
+            '#epm-note-modal.is-compact .epm-note-layout{grid-template-columns:1fr;gap:12px;}' +
+            '#epm-note-modal.is-compact .epm-note-toc{position:static;max-height:none;padding:10px 12px;}' +
+            '#epm-note-modal.is-compact .epm-note-toc-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}' +
+            '#epm-note-modal.is-compact .epm-toc-item{width:auto;white-space:nowrap;flex-shrink:0;border:1px solid #e2e8f0;background:#fff;margin:0;}' +
             '#epm-note-modal .epm-note-shell{width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#f7f4ec;color:#1e293b;transition:background .2s ease,color .2s ease;}' +
             '#epm-note-modal.theme-sepia .epm-note-shell{background:#efe3c8;color:#3f2f1e;}' +
             '#epm-note-modal.theme-sepia .epm-note-toc,#epm-note-modal.theme-sepia .epm-note-card{background:#faf2df;border-color:#dfd0ad;color:#3f2f1e;}' +
@@ -42685,6 +42692,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
         document.head.appendChild(stEl);
     }
     modal.classList.add('theme-' + noteTheme);
+    if (noteCompact) modal.classList.add('is-compact');
     modal.style.setProperty('--epm-nfs', noteFs + 'px');
 
     function normalizeChemLatex(str) {
@@ -42830,6 +42838,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
                         '<button type="button" class="epm-ctrl-btn' + (noteTheme === 'sage' ? ' is-on' : '') + '" data-epm-theme="sage">🌿 Xanh</button>' +
                         '<button type="button" class="epm-ctrl-btn' + (noteTheme === 'night' ? ' is-on' : '') + '" data-epm-theme="night">🌙 Đêm</button>' +
                     '</span>' +
+                    '<button type="button" id="epm-note-size" class="epm-ctrl-pill" style="cursor:pointer;padding:6px 10px;" title="Thu nhỏ / Mở rộng toàn màn hình">' + (noteCompact ? '⛶ Toàn màn hình' : '🗗 Thu nhỏ') + '</button>' +
                     '<button type="button" id="epm-note-close" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0;">✕ Đóng</button>' +
                 '</div>' +
             '</div>' +
@@ -42872,6 +42881,13 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
                 try { localStorage.setItem('epm_note_theme_v1', noteTheme); } catch (e) {}
             };
         });
+        var szBtn = modal.querySelector('#epm-note-size');
+        if (szBtn) szBtn.onclick = function () {
+            noteCompact = !noteCompact;
+            modal.classList.toggle('is-compact', noteCompact);
+            szBtn.textContent = noteCompact ? '⛶ Toàn màn hình' : '🗗 Thu nhỏ';
+            try { localStorage.setItem('epm_note_compact_v1', noteCompact ? '1' : '0'); } catch (e) {}
+        };
         modal.querySelectorAll('[data-epm-toc]').forEach(function (tb) {
             tb.onclick = function () {
                 var target = modal.querySelector('#' + tb.getAttribute('data-epm-toc'));
