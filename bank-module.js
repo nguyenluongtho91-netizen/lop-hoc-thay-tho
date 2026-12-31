@@ -1059,7 +1059,7 @@
     function viewHtml() {
         /* [CODE142] Phân loại theo mức độ: bộ lọc Nhận biết / Thông hiểu / Vận dụng; luôn hiện đủ 3 nhóm chính; đổi mức độ nhanh ngay trên thẻ. Hiển thị câu hỏi dùng thẻ làm bài. */
         var key = path.join('|'), qs = getQuestions(key), stu = isStu(), B = window.BKView;
-        var h = '<div class="bk-view"><div class="bk-tools"><b>' + esc(lessonName(path)) + '</b>' + (stu ? '' : '<span><button class="bk-b bk-up" data-act2="' + esc(path[2]) + '">➕ Cập nhật ngân hàng đề</button>' + (qs.length ? '<button class="bk-b bk-rm" data-qdelall="1" title="Xóa tất cả câu hỏi của bài này">🗑 Xóa toàn bộ câu hỏi</button>' : '') + '</span>') + '</div>';
+        var h = '<div class="bk-view"><div class="bk-tools"><b>' + esc(lessonName(path)) + '</b>' + (stu ? '' : '<span>' + (qs.length ? '<button class="bk-b" data-aisolvelesson="1" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:800;" title="Soạn lời giải chi tiết cho các câu còn thiếu trong bài này">✨ Giải chi tiết</button>' : '') + '<button class="bk-b bk-up" data-act2="' + esc(path[2]) + '">➕ Cập nhật ngân hàng đề</button>' + (qs.length ? '<button class="bk-b bk-rm" data-qdelall="1" title="Xóa tất cả câu hỏi của bài này">🗑 Xóa toàn bộ câu hỏi</button>' : '') + '</span>') + '</div>';
         if (!qs.length) return h + '<div class="bk-empty"><b>Bài này chưa có câu hỏi</b><span>Bấm "Cập nhật ngân hàng đề" để thêm câu hỏi.</span></div></div>';
         if (!B) return h + '<div class="bk-empty"><b>Chưa tải xong giao diện câu hỏi</b><span>Hãy tải lại trang (Ctrl+F5) rồi mở lại.</span></div></div>';
         var ordered = [], cnt = { NB: 0, TH: 0, VD: 0, VDC: 0, '': 0 };
@@ -2665,14 +2665,17 @@
             });
             return;
         }
-        if ((b = q('[data-aisolvegrade]'))) {
-            var keysS = [];
-            arr.forEach(function (x) {
-                if (!x.h && !x._subOnly) {
-                    var k0 = sj + '|' + g + '|' + x.id;
-                    if ((st.q[k0] || 0) > 0) keysS.push(k0);
-                }
-            });
+        if ((b = q('[data-aisolvegrade]')) || (b = q('[data-aisolvelesson]'))) {
+            var isLessonOnly = !!q('[data-aisolvelesson]');
+            var keysS = isLessonOnly ? [path.join('|')] : [];
+            if (!isLessonOnly) {
+                arr.forEach(function (x) {
+                    if (!x.h && !x._subOnly) {
+                        var k0 = sj + '|' + g + '|' + x.id;
+                        if ((st.q[k0] || 0) > 0) keysS.push(k0);
+                    }
+                });
+            }
             var todo = [];
             keysS.forEach(function (k0) {
                 var qs0 = getQuestions(k0);
