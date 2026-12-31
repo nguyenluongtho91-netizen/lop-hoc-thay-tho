@@ -41590,7 +41590,10 @@ window.openExamPracticeModal = function (defaultTerm) {
                 });
                 bodyHtml = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;">' +
                     '<span style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>Khối ' + esc(curGrade) + '</b> (' + esc(tObj.label) + (curSubj !== 'all' ? ' · ' + esc(curSubj) : '') + ') — <span style="color:#7c3aed;">' + schList.length + ' thư mục trường</span> · <span style="color:#059669;">' + list.length + ' đề</span></span>' +
-                    '<span style="font-size:12.5px;font-weight:700;color:#64748b;">💡 Bấm vào từng thư mục để xem các đề bên trong</span>' +
+                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                        '<button type="button" id="epm-unlock-all-schools" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">🔓 Mở tất cả thư mục</button>' +
+                        '<button type="button" id="epm-lock-all-schools" style="background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">🔒 Khóa tất cả thư mục</button>' +
+                    '</div>' +
                 '</div>' +
                 '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;width:100%;box-sizing:border-box;">' +
                 schList.map(function (sch, sIdx) {
@@ -41938,6 +41941,26 @@ window.openExamPracticeModal = function (defaultTerm) {
         ov.querySelectorAll('[data-epm-lock-school]').forEach(function (b) {
             b.onclick = function (e) { e.stopPropagation(); toggleSchoolPerm(curTerm, curGrade, b.getAttribute('data-epm-lock-school')); };
         });
+        function setAllSchoolsPerm(openVal) {
+            var a = api();
+            if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+            var schs = getSchoolsForGrade(curGrade);
+            var patch = {};
+            schs.forEach(function (s) {
+                var k = 'sch_' + curTerm + '_g' + curGrade + '_' + s.id;
+                termPerms[k] = openVal;
+                patch[k] = openVal;
+            });
+            try { localStorage.setItem(LS_EP_PERMS, JSON.stringify(termPerms)); } catch (e) {}
+            render();
+            a.req('PATCH', 's', 'exam_practice_perms', patch).then(function () {
+                if (typeof showAppToast === 'function') showAppToast((openVal ? '🔓 Đã MỞ tất cả thư mục Khối ' : '🔒 Đã KHÓA tất cả thư mục Khối ') + curGrade + '!', 'success');
+            }).catch(function () { alert('Lỗi lưu quyền thư mục lên Firebase.'); });
+        }
+        var uAllSch = ov.querySelector('#epm-unlock-all-schools');
+        var lAllSch = ov.querySelector('#epm-lock-all-schools');
+        if (uAllSch) uAllSch.onclick = function () { setAllSchoolsPerm(true); };
+        if (lAllSch) lAllSch.onclick = function () { setAllSchoolsPerm(false); };
         var addSchoolBtn = ov.querySelector('#epm-add-school-btn');
         if (addSchoolBtn) addSchoolBtn.onclick = function () {
             var rawName = prompt('Nhập tên trường mới cho Khối ' + activeGradeForSchools + ' (VD: Trường THPT Nguyễn Du hoặc NGUYEN_DU):');
