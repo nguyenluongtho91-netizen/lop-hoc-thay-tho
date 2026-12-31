@@ -40791,6 +40791,7 @@ window.openExamPracticeModal = function (defaultTerm) {
     var moveSchoolOpen = false;
     var gradePermOpen = false;
     var batchLockOpen = false;
+    var chainFromVal = '', chainToVal = '', chainListVal = '';
     var LS_EP = 'matrix_exam_practice_cache_v1';
     var LS_EP_PERMS = 'matrix_exam_practice_perms_v1';
     var LS_EP_SCHOOLS = 'matrix_exam_practice_schools_v1';
@@ -41491,10 +41492,10 @@ window.openExamPracticeModal = function (defaultTerm) {
                         '<span>Quản lý Mở học &amp; Quyền in theo chuỗi</span>' +
                     '</div>' +
                     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:#334155;">' +
-                        '<span style="color:#64748b;">Từ đề</span><input id="epm-chain-from" type="number" min="1" max="' + Math.max(1, blCount) + '" value="1" style="width:54px;height:32px;padding:0 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;background:#fff;">' +
-                        '<span style="color:#64748b;">đến</span><input id="epm-chain-to" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + Math.max(1, blCount) + '" style="width:54px;height:32px;padding:0 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;background:#fff;">' +
+                        '<span style="color:#64748b;">Từ đề</span><input id="epm-chain-from" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + esc(chainFromVal || '1') + '" style="width:54px;height:32px;padding:0 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;background:#fff;">' +
+                        '<span style="color:#64748b;">đến</span><input id="epm-chain-to" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + esc(chainToVal || String(Math.max(1, blCount))) + '" style="width:54px;height:32px;padding:0 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;background:#fff;">' +
                         '<span style="color:#94a3b8;">|</span>' +
-                        '<span style="color:#64748b;">Hoặc đề lẻ:</span><input id="epm-chain-list" type="text" placeholder="VD: 6, 8, 9 hoặc 1-5, 8" style="width:175px;height:32px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;font-weight:700;background:#fff;">' +
+                        '<span style="color:#64748b;">Hoặc đề lẻ:</span><input id="epm-chain-list" type="text" value="' + esc(chainListVal) + '" placeholder="VD: 6, 8, 9 hoặc 1-5, 8" style="width:175px;height:32px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;font-weight:700;background:#fff;">' +
                     '</div>' +
                 '</div>' +
                 '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 18px;align-items:center;">' +
@@ -42022,6 +42023,10 @@ window.openExamPracticeModal = function (defaultTerm) {
         };
         var blToggle = ov.querySelector('#epm-batch-lock-toggle');
         if (blToggle) blToggle.onclick = function () { batchLockOpen = !batchLockOpen; render(); };
+        var cfEl = ov.querySelector('#epm-chain-from'), ctEl = ov.querySelector('#epm-chain-to'), clEl = ov.querySelector('#epm-chain-list');
+        if (cfEl) cfEl.oninput = function () { chainFromVal = cfEl.value; };
+        if (ctEl) ctEl.oninput = function () { chainToVal = ctEl.value; };
+        if (clEl) clEl.oninput = function () { chainListVal = clEl.value; };
         function getChainSelectedIndices(allMode) {
             var folderItems = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
             var grouped = groupMainAndSubs(folderItems).map(function (g) { return g.main; });
