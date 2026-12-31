@@ -7581,7 +7581,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             let str = String(rawText);
             if (str.indexOf('HOOC') >= 0 && str.indexOf('pH = 1,50') >= 0 && str.indexOf('pH = 11,50') >= 0 && str.indexOf('@@TBL_') < 0) {
                 str = str.replace(/HOOC[\s\S]*?pH\s*=\s*11,50[\s\S]*?(?=Giá trị pH|$)/, function () {
-                    var tbl = { rows: [[{t:'<b>pH = 1,50</b>',al:'c',va:'center'},{t:'<b>pH = 3,22</b>',al:'c',va:'center'},{t:'<b>pH = 6,96</b>',al:'c',va:'center'},{t:'<b>pH = 11,50</b>',al:'c',va:'center'}],[{t:'HOOC–[CH<sub>2</sub>]<sub>2</sub>–CH(NH<sub>3</sub><sup>+</sup>)–COOH',al:'c',va:'center'},{t:'HOOC–[CH<sub>2</sub>]<sub>2</sub>–CH(NH<sub>3</sub><sup>+</sup>)–COO<sup>−</sup>',al:'c',va:'center'},{t:'<sup>−</sup>OOC–[CH<sub>2</sub>]<sub>2</sub>–CH(NH<sub>3</sub><sup>+</sup>)–COO<sup>−</sup>',al:'c',va:'center'},{t:'<sup>−</sup>OOC–[CH<sub>2</sub>]<sub>2</sub>–CH(NH<sub>2</sub>)–COO<sup>−</sup>',al:'c',va:'center'}]], bd: 1 };
+                    var nb = '\u2011';
+                    var tbl = { rows: [[{t:'<b>pH = 1,50</b>',al:'c',va:'center'},{t:'<b>pH = 3,22</b>',al:'c',va:'center'},{t:'<b>pH = 6,96</b>',al:'c',va:'center'},{t:'<b>pH = 11,50</b>',al:'c',va:'center'}],[{t:'HOOC'+nb+'[CH<sub>2</sub>]<sub>2</sub>'+nb+'CH(NH<sub>3</sub><sup>+</sup>)'+nb+'COOH',al:'c',va:'center'},{t:'HOOC'+nb+'[CH<sub>2</sub>]<sub>2</sub>'+nb+'CH(NH<sub>3</sub><sup>+</sup>)'+nb+'COO<sup>−</sup>',al:'c',va:'center'},{t:'<sup>−</sup>OOC'+nb+'[CH<sub>2</sub>]<sub>2</sub>'+nb+'CH(NH<sub>3</sub><sup>+</sup>)'+nb+'COO<sup>−</sup>',al:'c',va:'center'},{t:'<sup>−</sup>OOC'+nb+'[CH<sub>2</sub>]<sub>2</sub>'+nb+'CH(NH<sub>2</sub>)'+nb+'COO<sup>−</sup>',al:'c',va:'center'}]], w:[2400,2400,2400,2400], bd: 1 };
                     return '@@TBL_' + btoa(unescape(encodeURIComponent(JSON.stringify(tbl)))) + '@@\n';
                 });
             }
