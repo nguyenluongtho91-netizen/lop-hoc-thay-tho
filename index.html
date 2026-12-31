@@ -1787,7 +1787,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
 
                             <div class="flex flex-wrap gap-2 pt-1">
                                 <button type="button" onclick="previewStudentModeNow()" class="px-3.5 py-2 rounded-xl font-black text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-xs flex items-center gap-1.5">
-                                    👁️ Mở thử chế độ Học sinh
+                                    🎓 Mở thử chế độ Học sinh
                                 </button>
                                 <button type="button" onclick="downloadStandaloneStudentFile()" class="px-3.5 py-2 rounded-xl font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-xs flex items-center gap-1.5">
                                     📲 Tải file HS độc lập (.html)
@@ -3690,7 +3690,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             }
             d.innerHTML = `<div class="lv-c" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:900;font-size:18px"><span>Câu ${LV.qi + 1}/${LV.qs.length}</span><span>⏱ ${rem}</span><span>✍ Đã trả lời: ${ans}/${n}</span></div>
             <div class="lv-pane" style="margin-top:0"><div class="qc-live">${partHd(qType(q))}${card(q, null, LV.rev ? keyOf(q) : null, null, false, { nm: LV.nm, single: true }, { noSol: true, teacher: true })}</div></div>${stat}${LV.team ? teamRankHtml() : (LV.rev ? rankHtml() : '')}${vioHtml()}
-            <div style="display:flex;gap:8px;margin:10px 0">${LV.rev ? `<button class="lv-b g" onclick="LV.next()">${LV.qi < LV.qs.length - 1 ? 'CÂU TIẾP THEO ▶' : '🏁 XEM KẾT QUẢ'}</button>` : '<button class="lv-b" onclick="LV.reveal()">👁 HIỆN ĐÁP ÁN</button>'}<button class="lv-b s" onclick="LV.finish()">Kết thúc</button></div>`;
+            <div style="display:flex;gap:8px;margin:10px 0">${LV.rev ? `<button class="lv-b g" onclick="LV.next()">${LV.qi < LV.qs.length - 1 ? 'CÂU TIẾP THEO ▶' : '🏁 XEM KẾT QUẢ'}</button>` : '<button class="lv-b" onclick="LV.reveal()">📄 HIỆN ĐÁP ÁN</button>'}<button class="lv-b s" onclick="LV.finish()">Kết thúc</button></div>`;
         }
     };
     const tm = ms => { const t = Math.round((ms || 0) / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -14887,7 +14887,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     }
                     previewHtml = `
                         <div class="mt-2.5 p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-200 text-xs text-slate-800 space-y-1">
-                            <div class="font-black text-indigo-900">👁️ Xem trước hiển thị công thức: <span class="font-bold text-slate-900">${formatMathAndChemHTML(q.text)}</span></div>
+                            <div class="font-black text-indigo-900">📖 Xem trước hiển thị công thức: <span class="font-bold text-slate-900">${formatMathAndChemHTML(q.text)}</span></div>
                             ${body}
                         </div>`;
                 }
@@ -23424,8 +23424,8 @@ function parseExamRichLines(richLines) {
                 const first = stus[0];
                 const firstCr = first ? cmParseStudentCreds(first) : { code: '' };
                 const firstBtn = first
-                    ? `<button type="button" onclick="enterTeacherPeek('${_escHtml(first.name).replace(/'/g, "\\'")}','${_escHtml(c.name).replace(/'/g, "\\'")}','${_escHtml(firstCr.code || '').replace(/'/g, "\\'")}')" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;">👁️ Xem lớp ${_escHtml(c.name)}</button>`
-                    : `<button type="button" onclick="enterTeacherPeek('Học sinh thử','${_escHtml(c.name).replace(/'/g, "\\'")}','')" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;">👁️ Xem lớp ${_escHtml(c.name)}</button>`;
+                    ? `<button type="button" onclick="enterTeacherPeek('${_escHtml(first.name).replace(/'/g, "\\'")}','${_escHtml(c.name).replace(/'/g, "\\'")}','${_escHtml(firstCr.code || '').replace(/'/g, "\\'")}')" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;">📄 Xem lớp ${_escHtml(c.name)}</button>`
+                    : `<button type="button" onclick="enterTeacherPeek('Học sinh thử','${_escHtml(c.name).replace(/'/g, "\\'")}','')" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;">📄 Xem lớp ${_escHtml(c.name)}</button>`;
                 const opts = stus.map(st => {
                     const cr = cmParseStudentCreds(st);
                     return `<option value="${_escHtml(st.name)}|${_escHtml(c.name)}|${_escHtml(cr.code || '')}">${_escHtml(st.name)}${cr.code ? ' (' + _escHtml(cr.code) + ')' : ''}</option>`;
@@ -26470,7 +26470,7 @@ function parseExamRichLines(richLines) {
                 '<button type="button" class="sc-act cm-btn bg-indigo-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="' + go + '">' + (notYet ? '🕒 Chưa đến giờ' : (did ? '🔁 Làm lại' : '▶ Làm bài')) + '</button>' +
                 (x.pr ? '<button type="button" class="sc-act cm-btn bg-teal-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.printExam(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')">🖨️ In đề</button>' : '') +
                 (x.dl ? '<button type="button" class="sc-act cm-btn bg-sky-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.downloadExam(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')">⬇️ Tải đề</button>' : '') +
-                (did ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">👁️ Xem lại bài làm</button>' : '') +
+                (did ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">📄 Xem lại bài làm</button>' : '') +
                 '<button type="button" class="sc-act cm-btn bg-white text-indigo-700 border-2 border-indigo-300" style="padding:8px 16px;border-radius:10px;font-weight:900' + (did ? '' : ';opacity:.75') + '" onclick="ClassNet.viewResult(\'' + E(x.t) + '\')">📋 Xem kết quả</button>' +
                 '</div></div>';
             if (did || isExpired) {
@@ -29504,7 +29504,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         '<div class="mx-card"><h3>1. Nhập đề gốc</h3>' +
         '<div class="mx-row"><button type="button" class="mx-btn sky" onclick="CODE93Mix.importWord()">📄 Nhập đề từ file Word</button>' +
         '<button type="button" class="mx-btn" id="mx-import-en" style="background:linear-gradient(90deg,#f97316,#dc2626)" onclick="CODE93Mix.importWordEN()" title="Đáp án gạch chân • câu hỏi nhóm đặt trong [ ] • lời giải sau Answer:">📘 NHẬP FILE WORD ENGLISH</button>' +
-        '<button type="button" class="mx-btn vio" id="mx-view" onclick="CODE93Mix.viewSrc()" disabled>👁 Xem lại đề gốc</button>' +
+        '<button type="button" class="mx-btn vio" id="mx-view" onclick="CODE93Mix.viewSrc()" disabled>📄 Xem lại đề gốc</button>' +
         '<button type="button" class="mx-btn gry" id="mx-clear" onclick="CODE93Mix.clearSrc()">Xóa đề đã nạp</button></div>' +
         '<p class="mx-note">📘 <b>File English:</b> đáp án đúng <u>gạch chân</u>; câu hỏi nhóm đặt trong <b>[ ]</b>; nhóm có “Read the” giữ nguyên số thứ tự câu, chỉ đảo A, B, C, D; các nhóm còn lại đảo cả thứ tự câu và đáp án; lời giải đặt sau “Answer:”.</p>' +
         '<div id="mx-src-status"></div>' +
@@ -29706,7 +29706,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function openPreview(kind, idx) {
         var v = kind === 'src' ? srcVersion() : MIX.versions[idx]; if (!v) return;
         var f = fsEl(); fsKind = kind; fsIdx = idx;
-        $('mx-fs-t').textContent = kind === 'src' ? '👁 Đề gốc (chưa trộn)' : '👁 Xem đề – Mã đề ' + v.code;
+        $('mx-fs-t').textContent = kind === 'src' ? '📄 Đề gốc (chưa trộn)' : '📄 Xem đề – Mã đề ' + v.code;
         $('mx-fs-w').innerHTML = '<div class="mx-pv">' + previewHtml(v) + '</div><div class="mx-key"><b>Đáp án:</b>' + keyHtml(v) + '</div>';
         f.classList.remove('hidden'); $('mx-fs-b').scrollTop = 0;
     }
@@ -29734,7 +29734,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     }
     function renderSrcView() {
         var btn = $('mx-view');
-        if (btn) { btn.disabled = !MIX.src.length; btn.textContent = '👁 Xem lại đề gốc'; }
+        if (btn) { btn.disabled = !MIX.src.length; btn.textContent = '📄 Xem lại đề gốc'; }
         if (!MIX.src.length && fsKind === 'src') closePreview();
         else if (fsKind === 'src') openPreview('src', -1);
         else if (fsKind === 'ver' && !MIX.versions[fsIdx]) closePreview();
@@ -34904,7 +34904,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     : '<span class="pdfd-badge pdfd-badge-closed">Chưa nộp</span>';
                 var actHtml = r.sub
                     ? '<button type="button" onclick="PdfDrop.openGrader(\'' + esc(meta.id) + '\',\'' + esc(r.stuKey) + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:6px 10px;font-size:12px;margin-right:4px">✍️ Chấm</button>' +
-                      '<button type="button" onclick="PdfDrop.viewOne(\'' + esc(r.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px;margin-right:4px">👁️ Xem</button>' +
+                      '<button type="button" onclick="PdfDrop.viewOne(\'' + esc(r.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px;margin-right:4px">📄 Xem</button>' +
                       '<button type="button" onclick="PdfDrop.downloadOne(\'' + esc(r.stuKey) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857;padding:6px 10px;font-size:12px;margin-right:4px">⬇️ Tải</button>' +
                       '<button type="button" onclick="PdfDrop.deleteOne(\'' + esc(r.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-red" style="padding:6px 10px;font-size:12px" title="Xóa bài này">🗑️</button>'
                     : '<span style="color:#cbd5e1">—</span>';
@@ -35611,7 +35611,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                                     '</div>' +
                                     '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
                                         (it.graded ? '<button type="button" onclick="PdfDrop.viewFreeGradedFile(\'' + esc(it.classKey) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-green" style="padding:6px 10px;font-size:12px">📝 Xem bài đã chấm</button>' : '') +
-                                        '<button type="button" onclick="PdfDrop.viewFreeFile(\'' + esc(it.classKey) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px">👁️ Xem lại</button>' +
+                                        '<button type="button" onclick="PdfDrop.viewFreeFile(\'' + esc(it.classKey) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px">📄 Xem lại</button>' +
                                     '</div>' +
                                 '</div>';
                             }).join('') +
@@ -35680,7 +35680,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         : (mySub.objAnswers && !isLocked
                             ? '<span style="font-size:11.5px;color:#64748b;font-weight:700">🔒 Đáp án mở sau hạn</span>'
                             : '')) +
-                      (mySub.size > 0 ? '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(mySub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:8px 12px;font-size:13px;white-space:nowrap">👁️ Xem lại bài nộp</button>' : ''))
+                      (mySub.size > 0 ? '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(mySub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:8px 12px;font-size:13px;white-space:nowrap">📄 Xem lại bài nộp</button>' : ''))
                     : '';
                 var isHw4 = Boolean(d.hwConfig && d.hwConfig.mode && d.hwConfig.mode !== 'photo_only');
                 var hwBadge = isHw4 ? '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:900;background:#dbeafe;color:#1d4ed8;margin-left:6px">⚡ Trắc nghiệm + Tự luận</span>' : '';
@@ -36002,7 +36002,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                                         '</div>' +
                                         '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
                                             '<button type="button" onclick="PdfDrop.openFreeGrader(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\',\'' + esc(clsId || '') + '\',\'' + esc(clsName || '') + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:6px 10px;font-size:12px">✏️ Chấm bài</button>' +
-                                            '<button type="button" onclick="PdfDrop.viewFreeFile(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px">👁️ Xem</button>' +
+                                            '<button type="button" onclick="PdfDrop.viewFreeFile(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:6px 10px;font-size:12px">📄 Xem</button>' +
                                             '<button type="button" onclick="PdfDrop.downloadFreeFile(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\',\'' + esc(st.name + '_' + (it.title || 'BaiTap')) + '\')" class="pdfd-btn pdfd-btn-soft-slate" style="padding:6px 10px;font-size:12px">⬇️ Tải</button>' +
                                             '<button type="button" onclick="PdfDrop.deleteFreeFile(\'' + esc(ck) + '\',\'' + esc(it.stuKey) + '\',\'' + esc(it.subId) + '\',\'' + esc(clsId || '') + '\',\'' + esc(clsName || '') + '\')" class="pdfd-btn pdfd-btn-soft-red" style="padding:6px 10px;font-size:12px">🗑️</button>' +
                                         '</div>' +
@@ -36420,7 +36420,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '<div style="font-size:12.5px;font-weight:700;color:#475569;margin-top:2px">' + esc(meta.promptPdfName || 'De_bai.pdf') + (meta.promptPdfSize ? ' • ' + esc(fmtSize(meta.promptPdfSize)) : '') + '</div>' +
                     '</div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-                        '<button type="button" id="hw4-stu-view-pdf-btn" onclick="PdfDrop.togglePromptPdfViewer()" class="pdfd-btn" style="background:#2563eb;color:#fff;padding:8px 14px;font-size:13px">👁️ Xem đề trực tiếp</button>' +
+                        '<button type="button" id="hw4-stu-view-pdf-btn" onclick="PdfDrop.togglePromptPdfViewer()" class="pdfd-btn" style="background:#2563eb;color:#fff;padding:8px 14px;font-size:13px">📄 Xem đề trực tiếp</button>' +
                         (meta.allowPrintPdf !== false ? '<button type="button" id="hw4-stu-print-pdf-btn" onclick="PdfDrop.printPromptPdf()" class="pdfd-btn" style="background:#0f766e;color:#fff;padding:8px 12px;font-size:13px">🖨️ In đề</button>' : '') +
                         (meta.allowDownloadPdf
                             ? '<button type="button" onclick="PdfDrop.downloadPromptPdf()" class="pdfd-btn pdfd-btn-soft-slate" style="padding:8px 12px;font-size:13px">⬇️ Tải PDF</button>'
@@ -37156,7 +37156,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '</div>' +
                         '<div class="flex items-center gap-1.5">' +
                             '<button type="button" onclick="PdfDrop.openGrader(\'' + esc(d.id) + '\',\'' + esc(sub.stuKey) + '\')" class="pdfd-btn pdfd-btn-primary" style="padding:5px 10px;font-size:12px">✍️ Chấm</button>' +
-                            '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(sub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:5px 10px;font-size:12px">👁️ Xem</button>' +
+                            '<button type="button" onclick="PdfDrop.viewDropFile(\'' + esc(d.id) + '\',\'' + esc(sub.stuKey) + '\')" class="pdfd-btn pdfd-btn-soft-blue" style="padding:5px 10px;font-size:12px">📄 Xem</button>' +
                             '<button type="button" onclick="PdfDrop.downloadDropFile(\'' + esc(d.id) + '\',\'' + esc(sub.stuKey) + '\',\'' + esc(fnLabel) + '\')" class="pdfd-btn" style="background:#ecfdf5;color:#047857;padding:5px 10px;font-size:12px">⬇️ Tải</button>' +
                         '</div>' +
                     '</div>';
@@ -39885,7 +39885,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         if (!box) return;
         if (!box.classList.contains('hidden')) {
             box.classList.add('hidden');
-            if (btn) btn.textContent = '👁️ Xem đề trực tiếp';
+            if (btn) btn.textContent = '📄 Xem đề trực tiếp';
             return;
         }
         box.classList.remove('hidden');
@@ -40401,7 +40401,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                     '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">' +
                         '<label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#0f766e;cursor:pointer"><input id="dp-new-print" type="checkbox" checked style="width:17px;height:17px;accent-color:#0f766e"> 🖨️ Cho phép HS In</label>' +
                         '<label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#1d4ed8;cursor:pointer"><input id="dp-new-dl" type="checkbox" style="width:17px;height:17px;accent-color:#1d4ed8"> ⬇️ Cho phép HS Tải file PDF</label>' +
-                        '<label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#334155;cursor:pointer"><input id="dp-new-show" type="checkbox" checked style="width:17px;height:17px;accent-color:#334155"> 👁️ Hiện cho học sinh ngay</label>' +
+                        '<label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#334155;cursor:pointer"><input id="dp-new-show" type="checkbox" checked style="width:17px;height:17px;accent-color:#334155"> 📄 Hiện cho học sinh ngay</label>' +
                     '</div>' +
                     '<div style="display:flex;justify-content:flex-end">' +
                         '<button type="button" id="dp-save-new-btn" style="background:linear-gradient(90deg,#059669,#0d9488);color:#fff;border:0;border-radius:12px;padding:11px 24px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.25)">💾 Lưu vào Tủ tài liệu</button>' +
@@ -40452,7 +40452,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '</div>' +
                     '</div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #f1f5f9">' +
-                        '<button type="button" data-dp-view="' + esc(doc.id) + '" style="flex:1;min-width:110px;background:linear-gradient(90deg,#0284c7,#0f766e);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">👁️ Xem' + (canPrint ? ' &amp; In' : '') + '</button>' +
+                        '<button type="button" data-dp-view="' + esc(doc.id) + '" style="flex:1;min-width:110px;background:linear-gradient(90deg,#0284c7,#0f766e);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">📄 Xem' + (canPrint ? ' &amp; In' : '') + '</button>' +
                         ((canPrint || gv) ? '<button type="button" data-dp-print="' + esc(doc.id) + '" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">🖨️ In ngay</button>' : '') +
                         ((canDl || gv) ? '<button type="button" data-dp-dl="' + esc(doc.id) + '" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">⬇️ Tải PDF</button>' : '') +
                     '</div>' +
@@ -40460,7 +40460,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '<div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #e2e8f0">' +
                             '<button type="button" data-dp-toggle-print="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid ' + (canPrint ? '#99f6e4;background:#f0fdfa;color:#0f766e' : '#fecaca;background:#fef2f2;color:#b91c1c') + '">' + (canPrint ? '🖨️ Mở In' : '🚫 Khóa In') + '</button>' +
                             '<button type="button" data-dp-toggle-dl="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid ' + (canDl ? '#bfdbfe;background:#eff6ff;color:#1d4ed8' : '#e2e8f0;background:#f8fafc;color:#475569') + '">' + (canDl ? '⬇️ Đang mở Tải' : '🔒 Đang khóa Tải') + '</button>' +
-                            '<button type="button" data-dp-toggle-hide="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid ' + (doc.hidden ? '#fecaca;background:#fef2f2;color:#b91c1c' : '#bbf7d0;background:#f0fdf4;color:#15803d') + '">' + (doc.hidden ? '🙈 Đang ẩn' : '👁️ Đang hiện') + '</button>' +
+                            '<button type="button" data-dp-toggle-hide="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid ' + (doc.hidden ? '#fecaca;background:#fef2f2;color:#b91c1c' : '#bbf7d0;background:#f0fdf4;color:#15803d') + '">' + (doc.hidden ? '🙈 Đang ẩn' : '📄 Đang hiện') + '</button>' +
                             '<button type="button" data-dp-del="' + esc(doc.id) + '" style="font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;border:1px solid #fecaca;background:#fff;color:#dc2626;margin-left:auto">🗑️ Xóa</button>' +
                         '</div>'
                     ) : '') +
@@ -41183,7 +41183,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         render();
         a.req('PATCH', 's', 'exam_practice/' + a.enc(id), { locked: nextLocked })
             .then(function () {
-                if (typeof showAppToast === 'function') showAppToast(nextLocked ? '🔒 Đã ẩn đề này với học sinh!' : '👁 Đã mở đề này cho học sinh!', 'success');
+                if (typeof showAppToast === 'function') showAppToast(nextLocked ? '🔒 Đã ẩn đề này với học sinh!' : '🔓 Đã mở đề này cho học sinh!', 'success');
             }).catch(function () { alert('Lỗi cập nhật quyền đề.'); });
     }
     if (!document.getElementById('epm-3d-css')) {
@@ -41538,7 +41538,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                         return '<div style="display:flex;align-items:center;justify-content:space-between;gap:4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:4px 7px;">' +
                             '<span style="font-size:11px;font-weight:800;color:#334155;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(sub.title) + '">📎 TT ' + k + ' (' + sub.nq + 'c)</span>' +
                             '<div style="display:flex;gap:3px;flex-shrink:0;">' +
-                                '<button type="button" data-epm-open="' + esc(sub.topicId) + '" style="background:#4f46e5;color:#fff;border:0;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:800;cursor:pointer;" title="Mở đề">👁</button>' +
+                                '<button type="button" data-epm-open="' + esc(sub.topicId) + '" style="background:#4f46e5;color:#fff;border:0;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:800;cursor:pointer;" title="Mở đề">📄</button>' +
                                 '<button type="button" data-epm-print="' + esc(sub.topicId) + '" style="background:' + (subPr ? '#ecfdf5' : '#fff') + ';color:' + (subPr ? '#047857' : '#64748b') + ';border:1px solid ' + (subPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:6px;padding:2px 4px;font-size:10.5px;font-weight:800;cursor:pointer;" title="' + (subPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + (subPr ? '🖨️' : '🚫') + '</button>' +
                                 '<button type="button" data-epm-slot-word="' + slotNo + '" data-epm-slot-sub="' + k + '" data-epm-slot-school="' + esc(schoolId || '') + '" style="background:#ecfdf5;color:#047857;border:1px solid #86efac;border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="Thay đề Word">🔁</button>' +
                                 (sub.fromCloud ? '<button type="button" data-epm-lock="' + esc(sub.id) + '" data-epm-locked="' + (sub.locked ? '1' : '0') + '" style="background:' + (sub.locked ? '#fef2f2' : '#fff') + ';color:' + (sub.locked ? '#dc2626' : '#475569') + ';border:1px solid ' + (sub.locked ? '#fca5a5' : '#cbd5e1') + ';border-radius:6px;padding:2px 5px;font-size:11px;font-weight:800;cursor:pointer;" title="' + (sub.locked ? 'Mở cho HS' : 'Khóa với HS') + '">' + (sub.locked ? '🔒' : '🔓') + '</button>' : '') +
@@ -41614,7 +41614,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                         '<span style="background:#f8fafc;border:1px solid #e2e8f0;color:#334155;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;">⏱ ' + item.timeLimit + ' phút</span>' +
                     '</div>' +
                     '<div style="display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;flex-wrap:nowrap;">' +
-                        '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:58px;height:35px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:10px;padding:0 12px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(79,70,229,.22);">👁 Mở</button>' +
+                        '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:58px;height:35px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:10px;padding:0 12px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(79,70,229,.22);">📄 Mở</button>' +
                         '<button type="button" data-epm-note="' + esc(item.topicId) + '" data-epm-note-title="' + esc(item.title) + '" style="height:35px;width:35px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:' + (hasNt ? '#fffbeb' : '#eef2ff') + ';color:' + (hasNt ? '#b45309' : '#4338ca') + ';border:1px solid ' + (hasNt ? '#f59e0b' : '#c7d2fe') + ';border-radius:10px;cursor:pointer;" title="' + (hasNt ? 'Đã có Sách lý thuyết tổng ôn — bấm để xem / sửa' : 'Soạn Sách lý thuyết tổng ôn') + '">' + bookIconSvg + '</button>' +
                         '<button type="button" data-epm-print="' + esc(item.topicId) + '" style="height:35px;width:35px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:' + (canPr ? '#ecfdf5' : '#f8fafc') + ';color:' + (canPr ? '#047857' : '#64748b') + ';border:1px solid ' + (canPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:10px;cursor:pointer;" title="' + (canPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + printerIconSvg + '</button>' +
                         (slotNo ? '<button type="button" data-epm-slot-word="' + slotNo + '" data-epm-slot-school="' + esc(item.school || '') + '" style="height:35px;width:35px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;background:#f0fdf4;color:#047857;border:1px solid #86efac;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;" title="Thay đề Word">🔁</button>' : '') +
@@ -42727,7 +42727,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             (isTeacher ? (
                 '<div style="display:flex;gap:8px;padding:10px 20px;background:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0;">' +
                     '<button type="button" data-epm-note-tab="edit" style="background:' + (activeTab === 'edit' ? '#b45309' : '#fff') + ';color:' + (activeTab === 'edit' ? '#fff' : '#92400e') + ';border:1px solid #fcd34d;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">✏️ Soạn / Tải file lên</button>' +
-                    '<button type="button" data-epm-note-tab="view" style="background:' + (activeTab === 'view' ? '#b45309' : '#fff') + ';color:' + (activeTab === 'view' ? '#fff' : '#92400e') + ';border:1px solid #fcd34d;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">👁 Xem trước (như HS thấy)</button>' +
+                    '<button type="button" data-epm-note-tab="view" style="background:' + (activeTab === 'view' ? '#b45309' : '#fff') + ';color:' + (activeTab === 'view' ? '#fff' : '#92400e') + ';border:1px solid #fcd34d;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">📖 Xem trước (như HS thấy)</button>' +
                 '</div>'
             ) : '') +
             '<div style="padding:18px 20px 36px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 0%;min-height:0;background:#f8fafc;">' + bodyHtml + '</div>' +

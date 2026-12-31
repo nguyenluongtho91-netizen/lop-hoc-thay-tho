@@ -1422,9 +1422,9 @@
                         if (stu && !_tm && !_cfTh) return '';
                         var _cfBtn = _cfTh ? '<button type="button" class="bk-b bk-go" data-cfth="' + esc(x.p) + '" style="background:linear-gradient(135deg,#059669,#10b981) !important;">📖 Xem bài giảng tóm tắt</button>' : '';
                         var _tBtns = stu
-                            ? (_cfBtn + (_tm ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">👁 Xem PDF</button><button type="button" class="bk-b bk-go" data-thdl="' + esc(key) + '">⬇ Tải về</button>' : ''))
+                            ? (_cfBtn + (_tm ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">📄 Xem PDF</button><button type="button" class="bk-b bk-go" data-thdl="' + esc(key) + '">⬇ Tải về</button>' : ''))
                             : (_cfBtn + (_tm
-                                ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">👁 Xem</button><button type="button" class="bk-b bk-up" data-thup="' + esc(key) + '">🔁 Thay</button><button type="button" class="bk-i" data-thdel="' + esc(key) + '" title="Xóa tài liệu">🗑</button>'
+                                ? '<button type="button" class="bk-b bk-vw" data-thview="' + esc(key) + '">📄 Xem</button><button type="button" class="bk-b bk-up" data-thup="' + esc(key) + '">🔁 Thay</button><button type="button" class="bk-i" data-thdel="' + esc(key) + '" title="Xóa tài liệu">🗑</button>'
                                 : '<button type="button" class="bk-b" data-thup="' + esc(key) + '">📤 Tải PDF / Word</button>'));
                         var _tMeta = _tm ? ' <span class="bk-qcnt" style="background:#dcfce7;color:#047857;">✅ ' + esc(_tm.name) + ' · ' + thFmtSize(_tm.size) + '</span>' : (_cfTh ? ' <span class="bk-qcnt" style="background:#dcfce7;color:#047857;">✨ Có sẵn bài giảng tóm tắt</span>' : (stu ? '' : ' <span style="font-size:12px;color:#64748b;font-weight:600;">(Chưa tải file)</span>'));
                         return '<div class="bk-subls" data-parent="' + esc(x.p) + '" style="background:#f0fdf4;border-color:#bbf7d0;"><span class="bk-subno" style="background:#059669;">' + _sIdxT + '</span><span class="bk-subnm">' + esc(x.n) + _tMeta + '</span>' + _tBtns + '</div>';
@@ -1432,7 +1432,7 @@
                     var childLbl = parentIsExam[x.p] ? 'đề' : 'dạng bài';
                     return '<div class="bk-subls" data-parent="' + esc(x.p) + '"><span class="bk-subno">' + sIdx + '</span><span class="bk-subnm">' + esc(x.n) + (qS ? ' <span class="bk-qcnt">' + qS + ' câu</span>' : '') + '</span>' +
                         (stu ? (qS ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '') :
-                            '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên ' + childLbl + '">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa ' + childLbl + '">🗑</button>' + (qS ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (qS ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (qS ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
+                            '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên ' + childLbl + '">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa ' + childLbl + '">🗑</button>' + (qS ? '<button class="bk-b bk-vw" data-view="' + x.id + '">📄 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (qS ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (qS ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
                 }
                 var isEx = isExamEntry(x);
                 var kids = kidsByParent[x.id] || [];
@@ -1454,7 +1454,7 @@
                     (visKids.length ? '<button type="button" class="bk-tog" data-togsub="' + esc(x.id) + '" title="' + togTitle + '">' + (isExp ? '▾' : '▸') + '</button>' : '') +
                     '<span class="bk-ln"' + (visKids.length ? ' data-togsub="' + esc(x.id) + '" title="' + togTitle + '"' : '') + '>' + esc(x.n) + metaBadges + '</span>' +
                     (stu ? (visKids.length && totQ ? '<button class="bk-b bk-go" data-lsprac="' + x.id + '">ÔN LUYỆN CẢ BÀI</button>' : (ownQ ? '<button class="bk-b bk-go" data-act2="' + x.id + '">ÔN LUYỆN</button>' : '')) :
-                        addSubBtn + '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa">🗑</button>' + (ownQ ? '<button class="bk-b bk-vw" data-view="' + x.id + '">👁 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (ownQ ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (ownQ ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
+                        addSubBtn + '<button class="bk-i" data-ren="' + x.id + '" title="Đổi tên">✏️</button><button class="bk-i" data-del="' + x.id + '" title="Xóa">🗑</button>' + (ownQ ? '<button class="bk-b bk-vw" data-view="' + x.id + '">📄 Xem câu hỏi</button>' : '') + '<button class="bk-b ' + (ownQ ? 'bk-up' : 'bk-go') + '" data-act2="' + x.id + '">' + (ownQ ? 'Cập nhật ngân hàng đề' : 'Tạo ngân hàng đề') + '</button>') + '</div>';
             }).join('');
             if (stu && arr.length && allQ <= 0) {
                 h += '<div class="bk-empty"><b>⏳ Chưa có đề ôn tập nào được mở</b><span>Thầy đang cập nhật câu hỏi cho lớp này, em quay lại sau nhé!</span></div>';
