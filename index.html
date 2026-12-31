@@ -41929,11 +41929,16 @@ window.openExamPracticeModal = function (defaultTerm) {
                             var curAns = q.type === 'mc' ? (q.correct || '') : (q.type === 'tf' ? (q.tfAnswers || []) : (q.shortAnswer || ''));
                             return { id: q.id, type: q.type, text: q.text, options: (q.options || []).map(function (o) { return o.text; }), currentAnswer: curAns };
                         });
-                        var prompt = 'Bạn là giáo viên Hóa học/Toán THPT giỏi. Hãy giải chi tiết từng bước rõ ràng, dễ hiểu cho học sinh các câu hỏi sau.\n' +
-                            'Nếu currentAnswer bị sai hoặc thiếu, hãy sửa lại correctAnswer cho đúng.\n' +
-                            'Với câu type="tf" (Đúng/Sai 4 ý a,b,c,d), trả thêm mảng "tfSol" gồm 4 giải thích ngắn cho từng ý a,b,c,d.\n' +
+                        var prompt = 'Bạn là giáo viên Hóa học/Toán THPT xuất sắc, chấm thi chuẩn BGD-ĐT 2018. Hãy giải CHI TIẾT, CHÍNH XÁC, CẨN THẬN từng bước cho học sinh.\n' +
+                            'QUY TẮC BẮT BUỘC VỀ TRÌNH BÀY:\n' +
+                            '1. Mọi phân số và phép tính phải đặt trong $...$ bằng LaTeX \\frac{a}{b}, ví dụ: $n = \\frac{11,2}{56} = 0,2\\text{ (mol)}$, $C\\% = \\frac{m_{\\text{ct}}}{m_{\\text{dd}}} \\cdot 100\\%$. KHÔNG viết phân số thô dạng a/b.\n' +
+                            '2. Viết đúng công thức hóa học, điện tích, chỉ số (VD: $H_2SO_4$, $Cu(OH)_2$, $Fe^{3+}$, $CH_3COOC_2H_5$) và cân bằng đúng phương trình (dùng $\\xrightarrow{t^\\circ, \\text{xt}}$ nếu có điều kiện).\n' +
+                            '3. Ngắt dòng, ngắt ý rõ ràng bằng \\n giữa từng bước:\n' +
+                            '- Bước 1: ...\n- Bước 2: ...\n→ Chọn A (hoặc → Đáp án: ...)\n' +
+                            '4. Với câu type="tf" (Đúng/Sai 4 ý a,b,c,d), trả mảng "tfSol" gồm đúng 4 giải thích cụ thể (có tính toán chi tiết nếu là ý tính toán, ngắt dòng bằng \\n nếu nhiều bước).\n' +
+                            '5. Kiểm tra kỹ lại phép tính trước khi chốt; nếu currentAnswer sai hoặc thiếu, sửa lại correctAnswer cho đúng.\n' +
                             'Câu hỏi:\n' + JSON.stringify(payloadQs) + '\n' +
-                            'Trả về DUY NHẤT mảng JSON:\n[{"id": 1, "correctAnswer": "A/B/C/D hoặc [true,false,...] hoặc số", "solution": "Lời giải chi tiết", "tfSol": ["ý a...", "ý b...", "ý c...", "ý d..."]}]';
+                            'Trả về DUY NHẤT mảng JSON:\n[{"id": 1, "correctAnswer": "A/B/C/D hoặc [true,false,...] hoặc số", "solution": "- Bước 1: ...\\n→ Chọn A.", "tfSol": ["ý a chi tiết...", "ý b chi tiết...", "ý c chi tiết...", "ý d chi tiết..."]}]';
                         var aiArr = null;
                         for (var ci = 0; ci < candidates.length && !aiArr; ci++) {
                             for (var ki = 0; ki < keys.length && !aiArr; ki++) {
@@ -41941,7 +41946,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                                     var resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + candidates[ci] + ':generateContent?key=' + keys[ki], {
                                         method: 'POST',
                                         headers: { 'Content-Type': 'application/json' },
-                                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } })
+                                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
                                     });
                                     if (!resp.ok) continue;
                                     var data = await resp.json();
