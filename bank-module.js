@@ -1355,6 +1355,7 @@
                 }).join('') + '</div></div>';
             }
         } else if (path.length === 2) {
+            thLoadMeta(false);
             var sj = path[0], g = path[1], arr = stu ? visibleLessonsForStudent(sj, g) : lessons(sj, g), n = 0;
             var allQ = 0, kidsByParent = {}, subTotalQ = {}, parentExists = {}, parentSubOnly = {}, subNumByParent = {}, parentIsExam = {};
             arr.forEach(function (x) {
@@ -1389,9 +1390,13 @@
                         if (!arr[z].p) {
                             if (!stu) chItemsCnt++;
                             else {
-                                var lq = arr[z]._subOnly ? 0 : (st.q[sj + '|' + g + '|' + arr[z].id] || 0);
-                                lq += (subTotalQ[arr[z].id] || 0);
-                                if (lq > 0) chItemsCnt++;
+                                var lidZ = arr[z].id;
+                                var lq = arr[z]._subOnly ? 0 : (st.q[sj + '|' + g + '|' + lidZ] || 0);
+                                lq += (subTotalQ[lidZ] || 0);
+                                var hasThZ = (kidsByParent[lidZ] || []).some(function (k) {
+                                    return k._isTheoryDoc && (_thDocsMeta[thKey(sj + '|' + g + '|' + k.id)] || (sj === 'Hóa học' && +g === 0 && window.CHEM_FOUNDATION_DATA && window.CHEM_FOUNDATION_DATA.theory && window.CHEM_FOUNDATION_DATA.theory[k.p]));
+                                });
+                                if (lq > 0 || hasThZ) chItemsCnt++;
                             }
                         }
                     }
