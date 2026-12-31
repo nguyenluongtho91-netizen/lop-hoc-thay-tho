@@ -42633,18 +42633,49 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
 
     var modal = document.createElement('div');
     modal.id = 'epm-note-modal';
-    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:100020;background:rgba(15,23,42,.62);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:max(14px, env(safe-area-inset-top, 14px)) 10px max(14px, env(safe-area-inset-bottom, 14px));overflow-y:auto;box-sizing:border-box;font-family:Roboto,Arial,sans-serif;';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:100020;background:#faf8f3;display:flex;align-items:stretch;justify-content:stretch;padding:0;overflow:hidden;box-sizing:border-box;font-family:Roboto,Arial,sans-serif;';
+    var noteFs = 15.5; try { noteFs = Math.max(13, Math.min(22, Number(localStorage.getItem('epm_note_fs_v1')) || 15.5)); } catch (e) {}
+    var noteNight = false; try { noteNight = localStorage.getItem('epm_note_theme_v1') === 'night'; } catch (e) {}
     if (!document.getElementById('epm-note-modal-css')) {
         var stEl = document.createElement('style');
         stEl.id = 'epm-note-modal-css';
         stEl.textContent =
-            '#epm-note-modal .epm-note-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 16px;font-size:15px;line-height:1.72;color:#1e293b;box-shadow:0 4px 16px rgba(15,23,42,.04);overflow-x:hidden;word-break:break-word;}' +
+            '#epm-note-modal .epm-note-shell{width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#f7f4ec;color:#1e293b;transition:background .2s ease,color .2s ease;}' +
+            '#epm-note-modal.is-night .epm-note-shell{background:#0b1220;color:#e2e8f0;}' +
+            '#epm-note-modal .epm-note-prog{height:3px;width:100%;background:rgba(148,163,184,.2);flex-shrink:0;overflow:hidden;}' +
+            '#epm-note-modal .epm-note-prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#4f46e5);transition:width .1s linear;}' +
+            '#epm-note-modal .epm-note-scroll{flex:1 1 0%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 24px 48px;}' +
+            '#epm-note-modal .epm-note-layout{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;}' +
+            '#epm-note-modal .epm-note-layout.no-toc{grid-template-columns:minmax(0,860px);justify-content:center;}' +
+            '#epm-note-modal .epm-note-toc{position:sticky;top:0;background:#fffdf8;border:1px solid #e7e2d4;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);max-height:calc(100vh - 130px);overflow-y:auto;}' +
+            '#epm-note-modal.is-night .epm-note-toc{background:#111b2e;border-color:#1e293b;box-shadow:0 6px 20px rgba(0,0,0,.35);}' +
+            '#epm-note-modal .epm-note-toc-title{font-size:11.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#92400e;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed #e7e2d4;}' +
+            '#epm-note-modal.is-night .epm-note-toc-title{color:#fbbf24;border-bottom-color:#263449;}' +
+            '#epm-note-modal .epm-toc-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;border-radius:9px;font-size:13px;font-weight:700;color:#475569;cursor:pointer;line-height:1.35;margin-bottom:3px;transition:all .15s ease;}' +
+            '#epm-note-modal .epm-toc-item:hover{background:#fef3c7;color:#92400e;}' +
+            '#epm-note-modal.is-night .epm-toc-item{color:#cbd5e1;}' +
+            '#epm-note-modal.is-night .epm-toc-item:hover{background:#1e293b;color:#fde68a;}' +
+            '#epm-note-modal .epm-note-main{min-width:0;max-width:860px;width:100%;margin:0 auto;}' +
+            '#epm-note-modal .epm-note-card{background:#fffdf8;border:1px solid #e7e2d4;border-radius:18px;padding:24px 28px;font-size:var(--epm-nfs,15.5px);line-height:1.78;color:#1e293b;box-shadow:0 6px 22px rgba(15,23,42,.05);overflow-x:hidden;word-break:break-word;}' +
+            '#epm-note-modal.is-night .epm-note-card{background:#131d31;border-color:#24324a;color:#e2e8f0;box-shadow:0 10px 28px rgba(0,0,0,.35);}' +
+            '#epm-note-modal.is-night .epm-note-h{background:linear-gradient(90deg,#1e293b,#172338) !important;border-left-color:#fbbf24 !important;color:#fef3c7 !important;}' +
+            '#epm-note-modal.is-night .epm-note-subh{color:#fbbf24 !important;}' +
+            '#epm-note-modal.is-night .epm-note-warn{background:rgba(217,119,6,.16) !important;border-color:rgba(251,191,36,.35) !important;color:#fde68a !important;}' +
+            '#epm-note-modal.is-night .epm-note-tip{background:rgba(16,185,129,.14) !important;border-color:rgba(52,211,153,.35) !important;color:#a7f3d0 !important;}' +
+            '#epm-note-modal.is-night .epm-note-rxn{background:#0f172a !important;border-color:#334155 !important;color:#bae6fd !important;}' +
             '#epm-note-modal .epm-note-card .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:6px 0;-webkit-overflow-scrolling:touch;}' +
             '#epm-note-modal .epm-note-rxn{background:linear-gradient(180deg,#f0f9ff,#f8fafc);border:1px solid #bae6fd;border-radius:11px;padding:9px 12px;margin:8px 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;max-width:100%;box-sizing:border-box;}' +
             '#epm-note-modal .epm-note-rxn .katex{font-size:1.02em;}' +
-            '@media (max-width:600px){#epm-note-modal .epm-note-card{padding:14px 12px;font-size:14.5px;}#epm-note-modal .epm-note-hdr{padding:12px 14px !important;}}';
+            '#epm-note-modal .epm-hdr-ctrl{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;}' +
+            '#epm-note-modal .epm-ctrl-pill{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.32);border-radius:10px;padding:3px 6px;color:#fff;font-size:12.5px;font-weight:800;}' +
+            '#epm-note-modal .epm-ctrl-btn{border:0;background:transparent;color:#fff;font-weight:900;font-size:13px;padding:4px 7px;border-radius:7px;cursor:pointer;}' +
+            '#epm-note-modal .epm-ctrl-btn:hover{background:rgba(255,255,255,.22);}' +
+            '@media (max-width:860px){#epm-note-modal .epm-note-layout{grid-template-columns:1fr;gap:12px;}#epm-note-modal .epm-note-toc{position:static;max-height:none;padding:10px 12px;}#epm-note-modal .epm-note-toc-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}#epm-note-modal .epm-toc-item{width:auto;white-space:nowrap;flex-shrink:0;border:1px solid #e2e8f0;background:#fff;margin:0;}#epm-note-modal.is-night .epm-toc-item{background:#1e293b;border-color:#334155;}}' +
+            '@media (max-width:600px){#epm-note-modal .epm-note-scroll{padding:12px 10px 36px;}#epm-note-modal .epm-note-card{padding:16px 14px;border-radius:14px;}#epm-note-modal .epm-note-hdr{padding:10px 12px !important;padding-top:calc(10px + env(safe-area-inset-top, 0px)) !important;flex-wrap:wrap;}}';
         document.head.appendChild(stEl);
     }
+    if (noteNight) modal.classList.add('is-night');
+    modal.style.setProperty('--epm-nfs', noteFs + 'px');
 
     function normalizeChemLatex(str) {
         var s = String(str || '').replace(/\\text\s*\{\s*circ\s*\}/g, 'circ');
@@ -42668,10 +42699,11 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
         return s;
     }
 
-    function renderFormattedText(raw) {
+    function renderFormattedText(raw, tocOut) {
         var txt = String(raw || '').trim();
         if (!txt) return '';
         var lines = txt.split(/\r?\n/);
+        var tocIdx = 0;
         return lines.map(function (ln) {
             var trimmed = ln.trim();
             if (!trimmed) return '<div style="height:8px;"></div>';
@@ -42683,9 +42715,11 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
                 var hHtml = (typeof formatMathAndChemHTML === 'function') ? formatMathAndChemHTML(hText) : esc(hText);
                 hHtml = hHtml.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
                 if (lvl <= 3) {
-                    return '<div style="background:linear-gradient(90deg,#eef2ff,#f8fafc);border-left:4px solid #4f46e5;color:#1e1b4b;font-weight:900;font-size:15.5px;padding:9px 12px;border-radius:0 10px 10px 0;margin:14px 0 8px;">' + hHtml + '</div>';
+                    var tid = 'epm-toc-' + (tocIdx++);
+                    if (Array.isArray(tocOut)) tocOut.push({ id: tid, label: hMatch[2].replace(/\*\*|\*/g, '').trim() });
+                    return '<div id="' + tid + '" class="epm-note-h" style="background:linear-gradient(90deg,#eef2ff,#f8fafc);border-left:4px solid #4f46e5;color:#1e1b4b;font-weight:900;font-size:1.05em;padding:9px 12px;border-radius:0 10px 10px 0;margin:16px 0 8px;">' + hHtml + '</div>';
                 }
-                return '<div style="font-weight:800;color:#b45309;font-size:14.5px;margin:10px 0 5px;">' + hHtml + '</div>';
+                return '<div class="epm-note-subh" style="font-weight:800;color:#b45309;font-size:0.98em;margin:10px 0 5px;">' + hHtml + '</div>';
             }
             var isBullet = /^[-*•]\s+/.test(trimmed);
             var bodyStr = normalizeChemLatex(isBullet ? trimmed.replace(/^[-*•]\s+/, '') : trimmed);
@@ -42693,10 +42727,10 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
             var isRxn = /(\\xrightarrow|\\rightleftharpoons|⟶|⇌|→)/.test(bodyStr) && /\$/.test(bodyStr);
             if (/^(⚠️|❌)/.test(bodyStr)) {
-                return '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 12px;margin:6px 0;color:#92400e;">' + html + '</div>';
+                return '<div class="epm-note-warn" style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 12px;margin:6px 0;color:#92400e;">' + html + '</div>';
             }
             if (/^💡/.test(bodyStr)) {
-                return '<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:9px 12px;margin:6px 0;color:#065f46;">' + html + '</div>';
+                return '<div class="epm-note-tip" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:9px 12px;margin:6px 0;color:#065f46;">' + html + '</div>';
             }
             if (isRxn && !isBullet) {
                 return '<div class="epm-note-rxn">' + html + '</div>';
@@ -42705,7 +42739,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
                 return '<div style="display:flex;gap:8px;margin:5px 0 5px 4px;align-items:flex-start;min-width:0;"><span style="color:#4f46e5;font-weight:900;flex-shrink:0;">•</span><div style="flex:1;min-width:0;overflow-wrap:anywhere;' + (isRxn ? 'background:#f0f9ff;border:1px solid #bae6fd;border-radius:9px;padding:7px 10px;overflow-x:auto;' : '') + '">' + html + '</div></div>';
             }
             if (/^([I|V|X]+\.\s|\d+\.\s|📌|💡|✅)/.test(trimmed)) {
-                return '<div style="font-weight:800;color:#1e293b;margin-top:8px;margin-bottom:4px;">' + html + '</div>';
+                return '<div style="font-weight:800;margin-top:8px;margin-bottom:4px;">' + html + '</div>';
             }
             return '<div style="margin-bottom:5px;min-width:0;overflow-wrap:anywhere;">' + html + '</div>';
         }).join('');
@@ -42735,12 +42769,23 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
                         '<iframe src="' + noteData.pdfData + '" style="width:100%;height:56vh;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;"></iframe>' +
                     '</div>'
                 ) : '';
+                var tocItems = [];
                 var textBlock = (noteData.text && noteData.text.trim()) ? (
                     '<div class="epm-note-card">' +
-                        renderFormattedText(noteData.text) +
+                        renderFormattedText(noteData.text, tocItems) +
                     '</div>'
                 ) : '';
-                bodyHtml = pdfBlock + textBlock;
+                var tocHtml = tocItems.length ? (
+                    '<aside class="epm-note-toc">' +
+                        '<div class="epm-note-toc-title">📑 Mục lục chuyên đề</div>' +
+                        '<div class="epm-note-toc-list">' +
+                            tocItems.map(function (it) {
+                                return '<button type="button" class="epm-toc-item" data-epm-toc="' + esc(it.id) + '">' + esc(it.label) + '</button>';
+                            }).join('') +
+                        '</div>' +
+                    '</aside>'
+                ) : '';
+                bodyHtml = '<div class="epm-note-layout' + (tocItems.length ? '' : ' no-toc') + '">' + tocHtml + '<div class="epm-note-main">' + pdfBlock + textBlock + '</div></div>';
             }
         } else {
             bodyHtml = '<div style="display:flex;flex-direction:column;gap:12px;">' +
@@ -42761,24 +42806,59 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             '</div>';
         }
 
-        modal.innerHTML = '<div style="background:#fff;width:100%;max-width:860px;height:88vh;max-height:88vh;margin:auto;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(15,23,42,.35);">' +
-            '<div class="epm-note-hdr" style="background:linear-gradient(135deg,#b45309 0%,#d97706 55%,#f59e0b 100%);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">' +
-                '<div style="min-width:0;">' +
+        modal.innerHTML = '<div class="epm-note-shell">' +
+            '<div class="epm-note-hdr" style="background:linear-gradient(135deg,#b45309 0%,#d97706 55%,#f59e0b 100%);color:#fff;padding:12px 22px;padding-top:calc(12px + env(safe-area-inset-top, 0px));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">' +
+                '<div style="min-width:0;flex:1 1 220px;">' +
                     '<div style="font-size:17px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📖 LÝ THUYẾT TỔNG ÔN &amp; LƯU Ý — ' + esc(examTitle || 'Đề ôn tập') + '</div>' +
                     '<div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.92);margin-top:2px;">Tài liệu Thầy Thọ biên soạn giúp em nắm vững kiến thức trọng tâm và tự tin chinh phục bài thi</div>' +
                 '</div>' +
-                '<button type="button" id="epm-note-close" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0;">✕ Đóng</button>' +
+                '<div class="epm-hdr-ctrl">' +
+                    '<span class="epm-ctrl-pill" title="Cỡ chữ đọc"><button type="button" class="epm-ctrl-btn" id="epm-note-fs-dec">A-</button><span id="epm-note-fs-val" style="min-width:24px;text-align:center;">' + Math.round(noteFs) + '</span><button type="button" class="epm-ctrl-btn" id="epm-note-fs-inc">A+</button></span>' +
+                    '<button type="button" id="epm-note-theme" class="epm-ctrl-pill" style="cursor:pointer;padding:6px 10px;">' + (noteNight ? '☀️ Sáng dịu' : '🌙 Ban đêm') + '</button>' +
+                    '<button type="button" id="epm-note-close" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0;">✕ Đóng</button>' +
+                '</div>' +
             '</div>' +
+            '<div class="epm-note-prog"><div class="epm-note-prog-bar" id="epm-note-prog-bar"></div></div>' +
             (isTeacher ? (
-                '<div style="display:flex;gap:8px;padding:10px 20px;background:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0;">' +
+                '<div style="display:flex;gap:8px;padding:9px 22px;background:#fffbeb;border-bottom:1px solid #fde68a;flex-shrink:0;">' +
                     '<button type="button" data-epm-note-tab="edit" style="background:' + (activeTab === 'edit' ? '#b45309' : '#fff') + ';color:' + (activeTab === 'edit' ? '#fff' : '#92400e') + ';border:1px solid #fcd34d;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">✏️ Soạn / Tải file lên</button>' +
                     '<button type="button" data-epm-note-tab="view" style="background:' + (activeTab === 'view' ? '#b45309' : '#fff') + ';color:' + (activeTab === 'view' ? '#fff' : '#92400e') + ';border:1px solid #fcd34d;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">📖 Xem trước (như HS thấy)</button>' +
                 '</div>'
             ) : '') +
-            '<div style="padding:18px 20px 36px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1 1 0%;min-height:0;background:#f8fafc;">' + bodyHtml + '</div>' +
+            '<div class="epm-note-scroll" id="epm-note-scroll">' + ((isTeacher && activeTab === 'edit') ? '<div style="max-width:920px;margin:0 auto;">' + bodyHtml + '</div>' : bodyHtml) + '</div>' +
         '</div>';
 
         modal.querySelector('#epm-note-close').onclick = function () { modal.remove(); };
+        var scEl = modal.querySelector('#epm-note-scroll');
+        var pgBar = modal.querySelector('#epm-note-prog-bar');
+        if (scEl && pgBar) {
+            scEl.onscroll = function () {
+                var max = scEl.scrollHeight - scEl.clientHeight;
+                pgBar.style.width = (max > 0 ? Math.min(100, Math.round((scEl.scrollTop / max) * 100)) : 0) + '%';
+            };
+        }
+        var setFs = function (d) {
+            noteFs = Math.max(13, Math.min(22, noteFs + d));
+            modal.style.setProperty('--epm-nfs', noteFs + 'px');
+            var fv = modal.querySelector('#epm-note-fs-val'); if (fv) fv.textContent = Math.round(noteFs);
+            try { localStorage.setItem('epm_note_fs_v1', String(noteFs)); } catch (e) {}
+        };
+        var fsDec = modal.querySelector('#epm-note-fs-dec'), fsInc = modal.querySelector('#epm-note-fs-inc');
+        if (fsDec) fsDec.onclick = function () { setFs(-1); };
+        if (fsInc) fsInc.onclick = function () { setFs(1); };
+        var thBtn = modal.querySelector('#epm-note-theme');
+        if (thBtn) thBtn.onclick = function () {
+            noteNight = !noteNight;
+            modal.classList.toggle('is-night', noteNight);
+            thBtn.textContent = noteNight ? '☀️ Sáng dịu' : '🌙 Ban đêm';
+            try { localStorage.setItem('epm_note_theme_v1', noteNight ? 'night' : 'light'); } catch (e) {}
+        };
+        modal.querySelectorAll('[data-epm-toc]').forEach(function (tb) {
+            tb.onclick = function () {
+                var target = modal.querySelector('#' + tb.getAttribute('data-epm-toc'));
+                if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+        });
         modal.onclick = function (e) { if (e.target === modal) modal.remove(); };
         modal.querySelectorAll('[data-epm-note-tab]').forEach(function (b) {
             b.onclick = function () {
