@@ -17520,6 +17520,142 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 }
             }
 
+            if (!latexResult && !oleIds.length && !imgIds.length) {
+                const wpgToken = (function renderWpgToSvgToken(rootNode, wPx, hPx) {
+                    const findByLN = (el, ln) => {
+                        if (!el) return null;
+                        if ((el.localName || (el.nodeName || '').split(':').pop()) === ln) return el;
+                        if (el.childNodes) {
+                            for (let i = 0; i < el.childNodes.length; i++) {
+                                const f = findByLN(el.childNodes[i], ln);
+                                if (f) return f;
+                            }
+                        }
+                        return null;
+                    };
+                    const wgp = findByLN(rootNode, 'wgp');
+                    if (!wgp) return '';
+                    const EMU = 9525;
+                    const W = wPx > 0 ? wPx : 640;
+                    const H = hPx > 0 ? hPx : 120;
+                    const svgParts = [];
+                    let hasArrow = false;
+                    const numAttr = (el, name, defVal = 0) => {
+                        if (!el || !el.getAttribute) return defVal;
+                        const v = parseFloat(el.getAttribute(name));
+                        return isNaN(v) ? defVal : v;
+                    };
+                    const directLN = (el, ln) => {
+                        if (!el || !el.childNodes) return null;
+                        for (let i = 0; i < el.childNodes.length; i++) {
+                            const c = el.childNodes[i];
+                            if ((c.localName || (c.nodeName || '').split(':').pop()) === ln) return c;
+                        }
+                        return null;
+                    };
+                    const parseXfrm = (xfrm) => {
+                        if (!xfrm) return { ox: 0, oy: 0, ex: 0, ey: 0, chOx: 0, chOy: 0, chEx: 0, chEy: 0, flipH: false, flipV: false, rot: 0 };
+                        const off = directLN(xfrm, 'off'), ext = directLN(xfrm, 'ext');
+                        const chOff = directLN(xfrm, 'chOff'), chExt = directLN(xfrm, 'chExt');
+                        return {
+                            ox: numAttr(off, 'x', 0), oy: numAttr(off, 'y', 0),
+                            ex: numAttr(ext, 'cx', 0), ey: numAttr(ext, 'cy', 0),
+                            chOx: numAttr(chOff, 'x', 0), chOy: numAttr(chOff, 'y', 0),
+                            chEx: numAttr(chExt, 'cx', 0), chEy: numAttr(chExt, 'cy', 0),
+                            flipH: xfrm.getAttribute('flipH') === '1',
+                            flipV: xfrm.getAttribute('flipV') === '1',
+                            rot: numAttr(xfrm, 'rot', 0) / 60000
+                        };
+                    };
+                    const escSvg = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const walkGrp = (el, tx, ty, sx, sy) => {
+                        if (!el || !el.childNodes) return;
+                        const ln = el.localName || (el.nodeName || '').split(':').pop();
+                        if (ln === 'wgp' || ln === 'grpSp') {
+                            const pr = directLN(el, 'grpSpPr');
+                            const xf = parseXfrm(directLN(pr, 'xfrm'));
+                            const nSx = (xf.chEx > 0 && xf.ex > 0) ? sx * (xf.ex / xf.chEx) : sx;
+                            const nSy = (xf.chEy > 0 && xf.ey > 0) ? sy * (xf.ey / xf.chEy) : sy;
+                            const nTx = tx + xf.ox * sx - xf.chOx * nSx;
+                            const nTy = ty + xf.oy * sy - xf.chOy * nSy;
+                            for (let i = 0; i < el.childNodes.length; i++) walkGrp(el.childNodes[i], nTx, nTy, nSx, nSy);
+                            return;
+                        }
+                        if (ln === 'wsp') {
+                            const spPr = directLN(el, 'spPr');
+                            const xf = parseXfrm(directLN(spPr, 'xfrm'));
+                            const x = (tx + xf.ox * sx) / EMU;
+                            const y = (ty + xf.oy * sy) / EMU;
+                            const w = (xf.ex * sx) / EMU;
+                            const h = (xf.ey * sy) / EMU;
+                            const geom = directLN(spPr, 'prstGeom');
+                            const prst = geom ? (geom.getAttribute('prst') || '') : '';
+                            const lnEl = directLN(spPr, 'ln');
+                            const hasNoFillLn = lnEl && !!directLN(lnEl, 'noFill');
+                            const tailEnd = lnEl ? directLN(lnEl, 'tailEnd') : null;
+                            const arrowAttr = (tailEnd && tailEnd.getAttribute('type') && tailEnd.getAttribute('type') !== 'none') ? ' marker-end="url(#wpgArr)"' : '';
+                            if (arrowAttr) hasArrow = true;
+                            if (prst === 'line' && !hasNoFillLn) {
+                                let x1 = x, y1 = y, x2 = x + w, y2 = y + h;
+                                if (xf.flipH) { const tmp = x1; x1 = x2; x2 = tmp; }
+                                if (xf.flipV) { const tmp = y1; y1 = y2; y2 = tmp; }
+                                const rotAttr = xf.rot ? ` transform="rotate(${xf.rot.toFixed(1)} ${(x + w / 2).toFixed(1)} ${(y + h / 2).toFixed(1)})"` : '';
+                                svgParts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#0f172a" stroke-width="1.35"${arrowAttr}${rotAttr}/>`);
+                            }
+                            const txbx = directLN(el, 'txbx');
+                            const txbxContent = txbx ? directLN(txbx, 'txbxContent') : null;
+                            if (txbxContent) {
+                                const pNodes = [];
+                                for (let i = 0; i < txbxContent.childNodes.length; i++) {
+                                    const p = txbxContent.childNodes[i];
+                                    if ((p.localName || (p.nodeName || '').split(':').pop()) === 'p') pNodes.push(p);
+                                }
+                                if (pNodes.length) {
+                                    const lineH = 14;
+                                    const totalH = pNodes.length * lineH;
+                                    const startY = y + Math.max(8, (h - totalH) / 2 + lineH * 0.5);
+                                    pNodes.forEach((p, pi) => {
+                                        let tspans = '';
+                                        for (let ri = 0; ri < p.childNodes.length; ri++) {
+                                            const r = p.childNodes[ri];
+                                            if ((r.localName || (r.nodeName || '').split(':').pop()) !== 'r') continue;
+                                            const rPr = directLN(r, 'rPr');
+                                            const va = rPr ? directLN(rPr, 'vertAlign') : null;
+                                            const val = va ? (va.getAttribute('w:val') || va.getAttribute('val') || '') : '';
+                                            let rTxt = '';
+                                            for (let ti = 0; ti < r.childNodes.length; ti++) {
+                                                const tc = r.childNodes[ti];
+                                                if ((tc.localName || (tc.nodeName || '').split(':').pop()) === 't') rTxt += tc.textContent || '';
+                                            }
+                                            if (!rTxt) continue;
+                                            if (val === 'subscript') tspans += `<tspan dy="3" font-size="9.5">${escSvg(rTxt)}</tspan><tspan dy="-3">&#8203;</tspan>`;
+                                            else if (val === 'superscript') tspans += `<tspan dy="-4" font-size="9.5">${escSvg(rTxt)}</tspan><tspan dy="4">&#8203;</tspan>`;
+                                            else tspans += escSvg(rTxt);
+                                        }
+                                        if (tspans) {
+                                            svgParts.push(`<text x="${(x + w / 2).toFixed(1)}" y="${(startY + pi * lineH).toFixed(1)}" font-family="Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0f172a" text-anchor="middle" dominant-baseline="central">${tspans}</text>`);
+                                        }
+                                    });
+                                }
+                            }
+                            return;
+                        }
+                        for (let i = 0; i < el.childNodes.length; i++) walkGrp(el.childNodes[i], tx, ty, sx, sy);
+                    };
+                    walkGrp(wgp, 0, 0, 1, 1);
+                    if (!svgParts.length) return '';
+                    const defs = hasArrow ? '<defs><marker id="wpgArr" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#0f172a"/></marker></defs>' : '';
+                    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs}${svgParts.join('')}</svg>`;
+                    const dataUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+                    return `@@IMG_${btoa(unescape(encodeURIComponent(dataUrl + alSuffix())))}~${W}x${H}@@`;
+                })(node, origW, origH);
+                if (wpgToken) {
+                    if (cacheKey) cache.set(cacheKey, wpgToken);
+                    decodedMathFormulaCount++;
+                    return wpgToken;
+                }
+            }
+
             const finalToken = latexResult ? `$${latexResult}$` : '';
             if (cacheKey) cache.set(cacheKey, finalToken);
             if (finalToken) decodedMathFormulaCount++;
