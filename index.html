@@ -41525,7 +41525,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                         '<span style="background:' + accent + ';color:#fff;font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:7px;letter-spacing:.02em;">' + badgeTxt + '</span>' +
                         '<span style="background:' + sjBg + ';color:' + sjFg + ';font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;">' + esc(item.subject) + (item.grade ? ' · K' + esc(item.grade) : '') + '</span>' +
                     '</div>' +
-                    '<div style="font-size:16.5px;font-weight:900;color:#0f172a;line-height:1.3;word-break:break-word;">' + esc(String(item.title || '').replace(/^\d+\.\s*/, '')) + '</div>' +
+                    (function(){ var dt = String(item.title || '').replace(/^\d+\.\s*/, '').trim(); return /^ĐỀB?\s*\d+$/i.test(dt) ? '' : '<div style="font-size:16.5px;font-weight:900;color:#0f172a;line-height:1.3;word-break:break-word;">' + esc(dt) + '</div>'; })() +
                     '<div style="font-size:12.5px;font-weight:700;color:#64748b;">📝 ' + item.nq + ' câu &nbsp;•&nbsp; ⏱ ' + item.timeLimit + ' phút</div>' +
                     '<div style="display:flex;gap:5px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">' +
                         '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:62px;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:9px;padding:7px 10px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👁 Mở</button>' +
@@ -41828,7 +41828,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                                         (it.grade ? '<span style="font-size:12px;font-weight:800;color:#64748b;">Khối ' + esc(it.grade) + '</span>' : '') +
                                     '</div>' +
                                 '</div>' +
-                                '<div style="font-size:16px;font-weight:900;color:#0f172a;line-height:1.35;">' + esc(String(it.title || '').replace(/^\d+\.\s*/, '')) + '</div>' +
+                                (function(){ var dt = String(it.title || '').replace(/^\d+\.\s*/, '').trim(); return /^ĐỀB?\s*\d+$/i.test(dt) ? '' : '<div style="font-size:16px;font-weight:900;color:#0f172a;line-height:1.35;">' + esc(dt) + '</div>'; })() +
                                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;gap:8px;flex-wrap:wrap;">' +
                                     '<span style="font-size:13px;font-weight:700;color:#475569;">' + it.nq + ' câu • ' + it.timeLimit + ' phút</span>' +
                                     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
