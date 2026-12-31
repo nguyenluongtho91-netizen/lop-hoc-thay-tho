@@ -41049,7 +41049,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                 ? 'Tổng hợp đề thi thử THPT các trường toàn quốc'
                 : 'Kho đề ôn luyện chọn lọc theo chuyên đề & trường'));
         return '<div class="epm-folder-4d" style="display:flex;flex-direction:column;">' +
-            '<div class="epm-folder-4d-banner" style="background:' + th.bg + ' url(\'' + imgUrl + '\') center/cover no-repeat;">' +
+            '<div class="epm-folder-4d-banner" style="background:' + th.bg + ';">' +
+                '<img src="' + imgUrl + '" alt="' + esc(opts.title) + '" loading="eager" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0;">' +
                 '<span style="position:relative;z-index:2;font-size:12px;font-weight:800;color:rgba(255,255,255,.95);background:rgba(15,23,42,.38);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.24);padding:5px 11px;border-radius:999px;">' + esc(opts.subBadge || 'Đề thi thử') + '</span>' +
                 '<span style="position:relative;z-index:2;background:rgba(255,255,255,.22);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:13.5px;font-weight:900;padding:6px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.2);">' + opts.count + ' ĐỀ THI</span>' +
             '</div>' +
