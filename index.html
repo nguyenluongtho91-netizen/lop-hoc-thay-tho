@@ -40661,7 +40661,11 @@ window.openExamPracticeModal = function (defaultTerm) {
         '9': THCS_SCHOOLS.slice(),
         '10': THPT_SCHOOLS.slice(),
         '11': THPT_SCHOOLS.slice(),
-        '12': THPT_SCHOOLS.slice()
+        '12': [
+            { id: 'THAY_THO', name: 'Thầy Thọ' },
+            { id: 'HA_TINH', name: 'Hà Tĩnh' },
+            { id: 'CAC_TRUONG_TREN_CA_NUOC', name: 'Các trường trên cả nước' }
+        ]
     };
     var schoolsByGrade = {};
     try { var s0 = JSON.parse(localStorage.getItem(LS_EP_SCHOOLS) || '{}'); if (s0 && typeof s0 === 'object') schoolsByGrade = s0; } catch (e) {}
@@ -40673,8 +40677,12 @@ window.openExamPracticeModal = function (defaultTerm) {
         var res = list.map(function (x) {
             return (typeof x === 'string') ? { id: x, name: x } : { id: String(x.id || ''), name: String(x.name || x.id || '') };
         }).filter(function (x) { return x.id; });
-        if (key === '12' && !res.some(function (x) { return x.id === 'HA_TINH'; })) {
-            res.push({ id: 'HA_TINH', name: 'Hà Tĩnh' });
+        if (key === '12') {
+            var removed12 = { LY_TU_TRONG: 1, PHAN_DINH_PHUNG: 1, LE_QUY_DON: 1, CAM_BINH: 1 };
+            res = res.filter(function (x) { return !removed12[x.id]; });
+            if (!res.some(function (x) { return x.id === 'THAY_THO'; })) res.unshift({ id: 'THAY_THO', name: 'Thầy Thọ' });
+            if (!res.some(function (x) { return x.id === 'HA_TINH'; })) res.push({ id: 'HA_TINH', name: 'Hà Tĩnh' });
+            if (!res.some(function (x) { return x.id === 'CAC_TRUONG_TREN_CA_NUOC'; })) res.push({ id: 'CAC_TRUONG_TREN_CA_NUOC', name: 'Các trường trên cả nước' });
         }
         return res;
     }
@@ -40941,6 +40949,28 @@ window.openExamPracticeModal = function (defaultTerm) {
             .then(function () {
                 if (typeof showAppToast === 'function') showAppToast(next ? '🔓 Đã MỞ quyền cho học sinh vào mục này!' : '🔒 Đã KHÓA mục này với học sinh!', 'success');
             }).catch(function () { alert('Lỗi lưu quyền lên Firebase.'); });
+    }
+    function schoolPermKey(termId, grade, schoolId) {
+        return 'sch_' + String(termId || 'thithu') + '_g' + (normGrade(grade) || 'all') + '_' + String(schoolId || '__NONE__');
+    }
+    function isSchoolUnlocked(termId, grade, schoolId) {
+        var k = schoolPermKey(termId, grade, schoolId);
+        return termPerms[k] !== false;
+    }
+    function toggleSchoolPerm(termId, grade, schoolId) {
+        var a = api();
+        if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+        var k = schoolPermKey(termId, grade, schoolId);
+        var next = !isSchoolUnlocked(termId, grade, schoolId);
+        termPerms[k] = next;
+        try { localStorage.setItem(LS_EP_PERMS, JSON.stringify(termPerms)); } catch (e) {}
+        render();
+        var patch = {};
+        patch[k] = next;
+        a.req('PATCH', 's', 'exam_practice_perms', patch)
+            .then(function () {
+                if (typeof showAppToast === 'function') showAppToast((next ? '🔓 Đã MỞ thư mục ' : '🔒 Đã KHÓA thư mục ') + epmPrettyFolderName(grade, schoolId) + ' cho HS!', 'success');
+            }).catch(function () { alert('Lỗi lưu quyền thư mục lên Firebase.'); });
     }
     function toggleTermGradePerm(termId, grade) {
         var a = api();
@@ -41368,19 +41398,21 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<span style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>Khối ' + esc(curGrade) + '</b> (' + esc(tObj.label) + (curSubj !== 'all' ? ' · ' + esc(curSubj) : '') + ') — <span style="color:#7c3aed;">' + schList.length + ' thư mục trường</span> · <span style="color:#059669;">' + list.length + ' đề</span></span>' +
                     '<span style="font-size:12.5px;font-weight:700;color:#64748b;">💡 Bấm vào từng thư mục để xem các đề bên trong</span>' +
                 '</div>' +
-                '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;width:100%;box-sizing:border-box;">' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;width:100%;box-sizing:border-box;">' +
                 schList.map(function (sch, sIdx) {
                     var sItems = (bySchool[sch.id] || []).slice().sort(epmCompareItems);
+                    var schOpen = isSchoolUnlocked(curTerm, curGrade, sch.id);
                     return epmFolderCardHtml({
                         idx: sIdx,
                         schoolId: sch.id,
                         title: epmPrettyFolderName(curGrade, sch.id),
                         count: sItems.length,
-                        subBadge: 'Khối ' + curGrade + ' • ' + tObj.short,
+                        subBadge: 'Khối ' + curGrade + ' • ' + tObj.short + (schOpen ? '' : ' • 🔒 Đang khóa'),
                         actionsHtml:
-                            '<button type="button" data-epm-school="' + esc(sch.id) + '" style="flex:1;background:linear-gradient(90deg,#4f46e5,#6d28d9);color:#fff;border:0;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(79,70,229,.25);">📂 Mở thư mục</button>' +
-                            '<button type="button" data-epm-school-word="' + esc(sch.id) + '" style="background:#ecfdf5;color:#047857;border:1px solid #86efac;border-radius:11px;padding:9px 11px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">+ Word</button>' +
-                            '<button type="button" data-epm-school-lib="' + esc(sch.id) + '" style="background:#fff;color:#4338ca;border:1px solid #c7d2fe;border-radius:11px;padding:9px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">+ TV</button>'
+                            '<button type="button" data-epm-school="' + esc(sch.id) + '" style="flex:1;background:linear-gradient(90deg,#4f46e5,#6d28d9);color:#fff;border:0;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 4px 12px rgba(79,70,229,.25);">📂 Mở</button>' +
+                            '<button type="button" data-epm-lock-school="' + esc(sch.id) + '" style="background:' + (schOpen ? '#ecfdf5' : '#fef2f2') + ';color:' + (schOpen ? '#047857' : '#dc2626') + ';border:1px solid ' + (schOpen ? '#6ee7b7' : '#fca5a5') + ';border-radius:11px;padding:9px 10px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (schOpen ? 'Đang MỞ cho HS — bấm để KHÓA' : 'Đang KHÓA với HS — bấm để MỞ') + '">' + (schOpen ? '🔓 Mở' : '🔒 Khóa') + '</button>' +
+                            '<button type="button" data-epm-school-word="' + esc(sch.id) + '" style="background:#ecfdf5;color:#047857;border:1px solid #86efac;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">+ Word</button>' +
+                            '<button type="button" data-epm-school-lib="' + esc(sch.id) + '" style="background:#fff;color:#4338ca;border:1px solid #c7d2fe;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">+ TV</button>'
                     });
                 }).join('') +
                 (unassigned.length
@@ -41528,13 +41560,13 @@ window.openExamPracticeModal = function (defaultTerm) {
                     if (sid !== '__NONE__' && stuFolderOrder.indexOf(sid) < 0) stuFolderOrder.push(sid);
                 });
                 if (stuByFolder['__NONE__'] && stuFolderOrder.indexOf('__NONE__') < 0) stuFolderOrder.push('__NONE__');
-                var nonEmptyFolders = stuFolderOrder.filter(function (sid) { return stuByFolder[sid] && stuByFolder[sid].length > 0; });
+                var nonEmptyFolders = stuFolderOrder.filter(function (sid) { return stuByFolder[sid] && stuByFolder[sid].length > 0 && isSchoolUnlocked(curTerm, stuGrade, sid); });
                 var stuGridWrap = nonEmptyFolders.length === 1
                     ? 'max-width:460px;width:100%;margin:8px auto 0;grid-template-columns:1fr;'
                     : (nonEmptyFolders.length === 2
                         ? 'max-width:920px;width:100%;margin:8px auto 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));'
                         : 'width:100%;margin:4px 0 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));');
-                bodyHtml = '<div style="display:grid;' + stuGridWrap + 'gap:26px;">' +
+                bodyHtml = nonEmptyFolders.length ? ('<div style="display:grid;' + stuGridWrap + 'gap:26px;">' +
                     nonEmptyFolders.map(function (sid, fIdx) {
                         var fItems = stuByFolder[sid];
                         var fName = epmPrettyFolderName(stuGrade, sid);
@@ -41550,7 +41582,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                             actionsHtml: '<button type="button" data-epm-school="' + esc(sid) + '" style="width:100%;background:' + btnBg + ';color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:14.5px;font-weight:900;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 16px ' + btnShadow + ';">Chinh phục bộ đề →</button>'
                         });
                     }).join('') +
-                '</div>';
+                '</div>') : '<div style="background:#fff;border:2px dashed #cbd5e1;border-radius:18px;padding:56px 24px;text-align:center;"><div style="font-size:40px;margin-bottom:8px;">🔒</div><div style="font-size:17px;font-weight:900;color:#334155;">Hiện chưa có thư mục đề nào được mở</div><div style="font-size:14px;font-weight:700;color:#64748b;margin-top:4px;">Em quay lại sau khi thầy mở thư mục nhé!</div></div>';
             } else {
             var stuList = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
             var curFolderTitle = epmPrettyFolderName(stuGrade, curSchool);
@@ -41687,6 +41719,9 @@ window.openExamPracticeModal = function (defaultTerm) {
         });
         ov.querySelectorAll('[data-epm-school]').forEach(function (b) {
             b.onclick = function () { curSchool = b.getAttribute('data-epm-school') || 'all'; render(); };
+        });
+        ov.querySelectorAll('[data-epm-lock-school]').forEach(function (b) {
+            b.onclick = function (e) { e.stopPropagation(); toggleSchoolPerm(curTerm, curGrade, b.getAttribute('data-epm-lock-school')); };
         });
         var addSchoolBtn = ov.querySelector('#epm-add-school-btn');
         if (addSchoolBtn) addSchoolBtn.onclick = function () {
