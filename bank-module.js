@@ -1280,7 +1280,7 @@
                     var chipsHtml = qGrades.map(function (gr) {
                         var gk = n + '|' + gr + '|', gq = 0;
                         Object.keys(st.q || {}).forEach(function (k) { if (k.indexOf(gk) === 0) gq += (st.q[k] || 0); });
-                        var _glbl = bkGradeLabel(gr, n); var _gsty = (+gr === 0) ? ' style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:800;"' : (+gr === 112 ? ' style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:800;"' : (+gr === 12 && isChem ? ' style="background:#eef2ff;border-color:#a5b4fc;color:#3730a3;font-weight:800;"' : '')); return '<button type="button" class="bk-qgr' + (gq ? ' has-q' : '') + '" data-sj-gr="' + esc(n + '|' + gr) + '"' + _gsty + ' title="Mở nhanh ' + esc(n + ' - ' + _glbl) + '">' + _glbl + (gq ? ' <b>(' + gq + ')</b>' : '') + '</button>';
+                        var _glbl = bkGradeLabel(gr, n); var _gsty = (+gr === 0) ? ' style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:800;"' : (+gr === 112 ? ' style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:800;"' : (+gr === 12 && isChem ? ' style="background:#eef2ff;border-color:#a5b4fc;color:#3730a3;font-weight:800;"' : '')); return '<button type="button" class="bk-qgr' + (gq ? ' has-q' : '') + '" data-sj-gr="' + esc(n + '|' + gr) + '"' + _gsty + ' title="Mở nhanh ' + esc(n + ' - ' + _glbl) + '">' + _glbl + '</button>';
                     }).join('');
                     return '<div class="bk-card bk-hero-card' + clsTone + '" data-sj="' + esc(n) + '">' + artSvg +
                         '<div class="bk-hc-top">' +
