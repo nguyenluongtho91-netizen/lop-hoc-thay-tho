@@ -224,7 +224,10 @@
     function savePerms(newPerms) {
         st.perms = newPerms;
         try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(newPerms)); } catch (e) { }
-        save();
+        try {
+            applying = true;
+            localStorage.setItem(lsk(), JSON.stringify(st));
+        } catch (e) { } finally { applying = false; }
         pushPermsNow(newPerms);
         syncBankBtnVisibility();
         try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) { }
@@ -2984,6 +2987,7 @@
         function push(force) {
             if (isStu()) return Promise.resolve();
             if (!connected()) { noConn(); return Promise.resolve(); }
+            if (!force && !Object.keys(readQ()).length) return Promise.resolve();
             if (SY.busy) { SY.again = force ? 2 : (SY.again || 1); return Promise.resolve(); }
             SY.busy = true; setMsg('☁ Đang đồng bộ lên máy chủ…', true);
             var a = api(), Q = readQ(), M = metaGet(), keys = Object.keys(Q), newK = {}, del = {}, chain = Promise.resolve();
@@ -3045,6 +3049,11 @@
                 }
                 setMsg('⬇ Đang tải ngân hàng đề…', true);
                 var rk = idx.keys || {}, Q = readQ(), newQ = {}, newM = {}, need = [];
+                if (!isStu() && !force && Object.keys(Q).length > 0 && Object.keys(rk).length === 0) {
+                    SY.pbusy = false;
+                    setMsg('⚠ Máy chủ đang trống (0 bài), giữ nguyên dữ liệu trên máy này. Bấm "☁ Đồng bộ lên" để khôi phục lên máy chủ.', false);
+                    return;
+                }
                 Object.keys(rk).forEach(function (ek) {
                     var r = rk[ek]; if (!r || !r.k) return;
                     if (!force && Q[r.k] && Q[r.k].t === r.t) { newQ[r.k] = Q[r.k]; newM[r.k] = r.t; } else need.push(r);
