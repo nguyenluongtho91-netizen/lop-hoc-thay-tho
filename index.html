@@ -32851,10 +32851,26 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
+    function setTopicsPrint(topicIds, allow) {
+        if (typeof isStudentMode !== 'undefined' && isStudentMode) return Promise.resolve(false);
+        var ids = (Array.isArray(topicIds) ? topicIds : []).filter(Boolean);
+        if (!ids.length) return Promise.resolve(false);
+        var next = !!allow;
+        if (next && perm.globalMode === 'none') perm.globalMode = 'custom';
+        ids.forEach(function (tid) { perm.topics[tid] = next; });
+        saveLocal(perm);
+        return pushToCloud().then(function () {
+            try { if (typeof refreshExamPaletteUI === 'function') refreshExamPaletteUI(); } catch (e) {}
+            try { if (typeof showAppToast === 'function') showAppToast((next ? '🖨️ Đã MỞ in ' : '🚫 Đã KHÓA in ') + ids.length + ' đề cho HS!', 'success'); } catch (e) {}
+            return next;
+        });
+    }
+
     window.ExamPrintAccess = {
         canPrint: canPrint,
         isTopicAllowed: isTopicAllowed,
         toggleTopicPrint: toggleTopicPrint,
+        setTopicsPrint: setTopicsPrint,
         openModal: openModal,
         closeModal: closeModal,
         pull: pullFromCloud
@@ -41463,17 +41479,26 @@ window.openExamPracticeModal = function (defaultTerm) {
         addFormHtml += moveFormHtml;
         if (isTeacher && batchLockOpen && curSchool !== 'all') {
             var blCount = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; }).length;
-            addFormHtml += '<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">' +
-                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800;color:#1e293b;">' +
-                    '<span>🔐 Mở / Khóa theo chuỗi đề:</span>' +
-                    '<span>Từ đề</span><input id="epm-chain-from" type="number" min="1" max="' + Math.max(1, blCount) + '" value="1" style="width:60px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
-                    '<span>đến đề</span><input id="epm-chain-to" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + Math.max(1, blCount) + '" style="width:60px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
+            addFormHtml += '<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
+                    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800;color:#1e293b;">' +
+                        '<span>🔐 Quản lý Mở học &amp; Mở in theo chuỗi:</span>' +
+                        '<span>Từ đề</span><input id="epm-chain-from" type="number" min="1" max="' + Math.max(1, blCount) + '" value="1" style="width:58px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
+                        '<span>đến đề</span><input id="epm-chain-to" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + Math.max(1, blCount) + '" style="width:58px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                        '<button type="button" id="epm-chain-unlock" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔓 Mở học chuỗi</button>' +
+                        '<button type="button" id="epm-chain-lock" style="background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔒 Khóa học chuỗi</button>' +
+                        '<button type="button" id="epm-chain-all-unlock" style="background:#059669;color:#fff;border:0;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔓 Mở học hết</button>' +
+                        '<button type="button" id="epm-chain-all-lock" style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔒 Khóa học hết</button>' +
+                    '</div>' +
                 '</div>' +
-                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                    '<button type="button" id="epm-chain-unlock" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:900;cursor:pointer;">🔓 Mở chuỗi</button>' +
-                    '<button type="button" id="epm-chain-lock" style="background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:900;cursor:pointer;">🔒 Khóa chuỗi</button>' +
-                    '<button type="button" id="epm-chain-all-unlock" style="background:#059669;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:900;cursor:pointer;">🔓 Mở hết</button>' +
-                    '<button type="button" id="epm-chain-all-lock" style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:900;cursor:pointer;">🔒 Khóa hết</button>' +
+                '<div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #cbd5e1;">' +
+                    '<span style="font-size:12px;font-weight:800;color:#475569;margin-right:auto;">🖨️ Quyền In đề cho HS (theo khoảng Từ đề → Đến đề ở trên):</span>' +
+                    '<button type="button" id="epm-chain-print-on" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🖨️ Mở in chuỗi</button>' +
+                    '<button type="button" id="epm-chain-print-off" style="background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🚫 Khóa in chuỗi</button>' +
+                    '<button type="button" id="epm-chain-all-print-on" style="background:#0d9488;color:#fff;border:0;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🖨️ Mở in hết</button>' +
+                    '<button type="button" id="epm-chain-all-print-off" style="background:#b91c1c;color:#fff;border:0;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🚫 Khóa in hết</button>' +
                 '</div>' +
             '</div>';
         }
@@ -42014,6 +42039,30 @@ window.openExamPracticeModal = function (defaultTerm) {
         };
         if (chAllUn) chAllUn.onclick = function () { applyFolderChainLock(1, 9999, false); };
         if (chAllLk) chAllLk.onclick = function () { applyFolderChainLock(1, 9999, true); };
+        function applyFolderChainPrint(fromIdx, toIdx, allowVal) {
+            if (!window.ExamPrintAccess || typeof ExamPrintAccess.setTopicsPrint !== 'function') return;
+            var folderItems = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
+            var grouped = groupMainAndSubs(folderItems).map(function (g) { return g.main; });
+            var tids = grouped.slice(Math.max(0, fromIdx - 1), Math.max(0, toIdx)).map(function (x) { return x && x.topicId; }).filter(Boolean);
+            if (!tids.length) { alert('Không có đề nào trong khoảng đã chọn.'); return; }
+            ExamPrintAccess.setTopicsPrint(tids, allowVal).then(function () { render(); });
+        }
+        var chPrOn = ov.querySelector('#epm-chain-print-on');
+        var chPrOff = ov.querySelector('#epm-chain-print-off');
+        var chAllPrOn = ov.querySelector('#epm-chain-all-print-on');
+        var chAllPrOff = ov.querySelector('#epm-chain-all-print-off');
+        if (chPrOn) chPrOn.onclick = function () {
+            var f = Number(ov.querySelector('#epm-chain-from').value) || 1;
+            var t = Number(ov.querySelector('#epm-chain-to').value) || f;
+            applyFolderChainPrint(Math.min(f, t), Math.max(f, t), true);
+        };
+        if (chPrOff) chPrOff.onclick = function () {
+            var f = Number(ov.querySelector('#epm-chain-from').value) || 1;
+            var t = Number(ov.querySelector('#epm-chain-to').value) || f;
+            applyFolderChainPrint(Math.min(f, t), Math.max(f, t), false);
+        };
+        if (chAllPrOn) chAllPrOn.onclick = function () { applyFolderChainPrint(1, 9999, true); };
+        if (chAllPrOff) chAllPrOff.onclick = function () { applyFolderChainPrint(1, 9999, false); };
         var ta = ov.querySelector('#epm-toggle-add');
         if (ta) ta.onclick = function () { addOpen = !addOpen; if (addOpen) moveSchoolOpen = false; render(); };
         var msBtn = ov.querySelector('#epm-move-school');
