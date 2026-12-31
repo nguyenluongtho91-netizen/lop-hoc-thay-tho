@@ -7660,14 +7660,15 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             // 1. Khôi phục các ảnh công thức nhúng @@IMG_base64@@
             // [CODE161] Ảnh nằm riêng một dòng hiển thị theo căn lề của file Word: giữa -> giữa, phải -> phải, hai bên / trái -> sát lề trái
             const imgPlaceholders = [];
-            const IMG_ONE = /@@IMG_([A-Za-z0-9+/=_-]+)(?:~(\d+)x(\d+))?@@/g;
+            const IMG_ONE = /@@IMG_((?:data:image\/[a-zA-Z0-9.+-]+;base64,)?[A-Za-z0-9+/=_-]+)(?:~(\d+)x(\d+))?@@/g;
             let usedFloat = false;
-            str = str.replace(/((?:[ \t\u00A0]*@@IMG_[A-Za-z0-9+/=_-]+(?:~\d+x\d+)?@@)+)([ \t\u00A0]*(?:\r?\n)?)/g, (m0, run, tail, off, whole) => {
+            str = str.replace(/((?:[ \t\u00A0]*@@IMG_(?:data:image\/[a-zA-Z0-9.+-]+;base64,)?[A-Za-z0-9+/=_-]+(?:~\d+x\d+)?@@)+)([ \t\u00A0]*(?:\r?\n)?)/g, (m0, run, tail, off, whole) => {
                 let al = '';
                 const items = [];
                 run.replace(IMG_ONE, (_, b64, w) => {
                     let du = '';
-                    try { du = decodeURIComponent(escape(atob(b64))); } catch (e) { du = ''; }
+                    if (b64.indexOf('data:image/') === 0) du = b64;
+                    else { try { du = decodeURIComponent(escape(atob(b64))); } catch (e) { du = ''; } }
                     du = du.replace(/#al=([crjlLR])$/, (x, a) => { if (!al) al = a; return ''; });
                     items.push({ du, w });
                     return '';
