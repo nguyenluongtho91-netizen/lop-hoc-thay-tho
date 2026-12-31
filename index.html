@@ -42308,7 +42308,7 @@ window.epmGenerateTheoryNoteWithAI = async function (topicId, examTitle) {
     var prompt = 'Bạn là Thầy Thọ (giáo viên nam) tận tâm, truyền cảm hứng cho học sinh. Hãy soạn một bản LÝ THUYẾT TRỌNG TÂM & BÍ QUYẾT LÀM BÀI để học sinh ôn lại kiến thức cốt lõi và tự tin trước khi làm đề "' + examTitle + '".\n' +
         'YÊU CẦU BẮT BUỘC:\n' +
         '1. Xưng hô là "thầy" (hoặc "Thầy Thọ") với "em", TUYỆT ĐỐI KHÔNG dùng "cô", "thầy/cô" hay "cô/thầy".\n' +
-        '2. Ngôn từ chuẩn mực sư phạm, sáng sủa, tích cực, nhẹ nhàng và truyền động lực (ví dụ: "Chào các em, cùng thầy hệ thống nhanh các kiến thức trọng tâm để tự tin chinh phục đề thi nhé!"). TUYỆT ĐỐI KHÔNG dùng từ ngữ thiếu chuẩn mực hoặc nhắc tới "mất gốc", "hổng kiến thức", "lỏng lẻo", "còn non", "yếu", "kém", "sai bét nhè".\n' +
+        '2. Ngôn từ chuẩn mực sư phạm, sáng sủa, tích cực, nhẹ nhàng và truyền động lực (ví dụ: "Chào các em, cùng thầy hệ thống nhanh các kiến thức trọng tâm để tự tin chinh phục đề thi nhé!"). TUYỆT ĐỐI KHÔNG dùng từ ngữ thiếu chuẩn mực hoặc nặng nề/bi quan như "mất gốc", "hổng", "hổng kiến thức", "lỏng lẻo", "còn non", "yếu", "kém", "sai bét", "chết người", "chết chắc", "sập bẫy", "toang", "ăn đòn".\n' +
         '3. Đóng vai hoàn toàn là Thầy Thọ đang trực tiếp hướng dẫn học sinh của mình; TUYỆT ĐỐI KHÔNG nhắc tới chữ "AI", "trí tuệ nhân tạo", "mạng", "internet", "hệ thống" hay "máy".\n' +
         '4. TUYỆT ĐỐI KHÔNG giải đề, KHÔNG nêu đáp án của bất kỳ câu hỏi nào.\n' +
         '5. Giải thích thật DỄ HIỂU, đi từ bản chất cốt lõi: chia thành các chuyên đề/dạng bài có mặt trong đề.\n' +
@@ -42341,7 +42341,22 @@ window.epmGenerateTheoryNoteWithAI = async function (topicId, examTitle) {
                 }
                 var data = await resp.json();
                 var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-                if (txt && txt.trim()) return txt.trim().replace(/Thầy\s*\/\s*[Cc]ô/g, 'Thầy').replace(/thầy\s*\/\s*cô/g, 'thầy').replace(/[Cc]ô\s*\/\s*[Tt]hầy/g, 'thầy');
+                if (txt && txt.trim()) return txt.trim()
+                    .replace(/Thầy\s*\/\s*[Cc]ô/g, 'Thầy')
+                    .replace(/thầy\s*\/\s*cô/g, 'thầy')
+                    .replace(/[Cc]ô\s*\/\s*[Tt]hầy/g, 'thầy')
+                    .replace(/sai lầm\s*"?chết người"?/gi, 'nhầm lẫn thường gặp')
+                    .replace(/lỗi\s*"?chết người"?/gi, 'lỗi cần lưu ý')
+                    .replace(/chết\s*người/gi, 'rất dễ nhầm lẫn')
+                    .replace(/chết\s*chắc/gi, 'dễ mất điểm')
+                    .replace(/hổng/gi, 'chưa vững')
+                    .replace(/mất\s*gốc/gi, 'cần củng cố nền tảng')
+                    .replace(/sai\s*bét(\s*nhè)?/gi, 'chưa chính xác')
+                    .replace(/sập\s*bẫy/gi, 'nhầm lẫn')
+                    .replace(/lỏng\s*lẻo/gi, 'chưa chắc')
+                    .replace(/còn\s*non/gi, 'cơ bản')
+                    .replace(/toang/gi, 'dễ sai')
+                    .replace(/ăn\s*đòn|dính\s*đòn/gi, 'dễ mất điểm');
             } catch (e) {
                 lastApiErr = (e && e.message) || String(e);
             }
