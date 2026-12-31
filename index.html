@@ -41444,7 +41444,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<div style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>' + esc(findSchoolName(curGrade, curSchool)) + '</b> · ' + esc(tObj.label) + ' · ' + esc(curSubj) + ' · ' + (curCls !== 'all' ? 'Lớp ' + esc(curCls) : 'Khối ' + esc(curGrade)) + ' — <span style="color:#059669;">' + filledCount + '/10 đề</span></div>' +
                     '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
                         '<div style="width:120px;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#059669,#10b981);"></div></div>' +
-                        '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;cursor:pointer;">← Tất cả trường</button>' +
+                        '<button type="button" id="epm-ai-solve-folder" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(124,58,237,.25);">✨ AI Giải chi tiết tất cả đề</button>' +
+                        '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;cursor:pointer;">← Quay lại thư mục</button>' +
                     '</div>' +
                 '</div>' +
                 '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:14px;width:100%;box-sizing:border-box;">' + cards.join('') + '</div>';
@@ -41454,8 +41455,9 @@ window.openExamPracticeModal = function (defaultTerm) {
                 bodyHtml = '<div style="background:#fff;border:1.5px solid #ddd6fe;border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
                     '<div style="font-size:15px;font-weight:900;color:#4c1d95;">🏫 ' + esc(findSchoolName(curGrade, curSchool)) + ' · Khối ' + esc(curGrade) + ' (' + schOnlyItems.length + ' đề)</div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                        '<button type="button" id="epm-ai-solve-folder" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(124,58,237,.25);">✨ AI Giải chi tiết tất cả đề</button>' +
                         '<button type="button" data-epm-school-word="' + esc(curSchool) + '" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">+ Đưa đề Word</button>' +
-                        '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:900;cursor:pointer;">← Tất cả trường</button>' +
+                        '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:900;cursor:pointer;">← Quay lại thư mục</button>' +
                     '</div>' +
                 '</div>' +
                 (schOnlyItems.length
@@ -41707,6 +41709,109 @@ window.openExamPracticeModal = function (defaultTerm) {
         if (ta) ta.onclick = function () { addOpen = !addOpen; if (addOpen) moveSchoolOpen = false; render(); };
         var msBtn = ov.querySelector('#epm-move-school');
         if (msBtn) msBtn.onclick = function () { moveSchoolOpen = !moveSchoolOpen; if (moveSchoolOpen) addOpen = false; render(); };
+        var aiSolveBtn = ov.querySelector('#epm-ai-solve-folder');
+        if (aiSolveBtn) aiSolveBtn.onclick = function () {
+            if (typeof getAIApiKey !== 'function' || !getAIApiKey()) {
+                if (typeof openAISettingsModal === 'function') openAISettingsModal(function () { var b = ov.querySelector('#epm-ai-solve-folder'); if (b) b.click(); });
+                else alert('Chưa cài đặt API Key AI.');
+                return;
+            }
+            var a = api();
+            if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+            var folderItems = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
+            if (!folderItems.length) { alert('Thư mục này chưa có đề nào.'); return; }
+            aiSolveBtn.disabled = true;
+            (async function () {
+                var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
+                var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
+                var candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].filter(function (m, idx, arr) { return m && arr.indexOf(m) === idx; });
+                var solvedTopics = 0, solvedQs = 0;
+                for (var ti = 0; ti < folderItems.length; ti++) {
+                    var it = folderItems[ti];
+                    aiSolveBtn.textContent = '⏳ Đang tải đề ' + (ti + 1) + '/' + folderItems.length + '...';
+                    var topic = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics.find(function (t) { return t && t.id === it.topicId; }) : null;
+                    if (!topic) {
+                        try {
+                            var rawPub = await a.req('GET', 's', 'pub/' + a.enc(it.topicId));
+                            if (rawPub && rawPub.d) topic = JSON.parse(rawPub.d);
+                        } catch (e) {}
+                    }
+                    if (!topic || !Array.isArray(topic.questions) || !topic.questions.length) continue;
+                    var needQs = topic.questions.filter(function (q) {
+                        if (!q) return false;
+                        var noSol = !q.solution || String(q.solution).trim().length < 15;
+                        var noTfSol = q.type === 'tf' && (!Array.isArray(q.tfSol) || !q.tfSol.some(Boolean));
+                        return noSol || noTfSol;
+                    });
+                    if (!needQs.length) continue;
+                    var changed = false;
+                    for (var qi = 0; qi < needQs.length; qi += 5) {
+                        var batch = needQs.slice(qi, qi + 5);
+                        aiSolveBtn.textContent = '⏳ AI giải đề ' + (ti + 1) + '/' + folderItems.length + ' (' + Math.min(qi + 5, needQs.length) + '/' + needQs.length + ' câu)...';
+                        var payloadQs = batch.map(function (q) {
+                            var curAns = q.type === 'mc' ? (q.correct || '') : (q.type === 'tf' ? (q.tfAnswers || []) : (q.shortAnswer || ''));
+                            return { id: q.id, type: q.type, text: q.text, options: (q.options || []).map(function (o) { return o.text; }), currentAnswer: curAns };
+                        });
+                        var prompt = 'Bạn là giáo viên Hóa học/Toán THPT giỏi. Hãy giải chi tiết từng bước rõ ràng, dễ hiểu cho học sinh các câu hỏi sau.\n' +
+                            'Nếu currentAnswer bị sai hoặc thiếu, hãy sửa lại correctAnswer cho đúng.\n' +
+                            'Với câu type="tf" (Đúng/Sai 4 ý a,b,c,d), trả thêm mảng "tfSol" gồm 4 giải thích ngắn cho từng ý a,b,c,d.\n' +
+                            'Câu hỏi:\n' + JSON.stringify(payloadQs) + '\n' +
+                            'Trả về DUY NHẤT mảng JSON:\n[{"id": 1, "correctAnswer": "A/B/C/D hoặc [true,false,...] hoặc số", "solution": "Lời giải chi tiết", "tfSol": ["ý a...", "ý b...", "ý c...", "ý d..."]}]';
+                        var aiArr = null;
+                        for (var ci = 0; ci < candidates.length && !aiArr; ci++) {
+                            for (var ki = 0; ki < keys.length && !aiArr; ki++) {
+                                try {
+                                    var resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + candidates[ci] + ':generateContent?key=' + keys[ki], {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } })
+                                    });
+                                    if (!resp.ok) continue;
+                                    var data = await resp.json();
+                                    var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                                    if (txt) {
+                                        var parsed = JSON.parse(txt.replace(/^```json\s*|\s*```$/g, '').trim());
+                                        if (Array.isArray(parsed)) aiArr = parsed;
+                                    }
+                                } catch (e) {}
+                            }
+                        }
+                        if (aiArr) {
+                            aiArr.forEach(function (res) {
+                                var targetQ = topic.questions.find(function (qq) { return qq && Number(qq.id) === Number(res.id); });
+                                if (!targetQ) return;
+                                if (res.solution && String(res.solution).trim()) { targetQ.solution = String(res.solution).trim(); changed = true; solvedQs++; }
+                                if (targetQ.type === 'tf' && Array.isArray(res.tfSol) && res.tfSol.length === 4) {
+                                    targetQ.tfSol = res.tfSol.map(function (s) { return String(s || '').trim(); });
+                                    changed = true;
+                                }
+                                if (targetQ.type === 'mc' && typeof res.correctAnswer === 'string' && /^[ABCD]$/i.test(res.correctAnswer.trim())) {
+                                    targetQ.correct = res.correctAnswer.trim().toUpperCase();
+                                } else if (targetQ.type === 'tf' && Array.isArray(res.correctAnswer) && res.correctAnswer.length === 4) {
+                                    targetQ.tfAnswers = res.correctAnswer.map(Boolean);
+                                } else if (targetQ.type === 'sa' && res.correctAnswer != null && String(res.correctAnswer).trim() !== '') {
+                                    targetQ.shortAnswer = String(res.correctAnswer).trim();
+                                }
+                            });
+                        }
+                    }
+                    if (changed) {
+                        topic.updatedAt = Date.now();
+                        if (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) {
+                            var sIdx = savedTopics.findIndex(function (t) { return t && t.id === topic.id; });
+                            if (sIdx >= 0) savedTopics[sIdx] = topic;
+                            if (typeof markTopicLocallyModified === 'function') markTopicLocallyModified(topic.id);
+                        }
+                        try { await a.req('PUT', 's', 'pub/' + a.enc(topic.id), { d: JSON.stringify(topic), at: Date.now() }); solvedTopics++; } catch (e) {}
+                    }
+                }
+                if (solvedTopics > 0 && typeof saveToStorage === 'function') saveToStorage();
+                aiSolveBtn.disabled = false;
+                aiSolveBtn.textContent = '✨ AI Giải chi tiết tất cả đề';
+                if (typeof showAppToast === 'function') showAppToast('✅ Đã bổ sung lời giải chi tiết cho ' + solvedQs + ' câu (' + solvedTopics + ' đề)!', 'success');
+                else alert('Đã bổ sung lời giải chi tiết cho ' + solvedQs + ' câu (' + solvedTopics + ' đề)!');
+            })();
+        };
         var msConfirm = ov.querySelector('#epm-move-confirm');
         if (msConfirm) msConfirm.onclick = function () {
             var a = api();
