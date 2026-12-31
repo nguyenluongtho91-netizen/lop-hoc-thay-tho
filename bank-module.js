@@ -606,10 +606,14 @@
         } else {
             // 'my_grade_only' = Mặc định: Học sinh thuộc các lớp nào thì chỉ xem được đúng các khối đó!
             var stuGrades = getStudentAllGrades();
+            if (!stuGrades.length) {
+                var directG = getStudentGradeNum();
+                if (directG > 0) stuGrades = [directG];
+            }
             if (stuGrades.length) {
                 return all.filter(function (g) { return g === 0 || stuGrades.indexOf(g) >= 0; });
             }
-            return [];
+            return all.filter(function (g) { return g === 0 || pm.customGrades.indexOf(g) >= 0; });
         }
     }
 
@@ -3056,14 +3060,14 @@
                         st.order = rs.order || []; st.lessons = rs.lessons || {}; st.q = rs.q || {}; st.m = rs.m || {};
                         st.noAutoSub = (rs.noAutoSub && typeof rs.noAutoSub === 'object') ? rs.noAutoSub : {};
                         st.noAutoExam = (rs.noAutoExam && typeof rs.noAutoExam === 'object') ? rs.noAutoExam : {};
-                        if (rs.perms && typeof rs.perms === 'object') {
+                        if (rs.perms && typeof rs.perms === 'object' && !st.perms) {
                             st.perms = rs.perms;
                             try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(rs.perms)); } catch (e) { }
                         }
                         Object.keys(newQ).forEach(function (k) { st.q[k] = (newQ[k].q || []).length; st.m[k] = lvCount(newQ[k].q || []); });
                         save();
                     } finally { applying = false; }
-                    syncBankBtnVisibility();
+                    pullPermsFast();
                     metaSet({ rev: idx.rev, k: newM });
                     setMsg('☁ Đã cập nhật ' + Object.keys(newQ).length + ' bài • ' + hhmm(), true);
                     if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true);
@@ -3146,9 +3150,11 @@
     window.CODE129Bank = API;
     function hook() { if (window.CODE126Bank) window.CODE126Bank.onOpen = init; }
     hook();
+    syncBankBtnVisibility();
+    try { if (window.CODE83Home && typeof CODE83Home.refresh === 'function') CODE83Home.refresh(); } catch (e) { }
     window.addEventListener('load', function () {
         syncBankBtnVisibility();
-        setTimeout(pullPermsFast, 500);
+        setTimeout(pullPermsFast, 300);
         setInterval(function () { if (!document.hidden && isStu()) pullPermsFast(); }, 30000);
     });
 })();
