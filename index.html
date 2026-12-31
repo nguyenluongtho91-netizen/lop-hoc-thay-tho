@@ -41508,7 +41508,6 @@ window.openExamPracticeModal = function (defaultTerm) {
                         '<span style="background:' + accent + ';color:#fff;font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:7px;letter-spacing:.02em;">' + badgeTxt + '</span>' +
                         '<span style="background:' + sjBg + ';color:' + sjFg + ';font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;">' + esc(item.subject) + (item.grade ? ' · K' + esc(item.grade) : '') + '</span>' +
                     '</div>' +
-                    (item.school ? '<div><span style="display:inline-block;background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;">🏫 ' + esc(item.school) + '</span></div>' : '') +
                     '<div style="font-size:16.5px;font-weight:900;color:#0f172a;line-height:1.3;word-break:break-word;">' + esc(item.title) + '</div>' +
                     '<div style="font-size:12.5px;font-weight:700;color:#64748b;">📝 ' + item.nq + ' câu &nbsp;•&nbsp; ⏱ ' + item.timeLimit + ' phút</div>' +
                     '<div style="display:flex;gap:5px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">' +
@@ -41805,7 +41804,6 @@ window.openExamPracticeModal = function (defaultTerm) {
                                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
                                     '<span style="background:#1e293b;color:#fff;font-size:12px;font-weight:900;padding:3px 10px;border-radius:8px;">' + ord + ' • ' + esc(tObj.short) + '</span>' +
                                     '<div style="display:flex;align-items:center;gap:6px;">' +
-                                        (it.school ? '<span style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;">🏫 ' + esc(it.school) + '</span>' : '') +
                                         (it.grade ? '<span style="font-size:12px;font-weight:800;color:#64748b;">Khối ' + esc(it.grade) + '</span>' : '') +
                                     '</div>' +
                                 '</div>' +
