@@ -42305,17 +42305,18 @@ window.epmGenerateTheoryNoteWithAI = async function (topicId, examTitle) {
     var qsText = (topic && Array.isArray(topic.questions))
         ? topic.questions.slice(0, 35).map(function (q, i) { return (i + 1) + '. ' + stripHtml(q.text).slice(0, 220); }).join('\n')
         : ('Tên đề: ' + examTitle);
-    var prompt = 'Bạn là Thầy Thọ (giáo viên nam) chuyên kèm học sinh mất gốc. Hãy soạn một bản LÝ THUYẾT TRỌNG TÂM & LƯU Ý LỖI SAI để học sinh mất gốc đọc hiểu và ôn lại kiến thức nền tảng TRƯỚC khi làm đề "' + examTitle + '".\n' +
+    var prompt = 'Bạn là Thầy Thọ (giáo viên nam) tận tâm, truyền cảm hứng cho học sinh. Hãy soạn một bản LÝ THUYẾT TRỌNG TÂM & BÍ QUYẾT LÀM BÀI để học sinh ôn lại kiến thức cốt lõi và tự tin trước khi làm đề "' + examTitle + '".\n' +
         'YÊU CẦU BẮT BUỘC:\n' +
         '1. Xưng hô là "thầy" (hoặc "Thầy Thọ") với "em", TUYỆT ĐỐI KHÔNG dùng "cô", "thầy/cô" hay "cô/thầy".\n' +
-        '2. Đóng vai hoàn toàn là Thầy Thọ đang trực tiếp dặn dò học sinh của mình; TUYỆT ĐỐI KHÔNG nhắc tới chữ "AI", "trí tuệ nhân tạo", "mạng", "internet", "hệ thống" hay "máy".\n' +
-        '3. TUYỆT ĐỐI KHÔNG giải đề, KHÔNG nêu đáp án của bất kỳ câu hỏi nào.\n' +
-        '4. Giải thích thật DỄ HIỂU từ gốc (dành cho học sinh kiến thức còn non/mất gốc): chia thành các chuyên đề/dạng bài có mặt trong đề.\n' +
-        '5. Mỗi phần nêu rõ:\n' +
+        '2. Ngôn từ chuẩn mực sư phạm, sáng sủa, tích cực, nhẹ nhàng và truyền động lực (ví dụ: "Chào các em, cùng thầy hệ thống nhanh các kiến thức trọng tâm để tự tin chinh phục đề thi nhé!"). TUYỆT ĐỐI KHÔNG dùng từ ngữ thiếu chuẩn mực hoặc nhắc tới "mất gốc", "hổng kiến thức", "lỏng lẻo", "còn non", "yếu", "kém", "sai bét nhè".\n' +
+        '3. Đóng vai hoàn toàn là Thầy Thọ đang trực tiếp hướng dẫn học sinh của mình; TUYỆT ĐỐI KHÔNG nhắc tới chữ "AI", "trí tuệ nhân tạo", "mạng", "internet", "hệ thống" hay "máy".\n' +
+        '4. TUYỆT ĐỐI KHÔNG giải đề, KHÔNG nêu đáp án của bất kỳ câu hỏi nào.\n' +
+        '5. Giải thích thật DỄ HIỂU, đi từ bản chất cốt lõi: chia thành các chuyên đề/dạng bài có mặt trong đề.\n' +
+        '6. Mỗi phần nêu rõ:\n' +
         '   - 📌 Kiến thức nền tảng & công thức cốt lõi cần nhớ.\n' +
-        '   - 💡 Ví dụ minh họa tương tự (BẮT BUỘC với mọi công thức tính toán hoặc dạng bài quan trọng): tự đặt 1 ví dụ có số liệu/chất tương tự dạng câu trong đề (KHÔNG lấy y hệt số liệu câu trong đề) kèm hướng dẫn giải từng bước thật dễ hiểu để học sinh mất gốc biết cách áp dụng công thức.\n' +
-        '   - ⚠️ Bẫy & lỗi sai học sinh hay mắc phải + mẹo tránh sai.\n' +
-        '6. Trình bày mạch lạc, gạch đầu dòng rõ ràng. Mọi công thức toán/hóa đặt trong $...$ (LaTeX chuẩn).\n\n' +
+        '   - 💡 Ví dụ minh họa tương tự (BẮT BUỘC với mọi công thức tính toán hoặc dạng bài quan trọng): tự đặt 1 ví dụ có số liệu/chất tương tự dạng câu trong đề (KHÔNG lấy y hệt số liệu câu trong đề) kèm hướng dẫn giải từng bước thật dễ hiểu để học sinh biết cách áp dụng công thức.\n' +
+        '   - ⚠️ Lưu ý quan trọng & mẹo tránh nhầm lẫn.\n' +
+        '7. Trình bày mạch lạc, gạch đầu dòng rõ ràng. Mọi công thức toán/hóa đặt trong $...$ (LaTeX chuẩn).\n\n' +
         'Danh sách câu hỏi trong đề để xác định phạm vi kiến thức:\n' + qsText;
     var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [];
     var singleKey = (typeof getAIApiKey === 'function') ? getAIApiKey() : '';
@@ -42487,7 +42488,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             '<div class="epm-note-hdr" style="background:linear-gradient(135deg,#b45309 0%,#d97706 55%,#f59e0b 100%);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;">' +
                 '<div style="min-width:0;">' +
                     '<div style="font-size:17px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📖 LÝ THUYẾT TỔNG ÔN &amp; LƯU Ý — ' + esc(examTitle || 'Đề ôn tập') + '</div>' +
-                    '<div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.9);margin-top:2px;">Tài liệu Thầy Thọ biên soạn giúp em ôn lại kiến thức nền tảng trước khi làm đề hoặc rút kinh nghiệm sau khi làm bài</div>' +
+                    '<div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.92);margin-top:2px;">Tài liệu Thầy Thọ biên soạn giúp em nắm vững kiến thức trọng tâm và tự tin chinh phục bài thi</div>' +
                 '</div>' +
                 '<button type="button" id="epm-note-close" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0;">✕ Đóng</button>' +
             '</div>' +
