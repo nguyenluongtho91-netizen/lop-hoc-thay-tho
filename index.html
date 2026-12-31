@@ -42635,46 +42635,56 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
     modal.id = 'epm-note-modal';
     modal.style.cssText = 'position:fixed;inset:0;z-index:100020;background:#faf8f3;display:flex;align-items:stretch;justify-content:stretch;padding:0;overflow:hidden;box-sizing:border-box;font-family:Roboto,Arial,sans-serif;';
     var noteFs = 15.5; try { noteFs = Math.max(13, Math.min(22, Number(localStorage.getItem('epm_note_fs_v1')) || 15.5)); } catch (e) {}
-    var noteNight = false; try { noteNight = localStorage.getItem('epm_note_theme_v1') === 'night'; } catch (e) {}
+    var noteTheme = 'light'; try { var _nt = localStorage.getItem('epm_note_theme_v1'); if (_nt === 'night' || _nt === 'sepia' || _nt === 'sage' || _nt === 'light') noteTheme = _nt; } catch (e) {}
     if (!document.getElementById('epm-note-modal-css')) {
         var stEl = document.createElement('style');
         stEl.id = 'epm-note-modal-css';
         stEl.textContent =
             '#epm-note-modal .epm-note-shell{width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#f7f4ec;color:#1e293b;transition:background .2s ease,color .2s ease;}' +
-            '#epm-note-modal.is-night .epm-note-shell{background:#0b1220;color:#e2e8f0;}' +
+            '#epm-note-modal.theme-sepia .epm-note-shell{background:#efe3c8;color:#3f2f1e;}' +
+            '#epm-note-modal.theme-sepia .epm-note-toc,#epm-note-modal.theme-sepia .epm-note-card{background:#faf2df;border-color:#dfd0ad;color:#3f2f1e;}' +
+            '#epm-note-modal.theme-sepia .epm-note-h{background:linear-gradient(90deg,#f2e4c2,#faf2df) !important;border-left-color:#b45309 !important;color:#451a03 !important;}' +
+            '#epm-note-modal.theme-sepia .epm-note-rxn{background:#f5ebd2 !important;border-color:#d6c196 !important;}' +
+            '#epm-note-modal.theme-sage .epm-note-shell{background:#e3efe8;color:#1b3126;}' +
+            '#epm-note-modal.theme-sage .epm-note-toc,#epm-note-modal.theme-sage .epm-note-card{background:#f3faf6;border-color:#c6dfd1;color:#1b3126;}' +
+            '#epm-note-modal.theme-sage .epm-note-toc-title{color:#047857;border-bottom-color:#c6dfd1;}' +
+            '#epm-note-modal.theme-sage .epm-note-h{background:linear-gradient(90deg,#d8efe2,#f3faf6) !important;border-left-color:#059669 !important;color:#064e3b !important;}' +
+            '#epm-note-modal.theme-sage .epm-note-rxn{background:#e6f4ec !important;border-color:#a7d7bc !important;}' +
+            '#epm-note-modal.theme-night .epm-note-shell{background:#0b1220;color:#e2e8f0;}' +
             '#epm-note-modal .epm-note-prog{height:3px;width:100%;background:rgba(148,163,184,.2);flex-shrink:0;overflow:hidden;}' +
             '#epm-note-modal .epm-note-prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#4f46e5);transition:width .1s linear;}' +
             '#epm-note-modal .epm-note-scroll{flex:1 1 0%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 24px 48px;}' +
             '#epm-note-modal .epm-note-layout{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;}' +
             '#epm-note-modal .epm-note-layout.no-toc{grid-template-columns:minmax(0,860px);justify-content:center;}' +
             '#epm-note-modal .epm-note-toc{position:sticky;top:0;background:#fffdf8;border:1px solid #e7e2d4;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);max-height:calc(100vh - 130px);overflow-y:auto;}' +
-            '#epm-note-modal.is-night .epm-note-toc{background:#111b2e;border-color:#1e293b;box-shadow:0 6px 20px rgba(0,0,0,.35);}' +
+            '#epm-note-modal.theme-night .epm-note-toc{background:#111b2e;border-color:#1e293b;box-shadow:0 6px 20px rgba(0,0,0,.35);}' +
             '#epm-note-modal .epm-note-toc-title{font-size:11.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#92400e;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed #e7e2d4;}' +
-            '#epm-note-modal.is-night .epm-note-toc-title{color:#fbbf24;border-bottom-color:#263449;}' +
+            '#epm-note-modal.theme-night .epm-note-toc-title{color:#fbbf24;border-bottom-color:#263449;}' +
             '#epm-note-modal .epm-toc-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;border-radius:9px;font-size:13px;font-weight:700;color:#475569;cursor:pointer;line-height:1.35;margin-bottom:3px;transition:all .15s ease;}' +
             '#epm-note-modal .epm-toc-item:hover{background:#fef3c7;color:#92400e;}' +
-            '#epm-note-modal.is-night .epm-toc-item{color:#cbd5e1;}' +
-            '#epm-note-modal.is-night .epm-toc-item:hover{background:#1e293b;color:#fde68a;}' +
+            '#epm-note-modal.theme-night .epm-toc-item{color:#cbd5e1;}' +
+            '#epm-note-modal.theme-night .epm-toc-item:hover{background:#1e293b;color:#fde68a;}' +
             '#epm-note-modal .epm-note-main{min-width:0;max-width:860px;width:100%;margin:0 auto;}' +
             '#epm-note-modal .epm-note-card{background:#fffdf8;border:1px solid #e7e2d4;border-radius:18px;padding:24px 28px;font-size:var(--epm-nfs,15.5px);line-height:1.78;color:#1e293b;box-shadow:0 6px 22px rgba(15,23,42,.05);overflow-x:hidden;word-break:break-word;}' +
-            '#epm-note-modal.is-night .epm-note-card{background:#131d31;border-color:#24324a;color:#e2e8f0;box-shadow:0 10px 28px rgba(0,0,0,.35);}' +
-            '#epm-note-modal.is-night .epm-note-h{background:linear-gradient(90deg,#1e293b,#172338) !important;border-left-color:#fbbf24 !important;color:#fef3c7 !important;}' +
-            '#epm-note-modal.is-night .epm-note-subh{color:#fbbf24 !important;}' +
-            '#epm-note-modal.is-night .epm-note-warn{background:rgba(217,119,6,.16) !important;border-color:rgba(251,191,36,.35) !important;color:#fde68a !important;}' +
-            '#epm-note-modal.is-night .epm-note-tip{background:rgba(16,185,129,.14) !important;border-color:rgba(52,211,153,.35) !important;color:#a7f3d0 !important;}' +
-            '#epm-note-modal.is-night .epm-note-rxn{background:#0f172a !important;border-color:#334155 !important;color:#bae6fd !important;}' +
+            '#epm-note-modal.theme-night .epm-note-card{background:#131d31;border-color:#24324a;color:#e2e8f0;box-shadow:0 10px 28px rgba(0,0,0,.35);}' +
+            '#epm-note-modal.theme-night .epm-note-h{background:linear-gradient(90deg,#1e293b,#172338) !important;border-left-color:#fbbf24 !important;color:#fef3c7 !important;}' +
+            '#epm-note-modal.theme-night .epm-note-subh{color:#fbbf24 !important;}' +
+            '#epm-note-modal.theme-night .epm-note-warn{background:rgba(217,119,6,.16) !important;border-color:rgba(251,191,36,.35) !important;color:#fde68a !important;}' +
+            '#epm-note-modal.theme-night .epm-note-tip{background:rgba(16,185,129,.14) !important;border-color:rgba(52,211,153,.35) !important;color:#a7f3d0 !important;}' +
+            '#epm-note-modal.theme-night .epm-note-rxn{background:#0f172a !important;border-color:#334155 !important;color:#bae6fd !important;}' +
             '#epm-note-modal .epm-note-card .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:6px 0;-webkit-overflow-scrolling:touch;}' +
             '#epm-note-modal .epm-note-rxn{background:linear-gradient(180deg,#f0f9ff,#f8fafc);border:1px solid #bae6fd;border-radius:11px;padding:9px 12px;margin:8px 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;max-width:100%;box-sizing:border-box;}' +
             '#epm-note-modal .epm-note-rxn .katex{font-size:1.02em;}' +
             '#epm-note-modal .epm-hdr-ctrl{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;}' +
             '#epm-note-modal .epm-ctrl-pill{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.32);border-radius:10px;padding:3px 6px;color:#fff;font-size:12.5px;font-weight:800;}' +
-            '#epm-note-modal .epm-ctrl-btn{border:0;background:transparent;color:#fff;font-weight:900;font-size:13px;padding:4px 7px;border-radius:7px;cursor:pointer;}' +
+            '#epm-note-modal .epm-ctrl-btn{border:0;background:transparent;color:#fff;font-weight:900;font-size:12.5px;padding:4px 7px;border-radius:7px;cursor:pointer;white-space:nowrap;}' +
             '#epm-note-modal .epm-ctrl-btn:hover{background:rgba(255,255,255,.22);}' +
-            '@media (max-width:860px){#epm-note-modal .epm-note-layout{grid-template-columns:1fr;gap:12px;}#epm-note-modal .epm-note-toc{position:static;max-height:none;padding:10px 12px;}#epm-note-modal .epm-note-toc-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}#epm-note-modal .epm-toc-item{width:auto;white-space:nowrap;flex-shrink:0;border:1px solid #e2e8f0;background:#fff;margin:0;}#epm-note-modal.is-night .epm-toc-item{background:#1e293b;border-color:#334155;}}' +
+            '#epm-note-modal .epm-ctrl-btn.is-on{background:#fff;color:#b45309;}' +
+            '@media (max-width:860px){#epm-note-modal .epm-note-layout{grid-template-columns:1fr;gap:12px;}#epm-note-modal .epm-note-toc{position:static;max-height:none;padding:10px 12px;}#epm-note-modal .epm-note-toc-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}#epm-note-modal .epm-toc-item{width:auto;white-space:nowrap;flex-shrink:0;border:1px solid #e2e8f0;background:#fff;margin:0;}#epm-note-modal.theme-night .epm-toc-item{background:#1e293b;border-color:#334155;}}' +
             '@media (max-width:600px){#epm-note-modal .epm-note-scroll{padding:12px 10px 36px;}#epm-note-modal .epm-note-card{padding:16px 14px;border-radius:14px;}#epm-note-modal .epm-note-hdr{padding:10px 12px !important;padding-top:calc(10px + env(safe-area-inset-top, 0px)) !important;flex-wrap:wrap;}}';
         document.head.appendChild(stEl);
     }
-    if (noteNight) modal.classList.add('is-night');
+    modal.classList.add('theme-' + noteTheme);
     modal.style.setProperty('--epm-nfs', noteFs + 'px');
 
     function normalizeChemLatex(str) {
@@ -42814,7 +42824,12 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
                 '</div>' +
                 '<div class="epm-hdr-ctrl">' +
                     '<span class="epm-ctrl-pill" title="Cỡ chữ đọc"><button type="button" class="epm-ctrl-btn" id="epm-note-fs-dec">A-</button><span id="epm-note-fs-val" style="min-width:24px;text-align:center;">' + Math.round(noteFs) + '</span><button type="button" class="epm-ctrl-btn" id="epm-note-fs-inc">A+</button></span>' +
-                    '<button type="button" id="epm-note-theme" class="epm-ctrl-pill" style="cursor:pointer;padding:6px 10px;">' + (noteNight ? '☀️ Sáng dịu' : '🌙 Ban đêm') + '</button>' +
+                    '<span class="epm-ctrl-pill" title="Chế độ dịu mắt">' +
+                        '<button type="button" class="epm-ctrl-btn' + (noteTheme === 'light' ? ' is-on' : '') + '" data-epm-theme="light">☀️ Sáng</button>' +
+                        '<button type="button" class="epm-ctrl-btn' + (noteTheme === 'sepia' ? ' is-on' : '') + '" data-epm-theme="sepia">📜 Giấy</button>' +
+                        '<button type="button" class="epm-ctrl-btn' + (noteTheme === 'sage' ? ' is-on' : '') + '" data-epm-theme="sage">🌿 Xanh</button>' +
+                        '<button type="button" class="epm-ctrl-btn' + (noteTheme === 'night' ? ' is-on' : '') + '" data-epm-theme="night">🌙 Đêm</button>' +
+                    '</span>' +
                     '<button type="button" id="epm-note-close" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0;">✕ Đóng</button>' +
                 '</div>' +
             '</div>' +
@@ -42846,13 +42861,17 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
         var fsDec = modal.querySelector('#epm-note-fs-dec'), fsInc = modal.querySelector('#epm-note-fs-inc');
         if (fsDec) fsDec.onclick = function () { setFs(-1); };
         if (fsInc) fsInc.onclick = function () { setFs(1); };
-        var thBtn = modal.querySelector('#epm-note-theme');
-        if (thBtn) thBtn.onclick = function () {
-            noteNight = !noteNight;
-            modal.classList.toggle('is-night', noteNight);
-            thBtn.textContent = noteNight ? '☀️ Sáng dịu' : '🌙 Ban đêm';
-            try { localStorage.setItem('epm_note_theme_v1', noteNight ? 'night' : 'light'); } catch (e) {}
-        };
+        modal.querySelectorAll('[data-epm-theme]').forEach(function (tb) {
+            tb.onclick = function () {
+                noteTheme = tb.getAttribute('data-epm-theme') || 'light';
+                modal.classList.remove('theme-light', 'theme-sepia', 'theme-sage', 'theme-night');
+                modal.classList.add('theme-' + noteTheme);
+                modal.querySelectorAll('[data-epm-theme]').forEach(function (b2) {
+                    b2.classList.toggle('is-on', b2.getAttribute('data-epm-theme') === noteTheme);
+                });
+                try { localStorage.setItem('epm_note_theme_v1', noteTheme); } catch (e) {}
+            };
+        });
         modal.querySelectorAll('[data-epm-toc]').forEach(function (tb) {
             tb.onclick = function () {
                 var target = modal.querySelector('#' + tb.getAttribute('data-epm-toc'));
