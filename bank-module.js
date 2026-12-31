@@ -1094,7 +1094,18 @@
                 if (window.LVSO[q.id] !== true) window.LVSO[q.id] = false;   /* [CODE145] mặc định ẨN hướng dẫn; chỉ mở khi giáo viên bấm "XEM HƯỚNG DẪN" */
                 if (q.type !== lastT) { h += B.partHd(q.type); lastT = q.type; }
                 if (!stu && q._oi === editIdx) { h += editFormHtml(qs[q._oi], q._oi, q.type, (nm[q.id] || {}).num || ''); return; }
-                var k = { correct: q.correct, tf: q.tfAnswers, sa: q.shortAnswer, sol: q.solution || '', tfSol: q.tfSol || [] };
+                var fallbackSol = '';
+                if (!q.solution || !String(q.solution).trim()) {
+                    if (q.type === 'mc' && q.correct) {
+                        var cOpt = Array.isArray(q.options) ? q.options.filter(function (o) { return o && String(o.letter).toUpperCase() === String(q.correct).toUpperCase(); })[0] : null;
+                        fallbackSol = 'Đáp án đúng: ' + q.correct + (cOpt && cOpt.text ? ' (' + cOpt.text + ')' : '') + '\n(Bấm "✨ Giải chi tiết" ở thanh trên để tự động bổ sung lời giải chi tiết từng bước).';
+                    } else if (q.type === 'sa' && q.shortAnswer != null && q.shortAnswer !== '') {
+                        fallbackSol = 'Đáp án đúng: ' + q.shortAnswer + '\n(Bấm "✨ Giải chi tiết" ở thanh trên để tự động bổ sung lời giải chi tiết từng bước).';
+                    } else if (q.type === 'tf' && Array.isArray(q.tfAnswers) && q.tfAnswers.length) {
+                        fallbackSol = 'Đáp án đúng: ' + q.tfAnswers.map(function (v, idxT) { return 'abcd'[idxT] + ') ' + (v ? 'Đúng' : 'Sai'); }).join(' • ') + '\n(Bấm "✨ Giải chi tiết" ở thanh trên để tự động bổ sung lời giải chi tiết từng bước).';
+                    }
+                }
+                var k = { correct: q.correct, tf: q.tfAnswers, sa: q.shortAnswer, sol: (q.solution && String(q.solution).trim()) ? q.solution : fallbackSol, tfSol: q.tfSol || [] };
                 var a = q.type === 'sa' ? { value: String(q.shortAnswer == null ? '' : q.shortAnswer) } : null;
                 var c = B.card(q, a, k, null, false, ctx, {});
                 if (!stu) c = c.replace(/^<div[^>]*>/, function (m) {
