@@ -42381,11 +42381,12 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
     }
 
     function normalizeChemLatex(str) {
-        return String(str || '').replace(/\\xrightarrow\s*\{([^}]*)\}/g, function (_, inner) {
+        var s = String(str || '').replace(/\\text\s*\{\s*circ\s*\}/g, 'circ');
+        return s.replace(/\\xrightarrow\s*\{([^}]*)\}/g, function (_, inner) {
             if (/\\text\s*\{/.test(inner)) return '\\xrightarrow{' + inner + '}';
-            var fixed = inner.replace(/([A-Za-zÀ-ỹ][A-Za-zÀ-ỹ0-9\s,°]*[A-Za-zÀ-ỹ°])/g, function (w) {
-                if (/^[A-Z][a-z]?\d*$/.test(w.trim())) return w;
-                return '\\text{' + w.trim() + '}';
+            var fixed = inner.replace(/(^|[^\\A-Za-z])([A-Za-zÀ-ỹ]{2,}(?:\s+[A-Za-zÀ-ỹ0-9]+)*)/g, function (_, pre, w) {
+                if (/^(?:[A-Z][a-z]?\d*)+$/.test(w.trim())) return pre + w;
+                return pre + '\\text{' + w.trim() + '}';
             });
             return '\\xrightarrow{' + fixed + '}';
         });
