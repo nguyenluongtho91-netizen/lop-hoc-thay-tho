@@ -1399,7 +1399,7 @@
             var cfBtns = (sj === 'Hóa học' && +g === 0 && !stu)
                 ? '<button class="bk-b" data-cfload="1" style="background:#ecfdf5;color:#047857;border:1.5px solid #6ee7b7;font-weight:800;">⚡ Nạp Chặng 1 (30 câu mẫu)</button><button class="bk-b bk-rm" data-cfwipe="1" title="Xóa sạch toàn bộ câu hỏi, lý thuyết và danh sách bài cũ của Củng cố Hóa">🗑️ Xóa sạch Củng cố Hóa</button>'
                 : '';
-            h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + (+g === 0 ? ' — ' + bkGradeLabel(0, sj) : (+g === 112 || (+g === 12 && String(sj).toLowerCase().replace(/hoá/g, 'hóa') === 'hóa học') ? ' — ' + bkGradeLabel(g, sj) : ' ' + g)) + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + cfBtns + (allQ ? '<button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
+            h += '<div class="bk-root"><span class="bk-rootn">' + esc(sj) + (+g === 0 ? ' — ' + bkGradeLabel(0, sj) : (+g === 112 || (+g === 12 && String(sj).toLowerCase().replace(/hoá/g, 'hóa') === 'hóa học') ? ' — ' + bkGradeLabel(g, sj) : ' ' + g)) + '</span>' + (stu && allQ ? '<button class="bk-b bk-rootgo" data-allprac="1">ÔN LUYỆN</button>' : '') + (stu ? (togAllBtn ? '<span class="bk-rootb">' + togAllBtn + '</span>' : '') : '<span class="bk-rootb">' + togAllBtn + cfBtns + (allQ ? '<button class="bk-b" data-aisolvegrade="1" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-weight:800;" title="Soạn lời giải chi tiết, trình bày đẹp rõ ràng cho các câu còn thiếu lời giải">✨ Giải chi tiết</button><button class="bk-b bk-xw" data-xwr="1" title="Xuất file Word cho cả môn học (chọn chương / bài trong trang xuất)">📄 Xuất file word</button>' : '') + '<button class="bk-b" data-file="1">📎 Thêm danh sách từ file (Word, Excel, PDF, ảnh)</button><button class="bk-b" data-add="1">➕ Thêm / dán danh sách bài</button>' + (st.lessons[sj + '|' + g] && CUR[sj + '|' + g] ? '<button class="bk-b" data-reset="1">↺ Mặc định</button>' : '') + '</span>') + '</div>';
             if (!arr.length) h += '<div class="bk-empty"><b>Chưa có danh sách bài học</b><span>' + (stu ? 'Giáo viên sẽ cập nhật sớm.' : 'Bấm "➕ Thêm / dán danh sách bài" để nhập các bài học của lớp này.') + '</span></div>';
             var curChCollapsed = false;
             h += arr.map(function (x, ai) {
@@ -2663,6 +2663,87 @@
                 fillChapterPools(chsA);
                 if (window.openPracticeSetup) window.openPracticeSetup({ subject: sj, grade: g, scope: 'toàn bộ', title: sj + ' ' + g, chapters: chsA, defaultChapters: [] });
             });
+            return;
+        }
+        if ((b = q('[data-aisolvegrade]'))) {
+            var keysS = [];
+            arr.forEach(function (x) {
+                if (!x.h && !x._subOnly) {
+                    var k0 = sj + '|' + g + '|' + x.id;
+                    if ((st.q[k0] || 0) > 0) keysS.push(k0);
+                }
+            });
+            var todo = [];
+            keysS.forEach(function (k0) {
+                var qs0 = getQuestions(k0);
+                qs0.forEach(function (q0, qi) {
+                    var sol = String(q0.solution || '').trim();
+                    if (!sol || sol.length < 25) todo.push({ key: k0, idx: qi, q: q0 });
+                });
+            });
+            if (!todo.length) { alert('Tất cả câu hỏi trong mục này đều đã có lời giải chi tiết!'); return; }
+            var keysAI = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [];
+            if (!keysAI.length && typeof getAIApiKey === 'function' && getAIApiKey()) keysAI = [getAIApiKey()];
+            if (!keysAI.length) {
+                if (typeof openAISettingsModal === 'function') openAISettingsModal();
+                else alert('Vui lòng cài Gemini API Key trước khi chạy Giải chi tiết.');
+                return;
+            }
+            if (!confirm('Tìm thấy ' + todo.length + ' câu chưa có lời giải chi tiết.\nBắt đầu soạn lời giải chi tiết, trình bày rõ ràng theo từng bước và đồng bộ lên máy chủ?')) return;
+            (async function () {
+                var done = 0, failed = 0, batchSz = 6;
+                var strip = function (s) { return String(s || '').replace(/@@IMG_[^@]*@@/g, '[hình]').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+                var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
+                var cands = [model, 'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash'].filter(function (m, i, a) { return m && a.indexOf(m) === i; });
+                for (var bi = 0; bi < todo.length; bi += batchSz) {
+                    var chunk = todo.slice(bi, bi + batchSz);
+                    status('✨ Đang soạn giải chi tiết: ' + done + '/' + todo.length + ' câu...');
+                    var prompt = 'Bạn là giáo viên Hóa học THPT xuất sắc (Thầy Thọ). Hãy viết LỜI GIẢI CHI TIẾT, ĐÚNG, TRÌNH BÀY ĐẸP RÕ RÀNG TỪNG BƯỚC (gạch đầu dòng, xuống dòng mạch lạc, công thức toán/hóa đặt trong $...$) cho các câu sau. Trả về JSON array [{"i":0,"solution":"..."}]. TUYỆT ĐỐI giữ đúng đáp án đã cho.\n\n' +
+                        chunk.map(function (it, ci) {
+                            var qq = it.q;
+                            var ans = qq.type === 'mc' ? ('Đáp án: ' + (qq.correct || '')) : (qq.type === 'sa' ? ('Đáp án: ' + (qq.shortAnswer || '')) : ('Đáp án: ' + JSON.stringify(qq.tfAnswers || [])));
+                            var opts = Array.isArray(qq.options) ? qq.options.map(function (o) { return o.letter + '. ' + strip(o.text); }).join(' | ') : '';
+                            return 'Câu ' + ci + ': ' + strip(qq.text) + (opts ? '\n' + opts : '') + '\n' + ans;
+                        }).join('\n---\n');
+                    var okBatch = false;
+                    for (var mi = 0; mi < cands.length && !okBatch; mi++) {
+                        for (var ki = 0; ki < keysAI.length && !okBatch; ki++) {
+                            try {
+                                var resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + cands[mi] + ':generateContent?key=' + keysAI[ki], {
+                                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } })
+                                });
+                                if (!resp.ok) continue;
+                                var data = await resp.json();
+                                var rawT = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                                if (!rawT) continue;
+                                var parsed = JSON.parse(rawT.replace(/^```json\s*|\s*```$/g, '').trim());
+                                if (Array.isArray(parsed)) {
+                                    var touchedKeys = {};
+                                    parsed.forEach(function (item) {
+                                        var target = chunk[item && item.i];
+                                        if (target && item.solution && String(item.solution).trim()) {
+                                            var qs1 = getQuestions(target.key);
+                                            if (qs1[target.idx]) {
+                                                qs1[target.idx].solution = String(item.solution).trim();
+                                                touchedKeys[target.key] = qs1;
+                                                done++;
+                                            }
+                                        }
+                                    });
+                                    Object.keys(touchedKeys).forEach(function (tk) { saveQuestions(tk, touchedKeys[tk]); });
+                                    okBatch = true;
+                                }
+                            } catch (e) {}
+                        }
+                    }
+                    if (!okBatch) failed += chunk.length;
+                }
+                unstatus();
+                BS.touch(true);
+                render(true);
+                alert('✅ Hoàn tất soạn lời giải chi tiết: ' + done + ' câu thành công' + (failed ? (', ' + failed + ' câu lỗi mạng/quota.') : '!'));
+            })();
             return;
         }
         if ((b = q('[data-view]'))) { path = [sj, g, b.getAttribute('data-view')]; lvFilter = 'all'; resetSol(); render(); return; }
