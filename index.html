@@ -42310,11 +42310,12 @@ window.epmGenerateTheoryNoteWithAI = async function (topicId, examTitle) {
         '1. Xưng hô là "thầy" (hoặc "Thầy Thọ") với "em", TUYỆT ĐỐI KHÔNG dùng "cô", "thầy/cô" hay "cô/thầy".\n' +
         '2. Đóng vai hoàn toàn là Thầy Thọ đang trực tiếp dặn dò học sinh của mình; TUYỆT ĐỐI KHÔNG nhắc tới chữ "AI", "trí tuệ nhân tạo", "mạng", "internet", "hệ thống" hay "máy".\n' +
         '3. TUYỆT ĐỐI KHÔNG giải đề, KHÔNG nêu đáp án của bất kỳ câu hỏi nào.\n' +
-        '2. Giải thích thật DỄ HIỂU từ gốc (dành cho học sinh kiến thức còn non/mất gốc): chia thành các chuyên đề/dạng bài có mặt trong đề.\n' +
-        '3. Mỗi phần nêu rõ:\n' +
-        '   - 📌 Kiến thức nền tảng & công thức cốt lõi cần nhớ (kèm ví dụ minh họa đơn giản nếu cần).\n' +
+        '4. Giải thích thật DỄ HIỂU từ gốc (dành cho học sinh kiến thức còn non/mất gốc): chia thành các chuyên đề/dạng bài có mặt trong đề.\n' +
+        '5. Mỗi phần nêu rõ:\n' +
+        '   - 📌 Kiến thức nền tảng & công thức cốt lõi cần nhớ.\n' +
+        '   - 💡 Ví dụ minh họa tương tự (BẮT BUỘC với mọi công thức tính toán hoặc dạng bài quan trọng): tự đặt 1 ví dụ có số liệu/chất tương tự dạng câu trong đề (KHÔNG lấy y hệt số liệu câu trong đề) kèm hướng dẫn giải từng bước thật dễ hiểu để học sinh mất gốc biết cách áp dụng công thức.\n' +
         '   - ⚠️ Bẫy & lỗi sai học sinh hay mắc phải + mẹo tránh sai.\n' +
-        '4. Trình bày mạch lạc, gạch đầu dòng rõ ràng. Mọi công thức toán/hóa đặt trong $...$ (LaTeX chuẩn).\n\n' +
+        '6. Trình bày mạch lạc, gạch đầu dòng rõ ràng. Mọi công thức toán/hóa đặt trong $...$ (LaTeX chuẩn).\n\n' +
         'Danh sách câu hỏi trong đề để xác định phạm vi kiến thức:\n' + qsText;
     var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [];
     var singleKey = (typeof getAIApiKey === 'function') ? getAIApiKey() : '';
@@ -42415,6 +42416,9 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             var isRxn = /(\\xrightarrow|\\rightleftharpoons|⟶|⇌|→)/.test(bodyStr) && /\$/.test(bodyStr);
             if (/^(⚠️|❌)/.test(bodyStr)) {
                 return '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 12px;margin:6px 0;color:#92400e;">' + html + '</div>';
+            }
+            if (/^💡/.test(bodyStr)) {
+                return '<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:9px 12px;margin:6px 0;color:#065f46;">' + html + '</div>';
             }
             if (isRxn && !isBullet) {
                 return '<div class="epm-note-rxn">' + html + '</div>';
