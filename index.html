@@ -41482,9 +41482,10 @@ window.openExamPracticeModal = function (defaultTerm) {
             addFormHtml += '<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
                     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800;color:#1e293b;">' +
-                        '<span>🔐 Quản lý Mở học &amp; Mở in theo chuỗi:</span>' +
-                        '<span>Từ đề</span><input id="epm-chain-from" type="number" min="1" max="' + Math.max(1, blCount) + '" value="1" style="width:58px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
-                        '<span>đến đề</span><input id="epm-chain-to" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + Math.max(1, blCount) + '" style="width:58px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
+                        '<span>🔐 Quản lý theo chuỗi / số đề:</span>' +
+                        '<span>Từ</span><input id="epm-chain-from" type="number" min="1" max="' + Math.max(1, blCount) + '" value="1" style="width:54px;padding:5px 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
+                        '<span>đến</span><input id="epm-chain-to" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + Math.max(1, blCount) + '" style="width:54px;padding:5px 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
+                        '<span>hoặc nhập:</span><input id="epm-chain-list" type="text" placeholder="VD: 6, 8, 9 hoặc 1-5, 8" style="width:165px;padding:5px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;font-weight:700;">' +
                     '</div>' +
                     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
                         '<button type="button" id="epm-chain-unlock" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔓 Mở học chuỗi</button>' +
@@ -42005,13 +42006,33 @@ window.openExamPracticeModal = function (defaultTerm) {
         };
         var blToggle = ov.querySelector('#epm-batch-lock-toggle');
         if (blToggle) blToggle.onclick = function () { batchLockOpen = !batchLockOpen; render(); };
-        function applyFolderChainLock(fromIdx, toIdx, lockVal) {
-            var a = api();
-            if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+        function getChainSelectedIndices(allMode) {
             var folderItems = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
             var grouped = groupMainAndSubs(folderItems).map(function (g) { return g.main; });
-            var targets = grouped.slice(Math.max(0, fromIdx - 1), Math.max(0, toIdx)).filter(function (x) { return x && x.fromCloud; });
-            if (!targets.length) { alert('Không có đề nào trong khoảng đã chọn.'); return; }
+            if (allMode) return grouped;
+            var listStr = (ov.querySelector('#epm-chain-list') && ov.querySelector('#epm-chain-list').value || '').trim();
+            if (listStr) {
+                var picked = {};
+                listStr.split(/[,;\s]+/).forEach(function (tok) {
+                    var rm = tok.match(/^(\d+)-(\d+)$/);
+                    if (rm) {
+                        var a1 = Number(rm[1]), a2 = Number(rm[2]);
+                        for (var k = Math.min(a1, a2); k <= Math.max(a1, a2); k++) picked[k] = true;
+                    } else if (/^\d+$/.test(tok)) {
+                        picked[Number(tok)] = true;
+                    }
+                });
+                return grouped.filter(function (_, idx) { return picked[idx + 1]; });
+            }
+            var f = Number(ov.querySelector('#epm-chain-from') && ov.querySelector('#epm-chain-from').value) || 1;
+            var t = Number(ov.querySelector('#epm-chain-to') && ov.querySelector('#epm-chain-to').value) || f;
+            return grouped.slice(Math.max(0, Math.min(f, t) - 1), Math.max(0, Math.max(f, t)));
+        }
+        function applyFolderChainLock(allMode, lockVal) {
+            var a = api();
+            if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+            var targets = getChainSelectedIndices(allMode).filter(function (x) { return x && x.fromCloud; });
+            if (!targets.length) { alert('Không có đề nào khớp danh sách đã chọn.'); return; }
             targets.forEach(function (it) {
                 cloudItems.forEach(function (x) { if (x && x.id === it.id) x.locked = lockVal; });
             });
@@ -42027,42 +42048,24 @@ window.openExamPracticeModal = function (defaultTerm) {
         var chLk = ov.querySelector('#epm-chain-lock');
         var chAllUn = ov.querySelector('#epm-chain-all-unlock');
         var chAllLk = ov.querySelector('#epm-chain-all-lock');
-        if (chUn) chUn.onclick = function () {
-            var f = Number(ov.querySelector('#epm-chain-from').value) || 1;
-            var t = Number(ov.querySelector('#epm-chain-to').value) || f;
-            applyFolderChainLock(Math.min(f, t), Math.max(f, t), false);
-        };
-        if (chLk) chLk.onclick = function () {
-            var f = Number(ov.querySelector('#epm-chain-from').value) || 1;
-            var t = Number(ov.querySelector('#epm-chain-to').value) || f;
-            applyFolderChainLock(Math.min(f, t), Math.max(f, t), true);
-        };
-        if (chAllUn) chAllUn.onclick = function () { applyFolderChainLock(1, 9999, false); };
-        if (chAllLk) chAllLk.onclick = function () { applyFolderChainLock(1, 9999, true); };
-        function applyFolderChainPrint(fromIdx, toIdx, allowVal) {
+        if (chUn) chUn.onclick = function () { applyFolderChainLock(false, false); };
+        if (chLk) chLk.onclick = function () { applyFolderChainLock(false, true); };
+        if (chAllUn) chAllUn.onclick = function () { applyFolderChainLock(true, false); };
+        if (chAllLk) chAllLk.onclick = function () { applyFolderChainLock(true, true); };
+        function applyFolderChainPrint(allMode, allowVal) {
             if (!window.ExamPrintAccess || typeof ExamPrintAccess.setTopicsPrint !== 'function') return;
-            var folderItems = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; });
-            var grouped = groupMainAndSubs(folderItems).map(function (g) { return g.main; });
-            var tids = grouped.slice(Math.max(0, fromIdx - 1), Math.max(0, toIdx)).map(function (x) { return x && x.topicId; }).filter(Boolean);
-            if (!tids.length) { alert('Không có đề nào trong khoảng đã chọn.'); return; }
+            var tids = getChainSelectedIndices(allMode).map(function (x) { return x && x.topicId; }).filter(Boolean);
+            if (!tids.length) { alert('Không có đề nào khớp danh sách đã chọn.'); return; }
             ExamPrintAccess.setTopicsPrint(tids, allowVal).then(function () { render(); });
         }
         var chPrOn = ov.querySelector('#epm-chain-print-on');
         var chPrOff = ov.querySelector('#epm-chain-print-off');
         var chAllPrOn = ov.querySelector('#epm-chain-all-print-on');
         var chAllPrOff = ov.querySelector('#epm-chain-all-print-off');
-        if (chPrOn) chPrOn.onclick = function () {
-            var f = Number(ov.querySelector('#epm-chain-from').value) || 1;
-            var t = Number(ov.querySelector('#epm-chain-to').value) || f;
-            applyFolderChainPrint(Math.min(f, t), Math.max(f, t), true);
-        };
-        if (chPrOff) chPrOff.onclick = function () {
-            var f = Number(ov.querySelector('#epm-chain-from').value) || 1;
-            var t = Number(ov.querySelector('#epm-chain-to').value) || f;
-            applyFolderChainPrint(Math.min(f, t), Math.max(f, t), false);
-        };
-        if (chAllPrOn) chAllPrOn.onclick = function () { applyFolderChainPrint(1, 9999, true); };
-        if (chAllPrOff) chAllPrOff.onclick = function () { applyFolderChainPrint(1, 9999, false); };
+        if (chPrOn) chPrOn.onclick = function () { applyFolderChainPrint(false, true); };
+        if (chPrOff) chPrOff.onclick = function () { applyFolderChainPrint(false, false); };
+        if (chAllPrOn) chAllPrOn.onclick = function () { applyFolderChainPrint(true, true); };
+        if (chAllPrOff) chAllPrOff.onclick = function () { applyFolderChainPrint(true, false); };
         var ta = ov.querySelector('#epm-toggle-add');
         if (ta) ta.onclick = function () { addOpen = !addOpen; if (addOpen) moveSchoolOpen = false; render(); };
         var msBtn = ov.querySelector('#epm-move-school');
