@@ -41479,27 +41479,43 @@ window.openExamPracticeModal = function (defaultTerm) {
         addFormHtml += moveFormHtml;
         if (isTeacher && batchLockOpen && curSchool !== 'all') {
             var blCount = list.filter(function (it) { return curSchool === '__NONE__' ? !String(it.school || '').trim() : String(it.school || '') === curSchool; }).length;
-            addFormHtml += '<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;">' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
-                    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:800;color:#1e293b;">' +
-                        '<span>🔐 Quản lý theo chuỗi / số đề:</span>' +
-                        '<span>Từ</span><input id="epm-chain-from" type="number" min="1" max="' + Math.max(1, blCount) + '" value="1" style="width:54px;padding:5px 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
-                        '<span>đến</span><input id="epm-chain-to" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + Math.max(1, blCount) + '" style="width:54px;padding:5px 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;">' +
-                        '<span>hoặc nhập:</span><input id="epm-chain-list" type="text" placeholder="VD: 6, 8, 9 hoặc 1-5, 8" style="width:165px;padding:5px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;font-weight:700;">' +
+            var svgUnlock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
+            var svgLock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+            var svgPrOn = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>';
+            var svgPrOff = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/><line x1="3" y1="21" x2="21" y2="3"/></svg>';
+            var cBtn = 'height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:0 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;';
+            addFormHtml += '<div style="background:linear-gradient(180deg,#ffffff,#f8fafc);border:1.5px solid #cbd5e1;border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 20px rgba(15,23,42,.05);">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;">' +
+                    '<div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900;color:#0f172a;">' +
+                        '<span style="width:28px;height:28px;border-radius:8px;background:#eef2ff;color:#4f46e5;display:inline-flex;align-items:center;justify-content:center;">' + svgUnlock + '</span>' +
+                        '<span>Quản lý Mở học &amp; Quyền in theo chuỗi</span>' +
                     '</div>' +
-                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                        '<button type="button" id="epm-chain-unlock" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔓 Mở học chuỗi</button>' +
-                        '<button type="button" id="epm-chain-lock" style="background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔒 Khóa học chuỗi</button>' +
-                        '<button type="button" id="epm-chain-all-unlock" style="background:#059669;color:#fff;border:0;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔓 Mở học hết</button>' +
-                        '<button type="button" id="epm-chain-all-lock" style="background:#dc2626;color:#fff;border:0;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🔒 Khóa học hết</button>' +
+                    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:#334155;">' +
+                        '<span style="color:#64748b;">Từ đề</span><input id="epm-chain-from" type="number" min="1" max="' + Math.max(1, blCount) + '" value="1" style="width:54px;height:32px;padding:0 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;background:#fff;">' +
+                        '<span style="color:#64748b;">đến</span><input id="epm-chain-to" type="number" min="1" max="' + Math.max(1, blCount) + '" value="' + Math.max(1, blCount) + '" style="width:54px;height:32px;padding:0 6px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;text-align:center;background:#fff;">' +
+                        '<span style="color:#94a3b8;">|</span>' +
+                        '<span style="color:#64748b;">Hoặc đề lẻ:</span><input id="epm-chain-list" type="text" placeholder="VD: 6, 8, 9 hoặc 1-5, 8" style="width:175px;height:32px;padding:0 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;font-weight:700;background:#fff;">' +
                     '</div>' +
                 '</div>' +
-                '<div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #cbd5e1;">' +
-                    '<span style="font-size:12px;font-weight:800;color:#475569;margin-right:auto;">🖨️ Quyền In đề cho HS (theo khoảng Từ đề → Đến đề ở trên):</span>' +
-                    '<button type="button" id="epm-chain-print-on" style="background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🖨️ Mở in chuỗi</button>' +
-                    '<button type="button" id="epm-chain-print-off" style="background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🚫 Khóa in chuỗi</button>' +
-                    '<button type="button" id="epm-chain-all-print-on" style="background:#0d9488;color:#fff;border:0;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🖨️ Mở in hết</button>' +
-                    '<button type="button" id="epm-chain-all-print-off" style="background:#b91c1c;color:#fff;border:0;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;cursor:pointer;">🚫 Khóa in hết</button>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 18px;align-items:center;">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;grid-column:1 / -1;">' +
+                        '<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#1e293b;min-width:155px;"><span style="color:#059669;display:inline-flex;">' + svgUnlock + '</span><span>Quyền Làm bài (Học)</span></div>' +
+                        '<div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;max-width:620px;">' +
+                            '<button type="button" id="epm-chain-unlock" style="' + cBtn + 'background:#ecfdf5;color:#047857;border:1.5px solid #6ee7b7;">' + svgUnlock + '<span>Mở chuỗi</span></button>' +
+                            '<button type="button" id="epm-chain-lock" style="' + cBtn + 'background:#fff1f2;color:#be123c;border:1.5px solid #fecdd3;">' + svgLock + '<span>Khóa chuỗi</span></button>' +
+                            '<button type="button" id="epm-chain-all-unlock" style="' + cBtn + 'background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:0;box-shadow:0 3px 10px rgba(5,150,105,.22);">' + svgUnlock + '<span>Mở tất cả</span></button>' +
+                            '<button type="button" id="epm-chain-all-lock" style="' + cBtn + 'background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;border:0;box-shadow:0 3px 10px rgba(220,38,38,.22);">' + svgLock + '<span>Khóa tất cả</span></button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;grid-column:1 / -1;padding-top:10px;border-top:1px dashed #e2e8f0;">' +
+                        '<div style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#1e293b;min-width:155px;"><span style="color:#0284c7;display:inline-flex;">' + svgPrOn + '</span><span>Quyền In đề cho HS</span></div>' +
+                        '<div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;max-width:620px;">' +
+                            '<button type="button" id="epm-chain-print-on" style="' + cBtn + 'background:#f0f9ff;color:#0369a1;border:1.5px solid #7dd3fc;">' + svgPrOn + '<span>Mở in chuỗi</span></button>' +
+                            '<button type="button" id="epm-chain-print-off" style="' + cBtn + 'background:#fff1f2;color:#be123c;border:1.5px solid #fecdd3;">' + svgPrOff + '<span>Khóa in chuỗi</span></button>' +
+                            '<button type="button" id="epm-chain-all-print-on" style="' + cBtn + 'background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:0;box-shadow:0 3px 10px rgba(2,132,199,.22);">' + svgPrOn + '<span>Mở in tất cả</span></button>' +
+                            '<button type="button" id="epm-chain-all-print-off" style="' + cBtn + 'background:linear-gradient(135deg,#b91c1c,#991b1b);color:#fff;border:0;box-shadow:0 3px 10px rgba(185,28,28,.22);">' + svgPrOff + '<span>Khóa in tất cả</span></button>' +
+                        '</div>' +
+                    '</div>' +
                 '</div>' +
             '</div>';
         }
