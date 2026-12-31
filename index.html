@@ -42642,7 +42642,11 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
         stEl.id = 'epm-note-modal-css';
         stEl.textContent =
             '#epm-note-modal.is-compact{background:rgba(15,23,42,.62) !important;backdrop-filter:blur(4px);align-items:center !important;justify-content:center !important;padding:16px !important;}' +
-            '#epm-note-modal.is-compact .epm-note-shell{max-width:860px;height:88vh;max-height:88vh;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.35);}' +
+            '#epm-note-modal.is-compact .epm-note-shell{max-width:860px;height:88vh;height:88dvh;max-height:88dvh;border-radius:20px;box-shadow:0 24px 60px rgba(15,23,42,.35);}' +
+            '#epm-note-modal .epm-note-hdr{position:sticky;top:0;z-index:5;flex-shrink:0;}' +
+            '#epm-note-modal .epm-note-float{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:100025;display:inline-flex;gap:6px;align-items:center;}' +
+            '#epm-note-modal .epm-float-btn{border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.82);backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(15,23,42,.28);}' +
+            '#epm-note-modal .epm-float-btn:hover{background:#4f46e5;}' +
             '#epm-note-modal.is-compact .epm-note-layout{grid-template-columns:1fr;gap:12px;}' +
             '#epm-note-modal.is-compact .epm-note-toc{position:static;max-height:none;padding:10px 12px;}' +
             '#epm-note-modal.is-compact .epm-note-toc-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}' +
@@ -42850,6 +42854,10 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
                 '</div>'
             ) : '') +
             '<div class="epm-note-scroll" id="epm-note-scroll">' + ((isTeacher && activeTab === 'edit') ? '<div style="max-width:920px;margin:0 auto;">' + bodyHtml + '</div>' : bodyHtml) + '</div>' +
+            '<div class="epm-note-float">' +
+                '<button type="button" class="epm-float-btn" id="epm-note-top" title="Lên đầu trang">↑ Đầu trang</button>' +
+                '<button type="button" class="epm-float-btn" id="epm-note-float-size">' + (noteCompact ? '⛶ Toàn màn hình' : '🗗 Thu nhỏ') + '</button>' +
+            '</div>' +
         '</div>';
 
         modal.querySelector('#epm-note-close').onclick = function () { modal.remove(); };
@@ -42882,12 +42890,18 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             };
         });
         var szBtn = modal.querySelector('#epm-note-size');
-        if (szBtn) szBtn.onclick = function () {
+        var fSzBtn = modal.querySelector('#epm-note-float-size');
+        var toggleSize = function () {
             noteCompact = !noteCompact;
             modal.classList.toggle('is-compact', noteCompact);
-            szBtn.textContent = noteCompact ? '⛶ Toàn màn hình' : '🗗 Thu nhỏ';
+            if (szBtn) szBtn.textContent = noteCompact ? '⛶ Toàn màn hình' : '🗗 Thu nhỏ';
+            if (fSzBtn) fSzBtn.textContent = noteCompact ? '⛶ Toàn màn hình' : '🗗 Thu nhỏ';
             try { localStorage.setItem('epm_note_compact_v1', noteCompact ? '1' : '0'); } catch (e) {}
         };
+        if (szBtn) szBtn.onclick = toggleSize;
+        if (fSzBtn) fSzBtn.onclick = toggleSize;
+        var topBtn = modal.querySelector('#epm-note-top');
+        if (topBtn && scEl) topBtn.onclick = function () { scEl.scrollTo({ top: 0, behavior: 'smooth' }); };
         modal.querySelectorAll('[data-epm-toc]').forEach(function (tb) {
             tb.onclick = function () {
                 var target = modal.querySelector('#' + tb.getAttribute('data-epm-toc'));
