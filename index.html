@@ -41645,8 +41645,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<div style="font-size:14px;font-weight:800;color:#1e293b;">🏫 <b>' + esc(epmPrettyFolderName(curGrade, curSchool)) + '</b> · ' + esc(tObj.label) + ' · ' + esc(curSubj) + ' · ' + (curCls !== 'all' ? 'Lớp ' + esc(curCls) : 'Khối ' + esc(curGrade)) + ' — <span style="color:#059669;">' + countBadgeTxt + '</span></div>' +
                     '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
                         '<div style="width:120px;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#059669,#10b981);"></div></div>' +
-                        '<button type="button" id="epm-ai-notes-folder" style="background:linear-gradient(90deg,#d97706,#f59e0b);color:#fff;border:0;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(217,119,6,.25);">📖 AI Soạn lý thuyết tất cả đề</button>' +
-                        '<button type="button" id="epm-ai-solve-folder" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(124,58,237,.25);">✨ AI Giải chi tiết tất cả đề</button>' +
+                        '<button type="button" id="epm-ai-notes-folder" style="background:linear-gradient(90deg,#d97706,#f59e0b);color:#fff;border:0;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(217,119,6,.22);white-space:nowrap;" title="AI Soạn lý thuyết trọng tâm cho tất cả đề">📖 Lý thuyết</button>' +
+                        '<button type="button" id="epm-ai-solve-folder" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(124,58,237,.22);white-space:nowrap;" title="AI Giải chi tiết tất cả đề">✨ Giải chi tiết</button>' +
                         '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:900;cursor:pointer;">← Quay lại thư mục</button>' +
                     '</div>' +
                 '</div>' +
@@ -41657,8 +41657,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                 bodyHtml = '<div style="background:#fff;border:1.5px solid #ddd6fe;border-radius:16px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
                     '<div style="font-size:15px;font-weight:900;color:#4c1d95;">🏫 ' + esc(findSchoolName(curGrade, curSchool)) + ' · Khối ' + esc(curGrade) + ' (' + schOnlyItems.length + ' đề)</div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                        '<button type="button" id="epm-ai-notes-folder" style="background:linear-gradient(90deg,#d97706,#f59e0b);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(217,119,6,.25);">📖 AI Soạn lý thuyết tất cả đề</button>' +
-                        '<button type="button" id="epm-ai-solve-folder" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(124,58,237,.25);">✨ AI Giải chi tiết tất cả đề</button>' +
+                        '<button type="button" id="epm-ai-notes-folder" style="background:linear-gradient(90deg,#d97706,#f59e0b);color:#fff;border:0;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(217,119,6,.22);white-space:nowrap;" title="AI Soạn lý thuyết trọng tâm cho tất cả đề">📖 Lý thuyết</button>' +
+                        '<button type="button" id="epm-ai-solve-folder" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(124,58,237,.22);white-space:nowrap;" title="AI Giải chi tiết tất cả đề">✨ Giải chi tiết</button>' +
                         '<button type="button" data-epm-school-word="' + esc(curSchool) + '" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">+ Đưa đề Word</button>' +
                         '<button type="button" data-epm-school="all" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:900;cursor:pointer;">← Quay lại thư mục</button>' +
                     '</div>' +
@@ -42080,7 +42080,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                 }
                 if (solvedTopics > 0 && typeof saveToStorage === 'function') saveToStorage();
                 aiSolveBtn.disabled = false;
-                aiSolveBtn.textContent = '✨ AI Giải chi tiết tất cả đề';
+                aiSolveBtn.textContent = '✨ Giải chi tiết';
                 if (typeof showAppToast === 'function') showAppToast('✅ Đã bổ sung lời giải chi tiết cho ' + solvedQs + ' câu (' + solvedTopics + ' đề)!', 'success');
                 else alert('Đã bổ sung lời giải chi tiết cho ' + solvedQs + ' câu (' + solvedTopics + ' đề)!');
             })();
