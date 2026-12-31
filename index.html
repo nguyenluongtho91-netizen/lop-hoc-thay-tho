@@ -23439,31 +23439,29 @@ function parseExamRichLines(richLines) {
                 const first = stus[0];
                 const firstCr = first ? cmParseStudentCreds(first) : { code: '' };
                 const firstBtn = first
-                    ? `<button type="button" onclick="enterTeacherPeek('${_escHtml(first.name).replace(/'/g, "\\'")}','${_escHtml(c.name).replace(/'/g, "\\'")}','${_escHtml(firstCr.code || '').replace(/'/g, "\\'")}')" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;">📄 Xem lớp ${_escHtml(c.name)}</button>`
-                    : `<button type="button" onclick="enterTeacherPeek('Học sinh thử','${_escHtml(c.name).replace(/'/g, "\\'")}','')" style="background:#4f46e5;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;">📄 Xem lớp ${_escHtml(c.name)}</button>`;
+                    ? `<button type="button" onclick="enterTeacherPeek('${_escHtml(first.name).replace(/'/g, "\\'")}','${_escHtml(c.name).replace(/'/g, "\\'")}','${_escHtml(firstCr.code || '').replace(/'/g, "\\'")}')" style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">📄 Xem</button>`
+                    : `<button type="button" onclick="enterTeacherPeek('Học sinh thử','${_escHtml(c.name).replace(/'/g, "\\'")}','')" style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">📄 Xem</button>`;
                 const opts = stus.map(st => {
                     const cr = cmParseStudentCreds(st);
                     return `<option value="${_escHtml(st.name)}|${_escHtml(c.name)}|${_escHtml(cr.code || '')}">${_escHtml(st.name)}${cr.code ? ' (' + _escHtml(cr.code) + ')' : ''}</option>`;
                 }).join('');
-                return `<div style="border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                        <span style="font-weight:900;color:#0f172a;font-size:14.5px;">🎓 ${_escHtml(cmFormatClassName(c.name))} <span style="font-size:12px;color:#64748b;font-weight:700;">(${stus.length} HS)</span></span>
+                return `<div style="border:1px solid #e2e8f0;border-radius:11px;padding:8px 10px;background:#f8fafc;display:flex;flex-direction:column;gap:5px;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                        <span style="font-weight:800;color:#0f172a;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎓 ${_escHtml(cmFormatClassName(c.name))} <span style="font-size:11.5px;color:#64748b;font-weight:700;">(${stus.length})</span></span>
                         ${firstBtn}
                     </div>
-                    ${stus.length ? `<div style="display:flex;gap:6px;align-items:center;">
-                        <select onchange="if(this.value){var p=this.value.split('|');enterTeacherPeek(p[0],p[1],p[2]);}" style="flex:1;padding:7px 10px;border-radius:10px;border:1px solid #cbd5e1;font-weight:700;font-size:13px;background:#fff;">
-                            <option value="">-- Hoặc chọn 1 học sinh cụ thể --</option>${opts}
-                        </select>
-                    </div>` : ''}
+                    ${stus.length ? `<select onchange="if(this.value){var p=this.value.split('|');enterTeacherPeek(p[0],p[1],p[2]);}" style="width:100%;padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1;font-weight:600;font-size:12px;background:#fff;color:#334155;">
+                        <option value="">-- Chọn HS cụ thể --</option>${opts}
+                    </select>` : ''}
                 </div>`;
-            }).join('') : '<div style="text-align:center;color:#64748b;font-weight:700;padding:20px;">Chưa có lớp học nào.</div>';
+            }).join('') : '<div style="text-align:center;color:#64748b;font-weight:700;padding:20px;grid-column:1/-1;">Chưa có lớp học nào.</div>';
 
-            m.innerHTML = `<div style="background:#fff;border-radius:20px;max-width:540px;width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.3);">
-                <div style="background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
-                    <div style="font-weight:900;font-size:16px;">🔍 XEM GIAO DIỆN HỌC SINH</div>
-                    <button type="button" onclick="document.getElementById('teacher-peek-modal').remove()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:10px;padding:5px 10px;font-weight:900;cursor:pointer;">✕ Đóng</button>
+            m.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:740px;width:100%;max-height:82vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.3);">
+                <div style="background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);color:#fff;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;">
+                    <div style="font-weight:900;font-size:15px;">🔍 XEM GIAO DIỆN HỌC SINH</div>
+                    <button type="button" onclick="document.getElementById('teacher-peek-modal').remove()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:8px;padding:4px 10px;font-weight:900;font-size:12.5px;cursor:pointer;">✕ Đóng</button>
                 </div>
-                <div style="padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">${clsHtml}</div>
+                <div style="padding:10px 12px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;align-content:start;">${clsHtml}</div>
             </div>`;
             m.onclick = function (e) { if (e.target === m) m.remove(); };
             document.body.appendChild(m);
