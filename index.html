@@ -41503,6 +41503,9 @@ window.openExamPracticeModal = function (defaultTerm) {
                 var accent = isMath ? '#0284c7' : (item.subject === 'Hóa học' ? '#059669' : '#4f46e5');
                 var slotNo = Number(item.slot) || 0;
                 var canPr = (window.ExamPrintAccess && typeof ExamPrintAccess.isTopicAllowed === 'function') ? ExamPrintAccess.isTopicAllowed(item.topicId) : false;
+                var hasNt = Boolean(notesMeta[item.topicId]);
+                var bookIconSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M2 4.5A2.5 2.5 0 0 1 4.5 2H11a2 2 0 0 1 2 2v16.5a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 16.5v-12Z" fill="' + (hasNt ? '#fde68a' : '#e0e7ff') + '"/><path d="M22 4.5A2.5 2.5 0 0 0 19.5 2H13a2 2 0 0 0-2 2v16.5a1.5 1.5 0 0 1 1.5-1.5h7a2.5 2.5 0 0 0 2.5-2.5v-12Z" fill="' + (hasNt ? '#fef3c7' : '#f1f5f9') + '"/><path d="M15.5 7h3.5M15.5 10.5h3.5M5 7h3.5M5 10.5h3.5"/><path d="M16 2v6l1.5-1.2L19 8V2" fill="' + (hasNt ? '#d97706' : '#6366f1') + '" stroke="none"/></svg>';
+                var printerIconSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block;"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1" fill="' + (canPr ? '#d1fae5' : '#f1f5f9') + '"/><circle cx="17.5" cy="11.5" r="0.8" fill="currentColor" stroke="none"/>' + (canPr ? '' : '<line x1="3" y1="21" x2="21" y2="3" stroke="#ef4444" stroke-width="2.2"/>') + '</svg>';
                 return '<div class="epm-card-3d" style="background:#fff;border:1.5px solid #e2e8f0;border-top:4px solid ' + accent + ';border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 18px rgba(15,23,42,.06);min-width:0;box-sizing:border-box;">' +
                     '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
                         '<span style="background:' + accent + ';color:#fff;font-size:11.5px;font-weight:900;padding:3px 9px;border-radius:7px;letter-spacing:.02em;">' + badgeTxt + '</span>' +
@@ -41512,8 +41515,8 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<div style="font-size:12.5px;font-weight:700;color:#64748b;">📝 ' + item.nq + ' câu &nbsp;•&nbsp; ⏱ ' + item.timeLimit + ' phút</div>' +
                     '<div style="display:flex;gap:5px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">' +
                         '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:62px;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:9px;padding:7px 10px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👁 Mở</button>' +
-                        '<button type="button" data-epm-note="' + esc(item.topicId) + '" data-epm-note-title="' + esc(item.title) + '" style="background:' + (notesMeta[item.topicId] ? '#fef3c7' : '#f8fafc') + ';color:' + (notesMeta[item.topicId] ? '#b45309' : '#475569') + ';border:1px solid ' + (notesMeta[item.topicId] ? '#fcd34d' : '#cbd5e1') + ';border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (notesMeta[item.topicId] ? 'Đã có Lý thuyết tổng ôn — bấm để xem / sửa' : 'Thêm Lý thuyết tổng ôn cho HS mất gốc') + '">📖</button>' +
-                        '<button type="button" data-epm-print="' + esc(item.topicId) + '" style="background:' + (canPr ? '#ecfdf5' : '#f8fafc') + ';color:' + (canPr ? '#047857' : '#64748b') + ';border:1px solid ' + (canPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (canPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + (canPr ? '🖨️' : '🚫') + '</button>' +
+                        '<button type="button" data-epm-note="' + esc(item.topicId) + '" data-epm-note-title="' + esc(item.title) + '" style="display:inline-flex;align-items:center;justify-content:center;background:' + (hasNt ? '#fffbeb' : '#eef2ff') + ';color:' + (hasNt ? '#b45309' : '#4338ca') + ';border:1px solid ' + (hasNt ? '#f59e0b' : '#c7d2fe') + ';border-radius:9px;padding:7px 9px;cursor:pointer;" title="' + (hasNt ? 'Đã có Sách lý thuyết tổng ôn — bấm để xem / sửa' : 'Soạn Sách lý thuyết tổng ôn cho HS mất gốc') + '">' + bookIconSvg + '</button>' +
+                        '<button type="button" data-epm-print="' + esc(item.topicId) + '" style="display:inline-flex;align-items:center;justify-content:center;background:' + (canPr ? '#ecfdf5' : '#f8fafc') + ';color:' + (canPr ? '#047857' : '#64748b') + ';border:1px solid ' + (canPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:9px;padding:7px 9px;cursor:pointer;" title="' + (canPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + printerIconSvg + '</button>' +
                         (slotNo ? '<button type="button" data-epm-slot-word="' + slotNo + '" data-epm-slot-school="' + esc(item.school || '') + '" style="background:#f0fdf4;color:#047857;border:1px solid #86efac;border-radius:9px;padding:7px 8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;" title="Thay đề Word">🔁</button>' : '') +
                         (item.fromCloud ? '<button type="button" data-epm-lock="' + esc(item.id) + '" data-epm-locked="' + (item.locked ? '1' : '0') + '" style="background:' + (item.locked ? '#fef2f2' : '#f8fafc') + ';color:' + (item.locked ? '#dc2626' : '#475569') + ';border:1px solid ' + (item.locked ? '#fca5a5' : '#cbd5e1') + ';border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (item.locked ? 'Đang ẩn với HS — bấm để mở' : 'Đang mở cho HS — bấm để khóa') + '">' + (item.locked ? '🔒' : '🔓') + '</button>' : '') +
                         (item.fromCloud ? '<button type="button" data-epm-del="' + esc(item.id) + '" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="Gỡ đề">🗑</button>' : '') +
@@ -41813,7 +41816,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                                 '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;gap:8px;flex-wrap:wrap;">' +
                                     '<span style="font-size:13px;font-weight:700;color:#475569;">' + it.nq + ' câu • ' + it.timeLimit + ' phút</span>' +
                                     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                                        (notesMeta[it.topicId] ? '<button type="button" data-epm-note="' + esc(it.topicId) + '" data-epm-note-title="' + esc(it.title) + '" style="background:#fffbeb;color:#b45309;border:1.5px solid #fcd34d;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;" title="Đọc lý thuyết tổng ôn & lưu ý trước hoặc sau khi làm đề">📖 Lý thuyết</button>' : '') +
+                                        (notesMeta[it.topicId] ? '<button type="button" data-epm-note="' + esc(it.topicId) + '" data-epm-note-title="' + esc(it.title) + '" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#fffbeb,#fef3c7);color:#92400e;border:1.5px solid #f59e0b;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(245,158,11,.15);" title="Đọc sách lý thuyết tổng ôn & lưu ý trước hoặc sau khi làm đề"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5A2.5 2.5 0 0 1 4.5 2H11a2 2 0 0 1 2 2v16.5a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 16.5v-12Z" fill="#fde68a"/><path d="M22 4.5A2.5 2.5 0 0 0 19.5 2H13a2 2 0 0 0-2 2v16.5a1.5 1.5 0 0 1 1.5-1.5h7a2.5 2.5 0 0 0 2.5-2.5v-12Z" fill="#fef3c7"/><path d="M16 2v6l1.5-1.2L19 8V2" fill="#d97706" stroke="none"/></svg><span>Lý thuyết</span></button>' : '') +
                                         '<button type="button" data-epm-open="' + esc(it.topicId) + '" class="epm-btn-3d" style="background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:11px;padding:9px 18px;font-size:14px;font-weight:900;cursor:pointer;">Làm bài →</button>' +
                                     '</div>' +
                                 '</div>' +
@@ -41915,7 +41918,7 @@ window.openExamPracticeModal = function (defaultTerm) {
             if (!todoItems.length) { alert('Tất cả ' + folderItems.length + ' đề trong thư mục này đều đã có Lý thuyết tổng ôn rồi!'); return; }
             aiNotesBtn.disabled = true;
             (async function () {
-                var doneCnt = 0;
+                var doneCnt = 0, lastErr = '';
                 for (var i = 0; i < todoItems.length; i++) {
                     var it = todoItems[i];
                     aiNotesBtn.textContent = '⏳ Đang soạn lý thuyết ' + (i + 1) + '/' + todoItems.length + '...';
@@ -41932,13 +41935,20 @@ window.openExamPracticeModal = function (defaultTerm) {
                             localStorage.setItem(LS_EP_NOTES_META, JSON.stringify(notesMeta));
                         } catch (e) {}
                         doneCnt++;
+                        if (i < todoItems.length - 1) await new Promise(function (r) { setTimeout(r, 350); });
                     } catch (err) {
+                        lastErr = (err && err.message) || String(err);
                         console.warn('AI note error for', it.topicId, err);
                     }
                 }
                 render();
-                if (typeof showAppToast === 'function') showAppToast('✅ Đã soạn xong lý thuyết nền tảng cho ' + doneCnt + '/' + todoItems.length + ' đề!', 'success');
-                else alert('Đã soạn xong lý thuyết nền tảng cho ' + doneCnt + '/' + todoItems.length + ' đề!');
+                if (doneCnt === 0 && lastErr) {
+                    alert('Không soạn được đề nào (0/' + todoItems.length + ').\nChi tiết lỗi: ' + lastErr);
+                } else if (typeof showAppToast === 'function') {
+                    showAppToast('✅ Đã soạn xong lý thuyết nền tảng cho ' + doneCnt + '/' + todoItems.length + ' đề!', 'success');
+                } else {
+                    alert('Đã soạn xong lý thuyết nền tảng cho ' + doneCnt + '/' + todoItems.length + ' đề!');
+                }
             })();
         };
         var aiSolveBtn = ov.querySelector('#epm-ai-solve-folder');
@@ -42275,9 +42285,13 @@ window.epmGenerateTheoryNoteWithAI = async function (topicId, examTitle) {
         '   - ⚠️ Bẫy & lỗi sai học sinh hay mắc phải + mẹo tránh sai.\n' +
         '4. Trình bày mạch lạc, gạch đầu dòng rõ ràng. Mọi công thức toán/hóa đặt trong $...$ (LaTeX chuẩn).\n\n' +
         'Danh sách câu hỏi trong đề để xác định phạm vi kiến thức:\n' + qsText;
-    var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
-    var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
-    var candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].filter(function (m, idx, arr) { return m && arr.indexOf(m) === idx; });
+    var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [];
+    var singleKey = (typeof getAIApiKey === 'function') ? getAIApiKey() : '';
+    if (!keys.length && singleKey) keys = [singleKey];
+    if (!keys.length) throw new Error('Chưa cấu hình Gemini API Key.');
+    var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-3.5-flash-lite';
+    var candidates = [model, 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].filter(function (m, idx, arr) { return m && arr.indexOf(m) === idx; });
+    var lastApiErr = '';
     for (var ci = 0; ci < candidates.length; ci++) {
         for (var ki = 0; ki < keys.length; ki++) {
             try {
@@ -42286,14 +42300,21 @@ window.epmGenerateTheoryNoteWithAI = async function (topicId, examTitle) {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.25 } })
                 });
-                if (!resp.ok) continue;
+                if (!resp.ok) {
+                    var errBody = '';
+                    try { errBody = await resp.text(); } catch (e) {}
+                    lastApiErr = candidates[ci] + ' (' + resp.status + '): ' + errBody.slice(0, 120);
+                    continue;
+                }
                 var data = await resp.json();
                 var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
                 if (txt && txt.trim()) return txt.trim();
-            } catch (e) {}
+            } catch (e) {
+                lastApiErr = (e && e.message) || String(e);
+            }
         }
     }
-    throw new Error('Không nhận được phản hồi từ AI (kiểm tra lại API Key).');
+    throw new Error(lastApiErr || 'Không nhận được phản hồi từ AI (kiểm tra lại API Key).');
 };
 window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMetaChange) {
     if (!topicId) return;
