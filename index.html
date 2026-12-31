@@ -40774,7 +40774,10 @@ window.openExamPracticeModal = function (defaultTerm) {
     var LS_EP = 'matrix_exam_practice_cache_v1';
     var LS_EP_PERMS = 'matrix_exam_practice_perms_v1';
     var LS_EP_SCHOOLS = 'matrix_exam_practice_schools_v1';
+    var LS_EP_NOTES_META = 'matrix_exam_practice_notes_meta_v1';
     var termPerms = {};
+    var notesMeta = {};
+    try { var nm0 = JSON.parse(localStorage.getItem(LS_EP_NOTES_META) || '{}'); if (nm0 && typeof nm0 === 'object') notesMeta = nm0; } catch (e) {}
     var THPT_SCHOOLS = [
         { id: 'THAY_THO', name: 'Thầy Thọ' },
         { id: 'LY_TU_TRONG', name: 'Lý Tự Trọng' },
@@ -40863,6 +40866,13 @@ window.openExamPracticeModal = function (defaultTerm) {
             if (sm && typeof sm === 'object') {
                 schoolsByGrade = sm;
                 try { localStorage.setItem(LS_EP_SCHOOLS, JSON.stringify(schoolsByGrade)); } catch (e) {}
+            }
+        }).catch(function () {});
+        a.req('GET', 's', 'exam_practice_notes_meta?cb=' + Date.now()).then(function (nm) {
+            if (nm && typeof nm === 'object') {
+                notesMeta = nm;
+                try { localStorage.setItem(LS_EP_NOTES_META, JSON.stringify(notesMeta)); } catch (e) {}
+                if (document.getElementById('epm-overlay')) render();
             }
         }).catch(function () {});
         a.req('GET', 's', 'exam_practice?cb=' + Date.now()).then(function (data) {
@@ -41503,6 +41513,7 @@ window.openExamPracticeModal = function (defaultTerm) {
                     '<div style="font-size:12.5px;font-weight:700;color:#64748b;">📝 ' + item.nq + ' câu &nbsp;•&nbsp; ⏱ ' + item.timeLimit + ' phút</div>' +
                     '<div style="display:flex;gap:5px;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">' +
                         '<button type="button" data-epm-open="' + esc(item.topicId) + '" style="flex:1;min-width:62px;background:linear-gradient(90deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:9px;padding:7px 10px;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;">👁 Mở</button>' +
+                        '<button type="button" data-epm-note="' + esc(item.topicId) + '" data-epm-note-title="' + esc(item.title) + '" style="background:' + (notesMeta[item.topicId] ? '#fef3c7' : '#f8fafc') + ';color:' + (notesMeta[item.topicId] ? '#b45309' : '#475569') + ';border:1px solid ' + (notesMeta[item.topicId] ? '#fcd34d' : '#cbd5e1') + ';border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (notesMeta[item.topicId] ? 'Đã có Lý thuyết tổng ôn — bấm để xem / sửa' : 'Thêm Lý thuyết tổng ôn cho HS mất gốc') + '">📖</button>' +
                         '<button type="button" data-epm-print="' + esc(item.topicId) + '" style="background:' + (canPr ? '#ecfdf5' : '#f8fafc') + ';color:' + (canPr ? '#047857' : '#64748b') + ';border:1px solid ' + (canPr ? '#6ee7b7' : '#cbd5e1') + ';border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (canPr ? 'HS ĐƯỢC in đề này — bấm để khóa in' : 'Đang KHÓA in với HS — bấm để mở cho HS in') + '">' + (canPr ? '🖨️' : '🚫') + '</button>' +
                         (slotNo ? '<button type="button" data-epm-slot-word="' + slotNo + '" data-epm-slot-school="' + esc(item.school || '') + '" style="background:#f0fdf4;color:#047857;border:1px solid #86efac;border-radius:9px;padding:7px 8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;" title="Thay đề Word">🔁</button>' : '') +
                         (item.fromCloud ? '<button type="button" data-epm-lock="' + esc(item.id) + '" data-epm-locked="' + (item.locked ? '1' : '0') + '" style="background:' + (item.locked ? '#fef2f2' : '#f8fafc') + ';color:' + (item.locked ? '#dc2626' : '#475569') + ';border:1px solid ' + (item.locked ? '#fca5a5' : '#cbd5e1') + ';border-radius:9px;padding:7px 8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;" title="' + (item.locked ? 'Đang ẩn với HS — bấm để mở' : 'Đang mở cho HS — bấm để khóa') + '">' + (item.locked ? '🔒' : '🔓') + '</button>' : '') +
@@ -41799,9 +41810,12 @@ window.openExamPracticeModal = function (defaultTerm) {
                                     '</div>' +
                                 '</div>' +
                                 '<div style="font-size:16px;font-weight:900;color:#0f172a;line-height:1.35;">' + esc(it.title) + '</div>' +
-                                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;gap:8px;">' +
+                                '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid #f1f5f9;gap:8px;flex-wrap:wrap;">' +
                                     '<span style="font-size:13px;font-weight:700;color:#475569;">' + it.nq + ' câu • ' + it.timeLimit + ' phút</span>' +
-                                    '<button type="button" data-epm-open="' + esc(it.topicId) + '" class="epm-btn-3d" style="background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:11px;padding:9px 18px;font-size:14px;font-weight:900;cursor:pointer;">Làm bài →</button>' +
+                                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                                        (notesMeta[it.topicId] ? '<button type="button" data-epm-note="' + esc(it.topicId) + '" data-epm-note-title="' + esc(it.title) + '" style="background:#fffbeb;color:#b45309;border:1.5px solid #fcd34d;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap;" title="Đọc lý thuyết tổng ôn & lưu ý trước hoặc sau khi làm đề">📖 Lý thuyết</button>' : '') +
+                                        '<button type="button" data-epm-open="' + esc(it.topicId) + '" class="epm-btn-3d" style="background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border:0;border-radius:11px;padding:9px 18px;font-size:14px;font-weight:900;cursor:pointer;">Làm bài →</button>' +
+                                    '</div>' +
                                 '</div>' +
                                 subBtnsHtml +
                             '</div>';
@@ -42177,10 +42191,315 @@ window.openExamPracticeModal = function (defaultTerm) {
         ov.querySelectorAll('[data-epm-open]').forEach(function (b) {
             b.onclick = function () { openExamTopic(b.getAttribute('data-epm-open')); };
         });
+        ov.querySelectorAll('[data-epm-note]').forEach(function (b) {
+            b.onclick = function () {
+                var tid = b.getAttribute('data-epm-note');
+                var ttl = b.getAttribute('data-epm-note-title') || '';
+                if (typeof window.openExamTheoryNoteModal === 'function') {
+                    window.openExamTheoryNoteModal(tid, ttl, isTeacher, function (hasNote) {
+                        if (hasNote) notesMeta[tid] = { hasNote: true, updatedAt: Date.now() };
+                        else delete notesMeta[tid];
+                        try { localStorage.setItem(LS_EP_NOTES_META, JSON.stringify(notesMeta)); } catch (e) {}
+                        render();
+                    });
+                }
+            };
+        });
     }
     document.body.appendChild(ov);
     render();
     loadFromCloud();
+};
+</script>
+<script id="epm-theory-notes-js">
+window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMetaChange) {
+    if (!topicId) return;
+    var old = document.getElementById('epm-note-modal');
+    if (old) old.remove();
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+    var api = function () { return window.CloudSync && window.CloudSync.api; };
+    var LS_KEY = 'epm_note_cache_' + topicId;
+    var noteData = { text: '', pdfData: '', fileName: '', updatedAt: 0 };
+    try {
+        var cached = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+        if (cached && typeof cached === 'object') noteData = cached;
+    } catch (e) {}
+    var activeTab = isTeacher ? 'edit' : 'view';
+    var loading = true;
+
+    var modal = document.createElement('div');
+    modal.id = 'epm-note-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:Inter,system-ui,-apple-system,sans-serif;';
+
+    function renderFormattedText(raw) {
+        var txt = String(raw || '').trim();
+        if (!txt) return '';
+        var lines = txt.split(/\r?\n/);
+        return lines.map(function (ln) {
+            var trimmed = ln.trim();
+            if (!trimmed) return '<div style="height:10px;"></div>';
+            var html = (typeof formatMathAndChemHTML === 'function') ? formatMathAndChemHTML(trimmed) : esc(trimmed);
+            if (/^(#{1,3}\s|[I|V|X]+\.\s|\d+\.\s|⚠️|📌|💡|✅|❌)/.test(trimmed)) {
+                return '<div style="font-weight:800;color:#1e293b;margin-top:10px;margin-bottom:4px;">' + html.replace(/^#{1,3}\s*/, '') + '</div>';
+            }
+            return '<div style="margin-bottom:4px;">' + html + '</div>';
+        }).join('');
+    }
+
+    function renderModal() {
+        var hasContent = Boolean((noteData.text && noteData.text.trim()) || noteData.pdfData);
+        var bodyHtml = '';
+        if (loading && !hasContent) {
+            bodyHtml = '<div style="padding:48px 20px;text-align:center;color:#64748b;font-weight:700;">⏳ Đang tải tài liệu lý thuyết tổng ôn...</div>';
+        } else if (activeTab === 'view' || !isTeacher) {
+            if (!hasContent) {
+                bodyHtml = '<div style="padding:48px 20px;text-align:center;background:#f8fafc;border:2px dashed #cbd5e1;border-radius:14px;color:#64748b;">' +
+                    '<div style="font-size:36px;margin-bottom:8px;">📖</div>' +
+                    '<div style="font-size:15px;font-weight:800;color:#334155;">Chưa có tài liệu lý thuyết tổng ôn cho đề này</div>' +
+                    (isTeacher ? '<div style="font-size:13px;margin-top:6px;">Thầy chuyển sang tab <b>“✏️ Soạn / Tải file lên”</b> để thêm kiến thức nền tảng cho học sinh nhé.</div>' : '') +
+                '</div>';
+            } else {
+                var pdfBlock = noteData.pdfData ? (
+                    '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:' + (noteData.text && noteData.text.trim() ? '16px' : '0') + ';">' +
+                        '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;">' +
+                            '<span style="font-size:13.5px;font-weight:800;color:#92400e;">📄 Tệp đính kèm: ' + esc(noteData.fileName || 'LyThuyetTongOn.pdf') + '</span>' +
+                            '<div style="display:flex;gap:8px;">' +
+                                '<a href="' + noteData.pdfData + '" download="' + esc(noteData.fileName || 'LyThuyetTongOn.pdf') + '" style="background:#f59e0b;color:#fff;text-decoration:none;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:900;">📥 Tải PDF</a>' +
+                            '</div>' +
+                        '</div>' +
+                        '<iframe src="' + noteData.pdfData + '" style="width:100%;height:56vh;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;"></iframe>' +
+                    '</div>'
+                ) : '';
+                var textBlock = (noteData.text && noteData.text.trim()) ? (
+                    '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;font-size:15px;line-height:1.75;color:#1e293b;">' +
+                        renderFormattedText(noteData.text) +
+                    '</div>'
+                ) : '';
+                bodyHtml = pdfBlock + textBlock;
+            }
+        } else {
+            bodyHtml = '<div style="display:flex;flex-direction:column;gap:12px;">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;">' +
+                    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                        '<label style="background:#4f46e5;color:#fff;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">' +
+                            '📎 Tải file (.docx / .pdf / .txt)<input type="file" id="epm-note-file" accept=".pdf,.docx,.txt,.md" style="display:none;">' +
+                        '</label>' +
+                        '<button type="button" id="epm-note-ai-gen" style="background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;border:0;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;">✨ AI Tóm tắt kiến thức nền tảng</button>' +
+                    '</div>' +
+                    (noteData.pdfData ? '<div style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#b45309;"><span>📄 ' + esc(noteData.fileName || 'PDF') + '</span><button type="button" id="epm-note-clear-pdf" style="background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:6px;padding:2px 7px;font-size:11.5px;font-weight:800;cursor:pointer;">Gỡ PDF</button></div>' : '') +
+                '</div>' +
+                '<textarea id="epm-note-textarea" rows="12" placeholder="Nhập hoặc dán lý thuyết tổng ôn, công thức cần nhớ, các lỗi sai thường gặp cho học sinh mất gốc (hỗ trợ công thức LaTeX $...$ và công thức hóa học)..." style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;font-family:inherit;resize:vertical;outline:none;">' + esc(noteData.text || '') + '</textarea>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">' +
+                    '<button type="button" id="epm-note-delete" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;">🗑 Xóa tài liệu</button>' +
+                    '<button type="button" id="epm-note-save" style="background:linear-gradient(90deg,#059669,#10b981);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-size:13.5px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.25);">💾 Lưu &amp; Đồng bộ cho HS</button>' +
+                '</div>' +
+            '</div>';
+        }
+
+        modal.innerHTML = '<div style="background:#fff;width:100%;max-width:860px;max-height:90vh;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(15,23,42,.35);">' +
+            '<div style="background:linear-gradient(135deg,#b45309 0%,#d97706 55%,#f59e0b 100%);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+                '<div style="min-width:0;">' +
+                    '<div style="font-size:17px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📖 LÝ THUYẾT TỔNG ÔN &amp; LƯU Ý — ' + esc(examTitle || 'Đề ôn tập') + '</div>' +
+                    '<div style="font-size:12px;font-weight:600;color:rgba(255,255,255,.9);margin-top:2px;">Dành cho học sinh ôn lại kiến thức nền tảng trước khi làm đề hoặc rút kinh nghiệm sau khi làm bài</div>' +
+                '</div>' +
+                '<button type="button" id="epm-note-close" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;flex-shrink:0;">✕ Đóng</button>' +
+            '</div>' +
+            (isTeacher ? (
+                '<div style="display:flex;gap:8px;padding:10px 20px;background:#fffbeb;border-bottom:1px solid #fde68a;">' +
+                    '<button type="button" data-epm-note-tab="edit" style="background:' + (activeTab === 'edit' ? '#b45309' : '#fff') + ';color:' + (activeTab === 'edit' ? '#fff' : '#92400e') + ';border:1px solid #fcd34d;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">✏️ Soạn / Tải file lên</button>' +
+                    '<button type="button" data-epm-note-tab="view" style="background:' + (activeTab === 'view' ? '#b45309' : '#fff') + ';color:' + (activeTab === 'view' ? '#fff' : '#92400e') + ';border:1px solid #fcd34d;border-radius:9px;padding:6px 14px;font-size:12.5px;font-weight:900;cursor:pointer;">👁 Xem trước (như HS thấy)</button>' +
+                '</div>'
+            ) : '') +
+            '<div style="padding:18px 20px;overflow-y:auto;flex:1;background:#f8fafc;">' + bodyHtml + '</div>' +
+        '</div>';
+
+        modal.querySelector('#epm-note-close').onclick = function () { modal.remove(); };
+        modal.onclick = function (e) { if (e.target === modal) modal.remove(); };
+        modal.querySelectorAll('[data-epm-note-tab]').forEach(function (b) {
+            b.onclick = function () {
+                var ta = modal.querySelector('#epm-note-textarea');
+                if (ta) noteData.text = ta.value;
+                activeTab = b.getAttribute('data-epm-note-tab');
+                renderModal();
+            };
+        });
+
+        var fInput = modal.querySelector('#epm-note-file');
+        if (fInput) fInput.onchange = function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var name = String(file.name || '');
+            var lower = name.toLowerCase();
+            if (lower.endsWith('.pdf')) {
+                if (file.size > 2.5 * 1024 * 1024) { alert('File PDF vượt quá 2.5 MB. Vui lòng nén nhẹ hơn để đồng bộ nhanh cho học sinh.'); return; }
+                var r = new FileReader();
+                r.onload = function () {
+                    noteData.pdfData = String(r.result || '');
+                    noteData.fileName = name;
+                    renderModal();
+                };
+                r.readAsDataURL(file);
+            } else if (lower.endsWith('.docx')) {
+                if (typeof JSZip === 'undefined') { alert('Chưa tải xong thư viện đọc Word (JSZip).'); return; }
+                file.arrayBuffer().then(function (buf) { return JSZip.loadAsync(buf); }).then(function (zip) {
+                    var docXml = zip.file('word/document.xml');
+                    if (!docXml) throw new Error('Không tìm thấy nội dung trong file Word.');
+                    return docXml.async('string');
+                }).then(function (xmlStr) {
+                    var doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+                    var paras = Array.from(doc.getElementsByTagName('w:p')).map(function (p) {
+                        return Array.from(p.getElementsByTagName('w:t')).map(function (t) { return t.textContent || ''; }).join('');
+                    }).filter(function (s) { return s.trim().length > 0; });
+                    var ta = modal.querySelector('#epm-note-textarea');
+                    noteData.text = (ta && ta.value.trim() ? ta.value.trim() + '\n\n' : '') + paras.join('\n');
+                    renderModal();
+                }).catch(function (err) {
+                    alert('Lỗi đọc file Word: ' + ((err && err.message) || err));
+                });
+            } else {
+                var rt = new FileReader();
+                rt.onload = function () {
+                    var ta = modal.querySelector('#epm-note-textarea');
+                    noteData.text = (ta && ta.value.trim() ? ta.value.trim() + '\n\n' : '') + String(rt.result || '');
+                    renderModal();
+                };
+                rt.readAsText(file, 'UTF-8');
+            }
+        };
+
+        var clearPdfBtn = modal.querySelector('#epm-note-clear-pdf');
+        if (clearPdfBtn) clearPdfBtn.onclick = function () {
+            var ta = modal.querySelector('#epm-note-textarea');
+            if (ta) noteData.text = ta.value;
+            noteData.pdfData = '';
+            noteData.fileName = '';
+            renderModal();
+        };
+
+        var aiBtn = modal.querySelector('#epm-note-ai-gen');
+        if (aiBtn) aiBtn.onclick = function () {
+            if (typeof getAIApiKey !== 'function' || !getAIApiKey()) {
+                if (typeof openAISettingsModal === 'function') openAISettingsModal(function () { var b = modal.querySelector('#epm-note-ai-gen'); if (b) b.click(); });
+                else alert('Chưa cài đặt API Key AI.');
+                return;
+            }
+            var ta = modal.querySelector('#epm-note-textarea');
+            if (ta) noteData.text = ta.value;
+            aiBtn.disabled = true;
+            aiBtn.textContent = '⏳ AI đang tổng hợp kiến thức...';
+            (async function () {
+                try {
+                    var a = api();
+                    var topic = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics.find(function (t) { return t && t.id === topicId; }) : null;
+                    if (!topic && a && a.effStu && a.effStu()) {
+                        try {
+                            var rawPub = await a.req('GET', 's', 'pub/' + a.enc(topicId));
+                            if (rawPub && rawPub.d) topic = JSON.parse(rawPub.d);
+                        } catch (e) {}
+                    }
+                    var qsText = (topic && Array.isArray(topic.questions))
+                        ? topic.questions.slice(0, 35).map(function (q, i) { return (i + 1) + '. ' + String(q.text || '').slice(0, 220); }).join('\n')
+                        : ('Tên đề: ' + examTitle);
+                    var prompt = 'Bạn là giáo viên giỏi chuyên kèm học sinh mất gốc. Hãy soạn một bản TỔNG ÔN LÝ THUYẾT NỀN TẢNG & LƯU Ý LỖI SAI để học sinh đọc TRƯỚC khi làm đề "' + examTitle + '".\n' +
+                        'YÊU CẦU QUAN TRỌNG:\n' +
+                        '1. TUYỆT ĐỐI KHÔNG giải đề, KHÔNG nêu đáp án của các câu hỏi dưới đây.\n' +
+                        '2. Chỉ tổng hợp: (I) Kiến thức/công thức nền tảng cốt lõi cần nhớ để làm được các dạng bài trong đề; (II) Các bẫy và lỗi sai học sinh mất gốc hay mắc phải + cách tránh.\n' +
+                        '3. Trình bày ngắn gọn, dễ hiểu, có gạch đầu dòng rõ ràng. Công thức toán/hóa đặt trong $...$ (LaTeX chuẩn).\n\n' +
+                        'Nội dung tham khảo của đề:\n' + qsText;
+                    var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
+                    var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
+                    var candidates = [model, 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(function (m, idx, arr) { return m && arr.indexOf(m) === idx; });
+                    var outText = '';
+                    for (var ci = 0; ci < candidates.length && !outText; ci++) {
+                        for (var ki = 0; ki < keys.length && !outText; ki++) {
+                            var resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + candidates[ci] + ':generateContent?key=' + keys[ki], {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } })
+                            });
+                            if (!resp.ok) continue;
+                            var data = await resp.json();
+                            var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                            if (txt) outText = txt.trim();
+                        }
+                    }
+                    if (!outText) throw new Error('Không nhận được phản hồi từ AI.');
+                    noteData.text = outText;
+                    renderModal();
+                } catch (err) {
+                    alert('Lỗi AI: ' + ((err && err.message) || err));
+                    aiBtn.disabled = false;
+                    aiBtn.textContent = '✨ AI Tóm tắt kiến thức nền tảng';
+                }
+            })();
+        };
+
+        var saveBtn = modal.querySelector('#epm-note-save');
+        if (saveBtn) saveBtn.onclick = function () {
+            var a = api();
+            if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+            var ta = modal.querySelector('#epm-note-textarea');
+            noteData.text = ta ? ta.value : (noteData.text || '');
+            noteData.updatedAt = Date.now();
+            var hasAny = Boolean((noteData.text && noteData.text.trim()) || noteData.pdfData);
+            if (!hasAny) { alert('Vui lòng nhập nội dung hoặc tải lên file PDF trước khi lưu.'); return; }
+            saveBtn.disabled = true;
+            saveBtn.textContent = '⏳ Đang lưu...';
+            Promise.all([
+                a.req('PUT', 's', 'exam_practice_notes/' + a.enc(topicId), noteData),
+                a.req('PUT', 's', 'exam_practice_notes_meta/' + a.enc(topicId), { hasNote: true, updatedAt: noteData.updatedAt })
+            ]).then(function () {
+                try { localStorage.setItem(LS_KEY, JSON.stringify(noteData)); } catch (e) {}
+                if (typeof onMetaChange === 'function') onMetaChange(true);
+                if (typeof showAppToast === 'function') showAppToast('✅ Đã lưu Lý thuyết tổng ôn cho đề!', 'success');
+                modal.remove();
+            }).catch(function (err) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = '💾 Lưu & Đồng bộ cho HS';
+                alert('Lỗi lưu lên Firebase: ' + ((err && err.message) || err));
+            });
+        };
+
+        var delBtn = modal.querySelector('#epm-note-delete');
+        if (delBtn) delBtn.onclick = function () {
+            if (!confirm('Xóa tài liệu lý thuyết tổng ôn của đề này?')) return;
+            var a = api();
+            if (!a || !a.teacherReady()) { alert('Vui lòng bật Đồng bộ Firebase trước.'); return; }
+            delBtn.disabled = true;
+            Promise.all([
+                a.req('DELETE', 's', 'exam_practice_notes/' + a.enc(topicId)),
+                a.req('DELETE', 's', 'exam_practice_notes_meta/' + a.enc(topicId))
+            ]).then(function () {
+                try { localStorage.removeItem(LS_KEY); } catch (e) {}
+                noteData = { text: '', pdfData: '', fileName: '', updatedAt: 0 };
+                if (typeof onMetaChange === 'function') onMetaChange(false);
+                if (typeof showAppToast === 'function') showAppToast('🗑 Đã xóa tài liệu lý thuyết tổng ôn.', 'info');
+                modal.remove();
+            }).catch(function (err) {
+                delBtn.disabled = false;
+                alert('Lỗi xóa: ' + ((err && err.message) || err));
+            });
+        };
+    }
+
+    document.body.appendChild(modal);
+    renderModal();
+
+    var a = api();
+    if (a && a.effStu && a.effStu()) {
+        a.req('GET', 's', 'exam_practice_notes/' + a.enc(topicId) + '?cb=' + Date.now()).then(function (d) {
+            if (d && typeof d === 'object') {
+                noteData = d;
+                try { localStorage.setItem(LS_KEY, JSON.stringify(noteData)); } catch (e) {}
+            }
+        }).catch(function () {}).then(function () {
+            loading = false;
+            if (document.getElementById('epm-note-modal')) renderModal();
+        });
+    } else {
+        loading = false;
+        renderModal();
+    }
 };
 </script>
 <style id="sp-bell-ring-css">
