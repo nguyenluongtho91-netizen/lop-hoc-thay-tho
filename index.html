@@ -24375,7 +24375,8 @@ function parseExamRichLines(richLines) {
                     <div class="flex flex-wrap items-center gap-2 mt-3">
                         <label class="text-xs font-black text-slate-600">Đổi giờ bắt đầu: <input type="datetime-local" value="${cmTsToInput(a.startAt)}" onchange="cmSetStart('${a.id}', this.value)" class="cm-inp" style="padding:3px 8px"></label>
                         <label class="text-xs font-black text-slate-600">Đổi hạn: <input type="datetime-local" value="${cmTsToInput(a.dueAt)}" onchange="cmSetDue('${a.id}', this.value)" class="cm-inp" style="padding:3px 8px"></label>
-                        ${t ? `<button type="button" onclick="cmViewAssignedTopic('${t.id}')" class="cm-btn bg-blue-50 text-blue-700 border-blue-300" title="Mở xem trực tiếp đề thi để kiểm tra phông chữ, công thức và đáp án">👁️ Xem đề</button>
+                        ${t ? `<button type="button" onclick="cmViewAssignedTopic('${t.id}')" class="cm-btn bg-blue-50 text-blue-700 border-blue-300" title="Mở xem giao diện làm bài của đề thi">👁️ Xem đề</button>
+                        <button type="button" onclick="cmPreviewTopicWithKey('${t.id}')" class="cm-btn bg-amber-50 text-amber-800 border-amber-300" title="Xem toàn bộ đề thi, đáp án đúng và lời giải chi tiết">🔑 Đề &amp; Đáp án</button>
                         <button type="button" onclick="exportStudentLink('${t.id}')" class="cm-btn bg-sky-50 text-sky-700 border-sky-300">🔗 Link / QR</button>
                         <button type="button" onclick="openResultsModal('${t.id}')" class="cm-btn bg-indigo-50 text-indigo-700 border-indigo-300">📋 Kết quả chi tiết</button>
                         <button type="button" onclick="cmAiSolveAssignedTopic('${a.id}', this)" class="cm-btn bg-violet-50 text-violet-700 border-violet-300" title="Dùng AI tạo đáp án và lời giải chi tiết cho các câu còn thiếu trong đề này">✨ Giải chi tiết AI</button>` : ''}
@@ -24664,13 +24665,81 @@ function parseExamRichLines(richLines) {
         function cmViewAssignedTopic(topicId) {
             const t = (typeof savedTopics !== 'undefined') ? savedTopics.find(x => x && x.id === topicId) : null;
             if (!t) return;
-            const cmModal = document.getElementById('class-manager-modal');
+            const cmModal = document.getElementById('class-modal') || document.getElementById('class-manager-modal');
             if (cmModal) cmModal.classList.add('hidden');
             window._cmReturnFromPreview = () => {
-                if (cmModal) cmModal.classList.remove('hidden');
+                if (cmModal) { cmModal.classList.remove('hidden'); cmModal.classList.remove('opacity-0'); }
             };
             applyTopic(t);
         }
+
+        function cmPreviewTopicWithKey(topicId) {
+            const t = (typeof savedTopics !== 'undefined') ? savedTopics.find(x => x && x.id === topicId) : null;
+            if (!t) return;
+            const old = document.getElementById('cm-key-preview-ov');
+            if (old) old.remove();
+            const fmt = (s) => (typeof formatTextWithMath === 'function') ? formatTextWithMath(String(s || '')) : _escHtml(String(s || ''));
+            const qs = Array.isArray(t.questions) ? t.questions : [];
+            const cards = qs.map((q, idx) => {
+                const tp = q.type || 'mc';
+                let body = '';
+                if (tp === 'tf') {
+                    const ans = Array.isArray(q.tfAnswers) ? q.tfAnswers : [];
+                    body = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2">' + (q.options || []).map((o, j) => {
+                        const isT = Boolean(ans[j]);
+                        const badge = isT
+                            ? '<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-black">ĐÚNG</span>'
+                            : '<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-xs font-black">SAI</span>';
+                        return `<div class="p-2 rounded-lg border ${isT ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50/50 border-rose-200'} text-sm flex items-start justify-between gap-2"><div><b>${_escHtml(o.letter || 'abcd'[j])})</b> ${fmt(o.text)}</div>${badge}</div>`;
+                    }).join('') + '</div>';
+                } else if (tp === 'sa') {
+                    body = `<div class="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-black">✅ Đáp án: ${_escHtml(q.shortAnswer || '—')}</div>`;
+                } else {
+                    const corr = String(q.correct || '').toUpperCase();
+                    body = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2">' + (q.options || []).map((o, j) => {
+                        const lt = String(o.letter || 'ABCD'[j]).toUpperCase();
+                        const ok = lt === corr;
+                        return `<div class="p-2 rounded-lg border text-sm ${ok ? 'bg-emerald-50 border-emerald-400 font-bold text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}"><b>${lt}.</b> ${fmt(o.text)}${ok ? ' <span class="text-emerald-700 font-black">✓</span>' : ''}</div>`;
+                    }).join('') + '</div>';
+                }
+                const sol = q.solution ? `<div class="mt-2 p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-slate-800 leading-relaxed"><b class="text-amber-900">💡 Lời giải:</b> ${fmt(q.solution)}</div>` : '';
+                const partTag = tp === 'tf' ? 'Phần II (Đúng/Sai)' : (tp === 'sa' ? 'Phần III (Trả lời ngắn)' : 'Phần I (Nhiều lựa chọn)');
+                return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-black uppercase text-indigo-700">Câu ${idx + 1} • ${partTag}</span>
+                    </div>
+                    <div class="text-sm sm:text-[15px] text-slate-900 leading-relaxed">${fmt(q.text)}</div>
+                    ${body}${sol}
+                </div>`;
+            }).join('');
+
+            const ov = document.createElement('div');
+            ov.id = 'cm-key-preview-ov';
+            ov.className = 'fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-3 sm:p-5';
+            ov.innerHTML = `<div class="bg-slate-50 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-slate-300">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-700 to-teal-700 text-white flex items-center justify-between gap-3 shrink-0">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold uppercase opacity-85">🔑 Xem trước Đề &amp; Đáp án (${qs.length} câu)</div>
+                        <div class="text-base sm:text-lg font-black truncate">${_escHtml(t.subtitle || t.title || '')}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="cm-kp-edit" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs cursor-pointer">✏️ Sửa đề</button>
+                        <button type="button" id="cm-kp-close" class="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white font-black text-xs cursor-pointer">✕ Đóng</button>
+                    </div>
+                </div>
+                <div class="p-4 overflow-y-auto space-y-3">${cards || '<div class="text-center text-slate-500 font-bold py-8">Đề chưa có câu hỏi.</div>'}</div>
+            </div>`;
+            document.body.appendChild(ov);
+            ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+            ov.querySelector('#cm-kp-close').onclick = () => ov.remove();
+            ov.querySelector('#cm-kp-edit').onclick = () => {
+                ov.remove();
+                const cmModal = document.getElementById('class-modal');
+                if (cmModal) cmModal.classList.add('hidden');
+                if (typeof openEditor === 'function') openEditor(t.id);
+            };
+        }
+        window.cmPreviewTopicWithKey = cmPreviewTopicWithKey;
 
         // ---------- Ra đề & Đưa tài liệu lên nhanh ngay trong tab Giao đề ----------
         function cmOpenQuickNewEditor(cid) {
@@ -24973,7 +25042,7 @@ function parseExamRichLines(richLines) {
             viewBtn.onclick = () => {
                 if (!parsedDrafts.length) return;
                 const tempTopic = buildTopicFromDrafts();
-                const cmModal = document.getElementById('class-manager-modal');
+                const cmModal = document.getElementById('class-modal') || document.getElementById('class-manager-modal');
                 ov.style.display = 'none';
                 if (cmModal) cmModal.classList.add('hidden');
                 window._cmReturnFromPreview = () => {
