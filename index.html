@@ -24755,9 +24755,23 @@ function parseExamRichLines(richLines) {
                     return;
                 }
                 prevCntEl.textContent = `${parsedDrafts.length} câu`;
-                prevEl.innerHTML = parsedDrafts.map((d, idx) => {
+                const partMeta = {
+                    mc: { roman: 'PHẦN I', title: 'Câu trắc nghiệm nhiều phương án lựa chọn', color: '#0369a1', bg: '#e0f2fe' },
+                    tf: { roman: 'PHẦN II', title: 'Câu trắc nghiệm đúng sai', color: '#7c3aed', bg: '#ede9fe' },
+                    sa: { roman: 'PHẦN III', title: 'Câu trắc nghiệm trả lời ngắn', color: '#c2410c', bg: '#ffedd5' },
+                    tl: { roman: 'PHẦN IV', title: 'Câu hỏi tự luận', color: '#0f766e', bg: '#ccfbf1' }
+                };
+                const partCounters = { mc: 0, tf: 0, sa: 0, tl: 0 };
+                let lastType = null;
+                prevEl.innerHTML = parsedDrafts.map((d) => {
                     const t = qType(d);
-                    const badge = t === 'tf' ? 'Đúng/Sai' : (t === 'sa' ? 'Trả lời ngắn' : (t === 'tl' ? 'Tự luận' : 'Trắc nghiệm'));
+                    partCounters[t] = (partCounters[t] || 0) + 1;
+                    const qNumInPart = partCounters[t];
+                    const pm = partMeta[t] || partMeta.mc;
+                    const partHead = (t !== lastType)
+                        ? `<div style="margin-top:${lastType ? '8px' : '0'};padding:7px 12px;border-radius:10px;background:${pm.bg};color:${pm.color};font-weight:900;font-size:12.5px;display:flex;align-items:center;gap:8px"><span style="padding:2px 8px;border-radius:999px;background:#fff;font-size:11px">${pm.roman}</span><span>${pm.title}</span></div>`
+                        : '';
+                    lastType = t;
                     const ans = t === 'mc' ? ('ABCD'[d.correctIndex || 0] || '?')
                         : (t === 'tf' ? (d.tf || []).map((v, j) => `${'abcd'[j]}:${v ? 'Đ' : 'S'}`).join(' ')
                         : (t === 'sa' ? (d.answer || '—') : 'Tự luận'));
@@ -24777,9 +24791,9 @@ function parseExamRichLines(richLines) {
                             }).join('') + `</div>`;
                     }
                     const solHtml = hasSol ? `<div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:12px;color:#78350f"><b>💡 Lời giải:</b> ${fmtRich(d.solution)}</div>` : '';
-                    return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc">
+                    return `${partHead}<div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px">
-                            <span style="font-weight:900;font-size:12.5px;color:#0f172a">Câu ${idx + 1} <span style="font-weight:700;color:#0284c7">(${badge})</span></span>
+                            <span style="font-weight:900;font-size:12.5px;color:#0f172a">Câu ${qNumInPart} <span style="font-weight:700;color:${pm.color}">(${pm.roman})</span></span>
                             <div style="display:flex;align-items:center;gap:6px">
                                 <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1">ĐA: ${_escHtml(ans)}</span>
                                 <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;${hasSol ? 'background:#dcfce7;color:#15803d' : 'background:#fef3c7;color:#b45309'}">${hasSol ? '✓ Có lời giải' : 'Chưa có lời giải'}</span>
@@ -24908,8 +24922,8 @@ function parseExamRichLines(richLines) {
                     statusEl.textContent = `✅ Đã nạp: ${file.name} (${parsedDrafts.length} câu)`;
                     sumEl.innerHTML = `📊 Nhận diện <b>${parsedDrafts.length} câu</b> (${parts.join(' • ')})` +
                         (parsedMathCount ? ` • Đã giải mã <b>${parsedMathCount} công thức MathType/OMML</b>` : '') +
-                        `<div style="margin-top:4px;color:${solCnt < parsedDrafts.length ? '#b45309' : '#047857'}">📝 Lời giải chi tiết: <b>${solCnt}/${parsedDrafts.length}</b> câu` +
-                        (solCnt < parsedDrafts.length ? ' — Bấm <b>✨ Tạo đáp án &amp; lời giải AI</b> bên dưới để AI giải tự động.' : '') + `</div>`;
+                        `<div style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:${solCnt < parsedDrafts.length ? '#b45309' : '#047857'}"><span>📝 Lời giải chi tiết: <b>${solCnt}/${parsedDrafts.length}</b> câu</span>` +
+                        (solCnt < parsedDrafts.length ? `<button type="button" onclick="document.getElementById('cm-qw-ai-btn').click()" style="background:linear-gradient(135deg,#7c3aed,#6366f1);color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:900;cursor:pointer">✨ Bấm để AI giải &amp; tạo đáp án ngay</button>` : '') + `</div>`;
                     sumEl.classList.remove('hidden');
                     renderPreviewList();
                     setBtnsEnabled(true);
@@ -24988,7 +25002,9 @@ function parseExamRichLines(richLines) {
                         showAppToast(`✅ Đã tạo đáp án & lời giải chi tiết cho ${okCount} câu!`, 'success');
                     }
                 } catch (err) {
-                    showAppToast('Lỗi khi gọi AI: ' + ((err && err.message) || err), 'error');
+                    const msg = (err && err.message) || String(err);
+                    sumEl.innerHTML = `<div style="color:#b91c1c">❌ <b>Không gọi được AI:</b> ${_escHtml(msg)}</div><div style="margin-top:6px"><button type="button" onclick="if(typeof openAISettingsModal==='function')openAISettingsModal()" style="background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer">🔑 Kiểm tra / Nhập Gemini API Key</button></div>`;
+                    showAppToast('Lỗi khi gọi AI: ' + msg, 'error');
                 } finally {
                     aiBtn.textContent = '✨ Tạo đáp án & lời giải AI';
                     setBtnsEnabled(true);
