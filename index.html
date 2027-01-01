@@ -24426,26 +24426,29 @@ function parseExamRichLines(richLines) {
         async function cmAiSolveItems(items, subject, onProgress) {
             const keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
             if (!keys.length || !keys[0]) throw new Error('Chưa có Gemini API Key. Hãy vào Cài đặt AI để nhập Key.');
-            const model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-3.8-flash';
-            const candidates = [model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']
+            const model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-3.5-flash-lite';
+            const candidates = [model, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
                 .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
             const cleanTextForAI = (s) => String(s || '')
                 .replace(/<img[^>]*>/gi, ' [hình ảnh] ')
                 .replace(/<[^>]+>/g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim()
-                .slice(0, 1200);
+                .slice(0, 1000);
             const sleepMs = ms => new Promise(r => setTimeout(r, ms));
-            const results = [];
-            for (let qi = 0; qi < items.length; qi += 5) {
-                const batch = items.slice(qi, qi + 5).map(it => ({
+            const BATCH_SIZE = 10;
+            const batches = [];
+            for (let qi = 0; qi < items.length; qi += BATCH_SIZE) {
+                batches.push(items.slice(qi, qi + BATCH_SIZE).map(it => ({
                     id: it.id,
                     type: it.type,
                     text: cleanTextForAI(it.text),
                     options: (it.options || []).map(o => cleanTextForAI(o)),
                     currentAnswer: it.currentAnswer
-                }));
-                if (onProgress) onProgress(Math.min(qi + 5, items.length), items.length);
+                })));
+            }
+            let doneCount = 0;
+            const solveOneBatch = async (batch) => {
                 const prompt = `Bạn là giáo viên ${subject || 'Toán/Hóa'} THPT xuất sắc. Hãy giải CHI TIẾT nhưng NGẮN GỌN, SÚC TÍCH, DỄ HIỂU và THÔNG MINH cho học sinh:\n` +
                     '1. Đi thẳng vào bản chất / mẹo giải nhanh / công thức cốt lõi → thay số ngắn gọn → chốt đáp án (mỗi câu 2–4 dòng súc tích, không dài dòng).\n' +
                     '2. Phân số đặt trong $...$ bằng \\frac{a}{b} (KHÔNG viết a/b). Công thức hóa học, nguyên tố, ion, phức chất PHẢI viết chữ đứng \\mathrm{...} (VD: $\\mathrm{KCN}$, $\\mathrm{O_2}$, $\\mathrm{H_2O}$, $\\mathrm{Fe^{3+}}$).\n' +
@@ -24470,7 +24473,7 @@ function parseExamRichLines(richLines) {
                                 const errData = await resp.json().catch(() => ({}));
                                 lastErr = errData?.error?.message || `HTTP ${resp.status}`;
                                 if (resp.status === 429) {
-                                    if (keys.length <= 1 || attempt >= keys.length - 1) await sleepMs(3000 * (attempt + 1));
+                                    if (keys.length <= 1 || attempt >= keys.length - 1) await sleepMs(1500 * (attempt + 1));
                                     continue;
                                 }
                                 break;
@@ -24499,8 +24502,22 @@ function parseExamRichLines(richLines) {
                 if (!aiArr) {
                     throw new Error(lastErr || 'Không kết nối được Gemini AI. Thầy hãy kiểm tra lại API Key trong mục Cài đặt AI.');
                 }
-                results.push(...aiArr);
-            }
+                doneCount += batch.length;
+                if (onProgress) onProgress(Math.min(doneCount, items.length), items.length);
+                return aiArr;
+            };
+            const concurrency = Math.min(3, Math.max(2, keys.length));
+            const results = [];
+            let nextIdx = 0;
+            if (onProgress) onProgress(0, items.length);
+            const workers = Array.from({ length: Math.min(concurrency, batches.length) }, async () => {
+                while (nextIdx < batches.length) {
+                    const b = batches[nextIdx++];
+                    const part = await solveOneBatch(b);
+                    results.push(...part);
+                }
+            });
+            await Promise.all(workers);
             return results;
         }
 
