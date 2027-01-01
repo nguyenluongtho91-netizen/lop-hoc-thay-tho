@@ -4702,7 +4702,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
     }
     function refreshUI(ch) {
         try {
-            if (typeof window.autoPlacePreloadedTopics === 'function' && (ch.topics || ch.folders)) window.autoPlacePreloadedTopics();
+            if (typeof window.autoPlacePreloadedTopics === 'function' && (ch.topics || ch.folders || ch.classes)) window.autoPlacePreloadedTopics();
             if (typeof window.renderLibraryList === 'function' && (ch.topics || ch.folders || ch.results)) window.renderLibraryList();
             var cm = $('class-modal');
             if ((ch.classes || ch.results) && typeof window.cmRender === 'function' && cm && !cm.classList.contains('hidden')) window.cmRender();
@@ -13950,26 +13950,72 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
         function autoPlacePreloadedTopics() {
             try {
                 if (typeof isStudentMode !== 'undefined' && isStudentMode) return;
-                if (!Array.isArray(savedTopics) || !Array.isArray(libraryFolders)) return;
+                if (!Array.isArray(savedTopics)) return;
+                const tid = 'topic_ch6_daicuongkimloai_20260103';
+                const topic = savedTopics.find(t => t && t.id === tid);
+                if (!topic) return;
                 const norm = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim().toUpperCase();
-                const lop12 = libraryFolders.find(f => f && f.subject === 'Hóa học' && (!f.parentId || f.parentId === '__subjmeta') && norm(f.name) === 'LỚP 12');
-                const baiTapOl = libraryFolders.find(f => f && f.subject === 'Hóa học' && norm(f.name) === 'BÀI TẬP OL' && (!lop12 || f.parentId === lop12.id))
-                    || libraryFolders.find(f => f && f.subject === 'Hóa học' && norm(f.name) === 'BÀI TẬP OL');
-                if (!baiTapOl) return;
-                let changed = false;
-                savedTopics.forEach(t => {
-                    if (t && t.id === 'topic_ch6_daicuongkimloai_20260103' && !t.folderId) {
-                        t.folderId = baiTapOl.id;
-                        t.updatedAt = Date.now();
-                        changed = true;
+                let changedTopic = false;
+                let changedClass = false;
+
+                if (Array.isArray(libraryFolders)) {
+                    const lop12 = libraryFolders.find(f => f && f.subject === 'Hóa học' && (!f.parentId || f.parentId === '__subjmeta') && norm(f.name) === 'LỚP 12');
+                    const baiTapOl = libraryFolders.find(f => f && f.subject === 'Hóa học' && norm(f.name) === 'BÀI TẬP OL' && (!lop12 || f.parentId === lop12.id))
+                        || libraryFolders.find(f => f && f.subject === 'Hóa học' && norm(f.name) === 'BÀI TẬP OL')
+                        || lop12;
+                    if (baiTapOl && !topic.folderId) {
+                        topic.folderId = baiTapOl.id;
+                        topic.updatedAt = Date.now();
+                        changedTopic = true;
                     }
-                });
-                if (changed) {
-                    try {
-                        localStorage.setItem('matrix_quiz_topics_v2', JSON.stringify(savedTopics));
-                        if (typeof saveToIndexedDB === 'function') saveToIndexedDB(savedTopics, deletedTopicIds);
-                        if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true);
-                    } catch (e) {}
+                }
+
+                if (typeof classesData !== 'undefined' && Array.isArray(classesData)) {
+                    const cls12 = classesData.find(c => c && norm(c.name) === 'LỚP 12')
+                        || classesData.find(c => c && norm(c.name) === '12');
+                    const alreadyDone = localStorage.getItem('auto_assigned_ch6_20260103') === '1';
+                    if (cls12 && Array.isArray(cls12.assignments)) {
+                        const hasAsg = cls12.assignments.some(a => a && a.topicId === tid);
+                        if (!hasAsg && !alreadyDone) {
+                            const pathInfo = (typeof cmTopicPath === 'function') ? cmTopicPath(topic) : { sj: 'Hóa học', fp: 'BÀI TẬP OL' };
+                            cls12.assignments.push({
+                                id: (typeof cmUid === 'function') ? cmUid('asg') : ('asg_' + Date.now()),
+                                topicId: tid,
+                                topicTitle: topic.subtitle,
+                                sj: pathInfo.sj || 'Hóa học',
+                                g: topic.grade || 'Lớp 12',
+                                fp: pathInfo.fp || 'BÀI TẬP OL',
+                                assignedAt: Date.now(),
+                                startAt: null,
+                                dueAt: null,
+                                note: 'BÀI TẬP OL — Hoàn thành trước 23h Chủ nhật (03/01)',
+                                allowPrint: true,
+                                allowDownload: false,
+                                resultMode: 'instant',
+                                shuffle: true,
+                                maxAttempts: 0
+                            });
+                            localStorage.setItem('auto_assigned_ch6_20260103', '1');
+                            changedClass = true;
+                        } else if (hasAsg && !alreadyDone) {
+                            localStorage.setItem('auto_assigned_ch6_20260103', '1');
+                        }
+                    }
+                }
+
+                if (changedTopic) {
+                    localStorage.setItem('matrix_quiz_topics_v2', JSON.stringify(savedTopics));
+                    if (typeof saveToIndexedDB === 'function') saveToIndexedDB(savedTopics, deletedTopicIds);
+                }
+                if (changedClass && typeof cmSave === 'function') {
+                    cmSave();
+                    if (typeof cmRender === 'function') {
+                        const cm = document.getElementById('class-modal');
+                        if (cm && !cm.classList.contains('hidden')) cmRender();
+                    }
+                }
+                if ((changedTopic || changedClass) && window.CloudSync && CloudSync.schedule) {
+                    CloudSync.schedule(true);
                 }
             } catch (e) {}
         }
@@ -23021,6 +23067,7 @@ function parseExamRichLines(richLines) {
         function openClassManager() {
             if (isStudentMode) return;
             cmLoad();
+            if (typeof window.autoPlacePreloadedTopics === 'function') window.autoPlacePreloadedTopics();
             loadStudentResultsFromStorage();
             cmView = 'list';
             cmClassId = null;
