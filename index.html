@@ -7793,6 +7793,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     o = o.replace(/\\parallel\b/g, ' // ');
                     o = o.replace(/∥/g, ' // ');
                     o = o.replace(/([A-Za-z0-9])\s*\/\/\s*([A-Za-z0-9])/g, '$1 \\text{ // } $2');
+                    // Chuẩn hóa mũi tên phản ứng: \overset{dk}{\rightarrow} hoặc \stackrel{dk}{\rightarrow} -> \xrightarrow{dk} để mũi tên dài đẹp
+                    o = o.replace(/\\(?:overset|stackrel)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s*\{\\rightarrow\}/g, '\\xrightarrow{$1}');
                     // Chuẩn hóa công thức polime trong LaTeX: (CH_2 - CH = CH - CH_2)_n -> (-CH_2-CH=CH-CH_2-)_n
                     o = o.replace(/\(\s*([^()\n]*?(?:CH|CCl|CF|NH|OC)[^()\n]*?)\s*\)\s*(?:_\{([n])\}|_([n]))/g, (m, inner, g1, g2, off, full) => {
                         const prevCh = off > 0 ? full[off - 1] : '';
@@ -24447,10 +24449,11 @@ function parseExamRichLines(richLines) {
                 const prompt = `Bạn là giáo viên ${subject || 'Toán/Hóa'} THPT xuất sắc, chấm thi chuẩn BGD-ĐT 2018. Hãy giải CHI TIẾT, CHÍNH XÁC, CẨN THẬN từng bước cho học sinh.\n` +
                     'QUY TẮC BẮT BUỘC VỀ TRÌNH BÀY:\n' +
                     '1. Mọi phân số và phép tính đặt trong $...$ bằng LaTeX \\frac{a}{b}. KHÔNG viết phân số thô dạng a/b.\n' +
-                    '2. Viết đúng công thức toán/hóa, chỉ số, số mũ trong $...$.\n' +
-                    '3. Ngắt dòng, ngắt ý rõ ràng bằng \\n giữa từng bước:\n- Bước 1: ...\n- Bước 2: ...\n→ Chọn A (hoặc → Đáp án: ...)\n' +
-                    '4. Với câu type="tf" (Đúng/Sai 4 ý a,b,c,d), trả mảng "tfSol" gồm đúng 4 giải thích cụ thể và "correctAnswer" là mảng 4 boolean [true,false,...].\n' +
-                    '5. Nếu currentAnswer sai hoặc thiếu, sửa lại correctAnswer cho đúng.\n' +
+                    '2. Mọi công thức hóa học, nguyên tố, ion, phức chất PHẢI viết chữ đứng bằng \\mathrm{...} (VD: $\\mathrm{KCN}$, $\\mathrm{O_2}$, $\\mathrm{H_2O}$, $\\mathrm{H_2SO_4}$, $\\mathrm{Fe^{3+}}$, $\\mathrm{K[Au(CN)_2]}$), KHÔNG để chữ nghiêng.\n' +
+                    '3. Mọi phương trình và sơ đồ phản ứng có điều kiện/chất trên mũi tên PHẢI dùng $\\xrightarrow{\\mathrm{...}}$ (VD: $\\mathrm{Au} \\xrightarrow{+\\mathrm{O_2},\\,+\\mathrm{KCN},\\,+\\mathrm{H_2O}} \\mathrm{K[Au(CN)_2]}_{(aq)} \\xrightarrow{+\\mathrm{Zn}} \\mathrm{Au}_{(s)}$) và cân bằng đúng.\n' +
+                    '4. Ngắt dòng, ngắt ý rõ ràng bằng \\n giữa từng bước:\n- Bước 1: ...\n- Bước 2: ...\n→ Chọn A (hoặc → Đáp án: ...)\n' +
+                    '5. Với câu type="tf" (Đúng/Sai 4 ý a,b,c,d), trả mảng "tfSol" gồm đúng 4 giải thích cụ thể và "correctAnswer" là mảng 4 boolean [true,false,...].\n' +
+                    '6. Nếu currentAnswer sai hoặc thiếu, sửa lại correctAnswer cho đúng.\n' +
                     'Câu hỏi:\n' + JSON.stringify(batch) + '\n' +
                     'Trả về DUY NHẤT mảng JSON:\n[{"id": 1, "correctAnswer": "A/B/C/D hoặc [true,false,...] hoặc số", "solution": "- Bước 1: ...\\n→ Chọn A.", "tfSol": ["ý a...", "ý b...", "ý c...", "ý d..."]}]';
                 let aiArr = null, lastErr = '';
