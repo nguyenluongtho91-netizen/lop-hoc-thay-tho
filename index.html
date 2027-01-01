@@ -506,7 +506,7 @@
         }
         function getAIModel() {
             const saved = localStorage.getItem('gemini_model');
-            if (!saved || saved === 'gemini-3.8-flash' || saved === 'gemini-2.5-flash') return 'gemini-3.5-flash-lite';
+            if (!saved || saved === 'gemini-2.5-flash' || saved === 'gemini-2.0-flash') return 'gemini-3.8-flash';
             return saved;
         }
         function openAISettingsModal(onSavedCallback) {
@@ -24426,8 +24426,8 @@ function parseExamRichLines(richLines) {
         async function cmAiSolveItems(items, subject, onProgress) {
             const keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
             if (!keys.length || !keys[0]) throw new Error('Chưa có Gemini API Key. Hãy vào Cài đặt AI để nhập Key.');
-            const model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-3.5-flash-lite';
-            const candidates = [model, 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']
+            const model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-3.8-flash';
+            const candidates = [model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']
                 .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
             const cleanTextForAI = (s) => String(s || '')
                 .replace(/<img[^>]*>/gi, ' [hình ảnh] ')
@@ -43289,8 +43289,8 @@ window.openExamPracticeModal = function (defaultTerm) {
             aiSolveBtn.disabled = true;
             (async function () {
                 var keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
-                var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
-                var candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].filter(function (m, idx, arr) { return m && arr.indexOf(m) === idx; });
+                var model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-3.8-flash';
+                var candidates = [model, 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(function (m, idx, arr) { return m && arr.indexOf(m) === idx; });
                 var solvedTopics = 0, solvedQs = 0;
                 for (var ti = 0; ti < folderItems.length; ti++) {
                     var it = folderItems[ti];
