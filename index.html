@@ -24666,8 +24666,13 @@ function parseExamRichLines(richLines) {
             const t = (typeof savedTopics !== 'undefined') ? savedTopics.find(x => x && x.id === topicId) : null;
             if (!t) return;
             const cmModal = document.getElementById('class-modal') || document.getElementById('class-manager-modal');
+            const homeEl = document.getElementById('code83-home');
+            const wasHomeShown = Boolean(homeEl && homeEl.style.display !== 'none' && !homeEl.classList.contains('hidden'));
             if (cmModal) cmModal.classList.add('hidden');
+            if (homeEl) homeEl.classList.add('hidden');
+            if (typeof closeLibrary === 'function') { try { closeLibrary(); } catch (e) {} }
             window._cmReturnFromPreview = () => {
+                if (wasHomeShown && homeEl) homeEl.classList.remove('hidden');
                 if (cmModal) { cmModal.classList.remove('hidden'); cmModal.classList.remove('opacity-0'); }
             };
             applyTopic(t);
