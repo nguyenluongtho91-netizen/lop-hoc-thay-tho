@@ -8614,8 +8614,26 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             }
         }
 
+        function getActiveResultVisibility(topicId) {
+            if (!isStudentMode || isPracticeMode) return { canSeeScore: true, canSeeAnswers: true, unlockAt: null };
+            const pol = (window.ClassNet && typeof ClassNet.getAssignPolicy === 'function')
+                ? ClassNet.getAssignPolicy(topicId || currentTopicId)
+                : { resultMode: 'instant', dueAt: null };
+            if (!pol || !pol.resultMode || pol.resultMode === 'instant') return { canSeeScore: true, canSeeAnswers: true, unlockAt: null };
+            if (pol.dueAt && Date.now() >= pol.dueAt) return { canSeeScore: true, canSeeAnswers: true, unlockAt: null };
+            if (pol.resultMode === 'after_due') return { canSeeScore: false, canSeeAnswers: false, unlockAt: pol.dueAt || null };
+            if (pol.resultMode === 'score_only') return { canSeeScore: true, canSeeAnswers: false, unlockAt: pol.dueAt || null };
+            return { canSeeScore: true, canSeeAnswers: true, unlockAt: null };
+        }
+
         function showQuizReview() {
             if (!isQuizSubmitted) return;
+            const vis = getActiveResultVisibility(currentTopicId);
+            if (!vis.canSeeAnswers) {
+                const when = vis.unlockAt ? ` sau ${cmFmtDate(vis.unlockAt)}` : ' khi thầy mở';
+                showModal('Đang khóa xem đáp án', `Thầy Thọ tạm khóa xem đáp án & lời giải chi tiết${when}.`, 'info');
+                return;
+            }
             quizViewMode = 'review';
             renderQuestionsUI();
             const qc = document.getElementById('questions-container');
@@ -10849,6 +10867,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             // [CODE13] Màn hình điểm sau khi nộp bài
             if (isQuizSubmitted && quizViewMode === 'result' && !isPrintingMode && lastResult) {
                 const r = lastResult;
+                const vis = getActiveResultVisibility(currentTopicId);
                 const id = getStudentIdentity();
                 const who = isStudentMode
                     ? `<div class="text-[19px] font-black text-slate-700 mb-1">👤 ${_escHtml(id.name || 'Học sinh')}${id.cls ? ' &nbsp;•&nbsp; 🏫 Lớp ' + _escHtml(id.cls) : ''}</div>`
@@ -10864,18 +10883,26 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                                 <button id="result-code-copy-btn" type="button" onclick="copyResultCode()" class="px-4 py-2 rounded-xl font-black text-white bg-gradient-to-r from-teal-500 to-cyan-600 text-[13px] active:scale-95">Sao chép</button>
                             </div>
                         </div>` : '';
+                const unlockTxt = vis.unlockAt ? `sau ${cmFmtDate(vis.unlockAt)}` : 'khi thầy mở';
+                const scoreBlock = !vis.canSeeScore
+                    ? `<div class="my-4 px-5 py-4 rounded-2xl bg-white/90 border border-indigo-200 max-w-md shadow-sm">
+                            <div class="text-3xl mb-1">✅</div>
+                            <div class="text-base font-black text-indigo-900">Đã nộp bài thành công!</div>
+                            <div class="text-xs font-bold text-slate-600 mt-1">🔒 Điểm số và đáp án chi tiết sẽ được mở ${unlockTxt}.</div>
+                       </div>`
+                    : (r.practice ? practiceResultHtml(r.practice) : `<div class="font-black text-blue-700 my-2" style="font-size:84px; line-height:1">${_escHtml(r.score10)}<span class="text-3xl text-slate-500">/10</span></div>${buildPartsSummaryHtml(r)}`);
+                const reviewBtnHtml = vis.canSeeAnswers
+                    ? `<button type="button" onclick="showQuizReview()" class="px-6 py-2 rounded-full font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md text-[14px] uppercase tracking-wider active:scale-95 transition-transform">XEM BÀI LÀM</button>`
+                    : (vis.canSeeScore ? `<div class="mt-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">🔒 Đáp án &amp; lời giải chi tiết sẽ mở ${unlockTxt}.</div>` : '');
                 container.innerHTML = `
                     <div class="result-screen flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-indigo-50/80 via-sky-50/80 to-emerald-50/80 rounded-2xl border-2 border-indigo-200 shadow-inner" style="min-height:100%;height:auto;box-sizing:border-box;overflow:visible">
-                                                <h3 class="text-2xl font-black text-indigo-950 uppercase mb-1">${r.cheatReason ? '⛔ Vi phạm quy chế • Hệ thống tự nộp bài' : (r.timedOut ? '⏰ Hết giờ • Kết quả' : 'Kết quả')}</h3>
+                        <h3 class="text-2xl font-black text-indigo-950 uppercase mb-1">${r.cheatReason ? '⛔ Vi phạm quy chế • Hệ thống tự nộp bài' : (r.timedOut ? '⏰ Hết giờ • Kết quả' : 'Kết quả')}</h3>
                         ${r.cheatReason ? `<div class="mb-1 px-4 py-1.5 rounded-xl bg-red-100 border border-red-300 text-red-800 text-[14px] font-black max-w-xl">${_escHtml(r.cheatReason)}</div>` : ''}
                         ${r.timeSpent ? `<div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-900 font-bold text-sm mb-2 shadow-sm"><span>⏱ Thời gian làm bài:</span> <b class="font-black text-indigo-700">${_escHtml(r.timeSpent)}</b></div>` : ''}
-                        ${r.practice ? practiceResultHtml(r.practice) : `<div class="font-black text-blue-700 my-2" style="font-size:84px; line-height:1">${_escHtml(r.score10)}<span class="text-3xl text-slate-500">/10</span></div>
-                        ${buildPartsSummaryHtml(r)}`}
+                        ${scoreBlock}
                         ${(isStudentMode && window.CloudSync) ? CloudSync.statusHtml() : ''}
                         ${codeHtml ? `<details class="mt-2 mb-2 w-full max-w-xl text-left"><summary class="cursor-pointer text-[13px] font-black text-slate-600">📨 Không gửi được? Bấm đây lấy Mã nộp bài gửi cho giáo viên</summary>${codeHtml}</details>` : ''}
-                        <button type="button" onclick="showQuizReview()" class="px-6 py-2 rounded-full font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md text-[14px] uppercase tracking-wider active:scale-95 transition-transform">
-                            XEM BÀI LÀM
-                        </button>
+                        ${reviewBtnHtml}
                     </div>
                 `;
                 updateTimerUI();
@@ -22640,7 +22667,11 @@ function parseExamRichLines(richLines) {
             document.getElementById('quiz-subtitle').textContent = topic.subtitle;
             try { const _bm = document.getElementById('brand-main-title'); if (_bm) _bm.textContent = topic.subtitle || 'LỚP HỌC THẦY NGUYỄN LƯƠNG THỌ'; } catch(e){}
             currentScoring = topic.scoring || null;
-            currentShuffle = { q: Object.assign({}, topic.shuffle && topic.shuffle.q), o: Object.assign({}, topic.shuffle && topic.shuffle.o) };
+            const assignPol = (isStudentMode && window.ClassNet && typeof ClassNet.getAssignPolicy === 'function')
+                ? ClassNet.getAssignPolicy(topic.id) : null;
+            currentShuffle = (assignPol && assignPol.shuffle)
+                ? { q: { mc: true, tf: true, sa: true }, o: { mc: true } }
+                : { q: Object.assign({}, topic.shuffle && topic.shuffle.q), o: Object.assign({}, topic.shuffle && topic.shuffle.o) };
             baseQuestionsData = normalizeQuestionLetters(JSON.parse(JSON.stringify(topic.questions)));
             questionsData = buildAttemptQuestions();
             resetAll();
@@ -24226,6 +24257,9 @@ function parseExamRichLines(richLines) {
                         <div class="md:col-span-3"><label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Kết thúc / hạn nộp</label><input id="cm-assign-due" type="datetime-local" value="${defDue}" class="cm-inp w-full"></div>
                         <div class="md:col-span-4"><label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Lời nhắn (tuỳ chọn)</label><input id="cm-assign-note" type="text" placeholder="VD: Làm trước tiết sau" class="cm-inp w-full"></div>
                         <div class="md:col-span-2"><button type="button" onclick="cmAssignTopic()" class="cm-btn bg-teal-600 text-white w-full">Giao</button></div>
+                        <div class="md:col-span-4"><label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Chế độ xem điểm &amp; đáp án</label><select id="cm-assign-rm" class="cm-inp w-full cursor-pointer"><option value="instant">👁️ Biết điểm &amp; đáp án ngay</option><option value="score_only">📊 Chỉ biết điểm (ẩn ĐA đến hết hạn)</option><option value="after_due">🔒 Ẩn cả điểm &amp; ĐA đến hết hạn</option></select></div>
+                        <div class="md:col-span-3"><label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Số lần làm bài</label><select id="cm-assign-ma" class="cm-inp w-full cursor-pointer"><option value="0">♾️ Không giới hạn</option><option value="1">1️⃣ Chỉ 1 lần (kiểm tra)</option><option value="2">2️⃣ Tối đa 2 lần</option><option value="3">3️⃣ Tối đa 3 lần</option></select></div>
+                        <div class="md:col-span-3"><label class="inline-flex items-center gap-1.5 text-xs font-black text-violet-800 cursor-pointer py-2"><input id="cm-assign-sh" type="checkbox" class="w-4 h-4 accent-violet-600"><span>🔀 Đảo câu &amp; đáp án</span></label></div>
                     </div>
                     <div class="flex flex-wrap items-center gap-4 mt-2">
                         <label class="inline-flex items-center gap-1.5 text-xs font-black text-teal-800 cursor-pointer"><input id="cm-assign-print" type="checkbox" class="w-4 h-4 accent-teal-600"><span>🖨️ Cho phép HS in đề</span></label>
@@ -24263,6 +24297,9 @@ function parseExamRichLines(richLines) {
                         <button type="button" onclick="window.PdfDrop && PdfDrop.openManager({classId:'${cls.id}',title:${JSON.stringify(cmTopicTitle(a))},subject:${JSON.stringify(mt.sj || cls.subject || '')},deadline:${a.dueAt || 0}})" class="cm-btn bg-rose-50 text-rose-700 border-rose-300" style="background:#fff1f2;color:#be123c;border-color:#fecdd3" title="Tạo link thu phiếu giấy/ảnh chụp cho đề này">📄 Thu bài giấy</button>
                         <button type="button" onclick="cmToggleAssignPrint('${a.id}')" class="cm-btn ${a.allowPrint ? 'bg-teal-50 text-teal-700 border-teal-300' : 'bg-slate-100 text-slate-500 border-slate-300'}" title="Bật/tắt quyền In đề cho học sinh">${a.allowPrint ? '🖨️ Đang mở In đề' : '🚫 Khóa In đề'}</button>
                         <button type="button" onclick="cmToggleAssignDownload('${a.id}')" class="cm-btn ${a.allowDownload ? 'bg-sky-50 text-sky-700 border-sky-300' : 'bg-slate-100 text-slate-500 border-slate-300'}" title="Bật/tắt quyền Tải đề cho học sinh">${a.allowDownload ? '⬇️ Đang mở Tải đề' : '🔒 Khóa Tải đề'}</button>
+                        <button type="button" onclick="cmCycleAssignResultMode('${a.id}')" class="cm-btn ${a.resultMode === 'after_due' ? 'bg-rose-50 text-rose-700 border-rose-300' : (a.resultMode === 'score_only' ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-emerald-50 text-emerald-700 border-emerald-300')}" title="Bấm để đổi chế độ xem điểm &amp; đáp án của học sinh">${a.resultMode === 'after_due' ? '🔒 Sau hạn mới xem điểm &amp; ĐA' : (a.resultMode === 'score_only' ? '📊 Chỉ xem điểm (ẩn ĐA)' : '👁️ Xem điểm &amp; ĐA ngay')}</button>
+                        <button type="button" onclick="cmToggleAssignShuffle('${a.id}')" class="cm-btn ${a.shuffle ? 'bg-violet-50 text-violet-700 border-violet-300' : 'bg-slate-100 text-slate-600 border-slate-300'}" title="Bật/tắt đảo thứ tự câu hỏi và đáp án cho từng học sinh">${a.shuffle ? '🔀 Đang đảo đề' : '📋 Không đảo đề'}</button>
+                        ${a.maxAttempts > 0 ? `<span class="cm-chip bg-amber-100 text-amber-800">Tối đa ${a.maxAttempts} lần</span>` : ''}
                         <button type="button" onclick="cmStatsFor('${a.id}')" class="cm-btn bg-teal-50 text-teal-700 border-teal-300">📊 Thống kê</button>
                         <button type="button" onclick="cmRemoveAssign('${a.id}')" class="cm-btn bg-red-50 text-red-600 border-red-200">Thu hồi</button>
                     </div>
@@ -24369,7 +24406,10 @@ function parseExamRichLines(richLines) {
             const startTs = stVal ? new Date(stVal).getTime() : null;
             const allowPrint = !!(cmById('cm-assign-print') && cmById('cm-assign-print').checked);
             const allowDownload = !!(cmById('cm-assign-dl') && cmById('cm-assign-dl').checked);
-            cls.assignments.push({ id: cmUid('asg'), topicId, topicTitle: t.subtitle, sj: cmTopicPath(t).sj, g: t.grade || '', fp: cmTopicPath(t).fp, assignedAt: Date.now(), startAt: (startTs && isFinite(startTs)) ? startTs : null, dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null, note: cmById('cm-assign-note').value.trim(), allowPrint, allowDownload });
+            const resultMode = (cmById('cm-assign-rm') && cmById('cm-assign-rm').value) || 'instant';
+            const shuffle = !!(cmById('cm-assign-sh') && cmById('cm-assign-sh').checked);
+            const maxAttempts = parseInt((cmById('cm-assign-ma') && cmById('cm-assign-ma').value) || '0', 10) || 0;
+            cls.assignments.push({ id: cmUid('asg'), topicId, topicTitle: t.subtitle, sj: cmTopicPath(t).sj, g: t.grade || '', fp: cmTopicPath(t).fp, assignedAt: Date.now(), startAt: (startTs && isFinite(startTs)) ? startTs : null, dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null, note: cmById('cm-assign-note').value.trim(), allowPrint, allowDownload, resultMode, shuffle, maxAttempts });
             window._cmPreselectTopicId = null;
             cmSave(); cmRender();
         }
@@ -24568,10 +24608,19 @@ function parseExamRichLines(richLines) {
                                 <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Lời nhắn (tuỳ chọn)</label>
                                 <input id="cm-qw-note" type="text" placeholder="VD: Làm trước tiết sau" class="cm-inp w-full">
                             </div>
+                            <div class="sm:col-span-7">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Chế độ xem điểm &amp; đáp án</label>
+                                <select id="cm-qw-rm" class="cm-inp w-full"><option value="instant">👁️ Biết điểm &amp; đáp án ngay</option><option value="score_only">📊 Chỉ biết điểm (ẩn ĐA đến hết hạn)</option><option value="after_due">🔒 Ẩn cả điểm &amp; ĐA đến hết hạn</option></select>
+                            </div>
+                            <div class="sm:col-span-5">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Số lần làm bài</label>
+                                <select id="cm-qw-ma" class="cm-inp w-full"><option value="0">♾️ Không giới hạn</option><option value="1">1️⃣ Chỉ 1 lần</option><option value="2">2️⃣ Tối đa 2 lần</option><option value="3">3️⃣ Tối đa 3 lần</option></select>
+                            </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-4 pt-1">
                             <label class="inline-flex items-center gap-1.5 text-xs font-black text-teal-800 cursor-pointer"><input id="cm-qw-print" type="checkbox" class="w-4 h-4 accent-teal-600"><span>🖨️ Cho phép HS in đề</span></label>
                             <label class="inline-flex items-center gap-1.5 text-xs font-black text-sky-800 cursor-pointer"><input id="cm-qw-dl" type="checkbox" class="w-4 h-4 accent-sky-600"><span>⬇️ Cho phép HS tải đề</span></label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-black text-violet-800 cursor-pointer"><input id="cm-qw-sh" type="checkbox" class="w-4 h-4 accent-violet-600"><span>🔀 Đảo câu &amp; đáp án</span></label>
                         </div>
                     </div>
                     <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -24835,7 +24884,10 @@ function parseExamRichLines(richLines) {
                     dueAt: (dueTs && isFinite(dueTs)) ? dueTs : null,
                     note: (ov.querySelector('#cm-qw-note').value || '').trim(),
                     allowPrint: !!ov.querySelector('#cm-qw-print').checked,
-                    allowDownload: !!ov.querySelector('#cm-qw-dl').checked
+                    allowDownload: !!ov.querySelector('#cm-qw-dl').checked,
+                    resultMode: ov.querySelector('#cm-qw-rm')?.value || 'instant',
+                    shuffle: !!ov.querySelector('#cm-qw-sh')?.checked,
+                    maxAttempts: parseInt(ov.querySelector('#cm-qw-ma')?.value || '0', 10) || 0
                 });
                 cmSave();
                 close();
@@ -25001,6 +25053,20 @@ function parseExamRichLines(richLines) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
             const a = cls.assignments.find(x => x.id === id); if (!a) return;
             a.allowDownload = !a.allowDownload;
+            cmSave(); cmRender();
+        }
+        function cmCycleAssignResultMode(id) {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const a = cls.assignments.find(x => x.id === id); if (!a) return;
+            const order = ['instant', 'score_only', 'after_due'];
+            const cur = order.indexOf(a.resultMode || 'instant');
+            a.resultMode = order[(cur + 1) % order.length];
+            cmSave(); cmRender();
+        }
+        function cmToggleAssignShuffle(id) {
+            const cls = cmGetClass(cmClassId); if (!cls) return;
+            const a = cls.assignments.find(x => x.id === id); if (!a) return;
+            a.shuffle = !a.shuffle;
             cmSave(); cmRender();
         }
         function cmSetDue(id, v) {
@@ -26568,6 +26634,9 @@ function parseExamRichLines(richLines) {
                         if (mt.sj) o.sj = mt.sj; if (mt.g) o.g = mt.g; if (mt.fp) o.fp = mt.fp;   /* [CODE81] môn / khối / thư mục như bên Thư viện */
                         if (x.allowPrint) o.pr = 1;
                         if (x.allowDownload) o.dl = 1;
+                        if (x.resultMode && x.resultMode !== 'instant') o.rm = x.resultMode;
+                        if (x.shuffle) o.sh = 1;
+                        if (x.maxAttempts > 0) o.ma = Number(x.maxAttempts);
                         return o;
                     })
                 };
@@ -26849,6 +26918,9 @@ function parseExamRichLines(richLines) {
                         var o = { t: x.topicId, n: cmTopicTitle(x), d: x.dueAt || null, s: x.startAt || null, m: x.note || '', at: x.assignedAt || 0 };
                         if (x.allowPrint) o.pr = 1;
                         if (x.allowDownload) o.dl = 1;
+                        if (x.resultMode && x.resultMode !== 'instant') o.rm = x.resultMode;
+                        if (x.shuffle) o.sh = 1;
+                        if (x.maxAttempts > 0) o.ma = Number(x.maxAttempts);
                         return o;
                     })
                 };
@@ -27014,6 +27086,17 @@ function parseExamRichLines(richLines) {
                 return (c.as || []).some(function (a) { return a && a.t === topicId && Boolean(a.pr); });
             });
         }
+        function getAssignPolicy(topicId) {
+            if (!topicId) return { resultMode: 'instant', dueAt: null, shuffle: false, maxAttempts: 0 };
+            var my = myMap();
+            for (var i = 0; i < state.classes.length; i++) {
+                var c = state.classes[i];
+                if (my[c.id] !== 'approved') continue;
+                var a = (c.as || []).find(function (x) { return x && x.t === topicId; });
+                if (a) return { resultMode: a.rm || 'instant', dueAt: a.d || null, shuffle: Boolean(a.sh), maxAttempts: Number(a.ma || 0) };
+            }
+            return { resultMode: 'instant', dueAt: null, shuffle: false, maxAttempts: 0 };
+        }
         function canDownload(topicId) {
             if (!topicId) return false;
             var list = (state.classes && state.classes.length) ? state.classes : getLocalClassesFallback();
@@ -27141,14 +27224,21 @@ function parseExamRichLines(richLines) {
             var ordBadge = ordNo ? '<span class="inline-block px-2 py-0.5 rounded-md text-xs font-black bg-slate-800 text-white mr-1.5">Bài ' + ordNo + '</span>' : '';
             var newestBadge = (idx === 0 && total > 1) ? '<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-black bg-rose-100 text-rose-700 ml-1.5">🆕 Mới nhất</span>' : '';
             var assignedDate = x.at ? '<span class="text-xs text-slate-500 font-bold">📅 Giao: ' + E(cmFmtDate(x.at)) + '</span>' : '';
+            var maxAtt = Number(x.ma || 0);
+            var outOfAttempts = maxAtt > 0 && info.n >= maxAtt;
+            var rm = x.rm || 'instant';
+            var hideScore = rm === 'after_due' && !isExpired;
+            var hideAns = (rm === 'after_due' || rm === 'score_only') && !isExpired;
             var feedback = '';
-            if (did && info.best !== null) {
+            if (did && info.best !== null && !hideScore) {
                 if (info.best >= 8) feedback = '<div class="text-xs font-bold text-emerald-700 mt-0.5">🌟 Xuất sắc! Em giữ vững phong độ nhé.</div>';
                 else if (info.best >= 5) feedback = '<div class="text-xs font-bold text-blue-700 mt-0.5">👍 Đạt yêu cầu! Xem lại câu sai để nâng điểm cao hơn nhé.</div>';
                 else feedback = '<div class="text-xs font-bold text-amber-700 mt-0.5">💪 Em bấm <b>Xem kết quả</b> để xem lời giải rồi <b>Làm lại</b> cải thiện điểm nhé!</div>';
             }
             var st = did
-                ? '<div class="text-xs font-black text-emerald-700 mt-0.5">✅ Đã làm ' + info.n + ' lần' + (info.best !== null ? ' • Điểm cao nhất: ' + E(_mrFmt(info.best)) + '/10' : '') + '</div>' + feedback
+                ? (hideScore
+                    ? '<div class="text-xs font-black text-emerald-700 mt-0.5">✅ Đã nộp bài (' + info.n + ' lần) • 🔒 Điểm sẽ mở sau hạn nộp</div>'
+                    : '<div class="text-xs font-black text-emerald-700 mt-0.5">✅ Đã làm ' + info.n + ' lần' + (info.best !== null ? ' • Điểm cao nhất: ' + E(_mrFmt(info.best)) + '/10' : '') + '</div>' + feedback)
                 : '<div class="text-xs font-black text-slate-400 mt-0.5">Chưa làm bài này</div>';
             var go = 'ClassNet.open(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')';
             var body = '<div class="sc-row border-t py-3"><div>' + ordBadge + '<b>' + E(x.n) + '</b>' + newestBadge + metaChips(x) +
@@ -27158,15 +27248,17 @@ function parseExamRichLines(richLines) {
                     (x.d ? '<span class="text-xs text-red-600 font-bold">Hạn nộp: ' + E(cmFmtDate(x.d)) + (isExpired ? ' (Hết hạn)' : '') + '</span>' : '') + '</div>' : '') +
                 (x.m ? '<div class="text-xs text-slate-500">' + E(x.m) + '</div>' : '') + st + '</div>' +
                 '<div class="sc-acts flex flex-wrap gap-2 mt-2">' +
-                '<button type="button" class="sc-act cm-btn bg-indigo-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="' + go + '">' + (notYet ? '🕒 Chưa đến giờ' : (did ? '🔁 Làm lại' : '▶ Làm bài')) + '</button>' +
+                (outOfAttempts
+                    ? '<span class="sc-act cm-btn bg-slate-100 text-slate-500 border border-slate-300" style="padding:8px 14px;border-radius:10px;font-weight:900">✅ Đã hết lượt (' + info.n + '/' + maxAtt + ')</span>'
+                    : '<button type="button" class="sc-act cm-btn bg-indigo-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="' + go + '">' + (notYet ? '🕒 Chưa đến giờ' : (did ? '🔁 Làm lại' : '▶ Làm bài')) + '</button>') +
                 (x.pr ? '<button type="button" class="sc-act cm-btn bg-teal-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.printExam(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')">🖨️ In đề</button>' : '') +
                 (x.dl ? '<button type="button" class="sc-act cm-btn bg-sky-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="ClassNet.downloadExam(\'' + E(x.t) + '\',' + (x.s || 0) + ',\'' + E(cl.id) + '\')">⬇️ Tải đề</button>' : '') +
-                (did ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">📄 Xem lại bài làm</button>' : '') +
-                '<button type="button" class="sc-act cm-btn bg-white text-indigo-700 border-2 border-indigo-300" style="padding:8px 16px;border-radius:10px;font-weight:900' + (did ? '' : ';opacity:.75') + '" onclick="ClassNet.viewResult(\'' + E(x.t) + '\')">📋 Xem kết quả</button>' +
+                (did && !hideAns ? '<button type="button" class="sc-act cm-btn bg-emerald-600 text-white" style="padding:8px 16px;border-radius:10px;font-weight:900" onclick="myResultsReviewLatest(\'' + E(x.t) + '\')">📄 Xem lại bài làm</button>' : '') +
+                (!hideScore ? '<button type="button" class="sc-act cm-btn bg-white text-indigo-700 border-2 border-indigo-300" style="padding:8px 16px;border-radius:10px;font-weight:900' + (did ? '' : ';opacity:.75') + '" onclick="ClassNet.viewResult(\'' + E(x.t) + '\')">📋 Xem kết quả</button>' : '') +
                 '</div></div>';
             if (did || isExpired) {
                 var sumTag = did
-                    ? '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#d1fae5;color:#065f46;">✅ Đã làm' + (info.best !== null ? ' (' + E(_mrFmt(info.best)) + '/10)' : '') + '</span>'
+                    ? '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#d1fae5;color:#065f46;">✅ Đã làm' + (!hideScore && info.best !== null ? ' (' + E(_mrFmt(info.best)) + '/10)' : '') + '</span>'
                     : '<span style="padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#fee2e2;color:#b91c1c;">⏰ Hết hạn</span>';
                 return '<details class="border-t" style="padding:6px 0;">' +
                     '<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:10px;background:#f8fafc;">' +
@@ -27362,7 +27454,7 @@ function parseExamRichLines(richLines) {
         };
 
         window.ClassNet = {
-            bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, printExam: printExam, canPrint: canPrint, downloadExam: downloadExam, downloadCurrentExam: downloadCurrentExam, canDownload: canDownload, useCode: useCode,
+            bannerHtml: bannerHtml, pendingCount: pendingCount, approve: approve, join: join, open: open, printExam: printExam, canPrint: canPrint, downloadExam: downloadExam, downloadCurrentExam: downloadCurrentExam, canDownload: canDownload, getAssignPolicy: getAssignPolicy, useCode: useCode,
             leave: leave, viewResult: viewResult, ctxFor: ctxFor, closeStep: closeStep, openToPending: openToPending,   /* [CODE78] */
             studentRemoved: studentRemoved, classDeleted: classDeleted,   /* [CODE79] */
             _rosterHas: rosterHas,
