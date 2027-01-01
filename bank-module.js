@@ -3163,37 +3163,55 @@
                     if (silent) { SY.pbusy = false; return; }
                     if (!confirm('Máy chủ đã có ngân hàng đề.\nOK = TẢI từ máy chủ về máy này (ghi đè dữ liệu trên máy này).\nHủy = GIỮ dữ liệu máy này và đẩy lên máy chủ.')) { SY.pbusy = false; return push(true); }
                 }
-                setMsg('⬇ Đang tải ngân hàng đề…', true);
+                setMsg('⬇ Đang cập nhật mục lục ngân hàng đề…', true);
                 var rk = idx.keys || {}, Q = readQ(), newQ = {}, newM = {}, need = [];
                 if (!isStu() && !force && Object.keys(Q).length > 0 && Object.keys(rk).length === 0) {
                     SY.pbusy = false;
                     setMsg('⚠ Máy chủ đang trống (0 bài), giữ nguyên dữ liệu trên máy này. Bấm "☁ Đồng bộ lên" để khôi phục lên máy chủ.', false);
                     return;
                 }
+                // Áp dụng ngay mục lục & số câu (st.q, st.m, st.lessons) để học sinh thấy bài tập ngay lập tức, không phải chờ tải hàng MB câu hỏi
+                var rs0 = JSON.parse(idx.state) || {};
+                applying = true;
+                try {
+                    st.order = rs0.order || []; st.lessons = rs0.lessons || {}; st.q = rs0.q || {}; st.m = rs0.m || {};
+                    st.noAutoSub = (rs0.noAutoSub && typeof rs0.noAutoSub === 'object') ? rs0.noAutoSub : {};
+                    st.noAutoExam = (rs0.noAutoExam && typeof rs0.noAutoExam === 'object') ? rs0.noAutoExam : {};
+                    if (rs0.perms && typeof rs0.perms === 'object' && !st.perms) {
+                        st.perms = rs0.perms;
+                        try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(rs0.perms)); } catch (e) { }
+                    }
+                    save();
+                } finally { applying = false; }
+                pullPermsFast();
+                if (modal && modal.classList.contains('open') && editIdx < 0 && !editDirty) render(true);
+
                 Object.keys(rk).forEach(function (ek) {
                     var r = rk[ek]; if (!r || !r.k) return;
                     if (!force && Q[r.k] && Q[r.k].t === r.t) { newQ[r.k] = Q[r.k]; newM[r.k] = r.t; } else need.push(r);
                 });
+                // Phía học sinh: nếu cần tải quá nhiều bài (> 12 bài), chỉ giữ mục lục và tải theo bài/chương khi học sinh bấm "ÔN LUYỆN" (withQ)
+                if (isStu() && !force && need.length > 12) {
+                    metaSet({ rev: idx.rev, k: newM });
+                    setMsg('☁ Đã sẵn sàng (' + Object.keys(st.q || {}).length + ' mục) • ' + hhmm(), true);
+                    return;
+                }
                 var chain = runPool(need, function (r) {   /* [CODE157] chỉ tải các bài mới/đổi, song song 3 luồng */
                     return a.req('GET', 's', 'bank/lq/' + a.enc(r.k) + '?cb=' + Date.now()).then(function (o) {
                         return unpack(o).then(function (arr) {   /* [CODE160] giải nén nếu cần */
                             if (!arr) return;
                             newQ[r.k] = { q: arr, t: o.t || r.t }; newM[r.k] = o.t || r.t;
                         });
-                    });
+                    }).catch(function () { return null; });
                 }, 3);
                 return chain.then(function () {
-                    var rs = JSON.parse(idx.state) || {};
+                    var rs = rs0;
                     applying = true;
                     try {
                         writeQ(newQ);
                         st.order = rs.order || []; st.lessons = rs.lessons || {}; st.q = rs.q || {}; st.m = rs.m || {};
                         st.noAutoSub = (rs.noAutoSub && typeof rs.noAutoSub === 'object') ? rs.noAutoSub : {};
                         st.noAutoExam = (rs.noAutoExam && typeof rs.noAutoExam === 'object') ? rs.noAutoExam : {};
-                        if (rs.perms && typeof rs.perms === 'object' && !st.perms) {
-                            st.perms = rs.perms;
-                            try { localStorage.setItem('matrix_bank_student_perms_v1', JSON.stringify(rs.perms)); } catch (e) { }
-                        }
                         Object.keys(newQ).forEach(function (k) { st.q[k] = (newQ[k].q || []).length; st.m[k] = lvCount(newQ[k].q || []); });
                         save();
                     } finally { applying = false; }
