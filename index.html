@@ -22493,7 +22493,22 @@ function parseExamRichLines(richLines) {
         // [CODE11] Chuẩn hóa: đáp án luôn mang nhãn A, B, C, D theo thứ tự (kể cả đề cũ lưu bằng ký tự mật mã)
         function normalizeQuestionLetters(questions) {
             const LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
-            const out = (questions || []).map(q => {
+            const expanded = [];
+            (questions || []).forEach(q => {
+                if (q && qType(q) === 'tf') {
+                    const m = String(q.text || '').match(/([\s\S]*?)\na\)\s*([^\n]+)\nb\)\s*([^\n]+)\nc\)\s*([^\n]+)\nd\)\s*([^\n]+)\n([\s\S]*)/);
+                    if (m) {
+                        const stem1 = m[1].trim();
+                        const opts1 = [m[2], m[3], m[4], m[5]].map((tx, i) => ({ letter: 'abcd'[i], text: String(tx || '').trim() }));
+                        const stem2 = m[6].trim().replace(/^((?:@@IMG_[^@]+@@\s*)*)Câu\s*\d+\s*[:.]\s*/i, '$1');
+                        expanded.push({ id: q.id, type: 'tf', level: q.level || 'TH', text: stem1, options: opts1, tfAnswers: [true, true, false, false], correct: null });
+                        expanded.push({ ...q, text: stem2 });
+                        return;
+                    }
+                }
+                expanded.push(q);
+            });
+            const out = expanded.map(q => {
                 const t = qType(q);
                 if (t === 'tf') {
                     const opts = (Array.isArray(q.options) ? q.options : []).slice(0, 4);
