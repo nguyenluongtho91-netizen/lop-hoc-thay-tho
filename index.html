@@ -8430,6 +8430,12 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             isPracticeMode = false;
             stopQuizTimer();
             acStop();
+            if (typeof window._cmReturnFromPreview === 'function') {
+                const fn = window._cmReturnFromPreview;
+                window._cmReturnFromPreview = null;
+                fn();
+                return;
+            }
             clearToBlankState();
             const statusEl = document.getElementById('status-message');
             if (statusEl) {
@@ -24289,7 +24295,8 @@ function parseExamRichLines(richLines) {
                     <div class="flex flex-wrap items-center gap-2 mt-3">
                         <label class="text-xs font-black text-slate-600">Đổi giờ bắt đầu: <input type="datetime-local" value="${cmTsToInput(a.startAt)}" onchange="cmSetStart('${a.id}', this.value)" class="cm-inp" style="padding:3px 8px"></label>
                         <label class="text-xs font-black text-slate-600">Đổi hạn: <input type="datetime-local" value="${cmTsToInput(a.dueAt)}" onchange="cmSetDue('${a.id}', this.value)" class="cm-inp" style="padding:3px 8px"></label>
-                        ${t ? `<button type="button" onclick="exportStudentLink('${t.id}')" class="cm-btn bg-sky-50 text-sky-700 border-sky-300">🔗 Link / QR</button>
+                        ${t ? `<button type="button" onclick="cmViewAssignedTopic('${t.id}')" class="cm-btn bg-blue-50 text-blue-700 border-blue-300" title="Mở xem trực tiếp đề thi để kiểm tra phông chữ, công thức và đáp án">👁️ Xem đề</button>
+                        <button type="button" onclick="exportStudentLink('${t.id}')" class="cm-btn bg-sky-50 text-sky-700 border-sky-300">🔗 Link / QR</button>
                         <button type="button" onclick="openResultsModal('${t.id}')" class="cm-btn bg-indigo-50 text-indigo-700 border-indigo-300">📋 Kết quả chi tiết</button>
                         <button type="button" onclick="cmAiSolveAssignedTopic('${a.id}', this)" class="cm-btn bg-violet-50 text-violet-700 border-violet-300" title="Dùng AI tạo đáp án và lời giải chi tiết cho các câu còn thiếu trong đề này">✨ Giải chi tiết AI</button>` : ''}
                         <button type="button" onclick="cmCopyAssignZaloReport('${cls.id}','${a.id}')" class="cm-btn bg-emerald-50 text-emerald-700 border-emerald-300" title="Sao chép danh sách Đã nộp & Chưa nộp gửi nhóm Zalo phụ huynh">📋 Báo cáo Zalo</button>
@@ -24557,6 +24564,17 @@ function parseExamRichLines(richLines) {
             }
         }
 
+        function cmViewAssignedTopic(topicId) {
+            const t = (typeof savedTopics !== 'undefined') ? savedTopics.find(x => x && x.id === topicId) : null;
+            if (!t) return;
+            const cmModal = document.getElementById('class-manager-modal');
+            if (cmModal) cmModal.classList.add('hidden');
+            window._cmReturnFromPreview = () => {
+                if (cmModal) cmModal.classList.remove('hidden');
+            };
+            applyTopic(t);
+        }
+
         // ---------- Ra đề & Đưa tài liệu lên nhanh ngay trong tab Giao đề ----------
         function cmOpenQuickNewEditor(cid) {
             const cls = cmGetClass(cid);
@@ -24699,6 +24717,7 @@ function parseExamRichLines(richLines) {
                     <button type="button" id="cm-qw-ai-btn" disabled style="background:linear-gradient(135deg,#7c3aed,#6366f1);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.25);opacity:.55">✨ Tạo đáp án &amp; lời giải AI</button>
                     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-left:auto">
                         <button type="button" id="cm-qw-cancel-btn" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:12px;padding:11px 18px;font-weight:800;font-size:13.5px;cursor:pointer">Đóng</button>
+                        <button type="button" id="cm-qw-view-btn" disabled style="background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.22);opacity:.55">👁️ Xem đề trực tiếp</button>
                         <button type="button" id="cm-qw-edit-btn" disabled style="background:#fff;color:#0f172a;border:1.5px solid #94a3b8;border-radius:12px;padding:11px 18px;font-weight:900;font-size:13.5px;cursor:pointer;opacity:.55">✏️ Mở sửa chi tiết</button>
                         <button type="button" id="cm-qw-go-btn" disabled style="background:linear-gradient(135deg,#059669,#0d9488);color:#fff;border:0;border-radius:12px;padding:11px 24px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(5,150,105,.28);opacity:.55">🚀 Tạo đề &amp; Giao ngay cho lớp</button>
                     </div>
@@ -24721,12 +24740,14 @@ function parseExamRichLines(richLines) {
             const prevCntEl = ov.querySelector('#cm-qw-prev-count');
             const titleEl = ov.querySelector('#cm-qw-title');
             const aiBtn = ov.querySelector('#cm-qw-ai-btn');
+            const viewBtn = ov.querySelector('#cm-qw-view-btn');
             const editBtn = ov.querySelector('#cm-qw-edit-btn');
             const goBtn = ov.querySelector('#cm-qw-go-btn');
 
             const setBtnsEnabled = (on) => {
-                [aiBtn, editBtn, goBtn].forEach(b => { b.disabled = !on; b.style.opacity = on ? '1' : '.55'; });
+                [aiBtn, viewBtn, editBtn, goBtn].forEach(b => { b.disabled = !on; b.style.opacity = on ? '1' : '.55'; });
             };
+            const fmtRich = (s) => (typeof formatMathAndChemHTML === 'function') ? formatMathAndChemHTML(s || '') : _escHtml(s || '');
             const renderPreviewList = () => {
                 if (!parsedDrafts.length) {
                     prevCntEl.textContent = 'Chưa có câu hỏi';
@@ -24741,18 +24762,114 @@ function parseExamRichLines(richLines) {
                         : (t === 'tf' ? (d.tf || []).map((v, j) => `${'abcd'[j]}:${v ? 'Đ' : 'S'}`).join(' ')
                         : (t === 'sa' ? (d.answer || '—') : 'Tự luận'));
                     const hasSol = String(d.solution || '').trim().length >= 15;
-                    const txt = String(d.text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+                    let optsHtml = '';
+                    if (t === 'mc' && Array.isArray(d.options) && d.options.length) {
+                        optsHtml = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;margin-top:6px">` +
+                            d.options.slice(0, 4).map((o, j) => {
+                                const isC = (d.correctIndex || 0) === j;
+                                return `<div style="padding:5px 8px;border-radius:8px;font-size:12px;border:1px solid ${isC ? '#22c55e' : '#e2e8f0'};background:${isC ? '#f0fdf4' : '#fff'};color:${isC ? '#15803d' : '#334155'};font-weight:${isC ? '800' : '500'}"><b>${'ABCD'[j]}.</b> ${fmtRich(o?.text || '')}</div>`;
+                            }).join('') + `</div>`;
+                    } else if (t === 'tf' && Array.isArray(d.options) && d.options.length) {
+                        optsHtml = `<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">` +
+                            d.options.slice(0, 4).map((o, j) => {
+                                const isT = !!(d.tf && d.tf[j]);
+                                return `<div style="padding:4px 8px;border-radius:8px;font-size:12px;border:1px solid #e2e8f0;background:#fff;color:#334155"><b>${'abcd'[j]})</b> ${fmtRich(o?.text || '')} <span style="font-weight:800;color:${isT ? '#15803d' : '#dc2626'}">[${isT ? 'Đúng' : 'Sai'}]</span></div>`;
+                            }).join('') + `</div>`;
+                    }
+                    const solHtml = hasSol ? `<div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;font-size:12px;color:#78350f"><b>💡 Lời giải:</b> ${fmtRich(d.solution)}</div>` : '';
                     return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px">
                             <span style="font-weight:900;font-size:12.5px;color:#0f172a">Câu ${idx + 1} <span style="font-weight:700;color:#0284c7">(${badge})</span></span>
                             <div style="display:flex;align-items:center;gap:6px">
                                 <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1">ĐA: ${_escHtml(ans)}</span>
                                 <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;${hasSol ? 'background:#dcfce7;color:#15803d' : 'background:#fef3c7;color:#b45309'}">${hasSol ? '✓ Có lời giải' : 'Chưa có lời giải'}</span>
                             </div>
                         </div>
-                        <div style="font-size:12.5px;color:#334155;line-height:1.4">${_escHtml(txt || '(Câu hỏi có công thức/hình ảnh)')}${txt.length >= 140 ? '...' : ''}</div>
+                        <div style="font-size:13px;color:#0f172a;line-height:1.5">${fmtRich(d.text || '')}</div>
+                        ${optsHtml}${solHtml}
                     </div>`;
                 }).join('');
+            };
+
+            const buildTopicFromDrafts = () => {
+                const subtitle = titleEl.value.trim() || `ĐỀ MỚI ${savedTopics.length + 1}`;
+                const subject = subjSel.value || defSubj;
+                const grade = ov.querySelector('#cm-qw-grade').value || defGrade;
+                const timeLimit = parseInt(ov.querySelector('#cm-qw-time').value || '50', 10) || 50;
+                const fid = folderSel.value || null;
+                const orderedDrafts = normalizeDraftGroups(sortDraftsByType(parsedDrafts.map(d => ensureDraftShape(d))));
+                const newQuestionsData = orderedDrafts.map((draft, i) => {
+                    const t = qType(draft);
+                    const qText = (draft.text || '').trim();
+                    if (t === 'tf') {
+                        return {
+                            id: i + 1, type: 'tf', text: qText || `Câu hỏi ${i + 1}?`,
+                            options: [0, 1, 2, 3].map(j => ({ letter: 'abcd'[j], text: (draft.options[j]?.text || '').trim() || '...' })),
+                            tfAnswers: [0, 1, 2, 3].map(j => Boolean(draft.tf[j])),
+                            ...solFieldsFromDraft(draft, 'tf'), ...groupFieldsFromDraft(draft), ...levelFieldsFromDraft(draft),
+                            ...(draft.tfPts && draft.tfPts.some(v => _num(v) > 0) ? { tfPts: draft.tfPts.slice(0, 4).map(_num) } : {}),
+                            correct: null
+                        };
+                    }
+                    if (t === 'sa') {
+                        return {
+                            id: i + 1, type: 'sa', text: qText || `Câu hỏi ${i + 1}?`, options: [],
+                            shortAnswer: String(draft.answer || '').trim(),
+                            ...solFieldsFromDraft(draft, 'sa'), ...groupFieldsFromDraft(draft), ...levelFieldsFromDraft(draft),
+                            ...(_num(draft.pts) > 0 ? { pts: _num(draft.pts) } : {}),
+                            correct: null
+                        };
+                    }
+                    if (t === 'tl') {
+                        return {
+                            id: i + 1, type: 'tl', text: qText || `Câu hỏi tự luận ${i + 1}?`, options: [],
+                            ...solFieldsFromDraft(draft, 'tl'), ...groupFieldsFromDraft(draft), ...levelFieldsFromDraft(draft),
+                            ...(_num(draft.pts) > 0 ? { pts: _num(draft.pts) } : { pts: 1.0 }),
+                            detectedByStyle: true, correct: null
+                        };
+                    }
+                    const correctIndex = draft.correctIndex || 0;
+                    const optTexts = [0, 1, 2, 3].map(j => (draft.options[j]?.text || '').trim() || '...');
+                    return {
+                        id: i + 1, type: 'mc', text: qText || ((draft.gm || draft.en || subject === 'Tiếng Anh') ? '' : `Câu hỏi ${i + 1}?`),
+                        options: optTexts.map((tx, j) => ({ letter: 'ABCD'[j], text: tx })),
+                        ...solFieldsFromDraft(draft, 'mc'), ...groupFieldsFromDraft(draft), ...levelFieldsFromDraft(draft),
+                        ...(_num(draft.pts) > 0 ? { pts: _num(draft.pts) } : {}),
+                        correct: 'ABCD'[correctIndex]
+                    };
+                });
+                const nowTs = Date.now();
+                const newTopicId = 'topic_' + nowTs + '_' + Math.random().toString(36).substring(2, 7);
+                const pattern = normalizePatternGrid(activeSlotPattern);
+                const gridChars = buildDeterministicGridChars(activePalette, pattern);
+                return {
+                    id: newTopicId,
+                    title: `${newQuestionsData.length} CÂU HỎI TRẮC NGHIỆM`,
+                    subtitle, subject, grade,
+                    secretMessage: 'BIẾT ƠN THẦY CÔ',
+                    timeLimit,
+                    presetKey: currentPresetKey || 'default',
+                    isCustomMatrixEdited: false,
+                    matrixConfig: { palette: JSON.parse(JSON.stringify(activePalette)), pattern: [...pattern], gridChars: [...gridChars] },
+                    questions: newQuestionsData,
+                    isPublished: false,
+                    folderId: fid,
+                    date: new Date().toLocaleDateString('vi-VN'),
+                    updatedAt: nowTs
+                };
+            };
+
+            viewBtn.onclick = () => {
+                if (!parsedDrafts.length) return;
+                const tempTopic = buildTopicFromDrafts();
+                const cmModal = document.getElementById('class-manager-modal');
+                ov.style.display = 'none';
+                if (cmModal) cmModal.classList.add('hidden');
+                window._cmReturnFromPreview = () => {
+                    if (cmModal) cmModal.classList.remove('hidden');
+                    ov.style.display = 'flex';
+                };
+                applyTopic(tempTopic);
             };
 
             const handleFile = async (file) => {
