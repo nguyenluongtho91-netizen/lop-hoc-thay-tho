@@ -24256,7 +24256,8 @@ function parseExamRichLines(richLines) {
                         <label class="text-xs font-black text-slate-600">Đổi giờ bắt đầu: <input type="datetime-local" value="${cmTsToInput(a.startAt)}" onchange="cmSetStart('${a.id}', this.value)" class="cm-inp" style="padding:3px 8px"></label>
                         <label class="text-xs font-black text-slate-600">Đổi hạn: <input type="datetime-local" value="${cmTsToInput(a.dueAt)}" onchange="cmSetDue('${a.id}', this.value)" class="cm-inp" style="padding:3px 8px"></label>
                         ${t ? `<button type="button" onclick="exportStudentLink('${t.id}')" class="cm-btn bg-sky-50 text-sky-700 border-sky-300">🔗 Link / QR</button>
-                        <button type="button" onclick="openResultsModal('${t.id}')" class="cm-btn bg-indigo-50 text-indigo-700 border-indigo-300">📋 Kết quả chi tiết</button>` : ''}
+                        <button type="button" onclick="openResultsModal('${t.id}')" class="cm-btn bg-indigo-50 text-indigo-700 border-indigo-300">📋 Kết quả chi tiết</button>
+                        <button type="button" onclick="cmAiSolveAssignedTopic('${a.id}', this)" class="cm-btn bg-violet-50 text-violet-700 border-violet-300" title="Dùng AI tạo đáp án và lời giải chi tiết cho các câu còn thiếu trong đề này">✨ Giải chi tiết AI</button>` : ''}
                         <button type="button" onclick="cmCopyAssignZaloReport('${cls.id}','${a.id}')" class="cm-btn bg-emerald-50 text-emerald-700 border-emerald-300" title="Sao chép danh sách Đã nộp & Chưa nộp gửi nhóm Zalo phụ huynh">📋 Báo cáo Zalo</button>
                         <button type="button" onclick="cmExportAssignCsv('${cls.id}','${a.id}')" class="cm-btn bg-slate-100 text-slate-700 border-slate-300" title="Tải file danh sách Đã nộp & Chưa nộp (Excel)">📊 Tải DS</button>
                         <button type="button" onclick="window.PdfDrop && PdfDrop.openManager({classId:'${cls.id}',title:${JSON.stringify(cmTopicTitle(a))},subject:${JSON.stringify(mt.sj || cls.subject || '')},deadline:${a.dueAt || 0}})" class="cm-btn bg-rose-50 text-rose-700 border-rose-300" style="background:#fff1f2;color:#be123c;border-color:#fecdd3" title="Tạo link thu phiếu giấy/ảnh chụp cho đề này">📄 Thu bài giấy</button>
@@ -24373,6 +24374,109 @@ function parseExamRichLines(richLines) {
             cmSave(); cmRender();
         }
 
+        async function cmAiSolveItems(items, subject, onProgress) {
+            const keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
+            const model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
+            const candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+            const results = [];
+            for (let qi = 0; qi < items.length; qi += 5) {
+                const batch = items.slice(qi, qi + 5);
+                if (onProgress) onProgress(Math.min(qi + 5, items.length), items.length);
+                const prompt = `Bạn là giáo viên ${subject || 'Toán/Hóa'} THPT xuất sắc, chấm thi chuẩn BGD-ĐT 2018. Hãy giải CHI TIẾT, CHÍNH XÁC, CẨN THẬN từng bước cho học sinh.\n` +
+                    'QUY TẮC BẮT BUỘC VỀ TRÌNH BÀY:\n' +
+                    '1. Mọi phân số và phép tính đặt trong $...$ bằng LaTeX \\frac{a}{b}. KHÔNG viết phân số thô dạng a/b.\n' +
+                    '2. Viết đúng công thức toán/hóa, chỉ số, số mũ trong $...$.\n' +
+                    '3. Ngắt dòng, ngắt ý rõ ràng bằng \\n giữa từng bước:\n- Bước 1: ...\n- Bước 2: ...\n→ Chọn A (hoặc → Đáp án: ...)\n' +
+                    '4. Với câu type="tf" (Đúng/Sai 4 ý a,b,c,d), trả mảng "tfSol" gồm đúng 4 giải thích cụ thể và "correctAnswer" là mảng 4 boolean [true,false,...].\n' +
+                    '5. Nếu currentAnswer sai hoặc thiếu, sửa lại correctAnswer cho đúng.\n' +
+                    'Câu hỏi:\n' + JSON.stringify(batch) + '\n' +
+                    'Trả về DUY NHẤT mảng JSON:\n[{"id": 1, "correctAnswer": "A/B/C/D hoặc [true,false,...] hoặc số", "solution": "- Bước 1: ...\\n→ Chọn A.", "tfSol": ["ý a...", "ý b...", "ý c...", "ý d..."]}]';
+                let aiArr = null;
+                for (let ci = 0; ci < candidates.length && !aiArr; ci++) {
+                    for (let ki = 0; ki < keys.length && !aiArr; ki++) {
+                        try {
+                            const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + candidates[ci] + ':generateContent?key=' + keys[ki], {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
+                            });
+                            if (!resp.ok) continue;
+                            const data = await resp.json();
+                            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (txt) {
+                                const parsed = JSON.parse(txt.replace(/^```json\s*|\s*```$/g, '').trim());
+                                if (Array.isArray(parsed)) aiArr = parsed;
+                            }
+                        } catch (e) {}
+                    }
+                }
+                if (aiArr) results.push(...aiArr);
+            }
+            return results;
+        }
+
+        async function cmAiSolveAssignedTopic(aid, btn) {
+            const cls = cmGetClass(cmClassId);
+            const a = cls && (cls.assignments || []).find(x => x.id === aid);
+            const t = a && cmTopicOf(a);
+            if (!t || !Array.isArray(t.questions) || !t.questions.length) return;
+            if (typeof getAIApiKey !== 'function' || !getAIApiKey()) {
+                if (typeof openAISettingsModal === 'function') openAISettingsModal(() => cmAiSolveAssignedTopic(aid, btn));
+                else showAppToast('Vui lòng cài đặt Gemini API Key trước.', 'error');
+                return;
+            }
+            const needQs = t.questions.filter(q => {
+                if (!q) return false;
+                const noSol = !q.solution || String(q.solution).trim().length < 15;
+                const noTfSol = q.type === 'tf' && (!Array.isArray(q.tfSol) || !q.tfSol.some(Boolean));
+                return noSol || noTfSol;
+            });
+            if (!needQs.length) {
+                showAppToast('Tất cả câu hỏi trong đề này đã có lời giải chi tiết!', 'info');
+                return;
+            }
+            if (btn) btn.disabled = true;
+            const items = needQs.map(q => ({
+                id: q.id,
+                type: q.type || 'mc',
+                text: q.text || '',
+                options: (q.options || []).map(o => o.text || ''),
+                currentAnswer: q.type === 'mc' ? (q.correct || '') : (q.type === 'tf' ? (q.tfAnswers || []) : (q.shortAnswer || ''))
+            }));
+            try {
+                const solved = await cmAiSolveItems(items, t.subject || cls.subject || 'Toán/Hóa', (done, total) => {
+                    if (btn) btn.textContent = `⏳ AI giải ${done}/${total}...`;
+                });
+                let okCount = 0;
+                solved.forEach(res => {
+                    const q = t.questions.find(qq => qq && Number(qq.id) === Number(res.id));
+                    if (!q) return;
+                    if (res.solution && String(res.solution).trim()) { q.solution = String(res.solution).trim(); okCount++; }
+                    if (q.type === 'tf' && Array.isArray(res.tfSol) && res.tfSol.length === 4) {
+                        q.tfSol = res.tfSol.map(s => String(s || '').trim());
+                    }
+                    if (q.type === 'mc' && typeof res.correctAnswer === 'string' && /^[ABCD]$/i.test(res.correctAnswer.trim())) {
+                        q.correct = res.correctAnswer.trim().toUpperCase();
+                    } else if (q.type === 'tf' && Array.isArray(res.correctAnswer) && res.correctAnswer.length === 4) {
+                        q.tfAnswers = res.correctAnswer.map(Boolean);
+                    } else if (q.type === 'sa' && res.correctAnswer != null && String(res.correctAnswer).trim() !== '') {
+                        q.shortAnswer = String(res.correctAnswer).trim();
+                    }
+                });
+                if (okCount > 0) {
+                    t.updatedAt = Date.now();
+                    markTopicLocallyModified(t.id);
+                    saveToStorage();
+                    renderLibraryList();
+                }
+                showAppToast(`✅ Đã tạo đáp án & lời giải chi tiết cho ${okCount} câu!`, 'success');
+            } catch (err) {
+                showAppToast('Lỗi khi gọi AI: ' + ((err && err.message) || err), 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '✨ Giải chi tiết AI'; }
+            }
+        }
+
         // ---------- Ra đề & Đưa tài liệu lên nhanh ngay trong tab Giao đề ----------
         function cmOpenQuickNewEditor(cid) {
             const cls = cmGetClass(cid);
@@ -24470,9 +24574,12 @@ function parseExamRichLines(richLines) {
                             <label class="inline-flex items-center gap-1.5 text-xs font-black text-sky-800 cursor-pointer"><input id="cm-qw-dl" type="checkbox" class="w-4 h-4 accent-sky-600"><span>⬇️ Cho phép HS tải đề</span></label>
                         </div>
                     </div>
-                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
-                        <button type="button" id="cm-qw-edit-btn" class="cm-btn bg-white text-slate-700 border-slate-300" disabled>✏️ Mở sửa câu hỏi</button>
-                        <button type="button" id="cm-qw-go-btn" class="cm-btn bg-teal-600 text-white border-teal-700" disabled>🚀 Tạo đề &amp; Giao ngay cho lớp</button>
+                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" id="cm-qw-ai-btn" class="cm-btn bg-violet-600 text-white border-violet-700 hover:bg-violet-700" disabled>✨ Tạo đáp án &amp; lời giải AI</button>
+                        <div class="flex flex-wrap items-center gap-2 ml-auto">
+                            <button type="button" id="cm-qw-edit-btn" class="cm-btn bg-white text-slate-700 border-slate-300" disabled>✏️ Mở sửa câu hỏi</button>
+                            <button type="button" id="cm-qw-go-btn" class="cm-btn bg-teal-600 text-white border-teal-700" disabled>🚀 Tạo đề &amp; Giao ngay cho lớp</button>
+                        </div>
                     </div>
                 </div>`;
             document.body.appendChild(ov);
@@ -24490,6 +24597,7 @@ function parseExamRichLines(richLines) {
             const statusEl = ov.querySelector('#cm-qw-file-status');
             const sumEl = ov.querySelector('#cm-qw-summary');
             const titleEl = ov.querySelector('#cm-qw-title');
+            const aiBtn = ov.querySelector('#cm-qw-ai-btn');
             const editBtn = ov.querySelector('#cm-qw-edit-btn');
             const goBtn = ov.querySelector('#cm-qw-go-btn');
 
@@ -24501,6 +24609,7 @@ function parseExamRichLines(richLines) {
                 }
                 statusEl.textContent = `⏳ Đang đọc "${file.name}" và giải mã công thức...`;
                 sumEl.classList.add('hidden');
+                aiBtn.disabled = true;
                 editBtn.disabled = true;
                 goBtn.disabled = true;
                 try {
@@ -24525,13 +24634,83 @@ function parseExamRichLines(richLines) {
                     if (cnt.tf) parts.push(`Phần II (Đ/S): ${cnt.tf}`);
                     if (cnt.sa) parts.push(`Phần III (TLN): ${cnt.sa}`);
                     if (cnt.tl) parts.push(`Tự luận: ${cnt.tl}`);
+                    const solCnt = parsedDrafts.filter(d => String(d.solution || '').trim().length >= 15).length;
                     statusEl.textContent = `✅ Đã nạp: ${file.name} (${parsedDrafts.length} câu)`;
-                    sumEl.innerHTML = `📊 Nhận diện <b>${parsedDrafts.length} câu</b> (${parts.join(' • ')})` + (parsedMathCount ? ` • Đã giải mã <b>${parsedMathCount} công thức MathType/OMML</b>` : '');
+                    sumEl.innerHTML = `📊 Nhận diện <b>${parsedDrafts.length} câu</b> (${parts.join(' • ')})` +
+                        (parsedMathCount ? ` • Đã giải mã <b>${parsedMathCount} công thức MathType/OMML</b>` : '') +
+                        `<div class="mt-1 ${solCnt < parsedDrafts.length ? 'text-amber-800' : 'text-emerald-800'}">📝 Lời giải chi tiết: <b>${solCnt}/${parsedDrafts.length}</b> câu` +
+                        (solCnt < parsedDrafts.length ? ' — Bấm <b>✨ Tạo đáp án &amp; lời giải AI</b> bên dưới để AI giải tự động.' : '') + `</div>`;
                     sumEl.classList.remove('hidden');
+                    aiBtn.disabled = false;
                     editBtn.disabled = false;
                     goBtn.disabled = false;
                 } catch (err) {
                     statusEl.textContent = `❌ Lỗi đọc file: ${(err && err.message) || err}`;
+                }
+            };
+
+            aiBtn.onclick = async () => {
+                if (!parsedDrafts.length) return;
+                if (typeof getAIApiKey !== 'function' || !getAIApiKey()) {
+                    if (typeof openAISettingsModal === 'function') {
+                        openAISettingsModal(() => aiBtn.click());
+                    } else {
+                        showAppToast('Vui lòng cài đặt Gemini API Key trước.', 'error');
+                    }
+                    return;
+                }
+                const needIdxs = [];
+                parsedDrafts.forEach((d, idx) => {
+                    const t = qType(d);
+                    const noSol = !d.solution || String(d.solution).trim().length < 15;
+                    const noTfSol = t === 'tf' && (!Array.isArray(d.tfSol) || !d.tfSol.some(Boolean));
+                    if (noSol || noTfSol) needIdxs.push(idx);
+                });
+                if (!needIdxs.length) {
+                    showAppToast('Tất cả câu hỏi đã có lời giải chi tiết!', 'info');
+                    return;
+                }
+                aiBtn.disabled = true;
+                editBtn.disabled = true;
+                goBtn.disabled = true;
+                const subj = subjSel.value || defSubj;
+                const items = needIdxs.map(idx => {
+                    const d = parsedDrafts[idx];
+                    const t = qType(d);
+                    const curAns = t === 'mc' ? 'ABCD'[d.correctIndex || 0] : (t === 'tf' ? (d.tf || [false, false, false, false]) : (d.answer || ''));
+                    return { id: idx + 1, type: t, text: d.text || '', options: (d.options || []).map(o => o?.text || ''), currentAnswer: curAns };
+                });
+                try {
+                    const solved = await cmAiSolveItems(items, subj, (done, total) => {
+                        aiBtn.textContent = `⏳ AI đang giải ${done}/${total} câu...`;
+                    });
+                    let okCount = 0;
+                    solved.forEach(res => {
+                        const d = parsedDrafts[Number(res.id) - 1];
+                        if (!d) return;
+                        const t = qType(d);
+                        if (res.solution && String(res.solution).trim()) { d.solution = String(res.solution).trim(); okCount++; }
+                        if (t === 'tf' && Array.isArray(res.tfSol) && res.tfSol.length === 4) {
+                            d.tfSol = res.tfSol.map(s => String(s || '').trim());
+                        }
+                        if (t === 'mc' && typeof res.correctAnswer === 'string' && /^[ABCD]$/i.test(res.correctAnswer.trim())) {
+                            d.correctIndex = 'ABCD'.indexOf(res.correctAnswer.trim().toUpperCase());
+                        } else if (t === 'tf' && Array.isArray(res.correctAnswer) && res.correctAnswer.length === 4) {
+                            d.tf = res.correctAnswer.map(Boolean);
+                        } else if (t === 'sa' && res.correctAnswer != null && String(res.correctAnswer).trim() !== '') {
+                            d.answer = String(res.correctAnswer).trim();
+                        }
+                    });
+                    const solCnt = parsedDrafts.filter(d => String(d.solution || '').trim().length >= 15).length;
+                    sumEl.innerHTML = `✅ <b>AI đã tạo đáp án &amp; lời giải chi tiết cho ${okCount} câu!</b> (Tổng có lời giải: <b>${solCnt}/${parsedDrafts.length}</b> câu). Thầy có thể bấm <b>🚀 Tạo đề &amp; Giao ngay cho lớp</b> hoặc <b>✏️ Mở sửa câu hỏi</b> để kiểm tra lại.`;
+                    showAppToast(`✅ Đã tạo đáp án & lời giải chi tiết cho ${okCount} câu!`, 'success');
+                } catch (err) {
+                    showAppToast('Lỗi khi gọi AI: ' + ((err && err.message) || err), 'error');
+                } finally {
+                    aiBtn.textContent = '✨ Tạo đáp án & lời giải AI';
+                    aiBtn.disabled = false;
+                    editBtn.disabled = false;
+                    goBtn.disabled = false;
                 }
             };
 
