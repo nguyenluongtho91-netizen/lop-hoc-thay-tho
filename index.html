@@ -24416,11 +24416,26 @@ function parseExamRichLines(richLines) {
 
         async function cmAiSolveItems(items, subject, onProgress) {
             const keys = (typeof getAIApiKeys === 'function') ? getAIApiKeys() : [getAIApiKey()];
-            const model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-2.5-flash';
-            const candidates = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+            if (!keys.length || !keys[0]) throw new Error('Chưa có Gemini API Key. Hãy vào Cài đặt AI để nhập Key.');
+            const model = (typeof getAIModel === 'function') ? getAIModel() : 'gemini-3.5-flash-lite';
+            const candidates = [model, 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash']
+                .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+            const cleanTextForAI = (s) => String(s || '')
+                .replace(/<img[^>]*>/gi, ' [hình ảnh] ')
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .slice(0, 1200);
+            const sleepMs = ms => new Promise(r => setTimeout(r, ms));
             const results = [];
             for (let qi = 0; qi < items.length; qi += 5) {
-                const batch = items.slice(qi, qi + 5);
+                const batch = items.slice(qi, qi + 5).map(it => ({
+                    id: it.id,
+                    type: it.type,
+                    text: cleanTextForAI(it.text),
+                    options: (it.options || []).map(o => cleanTextForAI(o)),
+                    currentAnswer: it.currentAnswer
+                }));
                 if (onProgress) onProgress(Math.min(qi + 5, items.length), items.length);
                 const prompt = `Bạn là giáo viên ${subject || 'Toán/Hóa'} THPT xuất sắc, chấm thi chuẩn BGD-ĐT 2018. Hãy giải CHI TIẾT, CHÍNH XÁC, CẨN THẬN từng bước cho học sinh.\n` +
                     'QUY TẮC BẮT BUỘC VỀ TRÌNH BÀY:\n' +
@@ -24431,26 +24446,51 @@ function parseExamRichLines(richLines) {
                     '5. Nếu currentAnswer sai hoặc thiếu, sửa lại correctAnswer cho đúng.\n' +
                     'Câu hỏi:\n' + JSON.stringify(batch) + '\n' +
                     'Trả về DUY NHẤT mảng JSON:\n[{"id": 1, "correctAnswer": "A/B/C/D hoặc [true,false,...] hoặc số", "solution": "- Bước 1: ...\\n→ Chọn A.", "tfSol": ["ý a...", "ý b...", "ý c...", "ý d..."]}]';
-                let aiArr = null;
-                for (let ci = 0; ci < candidates.length && !aiArr; ci++) {
-                    for (let ki = 0; ki < keys.length && !aiArr; ki++) {
+                let aiArr = null, lastErr = '';
+                outer:
+                for (let ci = 0; ci < candidates.length; ci++) {
+                    for (let attempt = 0; attempt < Math.max(2, keys.length + 1); attempt++) {
+                        const key = keys[(window.__aiKeyRot = ((window.__aiKeyRot || 0) + 1)) % keys.length];
                         try {
-                            const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + candidates[ci] + ':generateContent?key=' + keys[ki], {
+                            const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + candidates[ci] + ':generateContent?key=' + key, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
                             });
-                            if (!resp.ok) continue;
-                            const data = await resp.json();
-                            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                            if (txt) {
-                                const parsed = JSON.parse(txt.replace(/^```json\s*|\s*```$/g, '').trim());
-                                if (Array.isArray(parsed)) aiArr = parsed;
+                            if (!resp.ok) {
+                                const errData = await resp.json().catch(() => ({}));
+                                lastErr = errData?.error?.message || `HTTP ${resp.status}`;
+                                if (resp.status === 429) {
+                                    if (keys.length <= 1 || attempt >= keys.length - 1) await sleepMs(3000 * (attempt + 1));
+                                    continue;
+                                }
+                                break;
                             }
-                        } catch (e) {}
+                            const data = await resp.json();
+                            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                            if (txt) {
+                                const cleaned = txt.replace(/^```json\s*|\s*```$/g, '').trim();
+                                let parsed = null;
+                                try { parsed = JSON.parse(cleaned); }
+                                catch (e1) {
+                                    const m = cleaned.match(/\[[\s\S]*\]/);
+                                    if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) {} }
+                                }
+                                if (Array.isArray(parsed) && parsed.length) {
+                                    aiArr = parsed;
+                                    break outer;
+                                }
+                            }
+                            lastErr = 'AI trả về định dạng không đọc được.';
+                        } catch (e) {
+                            lastErr = (e && e.message) || String(e);
+                        }
                     }
                 }
-                if (aiArr) results.push(...aiArr);
+                if (!aiArr) {
+                    throw new Error(lastErr || 'Không kết nối được Gemini AI. Thầy hãy kiểm tra lại API Key trong mục Cài đặt AI.');
+                }
+                results.push(...aiArr);
             }
             return results;
         }
@@ -24571,8 +24611,8 @@ function parseExamRichLines(richLines) {
                     </div>
                     <button type="button" id="cm-qw-close" style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:8px 16px;font-weight:900;font-size:13px;cursor:pointer;flex-shrink:0">✕ Đóng</button>
                 </div>
-                <div style="flex:1;overflow-y:auto;padding:20px 24px">
-                    <div style="max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px;align-items:start">
+                <div style="flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 20px;box-sizing:border-box">
+                    <div style="max-width:1440px;width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start;box-sizing:border-box">
                         <!-- CỘT TRÁI: NẠP FILE WORD & XEM TRƯỚC CÂU HỎI -->
                         <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
                             <div style="background:#fff;border:1.5px solid #bae6fd;border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(2,132,199,.06)">
@@ -24597,51 +24637,51 @@ function parseExamRichLines(richLines) {
                         </div>
                         <!-- CỘT PHẢI: THÔNG TIN ĐỀ & CẤU HÌNH GIAO BÀI -->
                         <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-                            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,.04)">
-                                <div style="font-weight:900;font-size:13.5px;color:#0f766e;text-transform:uppercase;margin-bottom:14px">2️⃣ Thông tin đề thi &amp; lưu trữ</div>
-                                <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px">
-                                    <div style="grid-column:span 8 / span 8">
+                            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(15,23,42,.04);box-sizing:border-box;min-width:0">
+                                <div style="font-weight:900;font-size:13.5px;color:#0f766e;text-transform:uppercase;margin-bottom:12px">2️⃣ Thông tin đề thi &amp; lưu trữ</div>
+                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+                                    <div style="grid-column:1 / -1;min-width:0">
                                         <label style="${lblCls}">Tên đề thi *</label>
                                         <input id="cm-qw-title" type="text" placeholder="VD: Đề kiểm tra Chương 1" style="${inpCls}">
                                     </div>
-                                    <div style="grid-column:span 4 / span 4">
+                                    <div style="min-width:0">
                                         <label style="${lblCls}">Thời gian (phút)</label>
                                         <input id="cm-qw-time" type="number" min="5" max="180" value="50" style="${inpCls}">
                                     </div>
-                                    <div style="grid-column:span 4 / span 4">
+                                    <div style="min-width:0">
                                         <label style="${lblCls}">Môn học</label>
                                         <select id="cm-qw-subj" style="${inpCls}">${subjects.map(s => `<option value="${_escHtml(s)}"${s === defSubj ? ' selected' : ''}>${_escHtml(s)}</option>`).join('')}</select>
                                     </div>
-                                    <div style="grid-column:span 4 / span 4">
+                                    <div style="min-width:0">
                                         <label style="${lblCls}">Khối lớp</label>
                                         <select id="cm-qw-grade" style="${inpCls}">${grades.map(g => `<option value="${_escHtml(g)}"${g === defGrade ? ' selected' : ''}>${_escHtml(g)}</option>`).join('')}</select>
                                     </div>
-                                    <div style="grid-column:span 4 / span 4">
+                                    <div style="grid-column:1 / -1;min-width:0">
                                         <label style="${lblCls}">Thư mục Thư viện</label>
                                         <select id="cm-qw-folder" style="${inpCls}">${folderOptsForSubj(defSubj)}</select>
                                     </div>
                                 </div>
                             </div>
-                            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:20px;box-shadow:0 4px 16px rgba(15,23,42,.04)">
-                                <div style="font-weight:900;font-size:13.5px;color:#1d4ed8;text-transform:uppercase;margin-bottom:14px">3️⃣ Cấu hình giao bài &amp; bảo mật thi</div>
-                                <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px">
-                                    <div style="grid-column:span 6 / span 6">
+                            <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(15,23,42,.04);box-sizing:border-box;min-width:0">
+                                <div style="font-weight:900;font-size:13.5px;color:#1d4ed8;text-transform:uppercase;margin-bottom:12px">3️⃣ Cấu hình giao bài &amp; bảo mật thi</div>
+                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+                                    <div style="min-width:0">
                                         <label style="${lblCls}">Thời gian bắt đầu</label>
                                         <input id="cm-qw-start" type="datetime-local" value="${cmTsToInput(Date.now())}" style="${inpCls}">
                                     </div>
-                                    <div style="grid-column:span 6 / span 6">
+                                    <div style="min-width:0">
                                         <label style="${lblCls}">Kết thúc / Hạn nộp</label>
                                         <input id="cm-qw-due" type="datetime-local" value="${defDue}" style="${inpCls}">
                                     </div>
-                                    <div style="grid-column:span 7 / span 7">
+                                    <div style="min-width:0">
                                         <label style="${lblCls}">Chế độ xem điểm &amp; đáp án</label>
                                         <select id="cm-qw-rm" style="${inpCls}"><option value="instant">👁️ Biết điểm &amp; đáp án ngay</option><option value="score_only">📊 Chỉ biết điểm (ẩn ĐA đến hết hạn)</option><option value="after_due">🔒 Ẩn cả điểm &amp; ĐA đến hết hạn</option></select>
                                     </div>
-                                    <div style="grid-column:span 5 / span 5">
+                                    <div style="min-width:0">
                                         <label style="${lblCls}">Số lần làm bài</label>
                                         <select id="cm-qw-ma" style="${inpCls}"><option value="0">♾️ Không giới hạn</option><option value="1">1️⃣ Chỉ 1 lần</option><option value="2">2️⃣ Tối đa 2 lần</option><option value="3">3️⃣ Tối đa 3 lần</option></select>
                                     </div>
-                                    <div style="grid-column:span 12 / span 12">
+                                    <div style="grid-column:1 / -1;min-width:0">
                                         <label style="${lblCls}">Lời nhắn cho học sinh (tuỳ chọn)</label>
                                         <input id="cm-qw-note" type="text" placeholder="VD: Các em làm nghiêm túc trước tiết học sau nhé!" style="${inpCls}">
                                     </div>
