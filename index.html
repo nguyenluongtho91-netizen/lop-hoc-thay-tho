@@ -20884,7 +20884,17 @@ function parseExamRichLines(richLines) {
             renderLibraryList();
             closeEditor();
             applyTopic(newTopic);
-            if (window._pendingExamPractice && typeof window._autoAttachExamPractice === 'function') {
+            if (window._cmReturnAfterSaveClassId) {
+                const retCid = window._cmReturnAfterSaveClassId;
+                window._cmReturnAfterSaveClassId = null;
+                window._cmPreselectTopicId = newTopic.id;
+                if (typeof cmGetClass === 'function' && cmGetClass(retCid)) {
+                    cmClassId = retCid;
+                    cmTab = 'assign';
+                    cmRender();
+                    showAppToast(`✅ Đã lưu đề "${subtitle}"! Chọn thời gian rồi bấm "Giao" cho lớp.`, 'success');
+                }
+            } else if (window._pendingExamPractice && typeof window._autoAttachExamPractice === 'function') {
                 window._autoAttachExamPractice(newTopic);
             } else {
                 showModal('Thành công', `Đã lưu chủ đề "${subtitle}" vào Thư viện! (Tổng cộng: ${savedTopics.length} chủ đề).`, 'success');
@@ -24174,7 +24184,7 @@ function parseExamRichLines(richLines) {
             const assignedIds = new Set(cls.assignments.map(a => a.topicId));
             const subjects = getLibSubjects();
             const filt = cmAssignSubj === null ? (cls.subject || '') : cmAssignSubj;   // '' = tất cả môn
-            const optOf = t => `<option value="${t.id}">${_escHtml(t.subtitle)} (${_escHtml(t.grade || '')} • ${(t.questions || []).length} câu${assignedIds.has(t.id) ? ' • đã giao' : ''})</option>`;
+            const optOf = t => `<option value="${t.id}"${window._cmPreselectTopicId === t.id ? ' selected' : ''}>${_escHtml(t.subtitle)} (${_escHtml(t.grade || '')} • ${(t.questions || []).length} câu${assignedIds.has(t.id) ? ' • đã giao' : ''})</option>`;
             const shownSubj = filt ? subjects.filter(x => x === filt) : subjects;
             const used = new Set();
             let opts = '';
@@ -24195,7 +24205,19 @@ function parseExamRichLines(richLines) {
             if (rest.length) opts += `<optgroup label="Khác">${rest.map(optOf).join('')}</optgroup>`;
             const subjOpts = `<option value="">Tất cả môn</option>` + subjects.map(x => `<option value="${_escHtml(x)}"${x === filt ? ' selected' : ''}>${_escHtml(x)}</option>`).join('');
             const defDue = cmTsToInput(Date.now() + 7 * 86400000);
-            const form = savedTopics.length ? `<div class="cm-card p-4 mb-4">
+            const quickBar = `<div class="cm-card p-3.5 mb-3" style="background:linear-gradient(135deg,#f0fdfa 0%,#eff6ff 100%);border:1.5px solid #99f6e4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="text-xs font-black text-teal-900 uppercase tracking-wide">⚡ Ra đề &amp; Đưa tài liệu lên nhanh cho ${_escHtml(cmFormatClassName(cls.name))}</div>
+                        <span class="text-[11px] font-bold text-slate-500">Tạo đề mới từ Word / Ngân hàng hoặc đăng tài liệu ngay tại đây</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" onclick="cmOpenQuickWordModal('${cls.id}')" class="cm-btn bg-sky-600 text-white border-sky-700 hover:bg-sky-700 flex items-center justify-center gap-1.5 py-2.5 text-xs">📄 Tạo đề từ Word &amp; Giao</button>
+                        <button type="button" onclick="cmOpenQuickNewEditor('${cls.id}')" class="cm-btn bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700 flex items-center justify-center gap-1.5 py-2.5 text-xs">✍️ Soạn đề mới / Ngân hàng</button>
+                        <button type="button" onclick="cmOpenQuickDocModal('${cls.id}')" class="cm-btn bg-indigo-600 text-white border-indigo-700 hover:bg-indigo-700 flex items-center justify-center gap-1.5 py-2.5 text-xs">📤 Đưa tài liệu lên (PDF/Link)</button>
+                        <button type="button" onclick="if (window.DocPrint) DocPrint.open({subject:${JSON.stringify(cls.subject || '')},grade:${JSON.stringify(cls.grade || '')}})" class="cm-btn bg-white text-teal-800 border-teal-300 hover:bg-teal-50 flex items-center justify-center gap-1.5 py-2.5 text-xs">📖 Mở Tủ tài liệu</button>
+                    </div>
+                </div>`;
+            const form = quickBar + (savedTopics.length ? `<div class="cm-card p-4 mb-4">
                     <div class="text-sm font-black text-teal-800 uppercase mb-2">📤 Giao đề thi cho ${_escHtml(cmFormatClassName(cls.name))}${cls.subject ? ' • ' + _escHtml(cls.subject) : ''}</div>
                     <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
                         <div class="md:col-span-3"><label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Môn học</label><select class="cm-inp w-full cursor-pointer" onchange="cmSetAssignSubj(this.value)">${subjOpts}</select></div>
@@ -24210,7 +24232,7 @@ function parseExamRichLines(richLines) {
                         <label class="inline-flex items-center gap-1.5 text-xs font-black text-sky-800 cursor-pointer"><input id="cm-assign-dl" type="checkbox" class="w-4 h-4 accent-sky-600"><span>⬇️ Cho phép HS tải đề</span></label>
                     </div>
                     <p class="text-xs font-bold text-slate-500 mt-1.5">Sau khi giao, bấm “🔗 Link / QR” để lấy đường dẫn gửi cho học sinh (Zalo, nhóm lớp...).</p>
-                </div>` : `<div class="cm-card p-6 text-center mb-4 text-sm font-bold text-slate-500">Thư viện chưa có đề thi. Hãy vào <b>THƯ VIỆN → + Tạo đề thi / Tạo chủ đề mới</b> để soạn đề trước.</div>`;
+                </div>` : `<div class="cm-card p-6 text-center mb-4 text-sm font-bold text-slate-500">Thư viện chưa có đề thi. Hãy vào <b>THƯ VIỆN → + Tạo đề thi / Tạo chủ đề mới</b> để soạn đề trước.</div>`);
             const now = Date.now();
             const card = a => {
                 const t = cmTopicOf(a), mt = t ? cmTopicPath(t) : { sj: a.sj || '', g: a.g || '', fp: a.fp || '' };
@@ -24347,7 +24369,448 @@ function parseExamRichLines(richLines) {
             const allowPrint = !!(cmById('cm-assign-print') && cmById('cm-assign-print').checked);
             const allowDownload = !!(cmById('cm-assign-dl') && cmById('cm-assign-dl').checked);
             cls.assignments.push({ id: cmUid('asg'), topicId, topicTitle: t.subtitle, sj: cmTopicPath(t).sj, g: t.grade || '', fp: cmTopicPath(t).fp, assignedAt: Date.now(), startAt: (startTs && isFinite(startTs)) ? startTs : null, dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null, note: cmById('cm-assign-note').value.trim(), allowPrint, allowDownload });
+            window._cmPreselectTopicId = null;
             cmSave(); cmRender();
+        }
+
+        // ---------- Ra đề & Đưa tài liệu lên nhanh ngay trong tab Giao đề ----------
+        function cmOpenQuickNewEditor(cid) {
+            const cls = cmGetClass(cid);
+            if (!cls) return;
+            window._cmReturnAfterSaveClassId = cid;
+            openEditor(null);
+            setTimeout(() => {
+                const subjEl = document.getElementById('edit-subject');
+                const gradeEl = document.getElementById('edit-grade');
+                if (subjEl && cls.subject && [...subjEl.options].some(o => o.value === cls.subject)) subjEl.value = cls.subject;
+                if (gradeEl && cls.grade && [...gradeEl.options].some(o => o.value === cls.grade)) gradeEl.value = cls.grade;
+            }, 30);
+        }
+
+        function cmOpenQuickWordModal(cid) {
+            const cls = cmGetClass(cid);
+            if (!cls) return;
+            const old = document.getElementById('cm-quick-word-modal');
+            if (old) old.remove();
+
+            let parsedDrafts = [];
+            let parsedMathCount = 0;
+            const subjects = (typeof getLibSubjects === 'function' ? getLibSubjects() : ['Hóa học', 'Toán', 'KHTN', 'Vật lí', 'Tiếng Anh', 'Khác']);
+            const defSubj = cls.subject || subjects[0] || 'Hóa học';
+            const defGrade = cls.grade || 'Lớp 12';
+            const grades = ['Lớp 12', 'Lớp 11', 'Lớp 10', 'Lớp 9', 'Lớp 8', 'Lớp 7', 'Lớp 6'];
+            const defDue = cmTsToInput(Date.now() + 7 * 86400000);
+
+            const folderOptsForSubj = (sj) => {
+                let h = '<option value="">(Lưu ngoài thư mục)</option>';
+                if (typeof flattenFolders === 'function') {
+                    flattenFolders(sj).forEach(({ folder, depth }) => {
+                        h += `<option value="${_escHtml(folder.id)}">${'— '.repeat(depth)}${_escHtml(folder.name)}</option>`;
+                    });
+                }
+                return h;
+            };
+
+            const ov = document.createElement('div');
+            ov.id = 'cm-quick-word-modal';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(2px)';
+            ov.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-sky-200">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-sky-600 to-teal-600 text-white flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-black text-base uppercase">📄 Tạo đề từ File Word (.docx) &amp; Giao ngay</div>
+                            <div class="text-xs opacity-90">Lớp: ${_escHtml(cmFormatClassName(cls.name))}${cls.subject ? ' • ' + _escHtml(cls.subject) : ''}</div>
+                        </div>
+                        <button type="button" id="cm-qw-close" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+                    </div>
+                    <div class="p-5 overflow-y-auto space-y-3.5 text-sm">
+                        <div id="cm-qw-drop" class="border-2 border-dashed border-sky-300 hover:border-sky-500 bg-sky-50/60 rounded-xl p-4 text-center cursor-pointer transition-colors">
+                            <input id="cm-qw-file" type="file" accept=".docx" class="hidden">
+                            <div class="text-2xl mb-1">📂</div>
+                            <div id="cm-qw-file-status" class="font-black text-sky-900 text-xs sm:text-sm">Nhấn để chọn hoặc kéo thả file Word (.docx) vào đây</div>
+                            <div class="text-[11px] font-semibold text-slate-500 mt-1">Hỗ trợ đầy đủ công thức MathType, Equation, OMML, hình ảnh &amp; bảng biểu</div>
+                        </div>
+                        <div id="cm-qw-summary" class="hidden rounded-xl px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <div class="sm:col-span-8">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Tên đề thi *</label>
+                                <input id="cm-qw-title" type="text" placeholder="VD: Đề kiểm tra Chương 1" class="cm-inp w-full">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Thời gian (phút)</label>
+                                <input id="cm-qw-time" type="number" min="5" max="180" value="50" class="cm-inp w-full">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Môn học</label>
+                                <select id="cm-qw-subj" class="cm-inp w-full">${subjects.map(s => `<option value="${_escHtml(s)}"${s === defSubj ? ' selected' : ''}>${_escHtml(s)}</option>`).join('')}</select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Khối lớp</label>
+                                <select id="cm-qw-grade" class="cm-inp w-full">${grades.map(g => `<option value="${_escHtml(g)}"${g === defGrade ? ' selected' : ''}>${_escHtml(g)}</option>`).join('')}</select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Thư mục Thư viện</label>
+                                <select id="cm-qw-folder" class="cm-inp w-full">${folderOptsForSubj(defSubj)}</select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Bắt đầu</label>
+                                <input id="cm-qw-start" type="datetime-local" value="${cmTsToInput(Date.now())}" class="cm-inp w-full">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Hạn nộp</label>
+                                <input id="cm-qw-due" type="datetime-local" value="${defDue}" class="cm-inp w-full">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Lời nhắn (tuỳ chọn)</label>
+                                <input id="cm-qw-note" type="text" placeholder="VD: Làm trước tiết sau" class="cm-inp w-full">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-4 pt-1">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-black text-teal-800 cursor-pointer"><input id="cm-qw-print" type="checkbox" class="w-4 h-4 accent-teal-600"><span>🖨️ Cho phép HS in đề</span></label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-black text-sky-800 cursor-pointer"><input id="cm-qw-dl" type="checkbox" class="w-4 h-4 accent-sky-600"><span>⬇️ Cho phép HS tải đề</span></label>
+                        </div>
+                    </div>
+                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" id="cm-qw-edit-btn" class="cm-btn bg-white text-slate-700 border-slate-300" disabled>✏️ Mở sửa câu hỏi</button>
+                        <button type="button" id="cm-qw-go-btn" class="cm-btn bg-teal-600 text-white border-teal-700" disabled>🚀 Tạo đề &amp; Giao ngay cho lớp</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(ov);
+
+            const close = () => ov.remove();
+            ov.querySelector('#cm-qw-close').onclick = close;
+            ov.onclick = (e) => { if (e.target === ov) close(); };
+
+            const subjSel = ov.querySelector('#cm-qw-subj');
+            const folderSel = ov.querySelector('#cm-qw-folder');
+            subjSel.onchange = () => { folderSel.innerHTML = folderOptsForSubj(subjSel.value); };
+
+            const fileInp = ov.querySelector('#cm-qw-file');
+            const dropBox = ov.querySelector('#cm-qw-drop');
+            const statusEl = ov.querySelector('#cm-qw-file-status');
+            const sumEl = ov.querySelector('#cm-qw-summary');
+            const titleEl = ov.querySelector('#cm-qw-title');
+            const editBtn = ov.querySelector('#cm-qw-edit-btn');
+            const goBtn = ov.querySelector('#cm-qw-go-btn');
+
+            const handleFile = async (file) => {
+                if (!file) return;
+                if (!/\.docx$/i.test(file.name || '')) {
+                    showModal('Định dạng chưa hỗ trợ', 'Vui lòng chọn file Word định dạng .docx.', 'info');
+                    return;
+                }
+                statusEl.textContent = `⏳ Đang đọc "${file.name}" và giải mã công thức...`;
+                sumEl.classList.add('hidden');
+                editBtn.disabled = true;
+                goBtn.disabled = true;
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const zip = await JSZip.loadAsync(arrayBuffer);
+                    const buf = { fileName: file.name, fileSize: file.size, loadedAt: Date.now(), arrayBuffer, zip, formulaCache: new Map() };
+                    decodedMathFormulaCount = 0;
+                    const richLines = await extractRichLinesFromDocxBuffer(buf);
+                    parsedDrafts = (window.CODE121EN && CODE121EN.active) ? CODE121EN.parse(richLines) : parseExamRichLines(richLines);
+                    parsedMathCount = decodedMathFormulaCount;
+                    if (!titleEl.value.trim()) {
+                        titleEl.value = file.name.replace(/\.docx$/i, '').trim();
+                    }
+                    if (!parsedDrafts.length) {
+                        statusEl.textContent = `⚠️ Không nhận diện được câu hỏi nào trong "${file.name}".`;
+                        return;
+                    }
+                    const cnt = { mc: 0, tf: 0, sa: 0, tl: 0 };
+                    parsedDrafts.forEach(d => { const t = qType(d); cnt[t] = (cnt[t] || 0) + 1; });
+                    const parts = [];
+                    if (cnt.mc) parts.push(`Phần I (TN): ${cnt.mc}`);
+                    if (cnt.tf) parts.push(`Phần II (Đ/S): ${cnt.tf}`);
+                    if (cnt.sa) parts.push(`Phần III (TLN): ${cnt.sa}`);
+                    if (cnt.tl) parts.push(`Tự luận: ${cnt.tl}`);
+                    statusEl.textContent = `✅ Đã nạp: ${file.name} (${parsedDrafts.length} câu)`;
+                    sumEl.innerHTML = `📊 Nhận diện <b>${parsedDrafts.length} câu</b> (${parts.join(' • ')})` + (parsedMathCount ? ` • Đã giải mã <b>${parsedMathCount} công thức MathType/OMML</b>` : '');
+                    sumEl.classList.remove('hidden');
+                    editBtn.disabled = false;
+                    goBtn.disabled = false;
+                } catch (err) {
+                    statusEl.textContent = `❌ Lỗi đọc file: ${(err && err.message) || err}`;
+                }
+            };
+
+            dropBox.onclick = () => { fileInp.value = ''; fileInp.click(); };
+            dropBox.ondragover = (e) => e.preventDefault();
+            dropBox.ondrop = (e) => { e.preventDefault(); if (e.dataTransfer?.files?.[0]) handleFile(e.dataTransfer.files[0]); };
+            fileInp.onchange = () => { if (fileInp.files?.[0]) handleFile(fileInp.files[0]); };
+
+            editBtn.onclick = () => {
+                if (!parsedDrafts.length) return;
+                const subtitle = titleEl.value.trim() || `ĐỀ MỚI ${savedTopics.length + 1}`;
+                const subject = subjSel.value || defSubj;
+                const grade = ov.querySelector('#cm-qw-grade').value || defGrade;
+                const timeLimit = parseInt(ov.querySelector('#cm-qw-time').value || '50', 10) || 50;
+                const fid = folderSel.value || null;
+                close();
+                window._cmReturnAfterSaveClassId = cid;
+                editorTargetFolderId = fid;
+                editorTargetFolderSticky = Boolean(fid);
+                openEditor(null);
+                setTimeout(() => {
+                    document.getElementById('edit-subtitle').value = subtitle;
+                    const sEl = document.getElementById('edit-subject');
+                    const gEl = document.getElementById('edit-grade');
+                    const tEl = document.getElementById('edit-time-limit');
+                    if (sEl && [...sEl.options].some(o => o.value === subject)) sEl.value = subject;
+                    if (gEl && [...gEl.options].some(o => o.value === grade)) gEl.value = grade;
+                    if (tEl) tEl.value = String(timeLimit);
+                    editorDraftQuestions = parsedDrafts.map(d => ensureDraftShape(d));
+                    if (typeof renderEditorQuestions === 'function') renderEditorQuestions();
+                }, 40);
+            };
+
+            goBtn.onclick = () => {
+                if (!parsedDrafts.length) return;
+                const subtitle = titleEl.value.trim() || `ĐỀ MỚI ${savedTopics.length + 1}`;
+                const subject = subjSel.value || defSubj;
+                const grade = ov.querySelector('#cm-qw-grade').value || defGrade;
+                const timeLimit = parseInt(ov.querySelector('#cm-qw-time').value || '50', 10) || 50;
+                const fid = folderSel.value || null;
+
+                const orderedDrafts = normalizeDraftGroups(sortDraftsByType(parsedDrafts.map(d => ensureDraftShape(d))));
+                const newQuestionsData = orderedDrafts.map((draft, i) => {
+                    const t = qType(draft);
+                    const qText = (draft.text || '').trim();
+                    if (t === 'tf') {
+                        return {
+                            id: i + 1, type: 'tf', text: qText || `Câu hỏi ${i + 1}?`,
+                            options: [0, 1, 2, 3].map(j => ({ letter: 'abcd'[j], text: (draft.options[j]?.text || '').trim() || '...' })),
+                            tfAnswers: [0, 1, 2, 3].map(j => Boolean(draft.tf[j])),
+                            ...solFieldsFromDraft(draft, 'tf'), ...groupFieldsFromDraft(draft), ...levelFieldsFromDraft(draft),
+                            ...(draft.tfPts && draft.tfPts.some(v => _num(v) > 0) ? { tfPts: draft.tfPts.slice(0, 4).map(_num) } : {}),
+                            correct: null
+                        };
+                    }
+                    if (t === 'sa') {
+                        return {
+                            id: i + 1, type: 'sa', text: qText || `Câu hỏi ${i + 1}?`, options: [],
+                            shortAnswer: String(draft.answer || '').trim(),
+                            ...solFieldsFromDraft(draft, 'sa'), ...groupFieldsFromDraft(draft), ...levelFieldsFromDraft(draft),
+                            ...(_num(draft.pts) > 0 ? { pts: _num(draft.pts) } : {}),
+                            correct: null
+                        };
+                    }
+                    if (t === 'tl') {
+                        return {
+                            id: i + 1, type: 'tl', text: qText || `Câu hỏi tự luận ${i + 1}?`, options: [],
+                            ...solFieldsFromDraft(draft, 'tl'), ...groupFieldsFromDraft(draft), ...levelFieldsFromDraft(draft),
+                            ...(_num(draft.pts) > 0 ? { pts: _num(draft.pts) } : { pts: 1.0 }),
+                            detectedByStyle: true, correct: null
+                        };
+                    }
+                    const correctIndex = draft.correctIndex || 0;
+                    const optTexts = [0, 1, 2, 3].map(j => (draft.options[j]?.text || '').trim() || '...');
+                    return {
+                        id: i + 1, type: 'mc', text: qText || ((draft.gm || draft.en || subject === 'Tiếng Anh') ? '' : `Câu hỏi ${i + 1}?`),
+                        options: optTexts.map((tx, j) => ({ letter: 'ABCD'[j], text: tx })),
+                        ...solFieldsFromDraft(draft, 'mc'), ...groupFieldsFromDraft(draft), ...levelFieldsFromDraft(draft),
+                        ...(_num(draft.pts) > 0 ? { pts: _num(draft.pts) } : {}),
+                        correct: 'ABCD'[correctIndex]
+                    };
+                });
+
+                const nowTs = Date.now();
+                const newTopicId = 'topic_' + nowTs + '_' + Math.random().toString(36).substring(2, 7);
+                const pattern = normalizePatternGrid(activeSlotPattern);
+                const gridChars = buildDeterministicGridChars(activePalette, pattern);
+                const newTopic = {
+                    id: newTopicId,
+                    title: `${newQuestionsData.length} CÂU HỎI TRẮC NGHIỆM`,
+                    subtitle, subject, grade,
+                    secretMessage: 'BIẾT ƠN THẦY CÔ',
+                    timeLimit,
+                    presetKey: currentPresetKey || 'default',
+                    isCustomMatrixEdited: false,
+                    matrixConfig: { palette: JSON.parse(JSON.stringify(activePalette)), pattern: [...pattern], gridChars: [...gridChars] },
+                    questions: newQuestionsData,
+                    isPublished: false,
+                    folderId: fid,
+                    date: new Date().toLocaleDateString('vi-VN'),
+                    updatedAt: nowTs
+                };
+                deletedTopicIds = deletedTopicIds.filter(id => id !== newTopicId);
+                markTopicLocallyModified(newTopicId);
+                savedTopics.push(newTopic);
+                saveToStorage();
+                renderLibraryList();
+
+                const stVal = ov.querySelector('#cm-qw-start').value;
+                const dueVal = ov.querySelector('#cm-qw-due').value;
+                const startTs = stVal ? new Date(stVal).getTime() : null;
+                const dueTs = dueVal ? new Date(dueVal).getTime() : null;
+                cls.assignments.push({
+                    id: cmUid('asg'),
+                    topicId: newTopicId,
+                    topicTitle: subtitle,
+                    sj: cmTopicPath(newTopic).sj,
+                    g: grade,
+                    fp: cmTopicPath(newTopic).fp,
+                    assignedAt: nowTs,
+                    startAt: (startTs && isFinite(startTs)) ? startTs : null,
+                    dueAt: (dueTs && isFinite(dueTs)) ? dueTs : null,
+                    note: (ov.querySelector('#cm-qw-note').value || '').trim(),
+                    allowPrint: !!ov.querySelector('#cm-qw-print').checked,
+                    allowDownload: !!ov.querySelector('#cm-qw-dl').checked
+                });
+                cmSave();
+                close();
+                cmRender();
+                showAppToast(`✅ Đã tạo đề "${subtitle}" (${newQuestionsData.length} câu) và giao cho ${cmFormatClassName(cls.name)}!`, 'success');
+            };
+        }
+
+        function cmOpenQuickDocModal(cid) {
+            const cls = cmGetClass(cid);
+            if (!cls) return;
+            const old = document.getElementById('cm-quick-doc-modal');
+            if (old) old.remove();
+
+            let pendingPdf = null;
+            const subjs = ['Hóa học', 'Toán', 'KHTN', 'Vật lí', 'Sinh học', 'Tiếng Anh', 'Khác'];
+            const grades = ['Khối 12', 'Khối 11', 'Khối 10', 'Khối 9', 'Khối 8', 'Khối 7', 'Khối 6', 'Chung'];
+            const defSubj = subjs.includes(cls.subject) ? cls.subject : 'Hóa học';
+            const clsGradeNorm = cls.grade ? (cls.grade.startsWith('Khối') ? cls.grade : cls.grade.replace(/^Lớp\s*/i, 'Khối ')) : 'Khối 12';
+            const defGrade = grades.includes(clsGradeNorm) ? clsGradeNorm : 'Khối 12';
+
+            const ov = document.createElement('div');
+            ov.id = 'cm-quick-doc-modal';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(2px)';
+            ov.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden border border-indigo-200">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-sky-600 text-white flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-black text-base uppercase">📤 Đưa tài liệu lên cho học sinh</div>
+                            <div class="text-xs opacity-90">Lưu vào Tủ tài liệu • Học sinh xem/in/tải ngay</div>
+                        </div>
+                        <button type="button" id="cm-qd-close" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+                    </div>
+                    <div class="p-5 overflow-y-auto space-y-3.5 text-sm">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <div class="sm:col-span-12">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Tên tài liệu / chuyên đề *</label>
+                                <input id="cm-qd-title" type="text" placeholder="VD: Tài liệu ôn tập Chương 1 - Este Lipit" class="cm-inp w-full">
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Môn học</label>
+                                <select id="cm-qd-subj" class="cm-inp w-full">${subjs.map(s => `<option value="${_escHtml(s)}"${s === defSubj ? ' selected' : ''}>${_escHtml(s)}</option>`).join('')}</select>
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-[11px] font-black text-slate-600 uppercase mb-1">Khối lớp</label>
+                                <select id="cm-qd-grade" class="cm-inp w-full">${grades.map(g => `<option value="${_escHtml(g)}"${g === defGrade ? ' selected' : ''}>${g === 'Chung' ? 'Dùng chung' : _escHtml(g)}</option>`).join('')}</select>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap gap-4">
+                                <label class="inline-flex items-center gap-1.5 text-xs font-black text-slate-800 cursor-pointer"><input type="radio" name="cm-qd-mode" value="upload" checked class="accent-indigo-600"> 📤 Tải file PDF từ máy (≤ 8 MB)</label>
+                                <label class="inline-flex items-center gap-1.5 text-xs font-black text-slate-800 cursor-pointer"><input type="radio" name="cm-qd-mode" value="link" class="accent-indigo-600"> 🔗 Dán Link (Google Drive, Word, Slide, PDF, YouTube)</label>
+                            </div>
+                            <div id="cm-qd-upload-box">
+                                <input id="cm-qd-file" type="file" accept=".pdf" class="hidden">
+                                <div id="cm-qd-drop" class="border-2 border-dashed border-indigo-300 hover:border-indigo-500 bg-white rounded-xl p-4 text-center cursor-pointer transition-colors">
+                                    <div id="cm-qd-file-st" class="text-xs font-black text-indigo-800">Nhấn để chọn hoặc kéo thả file PDF từ máy tính</div>
+                                    <div class="text-[11px] text-slate-500 font-semibold mt-0.5">Tự động điền tên tài liệu từ tên file</div>
+                                </div>
+                            </div>
+                            <div id="cm-qd-link-box" class="hidden">
+                                <input id="cm-qd-url" type="text" placeholder="Dán link Google Drive, OneDrive, tailieu/ten-file.pdf hoặc YouTube..." class="cm-inp w-full">
+                                <div class="text-[11px] text-slate-500 font-semibold mt-1">💡 Dùng link Google Drive nếu muốn chia sẻ file Word, PowerPoint, Video hoặc PDF dung lượng lớn.</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-black text-teal-800 cursor-pointer"><input id="cm-qd-print" type="checkbox" checked class="w-4 h-4 accent-teal-600"> 🖨️ Cho phép HS In</label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-black text-sky-800 cursor-pointer"><input id="cm-qd-dl" type="checkbox" checked class="w-4 h-4 accent-sky-600"> ⬇️ Cho phép HS Tải</label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-black text-slate-700 cursor-pointer"><input id="cm-qd-show" type="checkbox" checked class="w-4 h-4 accent-indigo-600"> 👁️ Hiện ngay cho HS</label>
+                        </div>
+                    </div>
+                    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+                        <button type="button" id="cm-qd-cancel" class="cm-btn bg-white text-slate-700 border-slate-300">Đóng</button>
+                        <button type="button" id="cm-qd-save" class="cm-btn bg-indigo-600 text-white border-indigo-700">💾 Đăng tài liệu lên</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(ov);
+
+            const close = () => ov.remove();
+            ov.querySelector('#cm-qd-close').onclick = close;
+            ov.querySelector('#cm-qd-cancel').onclick = close;
+            ov.onclick = (e) => { if (e.target === ov) close(); };
+
+            const upBox = ov.querySelector('#cm-qd-upload-box');
+            const lkBox = ov.querySelector('#cm-qd-link-box');
+            ov.querySelectorAll('input[name="cm-qd-mode"]').forEach(r => {
+                r.onchange = () => {
+                    upBox.classList.toggle('hidden', r.value !== 'upload');
+                    lkBox.classList.toggle('hidden', r.value !== 'link');
+                };
+            });
+
+            const fileInp = ov.querySelector('#cm-qd-file');
+            const dropBox = ov.querySelector('#cm-qd-drop');
+            const fileSt = ov.querySelector('#cm-qd-file-st');
+            const titleEl = ov.querySelector('#cm-qd-title');
+
+            const pickPdf = (f) => {
+                if (!f) return;
+                if (!/\.pdf$/i.test(f.name || '')) { fileSt.textContent = '⚠️ Vui lòng chọn file .pdf'; return; }
+                if (f.size > 8 * 1024 * 1024) { fileSt.textContent = '⚠️ File PDF tối đa 8 MB (file lớn hơn hãy dán link Google Drive).'; return; }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const bytes = new Uint8Array(reader.result);
+                    const head = String.fromCharCode.apply(null, bytes.slice(0, 5));
+                    if (head !== '%PDF-') { fileSt.textContent = '⚠️ File không đúng chuẩn PDF.'; return; }
+                    let bin = '';
+                    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+                    pendingPdf = { b64: btoa(bin), fileName: f.name, size: f.size };
+                    fileSt.innerHTML = `✅ Đã chọn: <b>${_escHtml(f.name)}</b> (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+                    if (!titleEl.value.trim()) titleEl.value = f.name.replace(/\.pdf$/i, '').trim();
+                };
+                reader.readAsArrayBuffer(f);
+            };
+            dropBox.onclick = () => { fileInp.value = ''; fileInp.click(); };
+            dropBox.ondragover = (e) => e.preventDefault();
+            dropBox.ondrop = (e) => { e.preventDefault(); if (e.dataTransfer?.files?.[0]) pickPdf(e.dataTransfer.files[0]); };
+            fileInp.onchange = () => { if (fileInp.files?.[0]) pickPdf(fileInp.files[0]); };
+
+            const saveBtn = ov.querySelector('#cm-qd-save');
+            saveBtn.onclick = () => {
+                const title = titleEl.value.trim();
+                if (!title) { showAppToast('Vui lòng nhập tên tài liệu!', 'error'); return; }
+                const mode = ov.querySelector('input[name="cm-qd-mode"]:checked')?.value || 'upload';
+                const url = (ov.querySelector('#cm-qd-url').value || '').trim();
+                if (mode === 'upload' && !pendingPdf) { showAppToast('Vui lòng chọn file PDF từ máy!', 'error'); return; }
+                if (mode === 'link' && !url) { showAppToast('Vui lòng dán đường dẫn tài liệu!', 'error'); return; }
+                if (!window.DocPrint || typeof DocPrint.saveDoc !== 'function') { showAppToast('Chức năng Tủ tài liệu chưa sẵn sàng.', 'error'); return; }
+
+                const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+                const meta = {
+                    id, title,
+                    subject: ov.querySelector('#cm-qd-subj').value,
+                    grade: ov.querySelector('#cm-qd-grade').value,
+                    sourceType: mode === 'upload' ? 'upload' : (/\.pdf(\?|#|$)/i.test(url) || /^tailieu\//i.test(url) ? 'url' : 'link'),
+                    fileUrl: mode === 'link' ? url : '',
+                    fileName: mode === 'upload' ? pendingPdf.fileName : '',
+                    fileSize: mode === 'upload' ? pendingPdf.size : 0,
+                    allowPrint: !!ov.querySelector('#cm-qd-print').checked,
+                    allowDownload: !!ov.querySelector('#cm-qd-dl').checked,
+                    hidden: !ov.querySelector('#cm-qd-show').checked,
+                    createdAt: Date.now()
+                };
+                saveBtn.disabled = true;
+                saveBtn.textContent = '⏳ Đang lưu...';
+                DocPrint.saveDoc(meta, mode === 'upload' ? pendingPdf : null).then(() => {
+                    close();
+                    showAppToast(`✅ Đã đăng tài liệu "${title}" vào Tủ tài liệu!`, 'success');
+                }).catch(err => {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = '💾 Đăng tài liệu lên';
+                    showAppToast('Lỗi lưu tài liệu: ' + ((err && err.message) || err), 'error');
+                });
+            };
         }
         function cmToggleAssignPrint(id) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
@@ -40354,7 +40817,20 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
-    function open() {
+    var _presetSubj = '', _presetGrade = '';
+    function isExternalNonPdf(doc) {
+        if (!doc) return false;
+        if (doc.sourceType === 'link') return true;
+        var u = String(doc.fileUrl || '').trim();
+        return /^https?:\/\//i.test(u) && !/\.pdf(\?|#|$)/i.test(u);
+    }
+
+    function open(opts) {
+        if (opts && typeof opts === 'object') {
+            if (opts.openAdd) _addOpen = true;
+            if (opts.subject) _presetSubj = opts.subject;
+            if (opts.grade) _presetGrade = opts.grade;
+        }
         var old = document.getElementById('docprint-overlay');
         if (old) old.remove();
         var ov = document.createElement('div');
@@ -40434,13 +40910,18 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '<div>' +
                             '<label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;text-transform:uppercase">Môn học</label>' +
                             '<select id="dp-new-subj" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700">' +
-                                '<option value="Hóa học">Hóa học</option><option value="Toán">Toán</option><option value="KHTN">KHTN</option><option value="Vật lí">Vật lí</option><option value="Khác">Khác</option>' +
+                                ['Hóa học', 'Toán', 'KHTN', 'Vật lí', 'Sinh học', 'Tiếng Anh', 'Khác'].map(function (s) {
+                                    return '<option value="' + esc(s) + '"' + (_presetSubj === s ? ' selected' : '') + '>' + esc(s) + '</option>';
+                                }).join('') +
                             '</select>' +
                         '</div>' +
                         '<div>' +
                             '<label style="display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px;text-transform:uppercase">Khối lớp</label>' +
                             '<select id="dp-new-grade" style="width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:700">' +
-                                '<option value="Khối 12">Khối 12</option><option value="Khối 11">Khối 11</option><option value="Khối 10">Khối 10</option><option value="Khối 9">Khối 9</option><option value="Khối 8">Khối 8</option><option value="Khối 7">Khối 7</option><option value="Khối 6">Khối 6</option><option value="Chung">Dùng chung</option>' +
+                                ['Khối 12', 'Khối 11', 'Khối 10', 'Khối 9', 'Khối 8', 'Khối 7', 'Khối 6', 'Chung'].map(function (g) {
+                                    var label = g === 'Chung' ? 'Dùng chung' : g;
+                                    return '<option value="' + esc(g) + '"' + (_presetGrade === g ? ' selected' : '') + '>' + esc(label) + '</option>';
+                                }).join('') +
                             '</select>' +
                         '</div>' +
                     '</div>' +
@@ -40516,9 +40997,11 @@ function enHeader(doc, cfg, ver, withAns, total) {
                         '</div>' +
                     '</div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #f1f5f9">' +
-                        '<button type="button" data-dp-view="' + esc(doc.id) + '" style="flex:1;min-width:110px;background:linear-gradient(90deg,#0284c7,#0f766e);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">📄 Xem' + (canPrint ? ' &amp; In' : '') + '</button>' +
-                        ((canPrint || gv) ? '<button type="button" data-dp-print="' + esc(doc.id) + '" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">🖨️ In ngay</button>' : '') +
-                        ((canDl || gv) ? '<button type="button" data-dp-dl="' + esc(doc.id) + '" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">⬇️ Tải PDF</button>' : '') +
+                        (isExternalNonPdf(doc)
+                            ? '<button type="button" data-dp-view="' + esc(doc.id) + '" style="flex:1;min-width:110px;background:linear-gradient(90deg,#0284c7,#0f766e);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">🔗 Mở tài liệu / Link</button>'
+                            : '<button type="button" data-dp-view="' + esc(doc.id) + '" style="flex:1;min-width:110px;background:linear-gradient(90deg,#0284c7,#0f766e);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">📄 Xem' + (canPrint ? ' &amp; In' : '') + '</button>' +
+                              ((canPrint || gv) ? '<button type="button" data-dp-print="' + esc(doc.id) + '" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">🖨️ In ngay</button>' : '') +
+                              ((canDl || gv) ? '<button type="button" data-dp-dl="' + esc(doc.id) + '" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer">⬇️ Tải PDF</button>' : '')) +
                     '</div>' +
                     (gv ? (
                         '<div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #e2e8f0">' +
@@ -40676,6 +41159,10 @@ function enHeader(doc, cfg, ver, withAns, total) {
     function viewDoc(id) {
         var doc = _docs.find(function (x) { return x && x.id === id; });
         if (!doc) return;
+        if (isExternalNonPdf(doc)) {
+            window.open(doc.fileUrl, '_blank', 'noopener');
+            return;
+        }
         var gv = isTeacher();
         var canPrint = doc.allowPrint !== false || gv;
         var canDl = !!doc.allowDownload || gv;
@@ -40819,11 +41306,21 @@ function enHeader(doc, cfg, ver, withAns, total) {
         });
     }
 
+    function saveDoc(meta, uploadObj) {
+        var jobs = [fbReq('PUT', 'docs_library/' + encodeURIComponent(meta.id), meta)];
+        if (uploadObj && uploadObj.b64) jobs.push(fbReq('PUT', 'docs_pdf/' + encodeURIComponent(meta.id), uploadObj));
+        return Promise.all(jobs).then(function () {
+            _docs.unshift(meta);
+            return meta;
+        });
+    }
+
     window.DocPrint = {
         open: open,
         viewDoc: viewDoc,
         printDoc: printDoc,
-        downloadDoc: downloadDoc
+        downloadDoc: downloadDoc,
+        saveDoc: saveDoc
     };
 })();
 </script>
