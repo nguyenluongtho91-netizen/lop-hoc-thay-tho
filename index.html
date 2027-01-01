@@ -969,6 +969,10 @@ body:not(.printing-a4) :is(#questions-container, .qc-live) .q-option-btn{box-siz
 body:not(.printing-a4) :is(#questions-container, .qc-live) :is(.q-options-one-row,.q-options-two-rows,.q-options-four-rows) > *{min-width:0 !important}
 body:not(.printing-a4) :is(#questions-container, .qc-live) [data-fit="1"] .q-option-btn{align-items:center !important}
 }
+@media print{
+body, body *:not(.katex):not(.katex *){font-family:'Times New Roman',Times,serif !important}
+}
+body.printing-a4 #questions-container, body.printing-a4 #questions-container *:not(.katex):not(.katex *){font-family:'Times New Roman',Times,serif !important}
 @media screen and (max-width:700px){
 #student-class-modal .sc-cnt,#student-class-modal .sc-meta{display:none !important}
 }
@@ -14270,9 +14274,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 * { box-sizing: border-box; }
                 body {
                     margin: 0; padding: 0; background: #fff; color: #000;
-                    font-family: 'Roboto', Arial, sans-serif;
+                    font-family: 'Times New Roman', Times, serif;
                     font-size: 12pt; line-height: 1.35;
                     -webkit-print-color-adjust: exact; print-color-adjust: exact;
+                }
+                body *:not(.katex):not(.katex *) {
+                    font-family: 'Times New Roman', Times, serif !important;
                 }
                 .p-wrap { width: 100%; max-width: 100%; margin: 0 auto; padding: 0; }
                 .p-hd {
@@ -14298,11 +14305,11 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 .q-part-header {
                     margin: 8pt 0 4pt !important; padding: 0 !important;
                     background: none !important; border: none !important; box-shadow: none !important;
-                    font-family: 'Roboto', Arial, sans-serif !important;
+                    font-family: 'Times New Roman', Times, serif !important;
                     font-size: 12pt !important; line-height: 1.35 !important; color: #000 !important;
                     break-after: avoid; page-break-after: avoid;
                 }
-                .q-part-header * { font-family: 'Roboto', Arial, sans-serif !important; color: #000 !important; background: none !important; border: none !important; padding: 0 !important; }
+                .q-part-header * { font-family: 'Times New Roman', Times, serif !important; color: #000 !important; background: none !important; border: none !important; padding: 0 !important; }
                 .q-part-badge, .q-part-title { font-weight: 700 !important; font-size: 12pt !important; }
                 .q-part-badge { margin-right: 5px !important; text-transform: uppercase; }
                 .q-part-badge::after { content: "."; }
@@ -14315,7 +14322,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     padding: 0 !important; margin: 0 0 4pt 0 !important; border-radius: 0 !important;
                 }
                 .q-title-text, .q-title-text *:not(.katex):not(.katex *) {
-                    font-family: 'Roboto', Arial, sans-serif !important;
+                    font-family: 'Times New Roman', Times, serif !important;
                     font-size: 12pt !important; line-height: 1.35 !important; color: #000 !important;
                 }
                 .q-title-text { text-align: justify !important; text-justify: inter-word; }
@@ -14330,7 +14337,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 .p-opt {
                     display: flex !important; align-items: baseline !important; gap: 5px !important;
                     background: none !important; border: none !important; padding: 1px 0 !important;
-                    font-family: 'Roboto', Arial, sans-serif !important; font-size: 12pt !important; line-height: 1.35 !important; color: #000 !important;
+                    font-family: 'Times New Roman', Times, serif !important; font-size: 12pt !important; line-height: 1.35 !important; color: #000 !important;
                     text-align: left !important; min-width: 0 !important;
                 }
                 .p-opt-let { font-weight: 700 !important; min-width: 18px; flex-shrink: 0; }
