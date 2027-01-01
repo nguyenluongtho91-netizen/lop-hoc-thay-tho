@@ -1,6 +1,5 @@
 // Service Worker cho Lớp Học Thọ PWA (v4.484 — Nang cap muc Sua Phieu thu sua day du moi thong tin)
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.570';
-const CACHE_NAME = 'lophoc-thaytho-pwa-v4.572';
+const CACHE_NAME = 'lophoc-thaytho-pwa-v4.573';
 const STATIC_ASSETS = [
   './giaovien.html',
   './app-main.css?v=4465',
@@ -67,8 +66,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate cho CSS/JS/ảnh/icon cục bộ: mở ngay lập tức từ cache, cập nhật ngầm
-  const isStaticAsset = /\.(css|js|png|jpg|jpeg|svg|woff2?|json)(\?|$)/i.test(url) && !url.endsWith('/sw.js');
+  // Network-first cho JS/CSS cục bộ để luôn nhận bản cập nhật mới nhất ngay lập tức
+  const isLocalCode = /\.(css|js)(\?|$)/i.test(url) && !url.endsWith('/sw.js');
+  if (isLocalCode) {
+    event.respondWith(
+      fetch(event.request, { cache: 'no-store' }).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
+        }
+        return res;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Stale-while-revalidate cho ảnh/icon/json cục bộ
+  const isStaticAsset = /\.(png|jpg|jpeg|svg|woff2?|json)(\?|$)/i.test(url) && !url.endsWith('/sw.js');
   if (isStaticAsset) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
