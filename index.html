@@ -23294,7 +23294,7 @@ function parseExamRichLines(richLines) {
                 return _cmQ.split(/\s+/).every(tok => full.indexOf(tok) >= 0);
             });
             const cm3dCss = `<style>
-                .cm-card-pro{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:1.5px solid #cbd5e1;border-bottom:3.5px solid #94a3b8;border-radius:16px;padding:15px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:13px;height:100%;box-sizing:border-box;box-shadow:0 8px 20px rgba(15,23,42,.06),inset 0 1px 0 rgba(255,255,255,.95);transition:transform .16s ease,box-shadow .16s ease;position:relative;cursor:pointer}
+                .cm-card-pro{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:1.5px solid #cbd5e1;border-bottom:3.5px solid #94a3b8;border-radius:18px;padding:19px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;height:100%;box-sizing:border-box;box-shadow:0 8px 20px rgba(15,23,42,.06),inset 0 1px 0 rgba(255,255,255,.95);transition:transform .16s ease,box-shadow .16s ease;position:relative;cursor:pointer}
                 .cm-card-pro:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(15,23,42,.1)}
                 .cm-card-pro:active{transform:translateY(1px)}
                 .cm-ico-pro{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(15,23,42,.08),inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(15,23,42,.08)}
@@ -23344,7 +23344,7 @@ function parseExamRichLines(richLines) {
                     </div>
                 </div>`;
             }).join('');
-            return top + cm3dCss + `<div class="grid gap-3.5 items-stretch" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">${cards}</div>`;
+            return `<div class="min-h-full flex flex-col justify-center py-3 sm:py-5"><div class="w-full max-w-[1380px] mx-auto bg-white/90 rounded-3xl border border-slate-200/90 shadow-md p-4 sm:p-6">${top}${cm3dCss}<div class="grid gap-4 items-stretch" style="grid-template-columns:repeat(auto-fill,minmax(285px,1fr))">${cards}</div></div></div>`;
         }
 
         function cmOpenClassForm(id) {
