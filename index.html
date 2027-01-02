@@ -23295,21 +23295,13 @@ function parseExamRichLines(richLines) {
                 return _cmQ.split(/\s+/).every(tok => full.indexOf(tok) >= 0);
             });
             const cm3dCss = `<style>
-                .cm-card-3d{background:#ffffff;border:1px solid #e2e8f0;border-radius:20px;display:flex;flex-direction:column;height:100%;box-sizing:border-box;box-shadow:0 4px 16px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,border-color .22s ease;position:relative;overflow:visible}
-                .cm-card-3d:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(15,23,42,.1);border-color:#cbd5e1}
-                .cm-hero-3d{position:relative;height:106px;overflow:hidden;flex-shrink:0;border-radius:19px 19px 0 0;background:#f1f5f9}
-                .cm-hero-3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:brightness(1.08) saturate(1.08);transition:transform .4s ease}
-                .cm-card-3d:hover .cm-hero-3d img{transform:scale(1.06)}
-                .cm-hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.18) 0%,rgba(15,23,42,0) 45%,rgba(255,255,255,.88) 92%,#ffffff 100%)}
-                .cm-hero-tag{position:absolute;top:10px;left:12px;z-index:2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.15)}
-                .cm-body-3d{padding:4px 16px 15px;display:flex;flex-direction:column;gap:10px;flex:1}
-                .cm-btn-3d{width:100%;padding:9px 14px;border-radius:12px;font-weight:800;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .18s ease;margin-top:auto}
-                .cm-btn-3d:hover{filter:brightness(.97);transform:translateY(-1px)}
-                .cm-btn-3d:active{transform:translateY(1px)}
-                .cm-kebab{position:absolute;top:9px;right:9px;z-index:5}
-                .cm-kebab summary{list-style:none;width:26px;height:26px;border-radius:999px;background:rgba(15,23,42,.34);backdrop-filter:blur(6px);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;cursor:pointer;transition:background .15s;border:1px solid rgba(255,255,255,.25)}
-                .cm-kebab summary:hover{background:rgba(15,23,42,.58)}
-                .cm-kebab-menu{position:absolute;right:0;top:30px;width:132px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.16);padding:4px;z-index:30;display:flex;flex-direction:column;gap:2px}
+                .cm-card-pro{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;height:100%;box-sizing:border-box;box-shadow:0 1px 3px rgba(15,23,42,.04);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;position:relative;cursor:pointer}
+                .cm-card-pro:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.08);border-color:#cbd5e1}
+                .cm-ico-pro{width:40px;height:40px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+                .cm-kebab{position:relative;z-index:5}
+                .cm-kebab summary{list-style:none;width:28px;height:28px;border-radius:8px;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;cursor:pointer;transition:background .15s,color .15s}
+                .cm-kebab summary:hover{background:#f1f5f9;color:#334155}
+                .cm-kebab-menu{position:absolute;right:0;top:32px;width:132px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 10px 26px rgba(15,23,42,.12);padding:4px;z-index:30;display:flex;flex-direction:column;gap:2px}
             </style>`;
             const cards = visibleClasses.map(c => {
                 const activeCnt = cmActiveAssignCount(c);
@@ -23318,38 +23310,41 @@ function parseExamRichLines(richLines) {
                 const isChem = rawName.indexOf('HÓA') >= 0 || String(c.subject || '').toLowerCase().indexOf('hóa') >= 0;
                 const isHigh = /\b(10|11|12)\b/.test(rawName) || /10|11|12/.test(String(c.grade || ''));
                 const theme = isChem
-                    ? { img: './cm-card-chem.jpg', tag: 'HÓA HỌC', tagBg: 'rgba(217,119,6,.78)', btnStyle: 'background:linear-gradient(135deg,#fffbeb,#fef3c7);color:#b45309;border:1.5px solid #fcd34d;box-shadow:0 2px 8px rgba(217,119,6,.12)' }
+                    ? { bg: '#fffbeb', fg: '#d97706', bd: '#fde68a', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 17l-5-9V3"/><path d="M7.5 14h9"/></svg>' }
                     : (isHigh
-                        ? { img: './cm-card-thpt.jpg', tag: 'THPT', tagBg: 'rgba(59,130,246,.78)', btnStyle: 'background:linear-gradient(135deg,#eff6ff,#e0e7ff);color:#3730a3;border:1.5px solid #a5b4fc;box-shadow:0 2px 8px rgba(79,70,229,.12)' }
-                        : { img: './cm-card-thcs.jpg', tag: 'LỚP HỌC', tagBg: 'rgba(13,148,136,.78)', btnStyle: 'background:linear-gradient(135deg,#f0fdfa,#ccfbf1);color:#0f766e;border:1.5px solid #5eead4;box-shadow:0 2px 8px rgba(13,148,136,.12)' });
+                        ? { bg: '#eef2ff', fg: '#4f46e5', bd: '#c7d2fe', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' }
+                        : { bg: '#f0fdfa', fg: '#0d9488', bd: '#99f6e4', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' });
                 const subMeta = [c.subject, c.grade, c.year].filter(Boolean).join(' • ');
-                return `<div class="cm-card-3d">
-                    <details class="cm-kebab">
-                        <summary title="Tùy chọn lớp (Sửa / Xóa)">⋮</summary>
-                        <div class="cm-kebab-menu">
-                            <button type="button" onclick="cmOpenClassForm('${c.id}')" class="text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">✏️ Sửa lớp</button>
-                            <button type="button" onclick="cmDeleteClass('${c.id}')" class="text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-50 text-rose-600 font-bold text-xs cursor-pointer">🗑 Xóa lớp</button>
+                const extraLink = activeCnt > 0
+                    ? `<button type="button" onclick="event.stopPropagation();cmOpenClass('${c.id}');cmSetTab('assign')" class="text-indigo-600 hover:underline font-bold cursor-pointer">${activeCnt} đề đang giao</button>`
+                    : (pdfCnt > 0 ? `<button type="button" onclick="event.stopPropagation();cmOpenClass('${c.id}');cmSetTab('pdf')" class="text-rose-600 hover:underline font-bold cursor-pointer">${pdfCnt} phiếu thu</button>` : '');
+                return `<div class="cm-card-pro" onclick="cmOpenClass('${c.id}')">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="cm-ico-pro" style="background:${theme.bg};color:${theme.fg};border:1px solid ${theme.bd};">${theme.svg}</span>
+                            <div class="min-w-0">
+                                <div class="text-[17px] font-black text-slate-800 leading-tight truncate">${_escHtml(cmFormatClassName(c.name))}</div>
+                                <div class="text-[11.5px] font-semibold text-slate-400 truncate mt-0.5">${_escHtml(subMeta || (c.note || 'Lớp học'))}</div>
+                            </div>
                         </div>
-                    </details>
-                    <div class="cm-hero-3d">
-                        <img src="${theme.img}" alt="${_escHtml(cmFormatClassName(c.name))}" loading="eager">
-                        <div class="cm-hero-fade"></div>
-                        <span class="cm-hero-tag" style="background:${theme.tagBg};">${theme.tag}</span>
+                        <details class="cm-kebab" onclick="event.stopPropagation()">
+                            <summary title="Tùy chọn lớp (Sửa / Xóa)">⋮</summary>
+                            <div class="cm-kebab-menu">
+                                <button type="button" onclick="event.stopPropagation();cmOpenClassForm('${c.id}')" class="text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">✏️ Sửa lớp</button>
+                                <button type="button" onclick="event.stopPropagation();cmDeleteClass('${c.id}')" class="text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-50 text-rose-600 font-bold text-xs cursor-pointer">🗑 Xóa lớp</button>
+                            </div>
+                        </details>
                     </div>
-                    <div class="cm-body-3d">
-                        <div class="min-w-0">
-                            <div class="text-[20px] font-black text-slate-800 leading-tight truncate">${_escHtml(cmFormatClassName(c.name))}</div>
-                            <div class="text-[11.5px] font-bold text-slate-400 uppercase truncate mt-0.5">${_escHtml(subMeta || (c.note || 'Lớp học'))}</div>
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
+                        <div class="flex items-center gap-2 text-slate-500 font-semibold truncate">
+                            <span>${c.students.length} học sinh</span>
+                            ${extraLink ? `<span class="text-slate-300">•</span>${extraLink}` : ''}
                         </div>
-                        <div class="flex flex-nowrap items-center justify-between gap-1.5 text-[11.5px] font-extrabold min-h-[26px] overflow-x-auto">
-                            <span class="text-slate-600 bg-slate-100 border border-slate-200 rounded-full px-2.5 py-0.5 whitespace-nowrap">👥 ${c.students.length} học sinh</span>
-                            ${activeCnt > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('assign')" class="bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full px-2.5 py-0.5 whitespace-nowrap cursor-pointer hover:bg-indigo-100 transition" title="Xem các đề còn hạn đang giao của lớp này">📤 ${activeCnt} đề đang giao</button>` : (pdfCnt > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('pdf')" class="bg-rose-50 text-rose-700 border border-rose-200 rounded-full px-2.5 py-0.5 whitespace-nowrap cursor-pointer hover:bg-rose-100 transition" title="Xem các đợt thu phiếu PDF/Ảnh của lớp này">📄 ${pdfCnt} phiếu thu</button>` : '<span></span>')}
-                        </div>
-                        <button type="button" onclick="cmOpenClass('${c.id}')" class="cm-btn-3d" style="${theme.btnStyle}">Mở lớp →</button>
+                        <span class="font-extrabold text-[12.5px] shrink-0" style="color:${theme.fg}">Mở lớp →</span>
                     </div>
                 </div>`;
             }).join('');
-            return top + cm3dCss + `<div class="grid gap-4 items-stretch" style="grid-template-columns:repeat(auto-fill,minmax(295px,1fr))">${cards}</div>`;
+            return top + cm3dCss + `<div class="grid gap-3.5 items-stretch" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">${cards}</div>`;
         }
 
         function cmOpenClassForm(id) {
