@@ -265,6 +265,14 @@
         body.in-exam-mode #btn-header-collapse-bars {
             display: inline-flex !important;
         }
+        body.layout-portrait #btn-header-collapse-bars {
+            display: none !important;
+        }
+        @media (max-width: 900px) {
+            body.in-exam-mode #btn-header-collapse-bars {
+                display: none !important;
+            }
+        }
         body:not(.layout-portrait).in-exam-mode.exam-narrow-width #questions-container {
             max-width: 1020px !important;
             margin-left: auto !important;
