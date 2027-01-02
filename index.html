@@ -2640,7 +2640,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
 
         <div id="class-modal" class="absolute inset-0 bg-black/75 z-[63] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 no-print">
             <div class="bg-white w-full h-full flex flex-col relative overflow-hidden">
-                <div class="px-4 pt-5 pb-3 bg-gradient-to-r from-teal-600 to-cyan-700 flex justify-between items-center gap-2 text-white shrink-0 relative">
+                <style>:fullscreen #cm-header-bar, :-webkit-full-screen #cm-header-bar { padding-top: 42px !important; padding-bottom: 12px !important; }</style>
+                <div id="cm-header-bar" class="px-4 py-3 bg-gradient-to-r from-teal-600 to-cyan-700 flex justify-between items-center gap-2 text-white shrink-0 relative">
                     <div class="flex items-center gap-2 min-w-0 z-10">
                         <button id="cm-back-btn" type="button" onclick="cmBackToList()" class="hidden px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-sm font-black whitespace-nowrap">← Danh sách lớp</button>
                         <span id="cm-badge" class="hidden" style="display:none!important" aria-hidden="true">0 lớp</span>
