@@ -23289,26 +23289,49 @@ function parseExamRichLines(richLines) {
                 const full = n1 + ' ' + n2 + ' ' + n3 + ' ' + n4;
                 return _cmQ.split(/\s+/).every(tok => full.indexOf(tok) >= 0);
             });
+            const cm3dCss = `<style>
+                .cm-card-3d{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:1.5px solid #cbd5e1;border-bottom:4px solid #94a3b8;border-radius:20px;display:flex;flex-direction:column;height:100%;box-sizing:border-box;box-shadow:0 12px 28px rgba(15,23,42,.09),inset 0 1px 0 rgba(255,255,255,.95);transition:transform .2s ease,box-shadow .2s ease;position:relative;overflow:hidden}
+                .cm-card-3d:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(15,23,42,.15)}
+                .cm-hero-3d{position:relative;height:96px;overflow:hidden;flex-shrink:0}
+                .cm-hero-3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+                .cm-card-3d:hover .cm-hero-3d img{transform:scale(1.05)}
+                .cm-hero-ov{position:absolute;inset:0;background:linear-gradient(95deg,rgba(15,23,42,.82) 0%,rgba(15,23,42,.48) 55%,rgba(15,23,42,.12) 100%);display:flex;flex-direction:column;justify-content:center;padding:12px 15px}
+                .cm-body-3d{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+                .cm-btn-3d{width:100%;padding:9px 14px;border-radius:12px;border:0;font-weight:900;font-size:14px;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,box-shadow .12s ease;margin-top:auto}
+                .cm-btn-3d:active{transform:translateY(2px)}
+            </style>`;
             const cards = visibleClasses.map(c => {
-                return `<div class="cm-card p-4 flex flex-col gap-2">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="text-[22px] font-black text-teal-800 leading-tight truncate">${_escHtml(cmFormatClassName(c.name))}</div>
-                            <div class="text-xs font-black text-slate-500 uppercase">${c.subject ? _escHtml(c.subject) + ' • ' : ''}${_escHtml(c.grade || '')}${c.year ? ' • ' + _escHtml(c.year) : ''}</div>
+                const activeCnt = cmActiveAssignCount(c);
+                const pdfCnt = (window.PdfDrop && PdfDrop.countForClass) ? PdfDrop.countForClass(c) : 0;
+                const rawName = String(c.name || '').toUpperCase();
+                const isChem = rawName.indexOf('HÓA') >= 0 || String(c.subject || '').toLowerCase().indexOf('hóa') >= 0;
+                const isHigh = /\b(10|11|12)\b/.test(rawName) || /10|11|12/.test(String(c.grade || ''));
+                const theme = isChem
+                    ? { img: './cm-card-chem.jpg', tag: 'HÓA HỌC', tagBg: 'rgba(245,158,11,.9)', btnBg: 'linear-gradient(135deg,#d97706,#ea580c)', btnSh: '0 4px 0 #b45309,0 8px 16px rgba(217,119,6,.24)' }
+                    : (isHigh
+                        ? { img: './cm-card-thpt.jpg', tag: 'THPT', tagBg: 'rgba(79,70,229,.9)', btnBg: 'linear-gradient(135deg,#4f46e5,#2563eb)', btnSh: '0 4px 0 #3730a3,0 8px 16px rgba(79,70,229,.24)' }
+                        : { img: './cm-card-thcs.jpg', tag: 'LỚP HỌC', tagBg: 'rgba(13,148,136,.9)', btnBg: 'linear-gradient(135deg,#0d9488,#059669)', btnSh: '0 4px 0 #0f766e,0 8px 16px rgba(13,148,136,.24)' });
+                const subMeta = [c.subject, c.grade, c.year].filter(Boolean).join(' • ');
+                return `<div class="cm-card-3d">
+                    <div class="cm-hero-3d">
+                        <img src="${theme.img}" alt="${_escHtml(cmFormatClassName(c.name))}" loading="eager">
+                        <div class="cm-hero-ov">
+                            <span style="display:inline-block;align-self:flex-start;background:${theme.tagBg};color:#fff;font-size:10px;font-weight:900;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-bottom:4px;box-shadow:0 2px 6px rgba(0,0,0,.25)">${theme.tag}</span>
+                            <div class="text-[20px] font-black text-white leading-tight truncate" style="text-shadow:0 2px 6px rgba(0,0,0,.45)">${_escHtml(cmFormatClassName(c.name))}</div>
+                            <div class="text-[11px] font-bold text-white/85 uppercase truncate mt-0.5">${_escHtml(subMeta || (c.note || 'Lớp học'))}</div>
                         </div>
                     </div>
-                    ${c.note ? `<div class="text-sm font-bold text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 whitespace-pre-line">${_escHtml(c.note)}</div>` : ''}
-                    <div class="flex flex-wrap gap-2 text-xs font-black">
-                        <span class="cm-chip bg-teal-100 text-teal-800">👥 ${c.students.length} học sinh</span>
-                        ${cmActiveAssignCount(c) > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('assign')" class="cm-chip bg-indigo-100 text-indigo-800" style="border:none;cursor:pointer" title="Xem các đề còn hạn đang giao của lớp này">📤 ${cmActiveAssignCount(c)} đề đang giao</button>` : ''}
-                        ${(window.PdfDrop && PdfDrop.countForClass && PdfDrop.countForClass(c) > 0) ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('pdf')" class="cm-chip" style="background:#ffe4e6;color:#be123c;border:none;cursor:pointer" title="Xem các đợt thu phiếu PDF/Ảnh của lớp này">📄 ${PdfDrop.countForClass(c)} phiếu thu</button>` : ''}
-                    </div>
-                    <div class="flex flex-wrap gap-2 mt-1">
-                        <button type="button" onclick="cmOpenClass('${c.id}')" class="cm-btn bg-teal-600 text-white flex-1">Mở lớp</button>
+                    <div class="cm-body-3d">
+                        <div class="flex flex-wrap items-center gap-1.5 text-xs font-black min-h-[28px]">
+                            <span class="cm-chip bg-teal-50 text-teal-800 border border-teal-200">👥 ${c.students.length} học sinh</span>
+                            ${activeCnt > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('assign')" class="cm-chip bg-indigo-50 text-indigo-700 border border-indigo-200" style="cursor:pointer" title="Xem các đề còn hạn đang giao của lớp này">📤 ${activeCnt} đề đang giao</button>` : ''}
+                            ${pdfCnt > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('pdf')" class="cm-chip bg-rose-50 text-rose-700 border border-rose-200" style="cursor:pointer" title="Xem các đợt thu phiếu PDF/Ảnh của lớp này">📄 ${pdfCnt} phiếu thu</button>` : ''}
+                        </div>
+                        <button type="button" onclick="cmOpenClass('${c.id}')" class="cm-btn-3d" style="background:${theme.btnBg};box-shadow:${theme.btnSh};">Mở lớp →</button>
                     </div>
                 </div>`;
             }).join('');
-            return top + `<div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">${cards}</div>`;
+            return top + cm3dCss + `<div class="grid gap-4 items-stretch" style="grid-template-columns:repeat(auto-fill,minmax(265px,1fr))">${cards}</div>`;
         }
 
         function cmOpenClassForm(id) {
