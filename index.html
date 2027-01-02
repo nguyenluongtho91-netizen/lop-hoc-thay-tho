@@ -24851,7 +24851,7 @@ function parseExamRichLines(richLines) {
             if (!t) return;
             const old = document.getElementById('cm-key-preview-ov');
             if (old) old.remove();
-            const fmt = (s) => (typeof formatTextWithMath === 'function') ? formatTextWithMath(String(s || '')) : _escHtml(String(s || ''));
+            const fmt = (s, isSol) => (typeof formatMathAndChemHTML === 'function') ? formatMathAndChemHTML(String(s || ''), isSol ? { isSolution: true } : undefined) : _escHtml(String(s || ''));
             const qs = Array.isArray(t.questions) ? t.questions : [];
             const cards = qs.map((q, idx) => {
                 const tp = q.type || 'mc';
@@ -24875,7 +24875,7 @@ function parseExamRichLines(richLines) {
                         return `<div class="p-2 rounded-lg border text-sm ${ok ? 'bg-emerald-50 border-emerald-400 font-bold text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-700'}"><b>${lt}.</b> ${fmt(o.text)}${ok ? ' <span class="text-emerald-700 font-black">✓</span>' : ''}</div>`;
                     }).join('') + '</div>';
                 }
-                const sol = q.solution ? `<div class="mt-2 p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-slate-800 leading-relaxed"><b class="text-amber-900">💡 Lời giải:</b> ${fmt(q.solution)}</div>` : '';
+                const sol = q.solution ? `<div class="mt-2 p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-slate-800 leading-relaxed"><b class="text-amber-900">💡 Lời giải:</b> ${fmt(q.solution, true)}</div>` : '';
                 const partTag = tp === 'tf' ? 'Phần II (Đúng/Sai)' : (tp === 'sa' ? 'Phần III (Trả lời ngắn)' : 'Phần I (Nhiều lựa chọn)');
                 return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white shadow-sm">
                     <div class="flex items-center justify-between gap-2 mb-1">
