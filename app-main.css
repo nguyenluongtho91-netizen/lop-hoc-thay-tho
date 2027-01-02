@@ -1304,11 +1304,20 @@
 
         /* (3) Ô đáp án A, B, C, D & khung câu hỏi: phong cách EdTech sang trọng */
         @media screen {
-            body:not(.layout-portrait) #questions-container {
+            body:not(.layout-portrait):not(.in-exam-mode):not(.is-student) #questions-container {
                 max-width: 1020px !important;
                 margin-left: auto !important;
                 margin-right: auto !important;
                 padding: 8px 14px 28px !important;
+            }
+            body:not(.layout-portrait).in-exam-mode #questions-container,
+            body:not(.layout-portrait).is-student #questions-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                padding: 8px 18px 28px !important;
+                box-sizing: border-box !important;
             }
             #questions-container > div:not(.q-part-header) {
                 border-radius: 20px !important;

@@ -877,7 +877,7 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
 
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
-    <link rel="stylesheet" href="app-main.css?v=4465">
+    <link rel="stylesheet" href="app-main.css?v=4466">
 
 <style id="code77-style">
 /* [CODE77] Thư viện giáo viên: ẩn nút ▲▼ / Lên-Xuống trên điện thoại & máy tính bảng (chỉ dùng trên máy tính) */
@@ -8340,6 +8340,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
 
         function _doStartStudentQuiz() {
             if (questionsData.length === 0) return;
+            if (window._autoEnterFullscreen) window._autoEnterFullscreen();
             hasStartedQuiz = true;
             isTimeOut = false;
             quizStartedTs = Date.now();
@@ -11988,6 +11989,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             reviewStudentAttempt(topicId);
         }
         function openMyResults(topicId) {
+            if (window._autoEnterFullscreen) window._autoEnterFullscreen();
             const mine = myAttemptResults(topicId);
             if (!mine.length) {
                 if (hasAttemptFor(topicId)) { closeLibrary(); reviewStudentAttempt(topicId); return; }
@@ -21435,6 +21437,7 @@ function parseExamRichLines(richLines) {
             return [];
         }
         function openPracticeSetup(ctx) {
+            if (window._autoEnterFullscreen) window._autoEnterFullscreen();
             ctx = ctx || {};
             // [CODE155] ctx.chapters = [{id, name, pools:[{key,lesson,qs}]}] -> học sinh TICK chương + TICK mức độ rồi mới chọn số câu / tự động
             const chapters = Array.isArray(ctx.chapters) ? ctx.chapters.filter(c => c) : null;
@@ -21678,6 +21681,16 @@ function parseExamRichLines(richLines) {
                 }
             } catch (e) {}
         };
+        document.addEventListener('click', function (ev) {
+            try {
+                if (!document.body || !document.body.classList.contains('is-student')) return;
+                var t = ev.target && ev.target.closest ? ev.target.closest('.sp-act, [data-c83], .sc-row, .lib-card, #btn-header-start, #btn-student-class, .sp-profile-btn') : null;
+                if (!t) return;
+                var c83 = t.getAttribute ? t.getAttribute('data-c83') : '';
+                if (c83 === 'bw' || c83 === 'ba') return;
+                if (window._autoEnterFullscreen) window._autoEnterFullscreen();
+            } catch (e) {}
+        }, true);
         function openLibrary() {
             window._autoEnterFullscreen();
             if (isStudentMode && window.LibAccess && !LibAccess.canStudentAccess()) {
@@ -28982,6 +28995,7 @@ function parseExamRichLines(richLines) {
     function onClick(e) {
         var b = e.target.closest ? e.target.closest('[data-c83]') : null; if (!b) return;
         var a = b.getAttribute('data-c83'), id = b.getAttribute('data-id');
+        if (a !== 'bw' && a !== 'ba' && window._autoEnterFullscreen) window._autoEnterFullscreen();
         try {
             if (a === 'myclasses') openStudentClasses();
             else if (a === 'bw' || a === 'ba') { boardMode = a === 'bw' ? 'week' : 'all'; lastSig = ''; refresh(); }
@@ -32038,6 +32052,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
     }
     function open() {
+        if (window._autoEnterFullscreen) window._autoEnterFullscreen();
         build();
         modal.classList.add('open');
         try { if (typeof API.onOpen === 'function') API.onOpen(body); } catch (e) { console.error('[CODE126] onOpen', e); }
@@ -41782,6 +41797,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
     }
 
     function open(opts) {
+        if (window._autoEnterFullscreen) window._autoEnterFullscreen();
         if (opts && typeof opts === 'object') {
             if (opts.openAdd) _addOpen = true;
             if (opts.subject) _presetSubj = opts.subject;
@@ -47754,6 +47770,7 @@ body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn .sp-pf-dot {
 </script>
 <style id="eye-care-quiz-css">
 #eye-care-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 auto 12px;max-width:960px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.88);border:1px solid #cbd5e1;box-shadow:0 3px 10px rgba(15,23,42,.05);font-family:Roboto,Arial,sans-serif;}
+body.in-exam-mode #eye-care-bar{max-width:100%;width:100%;box-sizing:border-box;}
 #eye-care-bar .ec-lbl{font-size:12px;font-weight:800;color:#475569;display:inline-flex;align-items:center;gap:5px;}
 #eye-care-bar .ec-pills{display:inline-flex;gap:4px;flex-wrap:wrap;}
 #eye-care-bar .ec-btn{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:9px;padding:4px 9px;font-size:12px;font-weight:800;cursor:pointer;transition:all .14s ease;}
