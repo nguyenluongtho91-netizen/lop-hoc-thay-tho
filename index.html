@@ -47850,27 +47850,49 @@ body:not(.printing-a4).eye-night :is(#questions-container,#bank-modal .bk-view) 
 body:not(.printing-a4).eye-night #eye-care-bar{background:#131d31;border-color:#263449;}
 body:not(.printing-a4).eye-night #eye-care-bar .ec-lbl{color:#cbd5e1;}
 body:not(.printing-a4).eye-night #eye-care-bar .ec-btn:not(.is-on){background:#1e293b;border-color:#334155;color:#e2e8f0;}
+body:not(.printing-a4).quiz-font-times #questions-container,
+body:not(.printing-a4).quiz-font-times #questions-container *:not(.katex):not(.katex *):not(#eye-care-bar):not(#eye-care-bar *),
+body:not(.printing-a4).quiz-font-times #bank-modal .bk-view,
+body:not(.printing-a4).quiz-font-times #bank-modal .bk-view *:not(.katex):not(.katex *){font-family:'Times New Roman',Times,serif !important;}
 </style>
 <script id="eye-care-quiz-js">
 (function () {
     var KEY = 'epm_note_theme_v1';
+    var FONT_KEY = 'epm_quiz_font_v1';
     var THEMES = [
         { id: 'light', label: '☀️ Sáng' },
         { id: 'sepia', label: '📜 Giấy' },
         { id: 'sage', label: '🌿 Xanh' },
         { id: 'night', label: '🌙 Đêm' }
     ];
+    var FONTS = [
+        { id: 'roboto', label: 'Hiện đại' },
+        { id: 'times', label: 'Chuẩn Bộ', style: "font-family:'Times New Roman',Times,serif;" }
+    ];
     function getTheme() {
         try { var t = localStorage.getItem(KEY); if (t === 'sepia' || t === 'sage' || t === 'night') return t; } catch (e) {}
         return 'light';
+    }
+    function getFont() {
+        try { var f = localStorage.getItem(FONT_KEY); if (f === 'times') return 'times'; } catch (e) {}
+        return 'roboto';
     }
     function applyTheme(t) {
         document.body.classList.remove('eye-light', 'eye-sepia', 'eye-sage', 'eye-night');
         document.body.classList.add('eye-' + t);
         try { localStorage.setItem(KEY, t); } catch (e) {}
-        document.querySelectorAll('#eye-care-bar .ec-btn').forEach(function (b) {
+        document.querySelectorAll('#eye-care-bar .ec-btn[data-ec]').forEach(function (b) {
             b.classList.toggle('is-on', b.getAttribute('data-ec') === t);
         });
+    }
+    function applyFont(f) {
+        document.body.classList.remove('quiz-font-roboto', 'quiz-font-times');
+        document.body.classList.add('quiz-font-' + f);
+        try { localStorage.setItem(FONT_KEY, f); } catch (e) {}
+        document.querySelectorAll('#eye-care-bar .ec-btn[data-ef]').forEach(function (b) {
+            b.classList.toggle('is-on', b.getAttribute('data-ef') === f);
+        });
+        try { if (typeof scheduleAutoFitOptions === 'function') scheduleAutoFitOptions(); } catch (e) {}
     }
     function ensureBar() {
         var qc = document.getElementById('questions-container');
@@ -47882,18 +47904,24 @@ body:not(.printing-a4).eye-night #eye-care-bar .ec-btn:not(.is-on){background:#1
             bar = document.createElement('div');
             bar.id = 'eye-care-bar';
             bar.className = 'no-print';
-            bar.innerHTML = '<span class="ec-lbl">📖 Chế độ dịu mắt:</span><span class="ec-pills">' +
+            bar.innerHTML = '<span class="ec-pills"><span class="ec-lbl" style="margin-right:2px;">📖 Dịu mắt:</span>' +
                 THEMES.map(function (th) { return '<button type="button" class="ec-btn" data-ec="' + th.id + '">' + th.label + '</button>'; }).join('') +
+                '</span><span class="ec-pills"><span class="ec-lbl" style="margin-right:2px;">🔤 Phông chữ:</span>' +
+                FONTS.map(function (fn) { return '<button type="button" class="ec-btn" data-ef="' + fn.id + '"' + (fn.style ? ' style="' + fn.style + '"' : '') + '>' + fn.label + '</button>'; }).join('') +
                 '</span>';
             bar.addEventListener('click', function (e) {
                 var b = e.target.closest ? e.target.closest('[data-ec]') : null;
-                if (b) applyTheme(b.getAttribute('data-ec'));
+                if (b) { applyTheme(b.getAttribute('data-ec')); return; }
+                var bf = e.target.closest ? e.target.closest('[data-ef]') : null;
+                if (bf) applyFont(bf.getAttribute('data-ef'));
             });
             qc.insertBefore(bar, qc.firstChild);
         }
         applyTheme(getTheme());
+        applyFont(getFont());
     }
     applyTheme(getTheme());
+    applyFont(getFont());
     var qc = document.getElementById('questions-container');
     if (qc && typeof MutationObserver !== 'undefined') {
         new MutationObserver(function () { setTimeout(ensureBar, 30); }).observe(qc, { childList: true });
