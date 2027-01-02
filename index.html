@@ -2638,17 +2638,17 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             </div>
         </div>
 
-        <div id="class-modal" class="absolute inset-0 bg-black/75 z-[63] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 no-print">
+        <div id="class-modal" style="font-family:Roboto,Arial,sans-serif" class="absolute inset-0 bg-black/75 z-[63] hidden flex justify-center items-center opacity-0 transition-opacity duration-300 no-print">
             <div class="bg-white w-full h-full flex flex-col relative overflow-hidden">
                 <style>:fullscreen #cm-header-bar, :-webkit-full-screen #cm-header-bar { padding-top: 42px !important; padding-bottom: 12px !important; }</style>
                 <div id="cm-header-bar" class="px-4 py-3 bg-gradient-to-r from-teal-600 to-cyan-700 flex justify-between items-center gap-2 text-white shrink-0 relative">
                     <div class="flex items-center gap-2 min-w-0 z-10">
-                        <button id="cm-back-btn" type="button" onclick="cmBackToList()" class="hidden px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-sm font-black whitespace-nowrap">← Danh sách lớp</button>
+                        <button id="cm-back-btn" type="button" onclick="cmBackToList()" class="hidden px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs sm:text-sm font-bold whitespace-nowrap">← Danh sách lớp</button>
                         <span id="cm-badge" class="hidden" style="display:none!important" aria-hidden="true">0 lớp</span>
                         <button id="btn-class-cloud" type="button" onclick="CloudSync.openUI()" class="hidden" style="display: none !important; background: linear-gradient(90deg, rgb(100, 116, 139), rgb(71, 85, 105));" aria-hidden="true" tabindex="-1">☁️ ĐỒNG BỘ (chưa bật)</button>
                         <button id="btn-class-refresh" type="button" onclick="cmRefreshResults()" class="hidden" style="display:none!important" aria-hidden="true" tabindex="-1">🔄 Cập nhật kết quả</button>
                     </div>
-                    <h2 id="cm-title" class="text-[22px] sm:text-[24px] font-black uppercase tracking-wide truncate text-center flex-1 pointer-events-none">Quản Lí Lớp Học</h2>
+                    <h2 id="cm-title" style="font-family:Roboto,Arial,sans-serif;font-size:clamp(18px,2vw,22px);font-weight:800;letter-spacing:.08em;text-shadow:0 1px 2px rgba(15,23,42,.18)" class="uppercase truncate text-center flex-1 pointer-events-none">Quản Lí Lớp Học</h2>
                     <div class="flex items-center gap-1 shrink-0 z-10"><button type="button" onclick="goHome()" title="Về trang chủ" aria-label="Về trang chủ" class="home-btn hover:bg-white/20 p-1.5 rounded-full transition-colors"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M3 11.5 12 4l9 7.5M5.5 10v9.5a.5.5 0 0 0 .5.5h4v-5.5h4V20h4a.5.5 0 0 0 .5-.5V10"></path></svg></button><button type="button" onclick="cmCloseStep()" class="hover:bg-white/20 p-1.5 rounded-full transition-colors ">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button></div>
@@ -23324,8 +23324,8 @@ function parseExamRichLines(richLines) {
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="cm-ico-pro" style="background:${theme.bg};color:${theme.fg};border:1px solid ${theme.bd};">${theme.svg}</span>
                             <div class="min-w-0">
-                                <div class="text-[17px] font-black text-slate-800 leading-tight truncate">${_escHtml(cmFormatClassName(c.name))}</div>
-                                <div class="text-[11.5px] font-semibold text-slate-400 truncate mt-0.5">${_escHtml(subMeta || (c.note || 'Lớp học'))}</div>
+                                <div class="text-[16.5px] font-extrabold text-slate-800 leading-snug tracking-tight truncate">${_escHtml(cmFormatClassName(c.name))}</div>
+                                <div class="text-[12px] font-medium text-slate-400 truncate mt-0.5">${_escHtml(subMeta || (c.note || 'Lớp học'))}</div>
                             </div>
                         </div>
                         <details class="cm-kebab" onclick="event.stopPropagation()">
@@ -23336,12 +23336,12 @@ function parseExamRichLines(richLines) {
                             </div>
                         </details>
                     </div>
-                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
-                        <div class="flex items-center gap-2 text-slate-500 font-semibold truncate">
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-[12.5px]">
+                        <div class="flex items-center gap-2 text-slate-500 font-medium truncate">
                             <span>${c.students.length} học sinh</span>
                             ${extraLink ? `<span class="text-slate-300">•</span>${extraLink}` : ''}
                         </div>
-                        <span class="font-extrabold text-[12.5px] shrink-0" style="color:${theme.fg}">Mở lớp →</span>
+                        <span class="font-bold text-[12.5px] shrink-0" style="color:${theme.fg}">Mở lớp →</span>
                     </div>
                 </div>`;
             }).join('');
