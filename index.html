@@ -23260,14 +23260,19 @@ function parseExamRichLines(richLines) {
 
         // ---------- Danh sách lớp ----------
         function cmListHtml() {
-            let top = (window.ClassNet ? ClassNet.bannerHtml() : '') + `<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <div class="text-[15px] font-bold text-slate-600">Tạo lớp, thêm học sinh, giao đề thi kèm hạn nộp và theo dõi điểm của cả lớp.</div>
-                    <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="cmSyncFromCloudRoster(false)" class="cm-btn bg-sky-600 hover:bg-sky-700 text-white shadow-sm font-bold" title="Tải danh sách học sinh và đề giao mới nhất từ máy chủ Firebase về máy này">🔄 Tải từ máy chủ</button><button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white shadow-sm font-bold" title="Cấp lại mật khẩu cho học sinh theo Mã HS (không cần tìm lớp)">🔑 Cấp lại MK</button><button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-bold" title="Xem hồ sơ, ngày sinh, SĐT bố/mẹ và địa chỉ của học sinh">📋 Hồ sơ HS</button><button type="button" onclick="cmCleanupAndRefresh()" class="cm-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold" title="Dọn dẹp các lớp trống không có học sinh và đồng bộ chuẩn hóa tên lớp">🧹 Tối ưu danh sách</button><button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-bold" style="font-size:15px;padding:9px 20px">+ Thêm lớp mới</button></div>
+            let top = (window.ClassNet ? ClassNet.bannerHtml() : '') + `<div class="flex flex-wrap items-center gap-2.5 mb-4">
+                    <input type="text" id="cm-class-search" value="${_escHtml(window._cmSearchQuery || '')}" oninput="window.cmSearchClasses(this.value)" placeholder="🔍 Tìm lớp (VD: 10, 11, 12, 7A...)" class="flex-1 min-w-[200px] bg-white border-2 border-teal-200 focus:border-teal-500 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-700 outline-none shadow-sm transition">
+                    <details class="relative">
+                        <summary class="cm-btn bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-extrabold list-none cursor-pointer select-none" style="padding:8px 14px;font-size:13.5px">⚙️ Tiện ích ▾</summary>
+                        <div class="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-30 flex flex-col gap-1">
+                            <button type="button" onclick="cmSyncFromCloudRoster(false)" class="text-left px-3 py-2 rounded-lg hover:bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer">🔄 Tải từ máy chủ</button>
+                            <button type="button" onclick="cmQuickResetStudentPass()" class="text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-700 font-bold text-xs cursor-pointer">🔑 Cấp lại mật khẩu</button>
+                            <button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-emerald-700 font-bold text-xs cursor-pointer">📋 Hồ sơ học sinh</button>
+                            <button type="button" onclick="cmCleanupAndRefresh()" class="text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">🧹 Tối ưu danh sách</button>
+                        </div>
+                    </details>
+                    <button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-black" style="font-size:14px;padding:8px 16px">+ Thêm lớp mới</button>
                 </div>`;
-            const searchInputHtml = `<div class="mb-4">
-                    <input type="text" id="cm-class-search" value="${_escHtml(window._cmSearchQuery || '')}" oninput="window.cmSearchClasses(this.value)" placeholder="🔍 Tìm kiếm lớp học (VD: 10, 11, 12, 6A, 7A, 8A, 9A...)" class="w-full bg-white border-2 border-teal-200 focus:border-teal-500 rounded-xl px-4 py-2.5 text-base font-bold text-slate-700 outline-none shadow-sm transition">
-                </div>`;
-            top = top + searchInputHtml;
             if (!classesData.length) {
                 return top + `<div class="cm-card p-10 text-center">
                         <div class="text-5xl mb-2">🏫</div>
