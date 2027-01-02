@@ -278,6 +278,36 @@
             margin-left: auto !important;
             margin-right: auto !important;
         }
+        /* Thanh tiêu đề trong chế độ làm bài / xem đề: gọn gàng, đồng bộ, không rối màu */
+        body:not(.layout-portrait).in-exam-mode #btn-header-palette {
+            display: none !important;
+        }
+        body.in-exam-mode #right-header-box {
+            padding: 6px 12px !important;
+            min-height: 44px !important;
+            max-height: none !important;
+        }
+        body.in-exam-mode #right-header-box :is(#btn-header-back, #btn-header-print-exam, #btn-header-download-exam, #btn-header-fullscreen, #btn-header-collapse-bars) {
+            background: #ffffff !important;
+            background-image: none !important;
+            color: #1e293b !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+            height: 32px !important;
+            padding: 0 11px !important;
+            font-size: 12px !important;
+            font-weight: 800 !important;
+            gap: 5px !important;
+        }
+        body.in-exam-mode #right-header-box :is(#btn-header-back, #btn-header-print-exam, #btn-header-download-exam, #btn-header-fullscreen, #btn-header-collapse-bars):hover {
+            background: #f1f5f9 !important;
+            border-color: #94a3b8 !important;
+        }
+        body.in-exam-mode #right-header-box #timer-badge {
+            height: 32px !important;
+            padding: 0 12px !important;
+            font-size: 13.5px !important;
+        }
 
         /* Chế độ xoay dọc tự động cho Smartphone & Máy tính bảng */
         /* [CODE14] Màn hình DỌC (điện thoại/máy tính bảng): khung nút xếp thành hàng ngang phía trên, bài làm bên dưới */
