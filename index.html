@@ -9203,7 +9203,8 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 return;
             }
             if (printBtn) {
-                const allowPr = (!isStudentMode) || Boolean(window.ExamPrintAccess ? ExamPrintAccess.canPrint(currentTopicId) : (window.ClassNet && ClassNet.canPrint && ClassNet.canPrint(currentTopicId)));
+                const _po = /[?&]printonly=1(?:&|$)/.test(location.search);
+                const allowPr = _po || (!isStudentMode) || Boolean(window.ExamPrintAccess ? ExamPrintAccess.canPrint(currentTopicId) : (window.ClassNet && ClassNet.canPrint && ClassNet.canPrint(currentTopicId)));
                 printBtn.classList.toggle('hidden', !allowPr);
                 printBtn.classList.toggle('flex', allowPr);
             }
@@ -10882,7 +10883,8 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 return;
             }
 
-            if (isStudentMode && !hasStartedQuiz && !isPrintingMode) {
+            const _isPrintOnlyLink = /[?&]printonly=1(?:&|$)/.test(location.search);
+            if (isStudentMode && !hasStartedQuiz && !isPrintingMode && !_isPrintOnlyLink) {
                 const topicTitle = document.getElementById('quiz-subtitle')?.textContent || 'BÀI TẬP TRẮC NGHIỆM';
                 container.innerHTML = `
                     <div class="result-screen flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-indigo-50/80 via-sky-50/80 to-emerald-50/80 rounded-2xl border-2 border-dashed border-indigo-300 shadow-inner" style="min-height:100%;height:auto;box-sizing:border-box;overflow:visible">
@@ -11006,6 +11008,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                     `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:#334155;">` +
                         `<span style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:4px 11px;">⏱ ${_epTime} phút</span>` +
                         `<span style="background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:4px 11px;">📝 ${questionsData.length} câu</span>` +
+                        `${_isPrintOnlyLink ? `<button type="button" onclick="exportPDF()" style="background:linear-gradient(90deg,#0d9488,#059669);color:#fff;border:0;border-radius:999px;padding:5px 14px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(5,150,105,.28);">🖨️ IN ĐỀ NGAY</button>` : ''}` +
                         `${(isStudentMode && (_epStu.name || _epStu.code)) ? `<span style="background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1;border-radius:999px;padding:4px 11px;">👤 ${_escHtml(_epStu.name || _epStu.code)}${_epStu.cls ? ' (' + _escHtml(_epStu.cls) + ')' : ''}</span>` : ''}` +
                     `</div>` +
                 `</div>`;
@@ -12331,6 +12334,16 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
         }
 
         window._gvPortalUnlocked = false;
+        function isDirectExamShareLink() {
+            try {
+                const p = new URLSearchParams(location.search);
+                if (p.has('gv') || p.has('ct')) return false;
+                if (p.get('printonly') === '1' || p.has('d') || (p.has('hs') && p.get('hs')) || (p.get('mode') === 'hs' && p.has('id'))) return true;
+                if ((location.hash || '').startsWith('#hs=')) return true;
+                if (window.getBareShortCode && window.getBareShortCode(location.search)) return true;
+            } catch (e) {}
+            return false;
+        }
         function isStudentOnlyShareLink() {
             try {
                 const p = new URLSearchParams(location.search);
@@ -12477,6 +12490,16 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                             savedAt: Date.now()
                         }));
                         if (loginModal) loginModal.classList.add('opacity-0', 'hidden');
+                        return true;
+                    }
+                    if (isDirectExamShareLink()) {
+                        try {
+                            if (roleSelect) roleSelect.value = 'HS';
+                            handleLoginRoleChange();
+                            syncUserInfoToHome('Học sinh (Link đề)', '', 'HS');
+                            applyRolePermissionsUI('HS');
+                            if (loginModal) loginModal.classList.add('opacity-0', 'hidden');
+                        } catch (e) {}
                         return true;
                     }
                     /* [CODE111] Chưa đăng nhập tài khoản -> hiện cổng ĐĂNG NHẬP / ĐĂNG KÍ của học sinh */
