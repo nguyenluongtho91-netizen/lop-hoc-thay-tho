@@ -23089,6 +23089,7 @@ function parseExamRichLines(richLines) {
 
         function openClassManager() {
             if (isStudentMode) return;
+            try { if (typeof acFsSupported === 'function' && acFsSupported() && !acInFullscreen()) { window._cmOpenedFullscreen = true; acRequestFullscreen().catch(() => {}); } } catch (e) {}
             cmLoad();
             if (typeof window.autoPlacePreloadedTopics === 'function') window.autoPlacePreloadedTopics();
             loadStudentResultsFromStorage();
@@ -23192,6 +23193,7 @@ function parseExamRichLines(richLines) {
         }
 
         function closeClassManager() {
+            try { if (window._cmOpenedFullscreen && typeof acExitFullscreen === 'function') { window._cmOpenedFullscreen = false; acExitFullscreen(); } } catch (e) {}
             const m = cmById('class-modal');
             if (!m) return;
             m.classList.add('opacity-0');
