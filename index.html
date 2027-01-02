@@ -11060,6 +11060,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             updateScoreBadge();
             updateTimerUI();
             refreshExamPaletteUI();
+            try { if (window.ensureEyeCareBar) window.ensureEyeCareBar(); } catch (e) {}
             scheduleAutoFitOptions();
             setTimeout(scheduleAutoFitOptions, 350); // chạy lại khi font KaTeX tải xong
         }
@@ -47828,7 +47829,7 @@ body.is-student .sp-hero-top-actions .sp-profile-btn.sp-hero-pf-btn .sp-pf-dot {
 })();
 </script>
 <style id="eye-care-quiz-css">
-#eye-care-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 auto 12px;max-width:960px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.88);border:1px solid #cbd5e1;box-shadow:0 3px 10px rgba(15,23,42,.05);font-family:Roboto,Arial,sans-serif;}
+#eye-care-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:0 auto 12px;max-width:960px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.88);border:1px solid #cbd5e1;box-shadow:0 3px 10px rgba(15,23,42,.05);font-family:Roboto,Arial,sans-serif;flex-shrink:0 !important;min-height:40px;}
 body.in-exam-mode #eye-care-bar{max-width:100%;width:100%;box-sizing:border-box;}
 #eye-care-bar .ec-lbl{font-size:12px;font-weight:800;color:#475569;display:inline-flex;align-items:center;gap:5px;}
 #eye-care-bar .ec-pills{display:inline-flex;gap:4px;flex-wrap:wrap;}
@@ -47926,6 +47927,7 @@ body:not(.printing-a4).quiz-font-times #bank-modal .bk-view *:not(.katex):not(.k
         applyTheme(getTheme());
         applyFont(getFont());
     }
+    window.ensureEyeCareBar = ensureBar;
     applyTheme(getTheme());
     applyFont(getFont());
     var qc = document.getElementById('questions-container');
