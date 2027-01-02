@@ -24417,18 +24417,27 @@ function parseExamRichLines(richLines) {
                     </div>
                 </div>`;
             };
-            // Gom đề đã giao theo MÔN, thứ tự môn + thư mục như Thư viện
-            const grp = {};
-            cmSortedAssignments(cls).forEach(a => {
-                const t = cmTopicOf(a), mt = t ? cmTopicPath(t) : { sj: a.sj || '' };
-                const k = mt.sj || 'Khác'; (grp[k] = grp[k] || []).push({ a, fp: t ? cmTopicPath(t).fp : (a.fp || '') });
-            });
-            const order = subjects.filter(x => grp[x]).concat(Object.keys(grp).filter(x => !subjects.includes(x)));
-            const list = order.map(sj => {
-                const items = grp[sj].slice().sort((x, y) => (x.fp || '').localeCompare(y.fp || '', 'vi', { numeric: true }));
-                return `<div><div class="flex items-center gap-2 mb-2 mt-1"><span class="text-sm font-black text-teal-800 uppercase">📚 ${_escHtml(sj)}</span><span class="cm-chip bg-teal-100 text-teal-800">${items.length} đề</span><div class="flex-1 border-t border-teal-200"></div></div><div class="space-y-3">${items.map(x => card(x.a)).join('')}</div></div>`;
-            }).join('');
-            return form + (list ? `<div class="space-y-5">${list}</div>` : (savedTopics.length ? '<div class="text-center text-sm font-bold text-slate-500 py-6">Lớp chưa được giao đề nào.</div>' : ''));
+            // Chỉ hiển thị danh sách chính cho các đề chưa hết hạn; đề hết hạn gom vào mục thu gọn ở dưới
+            const allSorted = cmSortedAssignments(cls);
+            const activeSorted = allSorted.filter(a => !a.dueAt || now <= a.dueAt);
+            const expiredSorted = allSorted.filter(a => a.dueAt && now > a.dueAt);
+            const buildGrpHtml = (arrAsg) => {
+                const grp = {};
+                arrAsg.forEach(a => {
+                    const t = cmTopicOf(a), mt = t ? cmTopicPath(t) : { sj: a.sj || '' };
+                    const k = mt.sj || 'Khác'; (grp[k] = grp[k] || []).push({ a, fp: t ? cmTopicPath(t).fp : (a.fp || '') });
+                });
+                const order = subjects.filter(x => grp[x]).concat(Object.keys(grp).filter(x => !subjects.includes(x)));
+                return order.map(sj => {
+                    const items = grp[sj].slice().sort((x, y) => (x.fp || '').localeCompare(y.fp || '', 'vi', { numeric: true }));
+                    return `<div><div class="flex items-center gap-2 mb-2 mt-1"><span class="text-sm font-black text-teal-800 uppercase">📚 ${_escHtml(sj)}</span><span class="cm-chip bg-teal-100 text-teal-800">${items.length} đề</span><div class="flex-1 border-t border-teal-200"></div></div><div class="space-y-3">${items.map(x => card(x.a)).join('')}</div></div>`;
+                }).join('');
+            };
+            const list = buildGrpHtml(activeSorted);
+            const expiredHtml = expiredSorted.length
+                ? `<details class="mt-4 bg-slate-100/80 border border-slate-200 rounded-xl p-3"><summary class="cursor-pointer font-black text-xs text-slate-500 uppercase select-none">📁 Đề đã hết hạn (${expiredSorted.length} đề) — bấm để xem lại / gia hạn</summary><div class="space-y-4 mt-3">${buildGrpHtml(expiredSorted)}</div></details>`
+                : '';
+            return form + (list ? `<div class="space-y-5">${list}</div>` : (savedTopics.length ? '<div class="text-center text-sm font-bold text-slate-500 py-6">Hiện không có đề nào đang còn hạn giao cho lớp.</div>' : '')) + expiredHtml;
         }
 
         function cmCopyAssignZaloReport(cid, aid) {
