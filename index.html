@@ -23479,10 +23479,10 @@ function parseExamRichLines(richLines) {
         function cmStudentsHtml(cls) {
             const stuCards = cmSortedStudents(cls).map((s, i) => {
                 const cr = cmParseStudentCreds(s);
-                return `<button type="button" onclick="cmOpenStudentDetail('${s.id}')" class="cm-stu-row flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-400 hover:shadow-md transition-all text-left cursor-pointer w-full" style="box-shadow:0 2px 6px rgba(15,23,42,.04)" data-stu-search="${_escHtml((s.name || '') + ' ' + (cr.code || '')).toLowerCase()}" title="Bấm vào tên để xem / chỉnh sửa thông tin học sinh">
-                    <span class="text-[11.5px] font-black text-slate-400 w-6 text-center shrink-0">${String(i + 1).padStart(2, '0')}</span>
-                    <span class="font-bold text-slate-800 text-sm truncate flex-1">${_escHtml(s.name)}</span>
-                    <span class="text-slate-300 text-xs font-bold shrink-0">›</span>
+                return `<button type="button" onclick="cmOpenStudentDetail('${s.id}')" class="cm-stu-row flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/70 hover:bg-teal-50/60 border border-slate-200/90 hover:border-teal-400 hover:shadow-sm transition-all text-left cursor-pointer w-full min-h-[46px]" data-stu-search="${_escHtml((s.name || '') + ' ' + (cr.code || '')).toLowerCase()}" title="Bấm vào tên để xem / chỉnh sửa thông tin học sinh">
+                    <span class="text-[11px] font-extrabold text-teal-700 bg-teal-50 border border-teal-200/80 rounded-lg w-7 h-7 inline-flex items-center justify-center shrink-0">${String(i + 1).padStart(2, '0')}</span>
+                    <span class="font-bold text-slate-800 text-[14px] leading-snug flex-1 break-words">${_escHtml(s.name)}</span>
+                    <span class="text-slate-300 text-sm font-bold shrink-0">›</span>
                 </button>`;
             }).join('');
             const hasStu = cls.students.length > 0;
@@ -23565,10 +23565,10 @@ function parseExamRichLines(richLines) {
                         <button type="button" onclick="cmQuickUnlockStudent()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white">🔓 Mở khóa TB</button>
                     </div>
                 </div>` : '';
-            return toolbar + addPanel + (hasStu
-                ? `<div class="grid gap-2.5" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${stuCards}</div>
-                   <p class="text-[11.5px] font-bold text-slate-400 mt-3">💡 Bấm trực tiếp vào tên học sinh để xem Mã HS, Mật khẩu, Ghi chú hoặc chỉnh sửa / xóa.</p>`
-                : '<div class="cm-card p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy bấm <b>➕ Thêm HS</b> ở trên để thêm học sinh vào lớp.</div>');
+            return `<div class="w-full max-w-[1380px] mx-auto bg-white/95 rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:p-5">` + toolbar + addPanel + (hasStu
+                ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">${stuCards}</div>
+                   <p class="text-[12px] font-medium text-slate-400 mt-3.5">💡 Bấm trực tiếp vào tên học sinh để xem Mã HS, Mật khẩu, Ghi chú hoặc chỉnh sửa / xóa.</p>`
+                : '<div class="cm-card p-8 text-center text-sm font-bold text-slate-500">Chưa có học sinh. Hãy bấm <b>➕ Thêm HS</b> ở trên để thêm học sinh vào lớp.</div>') + `</div>`;
         }
         function cmOpenStudentDetail(stuId) {
             const cls = cmGetClass(cmClassId); if (!cls) return;
