@@ -22582,7 +22582,6 @@ function parseExamRichLines(richLines) {
         }
 
         function loadTopic(id) {
-            try { if (typeof acRequestFullscreen === 'function' && acFsSupported() && !acInFullscreen()) acRequestFullscreen().catch(function(){}); } catch(e){}
             const topic = savedTopics.find(t => t.id === id);
             if (topic) {
                 applyTopic(topic);
@@ -42147,6 +42146,14 @@ window.openExamPracticeModal = function (defaultTerm) {
     try { var c0 = JSON.parse(localStorage.getItem(LS_EP) || '[]'); if (Array.isArray(c0)) cloudItems = c0; } catch (e) {}
 
     function api() { return window.CloudSync && window.CloudSync.api; }
+    var _epmRenderTimer = 0;
+    function scheduleEpmRender() {
+        if (_epmRenderTimer) return;
+        _epmRenderTimer = setTimeout(function () {
+            _epmRenderTimer = 0;
+            if (document.getElementById('epm-overlay')) render();
+        }, 120);
+    }
     function loadFromCloud() {
         var a = api();
         if (!a || !a.effStu || !a.effStu()) return;
@@ -42154,6 +42161,7 @@ window.openExamPracticeModal = function (defaultTerm) {
         a.req('GET', 's', 'exam_practice_perms?cb=' + Date.now()).then(function (pm) {
             termPerms = (pm && typeof pm === 'object') ? pm : {};
             try { localStorage.setItem(LS_EP_PERMS, JSON.stringify(termPerms)); } catch (e) {}
+            scheduleEpmRender();
         }).catch(function () {});
         a.req('GET', 's', 'exam_practice_schools?cb=' + Date.now()).then(function (sm) {
             if (sm && typeof sm === 'object') {
@@ -42165,11 +42173,11 @@ window.openExamPracticeModal = function (defaultTerm) {
             if (nm && typeof nm === 'object') {
                 notesMeta = nm;
                 try { localStorage.setItem(LS_EP_NOTES_META, JSON.stringify(notesMeta)); } catch (e) {}
-                if (document.getElementById('epm-overlay')) render();
+                scheduleEpmRender();
             }
         }).catch(function () {});
         if (window.ExamPrintAccess && typeof ExamPrintAccess.pull === 'function') {
-            ExamPrintAccess.pull().then(function () { if (document.getElementById('epm-overlay')) render(); }).catch(function () {});
+            ExamPrintAccess.pull().then(function () { scheduleEpmRender(); }).catch(function () {});
         }
         a.req('GET', 's', 'exam_practice?cb=' + Date.now()).then(function (data) {
             var arr = [];
@@ -42264,13 +42272,17 @@ window.openExamPracticeModal = function (defaultTerm) {
         });
         return out;
     }
-    function openExamTopic(topicId, autoPrint) {
-        if (!autoPrint) {
-            try { if (typeof acRequestFullscreen === 'function' && acFsSupported() && !acInFullscreen()) acRequestFullscreen().catch(function(){}); } catch(e){}
-        }
-        var ovEl = document.getElementById('epm-overlay');
-        if (ovEl) ovEl.remove();
-        var runAfter = function () {
+    var _epmOpeningTopic = false;
+    function openExamTopic(topicId, autoPrint, btnEl) {
+        if (!topicId || _epmOpeningTopic) return;
+        var finishOpen = function (tid) {
+            var ovEl = document.getElementById('epm-overlay');
+            if (ovEl) ovEl.remove();
+            if (typeof loadTopic === 'function') loadTopic(tid);
+            else if (typeof startTopic === 'function') startTopic(tid);
+            if (!autoPrint && typeof isStudentMode !== 'undefined' && isStudentMode) {
+                try { isPracticeMode = true; } catch (e) {}
+            }
             if (autoPrint && typeof exportPDF === 'function') {
                 setTimeout(function () { exportPDF(); }, 250);
             }
@@ -42278,42 +42290,44 @@ window.openExamPracticeModal = function (defaultTerm) {
         var local = (typeof savedTopics !== 'undefined' && Array.isArray(savedTopics)) ? savedTopics : [];
         var localIdx = local.findIndex(function (t) { return t && t.id === topicId; });
         var localT = localIdx >= 0 ? local[localIdx] : null;
-        var a = api();
-        if (localT && !a) {
-            if (typeof loadTopic === 'function') loadTopic(topicId);
-            else if (typeof startTopic === 'function') startTopic(topicId);
-            runAfter();
+        if (localT && Array.isArray(localT.questions) && localT.questions.length > 0) {
+            finishOpen(topicId);
             return;
         }
+        var a = api();
         if (!a) { alert('Chưa kết nối máy chủ để tải đề.'); return; }
-        if (!localT && typeof showAppToast === 'function') showAppToast('⏳ Đang tải đề ôn tập...', 'info');
+        _epmOpeningTopic = true;
+        var oldBtnHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '⏳ Đang tải...'; }
+        if (typeof showAppToast === 'function') showAppToast('⏳ Đang tải đề ôn tập...', 'info');
         a.req('GET', 's', 'pub/' + a.enc(topicId)).then(function (env) {
             var o = null; try { o = env && typeof env.d === 'string' ? JSON.parse(env.d) : null; } catch (e) {}
-            if (o && o.id) {
+            if (o && o.id && Array.isArray(o.questions) && o.questions.length > 0) {
                 var pubTs = Number(o.updatedAt || (env && env.at) || 0);
                 var locTs = localT ? Number(localT.updatedAt || 0) : -1;
                 if (!localT || pubTs > locTs) {
                     if (localIdx >= 0) savedTopics[localIdx] = o;
                     else savedTopics.push(o);
-                    try { if (typeof saveToStorage === 'function') saveToStorage(); } catch (e) {}
+                    try {
+                        localStorage.setItem('matrix_quiz_topics_v2', JSON.stringify(savedTopics));
+                        if (typeof saveToIndexedDB === 'function') saveToIndexedDB(savedTopics, deletedTopicIds);
+                    } catch (e) {}
                 }
-                if (typeof startTopic === 'function') startTopic(o.id);
-                else if (typeof loadTopic === 'function') loadTopic(o.id);
-                runAfter();
+                _epmOpeningTopic = false;
+                finishOpen(o.id);
                 return;
             }
             if (localT) {
-                if (typeof loadTopic === 'function') loadTopic(topicId);
-                else if (typeof startTopic === 'function') startTopic(topicId);
-                runAfter();
+                _epmOpeningTopic = false;
+                finishOpen(topicId);
                 return;
             }
-            throw new Error('Đề này chưa được giáo viên đẩy lên máy chủ.');
+            throw new Error('Đề này chưa có dữ liệu câu hỏi hoặc giáo viên chưa đẩy lên máy chủ.');
         }).catch(function (err) {
+            _epmOpeningTopic = false;
+            if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = oldBtnHtml; }
             if (localT) {
-                if (typeof loadTopic === 'function') loadTopic(topicId);
-                else if (typeof startTopic === 'function') startTopic(topicId);
-                runAfter();
+                finishOpen(topicId);
                 return;
             }
             if (typeof showModal === 'function') showModal('Chưa tải được đề', (err && err.message) || 'Hãy thử lại.', 'error');
@@ -43755,10 +43769,10 @@ window.openExamPracticeModal = function (defaultTerm) {
             };
         });
         ov.querySelectorAll('[data-epm-open]').forEach(function (b) {
-            b.onclick = function () { openExamTopic(b.getAttribute('data-epm-open')); };
+            b.onclick = function () { openExamTopic(b.getAttribute('data-epm-open'), false, b); };
         });
         ov.querySelectorAll('[data-epm-stu-print]').forEach(function (b) {
-            b.onclick = function () { openExamTopic(b.getAttribute('data-epm-stu-print'), true); };
+            b.onclick = function () { openExamTopic(b.getAttribute('data-epm-stu-print'), true, b); };
         });
         ov.querySelectorAll('[data-epm-note]').forEach(function (b) {
             b.onclick = function () {
