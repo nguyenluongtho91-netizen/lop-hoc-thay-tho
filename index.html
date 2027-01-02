@@ -23477,21 +23477,11 @@ function parseExamRichLines(richLines) {
 
         // ---------- Tab: Học sinh ----------
         function cmStudentsHtml(cls) {
-            const avPalette = [
-                { bg: '#ecfdf5', fg: '#047857', bd: '#a7f3d0' },
-                { bg: '#eff6ff', fg: '#1d4ed8', bd: '#bfdbfe' },
-                { bg: '#f5f3ff', fg: '#6d28d9', bd: '#ddd6fe' },
-                { bg: '#fffbeb', fg: '#b45309', bd: '#fde68a' },
-                { bg: '#fdf2f8', fg: '#be185d', bd: '#fbcfe8' }
-            ];
             const stuCards = cmSortedStudents(cls).map((s, i) => {
                 const cr = cmParseStudentCreds(s);
-                const ini = String(s.name || 'HS').trim().split(/\s+/).slice(-2).map(w => w.charAt(0)).join('').toUpperCase() || 'HS';
-                const pal = avPalette[i % avPalette.length];
-                return `<button type="button" onclick="cmOpenStudentDetail('${s.id}')" class="cm-stu-row flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-400 hover:shadow-md transition-all text-left cursor-pointer w-full" style="box-shadow:0 2px 6px rgba(15,23,42,.04)" data-stu-search="${_escHtml((s.name || '') + ' ' + (cr.code || '')).toLowerCase()}" title="Bấm vào tên để xem / chỉnh sửa thông tin học sinh">
-                    <span class="text-[11px] font-black text-slate-400 w-5 text-center shrink-0">${String(i + 1).padStart(2, '0')}</span>
-                    <span style="width:32px;height:32px;border-radius:10px;background:${pal.bg};color:${pal.fg};border:1px solid ${pal.bd};font-weight:900;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${_escHtml(ini)}</span>
-                    <span class="font-extrabold text-slate-800 text-sm truncate flex-1">${_escHtml(s.name)}</span>
+                return `<button type="button" onclick="cmOpenStudentDetail('${s.id}')" class="cm-stu-row flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-400 hover:shadow-md transition-all text-left cursor-pointer w-full" style="box-shadow:0 2px 6px rgba(15,23,42,.04)" data-stu-search="${_escHtml((s.name || '') + ' ' + (cr.code || '')).toLowerCase()}" title="Bấm vào tên để xem / chỉnh sửa thông tin học sinh">
+                    <span class="text-[11.5px] font-black text-slate-400 w-6 text-center shrink-0">${String(i + 1).padStart(2, '0')}</span>
+                    <span class="font-bold text-slate-800 text-sm truncate flex-1">${_escHtml(s.name)}</span>
                     <span class="text-slate-300 text-xs font-bold shrink-0">›</span>
                 </button>`;
             }).join('');
