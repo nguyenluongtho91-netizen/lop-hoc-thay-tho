@@ -1705,7 +1705,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <span class="text-[13px]">📋</span>
                         <span id="palette-btn-text" class="hidden sm:inline">BẢNG CÂU HỎI </span><span id="palette-btn-count">(0/18)</span>
                     </button>
-                    <button id="btn-header-print-exam" type="button" onclick="if (typeof isStudentMode !== 'undefined' && isStudentMode && window.openStudentPrintShareModal && typeof currentTopicId !== 'undefined' && currentTopicId) { openStudentPrintShareModal(currentTopicId, document.getElementById('quiz-subtitle')?.textContent || 'Đề thi', exportPDF); } else { exportPDF(); }" title="In hoặc chia sẻ link để in đề (không tải file)" class="no-print hidden items-center gap-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-[13px] font-black px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
+                    <button id="btn-header-print-exam" type="button" onclick="exportPDF()" title="In đúng đề đang làm (không tải file)" class="no-print hidden items-center gap-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-[13px] font-black px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
                         <span>🖨️</span>
                         <span class="hidden sm:inline">IN ĐỀ</span>
                     </button>
@@ -21664,7 +21664,15 @@ function parseExamRichLines(richLines) {
         window.openBankEditor = openBankEditor;
         window.startBankPractice = startBankPractice;
 
+        window._autoEnterFullscreen = function () {
+            try {
+                if (typeof acFsSupported === 'function' && acFsSupported() && !acInFullscreen()) {
+                    acRequestFullscreen().catch(function () {});
+                }
+            } catch (e) {}
+        };
         function openLibrary() {
+            window._autoEnterFullscreen();
             if (isStudentMode && window.LibAccess && !LibAccess.canStudentAccess()) {
                 showModal('Thư viện đang khóa', 'Thầy chưa cấp quyền xem Thư viện cho lớp hoặc tài khoản của em. Em hãy vào mục LỚP HỌC để làm bài được giao nhé!', 'info');
                 return;
@@ -22841,15 +22849,6 @@ function parseExamRichLines(richLines) {
             baseQuestionsData = normalizeQuestionLetters(JSON.parse(JSON.stringify(topic.questions)));
             questionsData = buildAttemptQuestions();
             resetAll();
-            try {
-                if (new URLSearchParams(location.search).get('printonly') === '1' && !window.__printOnlyTriggered) {
-                    const allowPr = (!isStudentMode) || Boolean(window.ExamPrintAccess ? ExamPrintAccess.canPrint(topic.id) : (window.ClassNet && ClassNet.canPrint && ClassNet.canPrint(topic.id)));
-                    if (allowPr && typeof exportPDF === 'function') {
-                        window.__printOnlyTriggered = true;
-                        setTimeout(() => exportPDF(), 400);
-                    }
-                }
-            } catch (e) {}
         }
 
         // ============================================================
@@ -28101,6 +28100,7 @@ function parseExamRichLines(richLines) {
             window.closeStudentClasses();
         }
         window.openStudentClasses = function (opts) {
+            if (window._autoEnterFullscreen) window._autoEnterFullscreen();
             var m = document.getElementById('student-class-modal'); if (!m) return;
             m.classList.remove('hidden'); requestAnimationFrame(function () { m.classList.remove('opacity-0'); });
             state.msg = ''; state.view = 'mine';
@@ -42275,6 +42275,7 @@ function enHeader(doc, cfg, ver, withAns, total) {
 
 <script id="exam-practice-modal-js">
 window.openExamPracticeModal = function (defaultTerm) {
+    if (window._autoEnterFullscreen) window._autoEnterFullscreen();
     var old = document.getElementById('epm-overlay');
     if (old) old.remove();
     var isTeacher = !(typeof isStudentMode !== 'undefined' && isStudentMode);
@@ -44119,6 +44120,7 @@ window.epmGenerateTheoryNoteWithAI = async function (topicId, examTitle) {
     throw new Error(lastApiErr || 'Không nhận được phản hồi từ AI (kiểm tra lại API Key).');
 };
 window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMetaChange) {
+    if (window._autoEnterFullscreen) window._autoEnterFullscreen();
     if (!topicId) return;
     var old = document.getElementById('epm-note-modal');
     if (old) old.remove();
@@ -44169,7 +44171,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
             '#epm-note-modal .epm-note-prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#4f46e5);transition:width .1s linear;}' +
             '#epm-note-modal .epm-note-scroll{flex:1 1 0%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 24px 88px;}' +
             '#epm-note-modal .epm-note-layout{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start;}' +
-            '#epm-note-modal .epm-note-layout.no-toc{grid-template-columns:minmax(0,860px);justify-content:center;}' +
+            '#epm-note-modal .epm-note-layout.no-toc{grid-template-columns:minmax(0,960px);justify-content:center;}' +
             '#epm-note-modal .epm-note-toc{position:sticky;top:0;background:#fffdf8;border:1px solid #e7e2d4;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);max-height:calc(100vh - 130px);overflow-y:auto;}' +
             '#epm-note-modal.theme-night .epm-note-toc{background:#111b2e;border-color:#1e293b;box-shadow:0 6px 20px rgba(0,0,0,.35);}' +
             '#epm-note-modal .epm-note-toc-title{font-size:11.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#92400e;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed #e7e2d4;}' +
@@ -44310,7 +44312,7 @@ window.openExamTheoryNoteModal = function (topicId, examTitle, isTeacher, onMeta
                         '</div>' +
                     '</aside>'
                 ) : '';
-                bodyHtml = '<div class="epm-note-layout' + (tocItems.length ? '' : ' no-toc') + '">' + tocHtml + '<div class="epm-note-main">' + pdfBlock + textBlock + '</div></div>';
+                bodyHtml = '<div class="epm-note-layout no-toc"><div class="epm-note-main">' + pdfBlock + textBlock + '</div></div>';
             }
         } else {
             bodyHtml = '<div style="display:flex;flex-direction:column;gap:12px;">' +
