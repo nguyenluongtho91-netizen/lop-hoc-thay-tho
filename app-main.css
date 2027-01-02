@@ -262,6 +262,16 @@
             max-width: 100% !important;
             box-sizing: border-box !important;
         }
+        body.in-exam-mode #btn-header-collapse-bars {
+            display: inline-flex !important;
+        }
+        body.in-exam-mode.exam-compact-bars:not(.printing-a4) #right-header-box,
+        body.in-exam-mode.exam-compact-bars:not(.printing-a4) #exam-mini-answer-bar {
+            display: none !important;
+        }
+        body.in-exam-mode.exam-compact-bars:not(.printing-a4) #exam-compact-restore-pill {
+            display: inline-flex !important;
+        }
 
         /* Chế độ xoay dọc tự động cho Smartphone & Máy tính bảng */
         /* [CODE14] Màn hình DỌC (điện thoại/máy tính bảng): khung nút xếp thành hàng ngang phía trên, bài làm bên dưới */

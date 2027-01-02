@@ -877,7 +877,7 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
 
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
-    <link rel="stylesheet" href="app-main.css?v=4466">
+    <link rel="stylesheet" href="app-main.css?v=4467">
 
 <style id="code77-style">
 /* [CODE77] Thư viện giáo viên: ẩn nút ▲▼ / Lên-Xuống trên điện thoại & máy tính bảng (chỉ dùng trên máy tính) */
@@ -1722,6 +1722,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <span class="fs-ico">⛶</span>
                         <span class="fs-lbl hidden sm:inline">TOÀN MÀN</span>
                     </button>
+                    <button id="btn-header-collapse-bars" type="button" onclick="toggleExamCompactBars(true)" title="Thu gọn thanh trên để xem toàn bộ đề thi" class="no-print hidden items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-[13px] font-black px-2.5 sm:px-3 py-1.5 rounded-full shadow-sm whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
+                        <span>▲</span>
+                        <span class="hidden sm:inline">THU GỌN</span>
+                    </button>
                     <div id="timer-badge" class="no-print hidden items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[15px] font-black px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-all">
                         <span>⏱</span>
                         <span id="timer-display">05:00</span>
@@ -1752,6 +1756,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 </div>
             </div>
             <script>
+                window.toggleExamCompactBars = function (force) {
+                    var on = typeof force === 'boolean' ? force : !document.body.classList.contains('exam-compact-bars');
+                    document.body.classList.toggle('exam-compact-bars', on);
+                    try { if (typeof resizeApp === 'function') resizeApp(); } catch (e) {}
+                };
                 window.toggleMiniAnswerBar = function (forceCollapse) {
                     var bar = document.getElementById('exam-mini-answer-bar');
                     var box = document.getElementById('mini-bar-scroll-box');
@@ -1767,6 +1776,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             </script>
 
             <div id="questions-container" class="flex-1 min-h-0 overflow-y-auto custom-scrollbar my-2 pr-1.5"></div>
+            <button id="exam-compact-restore-pill" type="button" onclick="toggleExamCompactBars(false)" title="Mở lại thanh tiêu đề & bảng đáp án" class="no-print hidden fixed top-2 right-3 z-[65] items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/85 hover:bg-slate-900 text-white text-xs font-black shadow-lg backdrop-blur-md border border-white/20 cursor-pointer transition-all active:scale-95">
+                <span>▾</span>
+                <span>MỞ THANH</span>
+                <span id="compact-pill-timer" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px]"></span>
+            </button>
 
         </div>
 
@@ -8437,7 +8451,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             const homeBtn = document.getElementById('btn-header-home');
 
             if (questionsData.length === 0) {
+                document.body.classList.remove('exam-compact-bars');
                 if (timerBadge) timerBadge.classList.add('hidden');
+                const pillTimer = document.getElementById('compact-pill-timer');
+                if (pillTimer) pillTimer.classList.add('hidden');
                 if (headerStartBtn) headerStartBtn.classList.add('hidden');
                 if (homeBtn) homeBtn.classList.add('hidden');
                 return;
@@ -8449,6 +8466,15 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 if (headerStartBtn) headerStartBtn.classList.add('hidden');
             }
 
+            const _cpTimer = document.getElementById('compact-pill-timer');
+            if (_cpTimer && timerDisplay && timerBadge) {
+                if (!timerBadge.classList.contains('hidden')) {
+                    _cpTimer.textContent = '⏱ ' + timerDisplay.textContent;
+                    _cpTimer.classList.remove('hidden');
+                } else {
+                    _cpTimer.classList.add('hidden');
+                }
+            }
             // [CODE26] Sau khi nộp bài (màn hình điểm / xem bài làm): bỏ đồng hồ, thay bằng nút HOME
             const submitted = Boolean(isQuizSubmitted) && !isPrintingMode;
             if (homeBtn) {
@@ -8591,6 +8617,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 body.classList.remove('teacher-sidebar-open');
             } else {
                 body.classList.remove('in-exam-mode');
+                body.classList.remove('exam-compact-bars');
                 body.classList.remove('teacher-sidebar-open');
             }
             const toggleBtn = document.getElementById('btn-toggle-sidebar');
