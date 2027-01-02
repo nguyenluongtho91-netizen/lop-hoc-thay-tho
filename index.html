@@ -23260,19 +23260,14 @@ function parseExamRichLines(richLines) {
 
         // ---------- Danh sách lớp ----------
         function cmListHtml() {
-            let top = (window.ClassNet ? ClassNet.bannerHtml() : '') + `<div class="flex flex-wrap items-center gap-2.5 mb-4">
-                    <input type="text" id="cm-class-search" value="${_escHtml(window._cmSearchQuery || '')}" oninput="window.cmSearchClasses(this.value)" placeholder="🔍 Tìm lớp (VD: 10, 11, 12, 7A...)" class="flex-1 min-w-[200px] bg-white border-2 border-teal-200 focus:border-teal-500 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-700 outline-none shadow-sm transition">
-                    <details class="relative">
-                        <summary class="cm-btn bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-extrabold list-none cursor-pointer select-none" style="padding:8px 14px;font-size:13.5px">⚙️ Tiện ích ▾</summary>
-                        <div class="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-30 flex flex-col gap-1">
-                            <button type="button" onclick="cmSyncFromCloudRoster(false)" class="text-left px-3 py-2 rounded-lg hover:bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer">🔄 Tải từ máy chủ</button>
-                            <button type="button" onclick="cmQuickResetStudentPass()" class="text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-700 font-bold text-xs cursor-pointer">🔑 Cấp lại mật khẩu</button>
-                            <button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-emerald-700 font-bold text-xs cursor-pointer">📋 Hồ sơ học sinh</button>
-                            <button type="button" onclick="cmCleanupAndRefresh()" class="text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">🧹 Tối ưu danh sách</button>
-                        </div>
-                    </details>
-                    <button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-black" style="font-size:14px;padding:8px 16px">+ Thêm lớp mới</button>
+            let top = (window.ClassNet ? ClassNet.bannerHtml() : '') + `<div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <div class="text-[15px] font-bold text-slate-600">Tạo lớp, thêm học sinh, giao đề thi kèm hạn nộp và theo dõi điểm của cả lớp.</div>
+                    <div class="flex flex-wrap items-center gap-2"><button type="button" onclick="cmSyncFromCloudRoster(false)" class="cm-btn bg-sky-600 hover:bg-sky-700 text-white shadow-sm font-bold" title="Tải danh sách học sinh và đề giao mới nhất từ máy chủ Firebase về máy này">🔄 Tải từ máy chủ</button><button type="button" onclick="cmQuickResetStudentPass()" class="cm-btn bg-amber-500 hover:bg-amber-600 text-white shadow-sm font-bold" title="Cấp lại mật khẩu cho học sinh theo Mã HS (không cần tìm lớp)">🔑 Cấp lại MK</button><button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="cm-btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-bold" title="Xem hồ sơ, ngày sinh, SĐT bố/mẹ và địa chỉ của học sinh">📋 Hồ sơ HS</button><button type="button" onclick="cmCleanupAndRefresh()" class="cm-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold" title="Dọn dẹp các lớp trống không có học sinh và đồng bộ chuẩn hóa tên lớp">🧹 Tối ưu danh sách</button><button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-bold" style="font-size:15px;padding:9px 20px">+ Thêm lớp mới</button></div>
                 </div>`;
+            const searchInputHtml = `<div class="mb-4">
+                    <input type="text" id="cm-class-search" value="${_escHtml(window._cmSearchQuery || '')}" oninput="window.cmSearchClasses(this.value)" placeholder="🔍 Tìm kiếm lớp học (VD: 10, 11, 12, 6A, 7A, 8A, 9A...)" class="w-full bg-white border-2 border-teal-200 focus:border-teal-500 rounded-xl px-4 py-2.5 text-base font-bold text-slate-700 outline-none shadow-sm transition">
+                </div>`;
+            top = top + searchInputHtml;
             if (!classesData.length) {
                 return top + `<div class="cm-card p-10 text-center">
                         <div class="text-5xl mb-2">🏫</div>
@@ -23292,42 +23287,26 @@ function parseExamRichLines(richLines) {
                 const full = n1 + ' ' + n2 + ' ' + n3 + ' ' + n4;
                 return _cmQ.split(/\s+/).every(tok => full.indexOf(tok) >= 0);
             });
-            const cm3dCss = `<style>
-                .cm-card-3d{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:1.5px solid #cbd5e1;border-bottom:4px solid #94a3b8;border-radius:18px;padding:15px 16px;display:flex;flex-direction:column;gap:10px;height:100%;box-sizing:border-box;box-shadow:0 10px 24px rgba(15,23,42,.07),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .18s ease,box-shadow .18s ease;position:relative;overflow:hidden}
-                .cm-card-3d:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(15,23,42,.12)}
-                .cm-ico-3d{width:44px;height:44px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;box-shadow:0 6px 14px rgba(15,23,42,.22),inset 0 2px 3px rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.18)}
-                .cm-btn-3d{width:100%;padding:9px 14px;border-radius:12px;border:0;font-weight:900;font-size:14px;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,box-shadow .12s ease;margin-top:auto}
-                .cm-btn-3d:active{transform:translateY(2px)}
-            </style>`;
             const cards = visibleClasses.map(c => {
-                const activeCnt = cmActiveAssignCount(c);
-                const pdfCnt = (window.PdfDrop && PdfDrop.countForClass) ? PdfDrop.countForClass(c) : 0;
-                const rawName = String(c.name || '').toUpperCase();
-                const isChem = rawName.indexOf('HÓA') >= 0 || String(c.subject || '').toLowerCase().indexOf('hóa') >= 0;
-                const isHigh = /\b(10|11|12)\b/.test(rawName) || /10|11|12/.test(String(c.grade || ''));
-                const theme = isChem
-                    ? { bar: '#f59e0b', icoBg: 'linear-gradient(135deg,#f59e0b,#ea580c)', btnBg: 'linear-gradient(135deg,#d97706,#ea580c)', btnSh: '0 4px 0 #b45309,0 8px 16px rgba(217,119,6,.22)', titleClr: '#9a3412', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 17l-5-9V3"/><path d="M7.5 14h9"/></svg>' }
-                    : (isHigh
-                        ? { bar: '#4f46e5', icoBg: 'linear-gradient(135deg,#6366f1,#2563eb)', btnBg: 'linear-gradient(135deg,#4f46e5,#2563eb)', btnSh: '0 4px 0 #3730a3,0 8px 16px rgba(79,70,229,.22)', titleClr: '#1e3a8a', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' }
-                        : { bar: '#0d9488', icoBg: 'linear-gradient(135deg,#14b8a6,#059669)', btnBg: 'linear-gradient(135deg,#0d9488,#059669)', btnSh: '0 4px 0 #0f766e,0 8px 16px rgba(13,148,136,.22)', titleClr: '#115e59', svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' });
-                const subMeta = [c.subject, c.grade, c.year].filter(Boolean).join(' • ');
-                return `<div class="cm-card-3d" style="border-top:4px solid ${theme.bar};">
-                    <div class="flex items-center gap-3">
-                        <div class="cm-ico-3d" style="background:${theme.icoBg};">${theme.svg}</div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[19px] font-black leading-tight truncate" style="color:${theme.titleClr}">${_escHtml(cmFormatClassName(c.name))}</div>
-                            <div class="text-[11.5px] font-extrabold text-slate-500 uppercase truncate mt-0.5">${_escHtml(subMeta || (c.note || 'Lớp học'))}</div>
+                return `<div class="cm-card p-4 flex flex-col gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[22px] font-black text-teal-800 leading-tight truncate">${_escHtml(cmFormatClassName(c.name))}</div>
+                            <div class="text-xs font-black text-slate-500 uppercase">${c.subject ? _escHtml(c.subject) + ' • ' : ''}${_escHtml(c.grade || '')}${c.year ? ' • ' + _escHtml(c.year) : ''}</div>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs font-black min-h-[28px]">
-                        <span class="cm-chip bg-teal-50 text-teal-800 border border-teal-200">👥 ${c.students.length} học sinh</span>
-                        ${activeCnt > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('assign')" class="cm-chip bg-indigo-50 text-indigo-700 border border-indigo-200" style="cursor:pointer" title="Xem các đề còn hạn đang giao của lớp này">📤 ${activeCnt} đề đang giao</button>` : ''}
-                        ${pdfCnt > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('pdf')" class="cm-chip bg-rose-50 text-rose-700 border border-rose-200" style="cursor:pointer" title="Xem các đợt thu phiếu PDF/Ảnh của lớp này">📄 ${pdfCnt} phiếu thu</button>` : ''}
+                    ${c.note ? `<div class="text-sm font-bold text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 whitespace-pre-line">${_escHtml(c.note)}</div>` : ''}
+                    <div class="flex flex-wrap gap-2 text-xs font-black">
+                        <span class="cm-chip bg-teal-100 text-teal-800">👥 ${c.students.length} học sinh</span>
+                        ${cmActiveAssignCount(c) > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('assign')" class="cm-chip bg-indigo-100 text-indigo-800" style="border:none;cursor:pointer" title="Xem các đề còn hạn đang giao của lớp này">📤 ${cmActiveAssignCount(c)} đề đang giao</button>` : ''}
+                        ${(window.PdfDrop && PdfDrop.countForClass && PdfDrop.countForClass(c) > 0) ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('pdf')" class="cm-chip" style="background:#ffe4e6;color:#be123c;border:none;cursor:pointer" title="Xem các đợt thu phiếu PDF/Ảnh của lớp này">📄 ${PdfDrop.countForClass(c)} phiếu thu</button>` : ''}
                     </div>
-                    <button type="button" onclick="cmOpenClass('${c.id}')" class="cm-btn-3d" style="background:${theme.btnBg};box-shadow:${theme.btnSh};">Mở lớp →</button>
+                    <div class="flex flex-wrap gap-2 mt-1">
+                        <button type="button" onclick="cmOpenClass('${c.id}')" class="cm-btn bg-teal-600 text-white flex-1">Mở lớp</button>
+                    </div>
                 </div>`;
             }).join('');
-            return top + cm3dCss + `<div class="grid gap-4 items-stretch" style="grid-template-columns:repeat(auto-fill,minmax(265px,1fr))">${cards}</div>`;
+            return top + `<div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">${cards}</div>`;
         }
 
         function cmOpenClassForm(id) {
