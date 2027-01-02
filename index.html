@@ -8284,7 +8284,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
 
         function startStudentQuiz() {
             if (questionsData.length === 0) return;
-            if (!isStudentMode || isPracticeMode) { _doStartStudentQuiz(); return; }   // Giáo viên làm thử / ÔN LUYỆN: không giám sát
+            if (!isStudentMode || isPracticeMode || window.__TEACHER_PEEK__) { _doStartStudentQuiz(); return; }   // Giáo viên làm thử / ÔN LUYỆN / GV soi HS: không giám sát
             showAcRules();
         }
         function showAcRules() {
@@ -10759,8 +10759,8 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             };
             if (isPracticeMode) { try { lastResult.practice = practiceSummary(); } catch (e) { console.error(e); } }   // [CODE147]
 
-            // Chỉ ghi kết quả khi người làm bài là Học sinh (không ghi khi Giáo viên làm thử)
-            if (isStudentMode && !isPracticeMode && !hasSubmittedCurrentAttempt) {
+            // Chỉ ghi kết quả khi người làm bài là Học sinh (không ghi khi Giáo viên làm thử hoặc đang soi HS)
+            if (isStudentMode && !isPracticeMode && !hasSubmittedCurrentAttempt && !window.__TEACHER_PEEK__) {
                 hasSubmittedCurrentAttempt = true;
                 recordStudentResultForTopic(currentTopicId, res.percent, res.full, total, score10, buildAttemptDetail(), {
                     duration: durationSec,
@@ -11263,6 +11263,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
             }
         }
         function saveAttemptSnapshot(topicId) {
+            if (window.__TEACHER_PEEK__) return;
             try {
                 const id = getStudentIdentity();
                 const map = loadAttempts();
@@ -23702,7 +23703,7 @@ function parseExamRichLines(richLines) {
                 bar.style.cssText = 'position:fixed;bottom:calc(62px + env(safe-area-inset-bottom, 0px));left:10px;z-index:99999;background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);color:#fff;padding:6px 10px;border-radius:999px;box-shadow:0 6px 20px rgba(49,46,129,.38);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;max-width:calc(100vw - 20px);border:1.5px solid rgba(255,255,255,.35);';
                 document.body.appendChild(bar);
             }
-            bar.innerHTML = '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;">🔍 HS: <b>' + _escHtml(name) + '</b></span>' +
+            bar.innerHTML = '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;">🔍 Soi HS: <b>' + _escHtml(name) + '</b> <span style="opacity:.85;font-weight:600">(Chỉ xem)</span></span>' +
                 '<button type="button" onclick="exitTeacherPeek()" style="background:#fff;color:#312e81;border:none;border-radius:999px;padding:4px 10px;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;flex-shrink:0;">↩️ Về GV</button>';
 
             try { if (typeof syncUserInfoToHome === 'function') syncUserInfoToHome(name, clsName, 'HS'); } catch (e) {}
