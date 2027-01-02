@@ -23261,19 +23261,29 @@ function parseExamRichLines(richLines) {
 
         // ---------- Danh sách lớp ----------
         function cmListHtml() {
-            let top = (window.ClassNet ? ClassNet.bannerHtml() : '') + `<div class="flex flex-wrap items-center gap-2.5 mb-4">
-                    <input type="text" id="cm-class-search" value="${_escHtml(window._cmSearchQuery || '')}" oninput="window.cmSearchClasses(this.value)" placeholder="🔍 Tìm lớp (VD: 10, 11, 12, 7A...)" class="flex-1 min-w-[200px] bg-white border-2 border-teal-200 focus:border-teal-500 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-700 outline-none shadow-sm transition">
-                    <details class="relative">
-                        <summary class="cm-btn bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-extrabold list-none cursor-pointer select-none" style="padding:8px 14px;font-size:13.5px">⚙️ Tiện ích ▾</summary>
-                        <div class="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-30 flex flex-col gap-1">
-                            <button type="button" onclick="cmSyncFromCloudRoster(false)" class="text-left px-3 py-2 rounded-lg hover:bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer">🔄 Tải từ máy chủ</button>
-                            <button type="button" onclick="cmQuickResetStudentPass()" class="text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-700 font-bold text-xs cursor-pointer">🔑 Cấp lại mật khẩu</button>
-                            <button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-emerald-700 font-bold text-xs cursor-pointer">📋 Hồ sơ học sinh</button>
-                            <button type="button" onclick="openClassNoteEditor()" class="text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-700 font-bold text-xs cursor-pointer">💬 Lời nhắn tới HS</button>
-                            <button type="button" onclick="cmCleanupAndRefresh()" class="text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">🧹 Tối ưu danh sách</button>
-                        </div>
-                    </details>
-                    <button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md font-black" style="font-size:14px;padding:8px 16px">+ Thêm lớp mới</button>
+            const totalClasses = classesData.length;
+            const totalStudents = classesData.reduce((acc, c) => acc + (Array.isArray(c.students) ? c.students.length : 0), 0);
+            const totalActiveAsg = classesData.reduce((acc, c) => acc + cmActiveAssignCount(c), 0);
+            let top = (window.ClassNet ? ClassNet.bannerHtml() : '') + `<div class="flex flex-wrap items-center justify-between gap-2.5 mb-4 pb-3.5 border-b border-slate-100">
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+                        <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200/80">🏫 ${totalClasses} lớp</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80">👥 ${totalStudents} học sinh</span>
+                        ${totalActiveAsg > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/80">📤 ${totalActiveAsg} đề đang giao</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 flex-1 justify-end min-w-[260px]">
+                        <input type="text" id="cm-class-search" value="${_escHtml(window._cmSearchQuery || '')}" oninput="window.cmSearchClasses(this.value)" placeholder="🔍 Tìm lớp (VD: 10, 11, 12, 7A...)" class="flex-1 max-w-xs min-w-[170px] bg-slate-50 border border-slate-200 focus:bg-white focus:border-teal-500 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-700 outline-none transition">
+                        <details class="relative">
+                            <summary class="cm-btn bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold list-none cursor-pointer select-none" style="padding:8px 13px;font-size:13px">⚙️ Tiện ích ▾</summary>
+                            <div class="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-30 flex flex-col gap-1">
+                                <button type="button" onclick="cmSyncFromCloudRoster(false)" class="text-left px-3 py-2 rounded-lg hover:bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer">🔄 Tải từ máy chủ</button>
+                                <button type="button" onclick="cmQuickResetStudentPass()" class="text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-700 font-bold text-xs cursor-pointer">🔑 Cấp lại mật khẩu</button>
+                                <button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-emerald-700 font-bold text-xs cursor-pointer">📋 Hồ sơ học sinh</button>
+                                <button type="button" onclick="openClassNoteEditor()" class="text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-700 font-bold text-xs cursor-pointer">💬 Lời nhắn tới HS</button>
+                                <button type="button" onclick="cmCleanupAndRefresh()" class="text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">🧹 Tối ưu danh sách</button>
+                            </div>
+                        </details>
+                        <button type="button" onclick="cmOpenClassForm(null)" class="cm-btn bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-sm font-bold" style="font-size:13.5px;padding:8px 15px">+ Thêm lớp</button>
+                    </div>
                 </div>`;
             if (!classesData.length) {
                 return top + `<div class="cm-card p-10 text-center">
@@ -23345,7 +23355,7 @@ function parseExamRichLines(richLines) {
                     </div>
                 </div>`;
             }).join('');
-            return `<div class="min-h-full flex flex-col justify-center py-3 sm:py-5"><div class="w-full max-w-[1380px] mx-auto bg-white/90 rounded-3xl border border-slate-200/90 shadow-md p-4 sm:p-6">${top}${cm3dCss}<div class="grid gap-4 items-stretch" style="grid-template-columns:repeat(auto-fill,minmax(285px,1fr))">${cards}</div></div></div>`;
+            return `<div class="py-3 sm:py-4"><div class="w-full max-w-[1380px] mx-auto bg-white/95 rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">${top}${cm3dCss}<div class="grid gap-4 items-stretch" style="grid-template-columns:repeat(auto-fill,minmax(285px,1fr))">${cards}</div></div></div>`;
         }
 
         function cmOpenClassForm(id) {
