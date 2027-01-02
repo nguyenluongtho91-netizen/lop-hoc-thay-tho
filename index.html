@@ -23082,6 +23082,10 @@ function parseExamRichLines(richLines) {
             return (cls && Array.isArray(cls.students) ? cls.students : []).slice().sort(cmCompareStudentsByCode);
         }
         function cmSortedAssignments(cls) { return cls.assignments.slice().sort((a, b) => (b.assignedAt || 0) - (a.assignedAt || 0)); }
+        function cmActiveAssignCount(cls) {
+            const now = Date.now();
+            return (Array.isArray(cls && cls.assignments) ? cls.assignments : []).filter(a => a && (!a.dueAt || now <= a.dueAt)).length;
+        }
 
         function openClassManager() {
             if (isStudentMode) return;
@@ -23242,10 +23246,11 @@ function parseExamRichLines(richLines) {
             back.classList.remove('hidden');
             tabs.classList.remove('hidden');
             title.textContent = cmFormatClassName(cls.name);
-            badge.textContent = `${cls.students.length} học sinh • ${cls.assignments.length} đề đã giao`;
+            const activeAsgCount = cmActiveAssignCount(cls);
+            badge.textContent = `${cls.students.length} học sinh` + (activeAsgCount ? ` • ${activeAsgCount} đề đang giao` : '');
             tabs.innerHTML = CM_TABS.map(([k, label]) => {
-                const pc = (k === 'requests' && window.ClassNet) ? ClassNet.pendingCount(cls.id) : (k === 'pdf' && window.PdfDrop && PdfDrop.countForClass) ? PdfDrop.countForClass(cls) : 0;
-                const badgeBg = k === 'pdf' ? '#e11d48' : '#ef4444';
+                const pc = (k === 'assign') ? activeAsgCount : (k === 'requests' && window.ClassNet) ? ClassNet.pendingCount(cls.id) : (k === 'pdf' && window.PdfDrop && PdfDrop.countForClass) ? PdfDrop.countForClass(cls) : 0;
+                const badgeBg = k === 'assign' ? '#0d9488' : (k === 'pdf' ? '#e11d48' : '#ef4444');
                 return `<button type="button" class="cm-tab ${cmTab === k ? 'on' : ''}" onclick="cmSetTab('${k}')">${label}${pc ? ` <span style="background:${badgeBg};color:#fff;border-radius:999px;padding:0 7px;font-size:12px">${pc}</span>` : ''}</button>`;
             }).join('');
             const fn = { students: cmStudentsHtml, assign: cmAssignHtml, grades: cmGradesHtml, stats: cmStatsHtml, pdf: function (c) { return (window.PdfDrop && PdfDrop.cmTabHtml) ? PdfDrop.cmTabHtml(c) : ''; }, requests: cmRequestsHtml }[cmTab] || cmStudentsHtml;
@@ -23295,7 +23300,7 @@ function parseExamRichLines(richLines) {
                     ${c.note ? `<div class="text-sm font-bold text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 whitespace-pre-line">${_escHtml(c.note)}</div>` : ''}
                     <div class="flex flex-wrap gap-2 text-xs font-black">
                         <span class="cm-chip bg-teal-100 text-teal-800">👥 ${c.students.length} học sinh</span>
-                        <span class="cm-chip bg-indigo-100 text-indigo-800">📤 ${c.assignments.length} đề đã giao</span>
+                        ${cmActiveAssignCount(c) > 0 ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('assign')" class="cm-chip bg-indigo-100 text-indigo-800" style="border:none;cursor:pointer" title="Xem các đề còn hạn đang giao của lớp này">📤 ${cmActiveAssignCount(c)} đề đang giao</button>` : ''}
                         ${(window.PdfDrop && PdfDrop.countForClass && PdfDrop.countForClass(c) > 0) ? `<button type="button" onclick="cmOpenClass('${c.id}');cmSetTab('pdf')" class="cm-chip" style="background:#ffe4e6;color:#be123c;border:none;cursor:pointer" title="Xem các đợt thu phiếu PDF/Ảnh của lớp này">📄 ${PdfDrop.countForClass(c)} phiếu thu</button>` : ''}
                     </div>
                     <div class="flex flex-wrap gap-2 mt-1">
