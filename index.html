@@ -1705,7 +1705,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                         <span class="text-[13px]">📋</span>
                         <span id="palette-btn-text" class="hidden sm:inline">BẢNG CÂU HỎI </span><span id="palette-btn-count">(0/18)</span>
                     </button>
-                    <button id="btn-header-print-exam" type="button" onclick="exportPDF()" title="In đúng đề đang làm (không tải file)" class="no-print hidden items-center gap-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-[13px] font-black px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
+                    <button id="btn-header-print-exam" type="button" onclick="if (typeof isStudentMode !== 'undefined' && isStudentMode && window.openStudentPrintShareModal && typeof currentTopicId !== 'undefined' && currentTopicId) { openStudentPrintShareModal(currentTopicId, document.getElementById('quiz-subtitle')?.textContent || 'Đề thi', exportPDF); } else { exportPDF(); }" title="In hoặc chia sẻ link để in đề (không tải file)" class="no-print hidden items-center gap-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs sm:text-[13px] font-black px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
                         <span>🖨️</span>
                         <span class="hidden sm:inline">IN ĐỀ</span>
                     </button>
@@ -22841,6 +22841,15 @@ function parseExamRichLines(richLines) {
             baseQuestionsData = normalizeQuestionLetters(JSON.parse(JSON.stringify(topic.questions)));
             questionsData = buildAttemptQuestions();
             resetAll();
+            try {
+                if (new URLSearchParams(location.search).get('printonly') === '1' && !window.__printOnlyTriggered) {
+                    const allowPr = (!isStudentMode) || Boolean(window.ExamPrintAccess ? ExamPrintAccess.canPrint(topic.id) : (window.ClassNet && ClassNet.canPrint && ClassNet.canPrint(topic.id)));
+                    if (allowPr && typeof exportPDF === 'function') {
+                        window.__printOnlyTriggered = true;
+                        setTimeout(() => exportPDF(), 400);
+                    }
+                }
+            } catch (e) {}
         }
 
         // ============================================================
