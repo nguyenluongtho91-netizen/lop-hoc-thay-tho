@@ -23295,13 +23295,14 @@ function parseExamRichLines(richLines) {
                 return _cmQ.split(/\s+/).every(tok => full.indexOf(tok) >= 0);
             });
             const cm3dCss = `<style>
-                .cm-card-pro{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;height:100%;box-sizing:border-box;box-shadow:0 1px 3px rgba(15,23,42,.04);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;position:relative;cursor:pointer}
-                .cm-card-pro:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.08);border-color:#cbd5e1}
-                .cm-ico-pro{width:40px;height:40px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+                .cm-card-pro{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);border:1.5px solid #cbd5e1;border-bottom:3.5px solid #94a3b8;border-radius:16px;padding:15px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:13px;height:100%;box-sizing:border-box;box-shadow:0 8px 20px rgba(15,23,42,.06),inset 0 1px 0 rgba(255,255,255,.95);transition:transform .16s ease,box-shadow .16s ease;position:relative;cursor:pointer}
+                .cm-card-pro:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(15,23,42,.1)}
+                .cm-card-pro:active{transform:translateY(1px)}
+                .cm-ico-pro{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(15,23,42,.08),inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(15,23,42,.08)}
                 .cm-kebab{position:relative;z-index:5}
                 .cm-kebab summary{list-style:none;width:28px;height:28px;border-radius:8px;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;cursor:pointer;transition:background .15s,color .15s}
                 .cm-kebab summary:hover{background:#f1f5f9;color:#334155}
-                .cm-kebab-menu{position:absolute;right:0;top:32px;width:132px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 10px 26px rgba(15,23,42,.12);padding:4px;z-index:30;display:flex;flex-direction:column;gap:2px}
+                .cm-kebab-menu{position:absolute;right:0;top:32px;width:132px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 26px rgba(15,23,42,.14);padding:4px;z-index:30;display:flex;flex-direction:column;gap:2px}
             </style>`;
             const cards = visibleClasses.map(c => {
                 const activeCnt = cmActiveAssignCount(c);
@@ -23310,15 +23311,15 @@ function parseExamRichLines(richLines) {
                 const isChem = rawName.indexOf('HÓA') >= 0 || String(c.subject || '').toLowerCase().indexOf('hóa') >= 0;
                 const isHigh = /\b(10|11|12)\b/.test(rawName) || /10|11|12/.test(String(c.grade || ''));
                 const theme = isChem
-                    ? { bg: '#fffbeb', fg: '#d97706', bd: '#fde68a', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 17l-5-9V3"/><path d="M7.5 14h9"/></svg>' }
+                    ? { cardBd: '#fcd34d', cardBot: '#d97706', bg: 'linear-gradient(135deg,#fffbeb,#fef3c7)', fg: '#d97706', bd: '#fcd34d', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 17l-5-9V3"/><path d="M7.5 14h9"/></svg>' }
                     : (isHigh
-                        ? { bg: '#eef2ff', fg: '#4f46e5', bd: '#c7d2fe', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' }
-                        : { bg: '#f0fdfa', fg: '#0d9488', bd: '#99f6e4', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' });
+                        ? { cardBd: '#c7d2fe', cardBot: '#4f46e5', bg: 'linear-gradient(135deg,#eef2ff,#e0e7ff)', fg: '#4f46e5', bd: '#c7d2fe', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' }
+                        : { cardBd: '#99f6e4', cardBot: '#0d9488', bg: 'linear-gradient(135deg,#f0fdfa,#ccfbf1)', fg: '#0d9488', bd: '#99f6e4', svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' });
                 const subMeta = [c.subject, c.grade, c.year].filter(Boolean).join(' • ');
                 const extraLink = activeCnt > 0
                     ? `<button type="button" onclick="event.stopPropagation();cmOpenClass('${c.id}');cmSetTab('assign')" class="text-indigo-600 hover:underline font-bold cursor-pointer">${activeCnt} đề đang giao</button>`
                     : (pdfCnt > 0 ? `<button type="button" onclick="event.stopPropagation();cmOpenClass('${c.id}');cmSetTab('pdf')" class="text-rose-600 hover:underline font-bold cursor-pointer">${pdfCnt} phiếu thu</button>` : '');
-                return `<div class="cm-card-pro" onclick="cmOpenClass('${c.id}')">
+                return `<div class="cm-card-pro" style="border-color:${theme.cardBd};border-bottom-color:${theme.cardBot};" onclick="cmOpenClass('${c.id}')">
                     <div class="flex items-start justify-between gap-2.5">
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="cm-ico-pro" style="background:${theme.bg};color:${theme.fg};border:1px solid ${theme.bd};">${theme.svg}</span>
