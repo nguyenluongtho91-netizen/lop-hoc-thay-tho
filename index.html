@@ -877,7 +877,7 @@ Yêu cầu định dạng đầu ra: Trả về DUY NHẤT một mảng JSON:
 
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap&amp;subset=vietnamese" rel="stylesheet">
-    <link rel="stylesheet" href="app-main.css?v=4470">
+    <link rel="stylesheet" href="app-main.css?v=4471">
 
 <style id="code77-style">
 /* [CODE77] Thư viện giáo viên: ẩn nút ▲▼ / Lên-Xuống trên điện thoại & máy tính bảng (chỉ dùng trên máy tính) */
@@ -10876,6 +10876,7 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 if (window.CODE83Home && CODE83Home.render(container)) {
                     updateScoreBadge();
                     updateTimerUI();
+                    refreshExamPaletteUI();
                     return;
                 }
                 const emptyGuideHtml = isStudentMode
@@ -21776,6 +21777,7 @@ function parseExamRichLines(richLines) {
             // Học sinh đang làm dở bài thì giữ nguyên bài; còn lại trả về màn hình trang chủ (dashboard)
             const inQuiz = isStudentMode && hasStartedQuiz && !isQuizSubmitted && questionsData.length > 0;
             if (!inQuiz) {
+                try { if (typeof acExitFullscreen === 'function') acExitFullscreen(); } catch (e) {}
                 try { if (questionsData.length) clearToBlankState(); else renderQuestionsUI(); } catch (e) {}
             }
             try { if (typeof resizeApp === 'function') setTimeout(resizeApp, 60); } catch (e) {}

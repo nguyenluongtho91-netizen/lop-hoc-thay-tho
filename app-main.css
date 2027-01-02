@@ -226,6 +226,9 @@
         body.in-exam-mode:not(.printing-a4) #left-sidebar {
             display: none !important;
         }
+        body:not(.in-exam-mode) #exam-mini-answer-bar {
+            display: none !important;
+        }
 
         body.in-exam-mode:not(.printing-a4) #app-wrapper {
             gap: 0 !important;
