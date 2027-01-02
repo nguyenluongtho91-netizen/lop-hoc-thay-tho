@@ -14000,6 +14000,17 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         } else if (hasAsg && !alreadyDone) {
                             localStorage.setItem('auto_assigned_ch6_20260103', '1');
                         }
+                        if (cls12.assignments.some(a => a && a.topicId === tid) && localStorage.getItem('auto_pub_ch6_20260103') !== '1') {
+                            try {
+                                if (window.CloudSync && CloudSync._state && CloudSync._state.forcePub) CloudSync._state.forcePub.add(tid);
+                                if (window.ClassNet && typeof ClassNet.publish === 'function') {
+                                    ClassNet.publish(true).then(function (ok) {
+                                        if (ok) localStorage.setItem('auto_pub_ch6_20260103', '1');
+                                    }).catch(function () {});
+                                }
+                                if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true);
+                            } catch (e) {}
+                        }
                     }
                 }
 
