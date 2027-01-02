@@ -2644,8 +2644,6 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <div class="flex items-center gap-2 min-w-0 flex-wrap">
                         <button id="cm-back-btn" type="button" onclick="cmBackToList()" class="hidden px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-sm font-black whitespace-nowrap">← Danh sách lớp</button>
                         <h2 id="cm-title" class="text-[24px] font-black uppercase tracking-wide truncate">Quản Lí Lớp Học</h2>
-                        <button type="button" onclick="openClassNoteEditor()" class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs sm:text-sm font-black whitespace-nowrap shadow-sm">💬 Lời nhắn tới HS</button>
-                        <button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="px-3 py-1 rounded-full bg-white text-teal-800 hover:bg-teal-50 text-xs sm:text-sm font-black whitespace-nowrap shadow-sm">📋 Hồ sơ HS</button>
                         <span id="cm-badge" class="hidden" style="display:none!important" aria-hidden="true">0 lớp</span>
                         <button id="btn-class-cloud" type="button" onclick="CloudSync.openUI()" class="hidden" style="display: none !important; background: linear-gradient(90deg, rgb(100, 116, 139), rgb(71, 85, 105));" aria-hidden="true" tabindex="-1">☁️ ĐỒNG BỘ (chưa bật)</button>
                         <button id="btn-class-refresh" type="button" onclick="cmRefreshResults()" class="hidden" style="display:none!important" aria-hidden="true" tabindex="-1">🔄 Cập nhật kết quả</button>
@@ -23270,6 +23268,7 @@ function parseExamRichLines(richLines) {
                             <button type="button" onclick="cmSyncFromCloudRoster(false)" class="text-left px-3 py-2 rounded-lg hover:bg-sky-50 text-sky-700 font-bold text-xs cursor-pointer">🔄 Tải từ máy chủ</button>
                             <button type="button" onclick="cmQuickResetStudentPass()" class="text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-700 font-bold text-xs cursor-pointer">🔑 Cấp lại mật khẩu</button>
                             <button type="button" onclick="if (window.openTeacherProfilesModal) openTeacherProfilesModal()" class="text-left px-3 py-2 rounded-lg hover:bg-emerald-50 text-emerald-700 font-bold text-xs cursor-pointer">📋 Hồ sơ học sinh</button>
+                            <button type="button" onclick="openClassNoteEditor()" class="text-left px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-700 font-bold text-xs cursor-pointer">💬 Lời nhắn tới HS</button>
                             <button type="button" onclick="cmCleanupAndRefresh()" class="text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">🧹 Tối ưu danh sách</button>
                         </div>
                     </details>
@@ -46946,14 +46945,24 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
         bg.onclick = function (e) { if (e.target === bg) close(); };
 
         var allRows = [];
+        function _pfNorm(s) {
+            return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+        function _pfNormCls(s) {
+            return _pfNorm(s).replace(/^lop\s*/, '').replace(/\s+/g, '');
+        }
         function renderList() {
-            var q = (bg.querySelector('#tpf-q').value || '').toLowerCase().trim();
+            var q = _pfNorm(bg.querySelector('#tpf-q').value || '');
+            var qCls = _pfNormCls(q);
             var cls = bg.querySelector('#tpf-cls').value || '';
             var rows = allRows.filter(function (r) {
-                if (cls) { var _nc = function(x){ return String(x||'').toLowerCase().replace(/^lớp\s*/,'').replace(/\s+/g,'').trim(); }; if (_nc(r.className) !== _nc(cls)) return false; }
+                if (cls && _pfNormCls(r.className) !== _pfNormCls(cls)) return false;
                 if (!q) return true;
-                var blob = [r.fullName, r.className, r.studentCode, r.fatherName, r.motherName, r.parentName, r.fatherPhone, r.motherPhone, r.parentPhone, r.studentPhone, r.address].join(' ').toLowerCase();
-                return blob.indexOf(q) >= 0;
+                var clsLabel = window.cmFormatClassName ? cmFormatClassName(r.className || '') : (r.className || '');
+                var blob = _pfNorm([r.fullName, r.className, clsLabel, r.studentCode, r.fatherName, r.motherName, r.parentName, r.fatherPhone, r.motherPhone, r.parentPhone, r.studentPhone, r.address].join(' '));
+                if (blob.indexOf(q) >= 0) return true;
+                if (qCls && _pfNormCls(r.className) === qCls) return true;
+                return false;
             });
             bg.querySelector('#tpf-cnt').textContent = rows.length + '/' + allRows.length;
             var box = bg.querySelector('#tpf-list');
@@ -46984,6 +46993,7 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
                         (dt ? '<div style="font-size:11.5px;color:#94a3b8;font-weight:600;">Cập nhật: ' + pfEsc(dt) + '</div>' : '') +
                     '</div>' +
                     '<div style="font-size:13.5px;color:#334155;line-height:1.5;">' +
+                        (r._noProfile ? '<div style="font-size:12px;color:#94a3b8;font-style:italic;font-weight:700;">Chưa cập nhật hồ sơ phụ huynh</div>' : '') +
                         (r.birthday ? '<div><b>Ngày sinh:</b> ' + pfEsc(pfFmtBday(r.birthday)) + (pfIsBdayToday(r.birthday) ? ' <span style="display:inline-block;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:11.5px;font-weight:900;margin-left:4px;">🎂 Hôm nay sinh nhật!</span>' : '') + '</div>' : '') +
                         rowContact('Bố', r.fatherName || (!r.motherName ? (r.parentName || '') : ''), fPhone, fDigits, '#ecfdf5', '#6ee7b7', '#047857') +
                         rowContact('Mẹ', r.motherName || '', mPhone, mDigits, '#fdf2f8', '#f9a8d4', '#be185d') +
@@ -47005,10 +47015,33 @@ html body.layout-portrait:not(.printing-a4) .tp-kpi .tp-kpi-sub {
             var url = String(cfg.u).replace(/\/+$/, '') + '/s/' + String(cfg.p) + '/student_profiles.json?_t=' + Date.now();
             fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
                 allRows = [];
+                var seenMap = {};
                 if (data && typeof data === 'object') {
                     Object.keys(data).forEach(function (k) {
                         var item = data[k];
-                        if (item && typeof item === 'object' && item.fullName) allRows.push(item);
+                        if (item && typeof item === 'object' && item.fullName) {
+                            allRows.push(item);
+                            seenMap[_pfNorm(item.fullName) + '|' + _pfNormCls(item.className)] = item;
+                        }
+                    });
+                }
+                if (typeof classesData !== 'undefined' && Array.isArray(classesData)) {
+                    classesData.forEach(function (c) {
+                        if (!c || !Array.isArray(c.students)) return;
+                        var cLabel = (typeof cmFormatClassName === 'function') ? cmFormatClassName(c.name) : (c.name || '');
+                        c.students.forEach(function (s) {
+                            if (!s || !s.name) return;
+                            var cr = (typeof cmParseStudentCreds === 'function') ? cmParseStudentCreds(s) : { code: s.code || '' };
+                            var key = _pfNorm(s.name) + '|' + _pfNormCls(c.name);
+                            var ex = seenMap[key];
+                            if (ex) {
+                                if (!ex.studentCode && cr.code) ex.studentCode = cr.code;
+                            } else {
+                                var stub = { fullName: s.name, className: cLabel, studentCode: cr.code || '', _noProfile: true };
+                                allRows.push(stub);
+                                seenMap[key] = stub;
+                            }
+                        });
                     });
                 }
                 allRows.sort(function (a, b) {
