@@ -1602,6 +1602,11 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <span class="sb-txt">XEM NHƯ HS</span>
                 </button>
+                <!-- [Toàn màn hình: Giáo viên & Học sinh] -->
+                <button id="btn-sidebar-fullscreen" type="button" onclick="toggleFullScreen()" title="Bật / Tắt Toàn màn hình" class="no-print side-btn bg-gradient-to-r from-slate-700 to-slate-900">
+                    <span class="sb-ico fs-ico" style="font-size:18px;line-height:1">⛶</span>
+                    <span class="sb-txt fs-lbl">TOÀN MÀN HÌNH</span>
+                </button>
                 <!-- [Mobile Portrait Teacher Only: Menu đầy đủ công cụ GV như máy tính] -->
                 <button id="btn-gv-tools-mobile" type="button" onclick="openGvMobileTools()" title="Tất cả công cụ giáo viên" class="side-btn teacher-only-btn">
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
@@ -1712,6 +1717,10 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <button id="btn-header-download-exam" type="button" onclick="ClassNet.downloadCurrentExam()" title="Tải file Word đề đang làm" class="no-print hidden items-center gap-1 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white text-xs sm:text-[13px] font-black px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
                         <span>⬇️</span>
                         <span class="hidden sm:inline">TẢI ĐỀ</span>
+                    </button>
+                    <button id="btn-header-fullscreen" type="button" onclick="toggleFullScreen()" title="Bật / Tắt Toàn màn hình" class="no-print flex items-center gap-1 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-[13px] font-black px-2.5 sm:px-3 py-1.5 rounded-full shadow-md whitespace-nowrap transition-transform active:scale-95 uppercase cursor-pointer">
+                        <span class="fs-ico">⛶</span>
+                        <span class="fs-lbl hidden sm:inline">TOÀN MÀN</span>
                     </button>
                     <div id="timer-badge" class="no-print hidden items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[15px] font-black px-3.5 py-1.5 rounded-full shadow-md whitespace-nowrap transition-all">
                         <span>⏱</span>
@@ -8098,13 +8107,34 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
             if (typeof scheduleAutoFitOptions === 'function') scheduleAutoFitOptions();
         }
 
-        ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => {
+        ['fullscreenchange', 'webkitfullscreenchange', 'MSFullscreenChange'].forEach(ev => {
             document.addEventListener(ev, () => {
                 setTimeout(resizeApp, 50);
                 setTimeout(resizeApp, 250);
                 setTimeout(resizeApp, 500);
+                if (window._syncFullscreenButtons) window._syncFullscreenButtons();
             });
         });
+
+        window._syncFullscreenButtons = function () {
+            try {
+                const supported = typeof acFsSupported === 'function' ? acFsSupported() : true;
+                const inFs = typeof acInFullscreen === 'function' ? acInFullscreen() : false;
+                const lockedExam = Boolean(typeof isStudentMode !== 'undefined' && isStudentMode && typeof acActive !== 'undefined' && acActive && typeof acFullscreenOk !== 'undefined' && acFullscreenOk);
+                document.querySelectorAll('#btn-header-fullscreen, #btn-sidebar-fullscreen, .sp-fs-btn').forEach(function (btn) {
+                    if (!supported) { btn.style.display = 'none'; return; }
+                    if (btn.id === 'btn-header-fullscreen' && lockedExam && inFs) { btn.style.display = 'none'; return; }
+                    btn.style.display = '';
+                    const ico = btn.querySelector('.fs-ico');
+                    const lbl = btn.querySelector('.fs-lbl');
+                    if (ico) ico.textContent = inFs ? '✕' : '⛶';
+                    if (lbl) lbl.textContent = (btn.id === 'btn-sidebar-fullscreen') ? (inFs ? 'THU NHỎ MÀN' : 'TOÀN MÀN HÌNH') : (inFs ? 'THU NHỎ' : 'TOÀN MÀN');
+                    btn.title = inFs ? 'Thoát chế độ toàn màn hình' : 'Bật Toàn màn hình (rộng hết màn hình)';
+                });
+            } catch (e) {}
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window._syncFullscreenButtons(); });
+        else setTimeout(function () { window._syncFullscreenButtons(); }, 100);
         function zoomInApp() {
             userZoomFactor = Math.min(1.5, +(userZoomFactor + 0.05).toFixed(2));
             resizeApp();
@@ -8123,7 +8153,7 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
         function toggleFullScreen() {
             const doc = window.document;
             const docEl = doc.documentElement;
-            const requestFull = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const requestFull = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
             const cancelFull = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
 
             if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
@@ -28599,6 +28629,10 @@ function parseExamRichLines(richLines) {
         // 1. Hero banner chuyên nghiệp Toán 6-9 & Hóa 6-12
         s += '<section class="sp-hero" aria-label="Chào mừng học sinh">' +
              '<div class="sp-hero-top-actions">' +
+               '<button type="button" class="sp-profile-btn sp-fs-btn" onclick="toggleFullScreen()" title="Bật / Tắt Toàn màn hình" aria-label="Toàn màn hình">' +
+                   '<span class="fs-ico" style="font-size:14px;line-height:1">⛶</span>' +
+                   '<span class="sp-pf-lbl fs-lbl">Toàn màn</span>' +
+               '</button>' +
                (function () {
                    var _has = false;
                    try { _has = !!(window.hasSavedStudentProfile && hasSavedStudentProfile()); } catch (e) {}
