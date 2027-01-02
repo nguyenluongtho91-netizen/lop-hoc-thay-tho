@@ -22913,9 +22913,13 @@ function parseExamRichLines(richLines) {
             currentScoring = topic.scoring || null;
             const assignPol = (isStudentMode && window.ClassNet && typeof ClassNet.getAssignPolicy === 'function')
                 ? ClassNet.getAssignPolicy(topic.id) : null;
-            currentShuffle = (assignPol && assignPol.shuffle)
-                ? { q: { mc: true, tf: true, sa: true }, o: { mc: true } }
-                : { q: Object.assign({}, topic.shuffle && topic.shuffle.q), o: Object.assign({}, topic.shuffle && topic.shuffle.o) };
+            if (assignPol && assignPol.assigned) {
+                currentShuffle = assignPol.shuffle
+                    ? { q: { mc: true, tf: true, sa: true }, o: { mc: true } }
+                    : { q: {}, o: {} };
+            } else {
+                currentShuffle = { q: Object.assign({}, topic.shuffle && topic.shuffle.q), o: Object.assign({}, topic.shuffle && topic.shuffle.o) };
+            }
             baseQuestionsData = normalizeQuestionLetters(JSON.parse(JSON.stringify(topic.questions)));
             questionsData = buildAttemptQuestions();
             resetAll();
@@ -27825,15 +27829,17 @@ function parseExamRichLines(richLines) {
             });
         }
         function getAssignPolicy(topicId) {
-            if (!topicId) return { resultMode: 'instant', dueAt: null, shuffle: false, maxAttempts: 0 };
+            if (!topicId) return { assigned: false, resultMode: 'instant', dueAt: null, shuffle: false, maxAttempts: 0 };
             var my = myMap();
-            for (var i = 0; i < state.classes.length; i++) {
-                var c = state.classes[i];
-                if (my[c.id] !== 'approved') continue;
+            var list = (state.classes && state.classes.length) ? state.classes : getLocalClassesFallback();
+            var isPeek = Boolean(window.__TEACHER_PEEK__);
+            for (var i = 0; i < list.length; i++) {
+                var c = list[i];
+                if (!isPeek && my[c.id] !== 'approved') continue;
                 var a = (c.as || []).find(function (x) { return x && x.t === topicId; });
-                if (a) return { resultMode: a.rm || 'instant', dueAt: a.d || null, shuffle: Boolean(a.sh), maxAttempts: Number(a.ma || 0) };
+                if (a) return { assigned: true, resultMode: a.rm || 'instant', dueAt: a.d || null, shuffle: Boolean(a.sh), maxAttempts: Number(a.ma || 0) };
             }
-            return { resultMode: 'instant', dueAt: null, shuffle: false, maxAttempts: 0 };
+            return { assigned: false, resultMode: 'instant', dueAt: null, shuffle: false, maxAttempts: 0 };
         }
         function canDownload(topicId) {
             if (!topicId) return false;
