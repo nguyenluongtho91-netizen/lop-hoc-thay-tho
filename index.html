@@ -14361,6 +14361,68 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
         window.addEventListener('beforeprint', preparePrintLayout);
         window.addEventListener('afterprint', cleanupPrintLayout);
 
+        window.openStudentPrintShareModal = function (topicId, title, onDirectPrint) {
+            const old = document.getElementById('stu-print-share-ov');
+            if (old) old.remove();
+            const baseUrl = (typeof getEffectiveBaseUrl === 'function') ? getEffectiveBaseUrl() : (location.origin + location.pathname);
+            const suf = (window.CloudSync && CloudSync.linkSuffix) ? CloudSync.linkSuffix() : '';
+            const qStr = (typeof window.buildShortTopicQuery === 'function') ? window.buildShortTopicQuery(topicId, suf) : ('?d=' + encodeURIComponent(topicId) + suf);
+            const printUrl = baseUrl + qStr + (qStr.indexOf('?') >= 0 ? '&' : '?') + 'printonly=1';
+            const cleanTitle = String(title || 'Đề ôn tập').trim();
+
+            const ov = document.createElement('div');
+            ov.id = 'stu-print-share-ov';
+            ov.className = 'fixed inset-0 z-[100020] bg-black/60 flex items-center justify-center p-3';
+            ov.innerHTML = `<div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200" style="font-family:Roboto,Arial,sans-serif">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-teal-600 to-emerald-600 text-white flex items-center justify-between gap-2">
+                    <div class="font-black text-base truncate">🖨️ In &amp; Chia sẻ đề để in</div>
+                    <button type="button" id="sps-close" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 font-black text-sm cursor-pointer">✕</button>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="text-sm font-bold text-slate-800 leading-snug">${_escHtml(cleanTitle)}</div>
+                    <button type="button" id="sps-direct" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black text-sm shadow-md cursor-pointer flex items-center justify-center gap-2">🖨️ In trực tiếp trên máy này</button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="sps-zalo" class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-black text-xs cursor-pointer flex items-center justify-center gap-1.5">💬 Chia sẻ Zalo</button>
+                        <button type="button" id="sps-fb" class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-black text-xs cursor-pointer flex items-center justify-center gap-1.5">📘 Chia sẻ Facebook</button>
+                    </div>
+                    <button type="button" id="sps-copy" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">📋 Sao chép link mở in (gửi qua Zalo / Messenger)</button>
+                    <div id="sps-msg" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-center"></div>
+                    <div class="text-[11px] font-bold text-slate-500 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">🔒 Chế độ chỉ in: chỉ hỗ trợ in trực tiếp hoặc chia sẻ link để in, không tải được tệp đề về máy.</div>
+                </div>
+            </div>`;
+            document.body.appendChild(ov);
+            const showMsg = (txt) => {
+                const m = ov.querySelector('#sps-msg');
+                if (m) { m.textContent = txt; m.classList.remove('hidden'); }
+            };
+            const copyLink = () => {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(printUrl);
+                    else { const ta = document.createElement('textarea'); ta.value = printUrl; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+                } catch (e) {}
+            };
+            ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+            ov.querySelector('#sps-close').onclick = () => ov.remove();
+            ov.querySelector('#sps-direct').onclick = () => { ov.remove(); if (typeof onDirectPrint === 'function') onDirectPrint(); };
+            ov.querySelector('#sps-copy').onclick = () => { copyLink(); showMsg('✅ Đã sao chép link! Em dán vào Zalo hoặc Facebook để mở in nhé.'); };
+            ov.querySelector('#sps-zalo').onclick = () => {
+                if (navigator.share) {
+                    navigator.share({ title: cleanTitle, text: 'Link in đề: ' + cleanTitle + ' (Chỉ in trực tiếp, không tải)', url: printUrl }).catch(() => {});
+                } else {
+                    copyLink();
+                    showMsg('✅ Đã sao chép link! Đang mở Zalo để em dán gửi đi in...');
+                    setTimeout(() => { window.open('https://chat.zalo.me/', '_blank', 'noopener'); }, 350);
+                }
+            };
+            ov.querySelector('#sps-fb').onclick = () => {
+                if (navigator.share) {
+                    navigator.share({ title: cleanTitle, text: 'Link in đề: ' + cleanTitle, url: printUrl }).catch(() => {});
+                } else {
+                    window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(printUrl), '_blank', 'noopener');
+                }
+            };
+        };
+
         function exportPDF() {
             const qContainer = document.getElementById('questions-container');
             if (!qContainer || !questionsData || !questionsData.length) {
@@ -27751,14 +27813,22 @@ function parseExamRichLines(richLines) {
         }
         function printExam(id, start, cid) {
             if (start && Date.now() < start) { showModal('Chưa đến giờ mở đề', 'Bài này sẽ mở lúc ' + cmFmtDate(start) + '. Em quay lại đúng giờ để in nhé!', 'info'); return; }
-            ensureTopicLoaded(id, function (tid) {
-                startTopic(tid);
-                if (typeof exportPDF === 'function') {
-                    setTimeout(function () { exportPDF(); }, 280);
-                } else {
-                    setTimeout(function () { window.print(); }, 280);
-                }
-            });
+            var tp0 = (typeof savedTopics !== 'undefined') ? savedTopics.find(function (t) { return t && t.id === id; }) : null;
+            var doDirect = function () {
+                ensureTopicLoaded(id, function (tid) {
+                    startTopic(tid);
+                    if (typeof exportPDF === 'function') {
+                        setTimeout(function () { exportPDF(); }, 280);
+                    } else {
+                        setTimeout(function () { window.print(); }, 280);
+                    }
+                });
+            };
+            if (typeof window.openStudentPrintShareModal === 'function') {
+                window.openStudentPrintShareModal(id, tp0 ? (tp0.subtitle || tp0.title) : 'Đề bài tập', doDirect);
+            } else {
+                doDirect();
+            }
         }
         /* [CODE78] Ngữ cảnh lớp của bài đang làm -> gắn vào kết quả */
         function ctxFor(topicId) {
@@ -43935,7 +44005,16 @@ window.openExamPracticeModal = function (defaultTerm) {
             b.onclick = function () { openExamTopic(b.getAttribute('data-epm-open'), false, b); };
         });
         ov.querySelectorAll('[data-epm-stu-print]').forEach(function (b) {
-            b.onclick = function () { openExamTopic(b.getAttribute('data-epm-stu-print'), true, b); };
+            b.onclick = function () {
+                var tid = b.getAttribute('data-epm-stu-print');
+                var it = cloudItems.find(function (x) { return x && x.topicId === tid; });
+                var ttl = it ? it.title : 'Đề ôn tập';
+                if (typeof window.openStudentPrintShareModal === 'function') {
+                    window.openStudentPrintShareModal(tid, ttl, function () { openExamTopic(tid, true, b); });
+                } else {
+                    openExamTopic(tid, true, b);
+                }
+            };
         });
         ov.querySelectorAll('[data-epm-note]').forEach(function (b) {
             b.onclick = function () {
