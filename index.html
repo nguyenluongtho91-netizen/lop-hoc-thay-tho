@@ -1602,11 +1602,6 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <span class="sb-txt">XEM NHƯ HS</span>
                 </button>
-                <!-- [Toàn màn hình: Giáo viên & Học sinh] -->
-                <button id="btn-sidebar-fullscreen" type="button" onclick="toggleFullScreen()" title="Bật / Tắt Toàn màn hình" class="no-print side-btn bg-gradient-to-r from-slate-700 to-slate-900">
-                    <span class="sb-ico fs-ico" style="font-size:18px;line-height:1">⛶</span>
-                    <span class="sb-txt fs-lbl">TOÀN MÀN HÌNH</span>
-                </button>
                 <!-- [Mobile Portrait Teacher Only: Menu đầy đủ công cụ GV như máy tính] -->
                 <button id="btn-gv-tools-mobile" type="button" onclick="openGvMobileTools()" title="Tất cả công cụ giáo viên" class="side-btn teacher-only-btn">
                     <svg class="sb-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
@@ -8135,14 +8130,14 @@ body.layout-portrait:not(.printing-a4) #left-sidebar #btn-class-manager{box-shad
                 const supported = typeof acFsSupported === 'function' ? acFsSupported() : true;
                 const inFs = typeof acInFullscreen === 'function' ? acInFullscreen() : false;
                 const lockedExam = Boolean(typeof isStudentMode !== 'undefined' && isStudentMode && typeof acActive !== 'undefined' && acActive && typeof acFullscreenOk !== 'undefined' && acFullscreenOk);
-                document.querySelectorAll('#btn-header-fullscreen, #btn-sidebar-fullscreen, .sp-fs-btn').forEach(function (btn) {
+                document.querySelectorAll('#btn-header-fullscreen, .sp-fs-btn').forEach(function (btn) {
                     if (!supported) { btn.style.display = 'none'; return; }
                     if (btn.id === 'btn-header-fullscreen' && lockedExam && inFs) { btn.style.display = 'none'; return; }
                     btn.style.display = '';
                     const ico = btn.querySelector('.fs-ico');
                     const lbl = btn.querySelector('.fs-lbl');
                     if (ico) ico.textContent = inFs ? '✕' : '⛶';
-                    if (lbl) lbl.textContent = (btn.id === 'btn-sidebar-fullscreen') ? (inFs ? 'THU NHỎ MÀN' : 'TOÀN MÀN HÌNH') : (inFs ? 'THU NHỎ' : 'TOÀN MÀN');
+                    if (lbl) lbl.textContent = inFs ? 'THU NHỎ' : 'TOÀN MÀN';
                     btn.title = inFs ? 'Thoát chế độ toàn màn hình' : 'Bật Toàn màn hình (rộng hết màn hình)';
                 });
             } catch (e) {}
