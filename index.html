@@ -14004,8 +14004,12 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                 }
 
                 if (changedTopic) {
-                    localStorage.setItem('matrix_quiz_topics_v2', JSON.stringify(savedTopics));
-                    if (typeof saveToIndexedDB === 'function') saveToIndexedDB(savedTopics, deletedTopicIds);
+                    if (typeof saveToStorage === 'function') saveToStorage();
+                    else {
+                        localStorage.setItem('matrix_quiz_topics_v2', JSON.stringify(savedTopics));
+                        if (typeof saveToIndexedDB === 'function') saveToIndexedDB(savedTopics, deletedTopicIds);
+                    }
+                    try { if (window.CloudSync && CloudSync._state && CloudSync._state.forcePub) window.CloudSync._state.forcePub.add(tid); } catch (e) {}
                 }
                 if (changedClass && typeof cmSave === 'function') {
                     cmSave();
@@ -14014,8 +14018,9 @@ CHỈ TRẢ VỀ DUY NHẤT 1 đối tượng JSON hợp lệ (không thêm mark
                         if (cm && !cm.classList.contains('hidden')) cmRender();
                     }
                 }
-                if ((changedTopic || changedClass) && window.CloudSync && CloudSync.schedule) {
-                    CloudSync.schedule(true);
+                if (changedTopic || changedClass) {
+                    try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
+                    try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true).catch(function () {}); } catch (e) {}
                 }
             } catch (e) {}
         }
@@ -24500,6 +24505,8 @@ function parseExamRichLines(richLines) {
             cls.assignments.push({ id: cmUid('asg'), topicId, topicTitle: t.subtitle, sj: cmTopicPath(t).sj, g: t.grade || '', fp: cmTopicPath(t).fp, assignedAt: Date.now(), startAt: (startTs && isFinite(startTs)) ? startTs : null, dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null, note: cmById('cm-assign-note').value.trim(), allowPrint, allowDownload, resultMode, shuffle, maxAttempts });
             window._cmPreselectTopicId = null;
             cmSave(); cmRender();
+            try { if (window.CloudSync && CloudSync.schedule) CloudSync.schedule(true); } catch (e) {}
+            try { if (window.ClassNet && typeof ClassNet.publish === 'function') ClassNet.publish(true).catch(function () {}); } catch (e) {}
         }
 
         async function cmAiSolveItems(items, subject, onProgress) {
